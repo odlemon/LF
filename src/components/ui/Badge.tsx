@@ -12,6 +12,10 @@ export interface BadgeProps {
   variant?: BadgeVariant;
   children: React.ReactNode;
   className?: string;
+  /** "md" is the prominent pill for a headline status; defaults to the compact "sm". */
+  size?: "sm" | "md";
+  /** Tooltip — pass the full text when the label may be truncated in a narrow column. */
+  title?: string;
 }
 
 const VARIANT_STYLES: Record<BadgeVariant, string> = {
@@ -33,10 +37,15 @@ const VARIANT_STYLES: Record<BadgeVariant, string> = {
  * same design language rather than two competing radius scales — text-[10px]
  * font-bold uppercase tracking-wider, bordered.
  */
-export function Badge({ variant = "neutral", children, className = "" }: BadgeProps) {
+export function Badge({ variant = "neutral", children, className = "", size = "sm", title }: BadgeProps) {
+  // A pill must stay a pill: whitespace-nowrap + a fixed height mean a long label can never wrap
+  // into a two-line lozenge. Callers that need a multi-line explanation put it beside the badge
+  // (muted helper text), not inside it. max-w-full + overflow-hidden keep a very long label inside
+  // its column; pass `title` so the clipped text is still reachable.
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${VARIANT_STYLES[variant]} ${className}`}
+      title={title}
+      className={`inline-flex max-w-full shrink-0 items-center gap-1 overflow-hidden whitespace-nowrap rounded-full font-bold uppercase leading-none tracking-wider border ${size === "md" ? "h-7 px-3.5 text-xs" : "h-6 px-2.5 text-[10px]"} ${VARIANT_STYLES[variant]} ${className}`}
     >
       {children}
     </span>

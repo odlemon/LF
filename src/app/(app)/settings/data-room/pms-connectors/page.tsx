@@ -1,205 +1,149 @@
 "use client";
 
-import React, { useState } from "react";
-import { usePmsConnectors, useDatasets } from "@/modules/data-room/hooks/useDataRoom";
-import { PmsConnectorFormModal } from "@/modules/data-room/components/PmsConnectorFormModal";
-import { Button } from "@/components/ui/Button";
+import { useMemo, useState } from "react";
+import { HiOutlineSwitchHorizontal, HiPlus } from "react-icons/hi";
+import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
-import toast from "react-hot-toast";
-import { HiPlus, HiCloudUpload, HiLightningBolt, HiCheckCircle, HiXCircle, HiClock } from "react-icons/hi";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Tabs, type TabItem } from "@/components/ui/Tabs";
+import { ClioManageSettings } from "@/modules/data-room/components/ClioManageSettings";
+import { PmsConnectorFormModal } from "@/modules/data-room/components/PmsConnectorFormModal";
+import {
+  CONNECTOR_CATEGORIES,
+  connectorCategoryLabel,
+  connectorCategoryOf,
+  connectorSystemLabel,
+  type ConnectorCategory,
+} from "@/modules/data-room/connectorCategories";
+import { useDatasets, usePmsConnectors } from "@/modules/data-room/hooks/useDataRoom";
+import type { CreatePmsConnectorCommand } from "@/modules/data-room/types";
 
-function SyncStatusBadge({ status }: { status?: string }) {
-  if (!status) {
-    return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-field text-ink/60 border border-border/60">
-        <HiClock className="w-3 h-3" /> Never synced
-      </span>
-    );
-  }
-  if (status === "SUCCESS") {
-    return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">
-        <HiCheckCircle className="w-3 h-3" /> Success
-      </span>
-    );
-  }
-  return (
-    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-red-50 text-red-700 border border-red-200">
-      <HiXCircle className="w-3 h-3" /> {status}
-    </span>
-  );
-}
+type CategoryFilter = "ALL" | ConnectorCategory;
 
 export default function PmsConnectorsPage() {
   const { connectors, isLoading, createConnector, syncNow, testConnection, refetch } = usePmsConnectors();
   const { datasets } = useDatasets({}, 0);
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [syncingUid, setSyncingUid] = useState<string | null>(null);
-  const [testingUid, setTestingUid] = useState<string | null>(null);
+  const [showGeneric, setShowGeneric] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [notice, setNotice] = useState("");
+  const [filter, setFilter] = useState<CategoryFilter>("ALL");
 
-  const handleCreate = async (cmd: any) => {
-    await createConnector(cmd);
-    toast.success("PMS connector created.");
-    refetch();
-  };
+  // Counts mirror what each tab shows: the always-present Clio Manage card plus the listed connectors.
+  const tabs = useMemo<TabItem<CategoryFilter>[]>(() => {
+    const others = connectors.filter((item) => item.systemType !== "CLIO_MANAGE");
+    const clioCategory = connectorCategoryOf("CLIO_MANAGE");
+    return [
+      { id: "ALL", label: "All", count: others.length + 1 },
+      ...CONNECTOR_CATEGORIES.map((category) => ({
+        id: category.id,
+        label: category.label,
+        count: others.filter((item) => connectorCategoryOf(item.systemType) === category.id).length
+          + (category.id === clioCategory ? 1 : 0),
+      })),
+    ];
+  }, [connectors]);
 
-  const handleSyncNow = async (uid: string) => {
-    setSyncingUid(uid);
+  // Clio Manage has its own guided card; everything else is listed here.
+  const generic = connectors.filter((item) => item.systemType !== "CLIO_MANAGE");
+  const listed = filter === "ALL" ? generic : generic.filter((item) => connectorCategoryOf(item.systemType) === filter);
+  const showClio = filter === "ALL" || filter === connectorCategoryOf("CLIO_MANAGE");
+  // On the practice management tab the Clio card already fills the view, so an empty list is omitted.
+  const showList = !(filter === "PRACTICE_MANAGEMENT" && !isLoading && listed.length === 0);
+  const listTitle = filter === "ALL" ? "Other connectors" : connectorCategoryLabel(filter);
+  const listHint = filter === "ALL"
+    ? "Connections to other billing systems and custom sources."
+    : CONNECTOR_CATEGORIES.find((category) => category.id === filter)?.description;
+
+  async function action(uid: string, operation: "test" | "sync") {
+    setBusy(uid);
+    setNotice("");
     try {
-      await syncNow(uid);
-      toast.success("Sync completed.");
-    } catch (err: any) {
-      toast.error(err.message || "Sync failed.");
-    } finally {
-      setSyncingUid(null);
-    }
-  };
-
-  const handleTest = async (uid: string) => {
-    setTestingUid(uid);
-    try {
-      const result = await testConnection(uid);
-      if (result.reachable) {
-        toast.success("Connector is reachable.");
+      if (operation === "test") {
+        const result = await testConnection(uid);
+        setNotice(result.reachable ? "Connection test passed." : "Connection test failed.");
       } else {
-        toast.error("Connector is not reachable.");
+        await syncNow(uid);
+        setNotice("Sync finished. Review the latest result below.");
+        await refetch();
       }
-    } catch (err: any) {
-      toast.error(err.message || "Test failed.");
-    } finally {
-      setTestingUid(null);
-    }
-  };
+    } catch { setNotice("The action could not be completed. Please try again."); }
+    finally { setBusy(null); }
+  }
 
-  const formatDateTime = (dateString?: string) => {
-    if (!dateString) return "—";
-    const parsed = new Date(dateString);
-    if (isNaN(parsed.getTime())) return "—";
-    return parsed.toLocaleString("en-US", {
-      month: "short",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-    });
-  };
+  async function saveGeneric(command: CreatePmsConnectorCommand) {
+    await createConnector(command);
+    await refetch();
+  }
 
   return (
-    <div className="px-5 py-8 sm:px-8 max-w-[1400px] w-full mx-auto flex flex-col gap-6 text-ink/90">
+    <div className="px-5 py-8 sm:px-8 max-w-[1400px] w-full mx-auto flex flex-col gap-6">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-ink tracking-tight flex items-center gap-2">
-            <HiCloudUpload className="w-7 h-7 text-primary" /> PMS Connectors
-          </h1>
-          <p className="text-sm text-ink/60 mt-1">
-            Sync historical matters and billing data directly from your practice management system.
-          </p>
+          <h1 className="text-2xl font-bold text-ink tracking-tight">Connect your practice system</h1>
+          <p className="text-sm text-ink/60 mt-1">The systems that supply your firm’s matter, time and billing data.</p>
         </div>
-        <Button variant="primary" onClick={() => setIsFormOpen(true)}>
-          <HiPlus className="w-4.5 h-4.5" /> New Connector
+        <Button variant="primary" onClick={() => setShowGeneric(true)} className="self-start sm:self-center">
+          <HiPlus className="w-4 h-4" />
+          Add connector
         </Button>
       </div>
 
-      {/* Named-vendor integrations are a later phase; the generic REST connector
-          is the one that actually runs today. */}
-      <div className="bg-surface border border-border/60 rounded-[2rem] p-5 shadow-sm">
-        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60">
-          Coming next
-        </p>
-        <h2 className="mt-1.5 text-sm font-bold text-ink">Native practice-management integrations</h2>
-        <p className="mt-1 text-xs text-ink/80 max-w-2xl leading-relaxed">
-          Direct, credentialed connectors for the systems most firms run on. Until these
-          ship, the same data can be synced today through the generic connector above or
-          imported as a file.
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {["Aderant", "Elite 3E", "Intapp", "SAP", "NetDocuments"].map((name) => (
-            <span
-              key={name}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border/70 bg-field text-[11px] font-semibold text-ink/80"
-            >
-              {name}
-              <span className="text-[9px] font-bold uppercase tracking-wider text-ink/60">
-                Planned
-              </span>
-            </span>
-          ))}
-        </div>
+      <div className="max-w-full">
+        <Tabs tabs={tabs} activeId={filter} onChange={setFilter} scrollable className="max-w-full" />
       </div>
 
-      <div className="bg-surface border border-border/60 rounded-[2rem] overflow-hidden shadow-sm">
-        <div className="overflow-x-auto rates-scrollable">
-          <table className="min-w-full divide-y divide-gray-100 text-xs">
-            <thead className="bg-field">
-              <tr>
-                <th className="px-5 py-3.5 text-left font-bold text-ink/60 uppercase tracking-wider">Name</th>
-                <th className="px-5 py-3.5 text-left font-bold text-ink/60 uppercase tracking-wider">System</th>
-                <th className="px-5 py-3.5 text-left font-bold text-ink/60 uppercase tracking-wider">Base URL</th>
-                <th className="px-5 py-3.5 text-left font-bold text-ink/60 uppercase tracking-wider">Schedule</th>
-                <th className="px-5 py-3.5 text-left font-bold text-ink/60 uppercase tracking-wider">Last Synced</th>
-                <th className="px-5 py-3.5 text-left font-bold text-ink/60 uppercase tracking-wider">Status</th>
-                <th className="px-5 py-3.5 text-right font-bold text-ink/60 uppercase tracking-wider">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100 font-semibold text-ink/80">
-              {isLoading ? (
-                Array.from({ length: 2 }).map((_, idx) => (
-                  <tr key={idx} className="animate-pulse bg-field/20">
-                    <td colSpan={7} className="px-5 py-4">
-                      <div className="h-4 bg-field rounded w-5/6" />
-                    </td>
-                  </tr>
-                ))
-              ) : connectors.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="px-5 py-12 text-center text-ink/60">
-                    No PMS connectors configured yet. Click &quot;New Connector&quot; to sync your first practice-management system.
-                  </td>
-                </tr>
-              ) : (
-                connectors.map((c) => (
-                  <tr key={c.uid} className="hover:bg-field/30 transition-colors">
-                    <td className="px-5 py-4 text-ink font-extrabold">{c.displayName}</td>
-                    <td className="px-5 py-4">
-                      <Badge>{c.systemType.replace("_", " ")}</Badge>
-                    </td>
-                    <td className="px-5 py-4 text-ink/65 max-w-[220px] truncate">{c.baseUrl}</td>
-                    <td className="px-5 py-4 text-ink/65">Every {c.syncIntervalHours}h</td>
-                    <td className="px-5 py-4 text-ink/65">{formatDateTime(c.lastSyncedAt)}</td>
-                    <td className="px-5 py-4">
-                      <SyncStatusBadge status={c.lastSyncStatus} />
-                    </td>
-                    <td className="px-5 py-4">
-                      <div className="flex items-center justify-end gap-2">
-                        <button
-                          onClick={() => handleTest(c.uid)}
-                          disabled={testingUid === c.uid}
-                          className="px-3 py-1.5 bg-field border border-border hover:bg-canvas rounded-full text-[11px] font-bold text-ink/80 transition-all cursor-pointer disabled:opacity-50"
-                        >
-                          {testingUid === c.uid ? "Testing..." : "Test"}
-                        </button>
-                        <button
-                          onClick={() => handleSyncNow(c.uid)}
-                          disabled={syncingUid === c.uid}
-                          className="flex items-center gap-1 px-3 py-1.5 bg-primary/5 border border-primary/20 hover:bg-primary/10 rounded-full text-[11px] font-bold text-primary transition-all cursor-pointer disabled:opacity-50"
-                        >
-                          <HiLightningBolt className="w-3.5 h-3.5" />
-                          {syncingUid === c.uid ? "Syncing..." : "Sync Now"}
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+      {/* Kept mounted while filtered out so unsaved Clio settings and sync polling survive a tab switch. */}
+      <div className={showClio ? "" : "hidden"}>
+        <ClioManageSettings datasets={datasets} connectors={connectors} loading={isLoading} refetch={refetch} />
       </div>
+
+      {showList && (
+        <section className="rounded-[2rem] border border-border/60 bg-surface p-6 shadow-sm sm:p-8" aria-labelledby="other-pms-title">
+          <h2 id="other-pms-title" className="text-lg font-bold tracking-tight text-ink">{listTitle}</h2>
+          {listHint && <p className="mt-1 text-sm text-ink/60">{listHint}</p>}
+
+          {notice && <div role="status" className="mt-5"><Alert message={notice} /></div>}
+
+          <div className="mt-6">
+            {isLoading ? (
+              <div aria-busy="true"><span className="sr-only">Loading connections…</span><div className="h-20 animate-pulse rounded-2xl bg-field" /></div>
+            ) : listed.length === 0 ? (
+              <EmptyState
+                title={filter === "ALL" ? "No other connectors yet" : `No ${connectorCategoryLabel(filter).toLowerCase()} connected`}
+                description="Use “Add connector” to connect another system."
+                icon={<HiOutlineSwitchHorizontal className="w-5 h-5" />}
+              />
+            ) : (
+              <div className="flex flex-col gap-3">
+                {listed.map((item) => (
+                  <article key={item.uid} className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-field/30 p-4 sm:p-5">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-sm font-bold text-ink">{item.displayName}</h3>
+                        <Badge>{connectorCategoryLabel(connectorCategoryOf(item.systemType))}</Badge>
+                      </div>
+                      <p className="mt-1 text-xs text-ink/60">{connectorSystemLabel(item.systemType)} · {item.lastSyncStatus || "Never synced"}</p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <Button variant="secondary" disabled={busy === item.uid} onClick={() => void action(item.uid, "test")}>Test</Button>
+                      <Button disabled={busy === item.uid} onClick={() => void action(item.uid, "sync")}>Sync now</Button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       <PmsConnectorFormModal
-        isOpen={isFormOpen}
-        onClose={() => setIsFormOpen(false)}
-        onSave={handleCreate}
+        key={filter}
+        isOpen={showGeneric}
+        onClose={() => setShowGeneric(false)}
+        onSave={saveGeneric}
         datasets={datasets}
+        initialCategory={filter === "ALL" ? "OTHER" : filter}
       />
     </div>
   );

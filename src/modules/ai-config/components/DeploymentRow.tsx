@@ -86,6 +86,11 @@ export function DeploymentRow({
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-sm font-bold text-ink">{KIND_LABEL[kind]}</h3>
               {isActive && <Badge variant="primary">Serving now</Badge>}
+              {config.selfHosted && (
+                <Badge variant="neutral" title="Marked self-hosted: may serve clients whose AI policy is self-hosted only">
+                  Self-hosted
+                </Badge>
+              )}
             </div>
             <p className="mt-1 truncate font-mono text-[12px] text-ink/60">
               {endpointLabel(config)}

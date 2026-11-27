@@ -53,9 +53,10 @@ export function DatasetDetailDrawerContent({ datasetUid }: DatasetDetailDrawerCo
   const [confirmDeleteUid, setConfirmDeleteUid] = useState<string | null>(null);
 
   const handleSingleUpload = async (file: File) => {
-    await uploadSingle(file);
+    const uploadedDocument = await uploadSingle(file);
     refetchDocs();
     refetchDetail();
+    return uploadedDocument;
   };
 
   const handleBatchUploadSubmit = async (files: File[]) => {

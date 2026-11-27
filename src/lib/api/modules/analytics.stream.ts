@@ -1,5 +1,6 @@
 import { ENDPOINTS } from "../endpoints";
 import { resolveApiUrl, getAuthHeaders } from "../streamClient";
+import { asAiPolicyDenied } from "@/lib/api/modules/client-ai-policy.api";
 import type {
   AdvisorStartEvent,
   AdvisorTokenEvent,
@@ -170,7 +171,7 @@ function dispatchEvent(
       });
       break;
     case "error":
-      callbacks.onError?.({ message: extractErrorMessage(parsed) });
+      callbacks.onError?.({ message: extractErrorMessage(parsed), aiPolicy: asAiPolicyDenied(parsed) ?? undefined });
       break;
     default: {
       const tokenContent = extractTokenContent(parsed);

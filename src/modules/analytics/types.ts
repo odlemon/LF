@@ -380,6 +380,8 @@ export interface AdvisorDoneEvent {
 
 export interface AdvisorErrorEvent {
   message: string;
+  /** Set when a client's AI policy declined the request (R10). */
+  aiPolicy?: import("@/lib/api/modules/client-ai-policy.api").AiPolicyDeniedError;
 }
 
 /* ------------------------------------------------------------------ */

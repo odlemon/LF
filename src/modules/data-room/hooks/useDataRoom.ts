@@ -12,6 +12,8 @@ import {
   UpdateColumnMappingCommand,
   PmsConnectorConfig,
   CreatePmsConnectorCommand,
+  AuthorizeClioManageCommand,
+  TimeEntryQualityAssessment,
 } from "../types";
 
 export function useDataRoomSummary() {
@@ -159,6 +161,17 @@ export function usePmsConnectors() {
     return dataRoomApi.testPmsConnector(uid);
   }, []);
 
+  const authorizeClioManage = useCallback(async (command: AuthorizeClioManageCommand) => {
+    setError(null);
+    try {
+      return await dataRoomApi.authorizeClioManage(command);
+    } catch (err: any) {
+      const msg = err.response?.data?.message || err.message || "Could not start Clio Manage authorization";
+      setError(msg);
+      throw new Error(msg);
+    }
+  }, []);
+
   useEffect(() => {
     fetchConnectors();
   }, [fetchConnectors]);
@@ -170,6 +183,7 @@ export function usePmsConnectors() {
     createConnector,
     syncNow,
     testConnection,
+    authorizeClioManage,
     refetch: fetchConnectors,
   };
 }
@@ -431,6 +445,54 @@ export function useDocument(uid: string) {
   }, [fetchDocument]);
 
   return { document, isLoading, error, refetch: fetchDocument };
+}
+
+export function useTimeEntryQuality(
+  documentUid: string,
+  documentStatus?: DataRoomDocument["status"],
+  enabled: boolean = true
+) {
+  const [assessment, setAssessment] = useState<TimeEntryQualityAssessment | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(enabled);
+  const [error, setError] = useState<string | null>(null);
+  const [errorStatus, setErrorStatus] = useState<number | undefined>();
+
+  const fetchAssessment = useCallback(async (silent: boolean = false) => {
+    if (!enabled || !documentUid) return;
+    if (!silent) setIsLoading(true);
+    setError(null);
+    setErrorStatus(undefined);
+    try {
+      const data = await dataRoomApi.getTimeEntryQuality(documentUid);
+      setAssessment(data);
+    } catch (err: any) {
+      setAssessment(null);
+      setErrorStatus(err.response?.status);
+      setError(err.response?.data?.message || err.message || "Failed to load time-entry quality");
+    } finally {
+      if (!silent) setIsLoading(false);
+    }
+  }, [documentUid, enabled]);
+
+  useEffect(() => {
+    if (!enabled || !documentUid) return;
+    const timer = setTimeout(() => void fetchAssessment(), 0);
+    return () => clearTimeout(timer);
+  }, [documentStatus, documentUid, enabled, fetchAssessment]);
+
+  useEffect(() => {
+    if (assessment?.assessmentStatus !== "PENDING") return;
+    const timer = setTimeout(() => void fetchAssessment(true), 3000);
+    return () => clearTimeout(timer);
+  }, [assessment, fetchAssessment]);
+
+  return {
+    assessment,
+    isLoading,
+    error,
+    errorStatus,
+    refetch: fetchAssessment,
+  };
 }
 
 export function useUpload(datasetUid: string) {

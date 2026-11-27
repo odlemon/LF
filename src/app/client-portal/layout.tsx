@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { Quicksand } from "next/font/google";
 import { ClientAuthProvider } from "@/context/ClientAuthContext";
 import { ThemeProvider, platformRootClass, useTheme, PLATFORM_THEME_VARS } from "@/context/ThemeContext";
 import { useClientAuth } from "@/hooks/useClientAuth";
@@ -11,11 +10,6 @@ import { AppToaster } from "@/components/ui/AppToaster";
 import { ClientPortalTopBar } from "@/modules/client-portal/components/ClientPortalTopBar";
 import { MustChangePasswordBanner } from "@/modules/client-portal/components/MustChangePasswordBanner";
 import { ConnectionBanner } from "@/components/layout/ConnectionBanner";
-
-const quicksand = Quicksand({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
 
 function ClientShell({ children }: { children: React.ReactNode }) {
   const { theme } = useTheme();
@@ -44,7 +38,7 @@ function ClientShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div
-      className={platformRootClass(theme, `${quicksand.className} flex min-h-screen antialiased`)}
+      className={platformRootClass(theme, "flex min-h-screen antialiased")}
       style={PLATFORM_THEME_VARS[theme]}
       data-theme={theme}
     >
@@ -81,7 +75,7 @@ function ClientAuthGuard({ children }: { children: React.ReactNode }) {
       <div
         className={platformRootClass(
           theme,
-          `${quicksand.className} flex h-screen w-screen items-center justify-center`
+          "flex h-screen w-screen items-center justify-center"
         )}
         style={PLATFORM_THEME_VARS[theme]}
       >

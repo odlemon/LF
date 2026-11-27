@@ -5,6 +5,7 @@ import { HiArrowUp, HiOutlineSparkles, HiStop } from "react-icons/hi";
 import { Button } from "@/components/ui/Button";
 import { MarkdownContent } from "@/modules/intake/components/MarkdownContent";
 import { useNegotiationChat } from "@/modules/negotiation/hooks/useNegotiationChat";
+import { AiPolicyNotice } from "@/modules/ai-config/components/AiPolicyNotice";
 import type { NegotiationLineCommand } from "@/modules/negotiation/types";
 import { formatMoney } from "@/modules/negotiation/utils";
 
@@ -51,6 +52,8 @@ export function FirmAdvisorWorkspace({
     loadingHistory,
     streaming,
     error,
+    aiPolicyDenial,
+    dismissAiPolicy,
     suggestedRates,
     setSuggestedRates,
     send,
@@ -194,6 +197,15 @@ export function FirmAdvisorWorkspace({
             )}
             <div ref={bottomRef} />
           </div>
+        )}
+        {aiPolicyDenial && (
+          <AiPolicyNotice
+            className="mt-3"
+            denial={aiPolicyDenial}
+            manualPath="Draft the counter-proposal yourself in the negotiation's rate lines; nothing here is sent to a model."
+            continueLabel="Work on the rates manually"
+            onContinue={dismissAiPolicy}
+          />
         )}
         {error && <p className="mt-2 text-xs text-red-600 dark:text-red-400">{error}</p>}
       </div>

@@ -142,6 +142,14 @@ export interface EngagementPackLine {
   amount?: number | null;
 }
 
+export interface EngagementPackTeamMember {
+  feeEarnerLevelCode: string;
+  feeEarnerLevelName?: string | null;
+  hourlyRate: number;
+  timekeeperId?: string | null;
+  timekeeperName?: string | null;
+}
+
 export interface EngagementPack {
   id: string;
   firmUid?: string | null;
@@ -159,6 +167,8 @@ export interface EngagementPack {
   letterBodyHtml?: string | null;
   coverNote?: string | null;
   rateSchedule?: EngagementPackLine[];
+  /** Approved team: agreed grade lines, optionally named by timekeeper ID. */
+  approvedTeam?: EngagementPackTeamMember[];
   generatedAt?: string | null;
   generatedByEmail?: string | null;
   sentAt?: string | null;

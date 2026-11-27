@@ -3,13 +3,14 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useDocument, useProcessingLog } from "@/modules/data-room/hooks/useDataRoom";
+import { useDocument, useProcessingLog, useTimeEntryQuality } from "@/modules/data-room/hooks/useDataRoom";
 import { dataRoomApi } from "@/lib/api/modules/dataroom.api";
 import {
   DocumentStatusBadge,
   MappingStatusBadge,
 } from "@/modules/data-room/components/DocumentStatusBadge";
 import { FixMappingModal } from "@/modules/data-room/components/FixMappingModal";
+import { TimeEntryQualityPanel } from "@/modules/data-room/components/TimeEntryQualityPanel";
 import { Button } from "@/components/ui/Button";
 import toast from "react-hot-toast";
 import {
@@ -33,6 +34,11 @@ export default function DocumentDetailPage() {
 
   const { document, isLoading, error, refetch } = useDocument(uid);
   const { logs, isLoading: isLogsLoading } = useProcessingLog(uid);
+  const timeEntryQuality = useTimeEntryQuality(
+    uid,
+    document?.status,
+    document?.category === "TIME_ENTRIES"
+  );
 
   const [activeTab, setActiveTab] = useState<"mapping" | "logs">("mapping");
   const [isMappingModalOpen, setIsMappingModalOpen] = useState(false);
@@ -115,7 +121,7 @@ export default function DocumentDetailPage() {
           href="/settings/data-room"
           className="text-xs font-bold text-ink/60 hover:text-primary flex items-center gap-1 w-fit transition-colors py-1.5 -my-1.5"
         >
-          <HiArrowSmLeft className="w-4 h-4" /> Data Room
+          <HiArrowSmLeft className="w-4 h-4" /> Data Warehouse
         </Link>
         {document && (
           <>
@@ -296,6 +302,18 @@ export default function DocumentDetailPage() {
             )}
           </div>
 
+          {document.category === "TIME_ENTRIES" && (
+            <TimeEntryQualityPanel
+              assessment={timeEntryQuality.assessment}
+              documentStatus={document.status}
+              isLoading={timeEntryQuality.isLoading}
+              error={timeEntryQuality.error}
+              errorStatus={timeEntryQuality.errorStatus}
+              onRetry={() => void timeEntryQuality.refetch()}
+              onFixMapping={() => setIsMappingModalOpen(true)}
+            />
+          )}
+
           {/* Tabs: Column Mapping | Processing Logs */}
           <div className="flex gap-1 border-b border-border">
             <button
@@ -364,9 +382,9 @@ export default function DocumentDetailPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100 font-semibold">
-                      {Object.entries(document.columnMapping).map(([sysField, fileColumn]) => (
-                        <tr key={sysField} className="hover:bg-field/30">
-                          <td className="px-4 py-3 text-ink/80 font-bold">{sysField}</td>
+                      {Object.entries(document.columnMapping).map(([fileColumn, sysField]) => (
+                        <tr key={fileColumn} className="hover:bg-field/30">
+                          <td className="px-4 py-3 text-ink/80 font-bold">{sysField || "Unmapped"}</td>
                           <td className="px-4 py-3">
                             {fileColumn ? (
                               <span className="text-ink">{fileColumn}</span>
@@ -377,7 +395,7 @@ export default function DocumentDetailPage() {
                             )}
                           </td>
                           <td className="px-4 py-3">
-                            {fileColumn ? (
+                            {sysField ? (
                               <span className="inline-flex items-center gap-1 text-[10px] font-bold text-ink/80 bg-hover px-2 py-0.5 rounded-full border border-border">
                                 <HiCheckCircle className="w-3 h-3" /> Mapped
                               </span>
@@ -508,12 +526,12 @@ export default function DocumentDetailPage() {
                             </thead>
                             <tbody className="divide-y divide-gray-100 font-semibold">
                               {activeAttempt.columnMapping && Object.keys(activeAttempt.columnMapping).length > 0 ? (
-                                Object.entries(activeAttempt.columnMapping).map(([sysField, matchedVal]) => (
-                                  <tr key={sysField}>
-                                    <td className="px-4 py-2.5 text-ink/80">{sysField}</td>
+                                Object.entries(activeAttempt.columnMapping).map(([fileColumn, sysField]) => (
+                                  <tr key={fileColumn}>
+                                    <td className="px-4 py-2.5 text-ink/80">{sysField || "Unmapped"}</td>
                                     <td className="px-4 py-2.5">
-                                      {matchedVal ? (
-                                        <span className="text-ink">{matchedVal}</span>
+                                      {fileColumn ? (
+                                        <span className="text-ink">{fileColumn}</span>
                                       ) : (
                                         <span className="text-red-700 font-extrabold bg-red-50/50 px-2 py-0.5 rounded border border-red-100">
                                           Not found
@@ -590,6 +608,7 @@ export default function DocumentDetailPage() {
               document={document}
               onSuccess={() => {
                 refetch();
+                void timeEntryQuality.refetch();
                 setIsMappingModalOpen(false);
               }}
             />

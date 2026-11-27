@@ -1,0 +1,319 @@
+"use client";
+
+import { useCallback, useMemo, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
+import { Badge } from "@/components/ui/Badge";
+import type { BadgeVariant } from "@/components/ui/Badge";
+import { DatePicker } from "@/components/ui/DatePicker";
+import { Input } from "@/components/ui/Input";
+import { getInvoiceLedger, recordLedgerEvent } from "@/lib/api/modules/preflight-ledger.api";
+import {
+  ActionError, Button, EmptyNote, Field, PanelHeader, QueryFeedback, SelectField, TableCard, Uid,
+  gridClassName, helpClassName, humanLabel, insetClassName, labelClassName, money, numericTdClassName,
+  panelClassName, tableHeadRowClassName, tdClassName, thClassName, useBillingAction, useBillingQuery,
+} from "../billing-ui";
+import { PersonName } from "../PersonName";
+import { FX_RATE_SOURCES, LEDGER_EVENT_TYPES, MONEY_EVENT_TYPES, REDUCTION_KINDS, SOURCE_NAMESPACES } from "./ledger.types";
+import type {
+  FxRateSource, InvoiceLedger as Ledger, LedgerEvent, LedgerEventType, LedgerRevision, LedgerStatus,
+  RecordLedgerEvent, ReductionKind, SourceNamespace,
+} from "./ledger.types";
+
+/*
+ * R21/R22: the invoice ledger. Submissions, e-billing responses, reductions, resubmissions and money
+ * movements, each tied to the check revision it concerns, with a reconciliation summary. Amounts are
+ * called "paid" only when the backend labels them RECONCILED; otherwise they read as "recorded".
+ */
+
+const STATUS_VARIANT: Record<LedgerStatus, BadgeVariant> = {
+  UNSUBMITTED: "neutral", SUBMITTED: "info", REJECTED: "error", PARTIALLY_PAID: "warning",
+  PAID: "success", OVERPAID: "warning", DISPUTED: "error",
+};
+
+const EVENT_VARIANT: Partial<Record<LedgerEventType, BadgeVariant>> = {
+  REJECTED: "error", ACCEPTED: "success", REDUCED: "warning", PAYMENT_RECEIVED: "success",
+  PAYMENT_REVERSED: "error", REFUND_ISSUED: "warning",
+};
+
+const isMoney = (type: LedgerEventType) => MONEY_EVENT_TYPES.includes(type);
+/** Money leaving the firm's side of the balance is shown negative. */
+const isOutflow = (type: LedgerEventType) => type === "PAYMENT_REVERSED" || type === "REFUND_ISSUED";
+
+export function InvoiceLedger({ invoiceUid, canWrite, onChanged }: { invoiceUid: string; canWrite: boolean; onChanged?: () => void }) {
+  const load = useCallback((signal: AbortSignal) => getInvoiceLedger(invoiceUid, signal), [invoiceUid]);
+  const ledger = useBillingQuery(load);
+  const [formOpen, setFormOpen] = useState(false);
+  const data = ledger.data;
+
+  return (
+    <section aria-label="Invoice ledger" className={`${panelClassName} space-y-5`}>
+      <PanelHeader
+        as="h3"
+        eyebrow="Ledger"
+        title="Billing and payment ledger"
+        description="Every submission, response, reduction and payment on this invoice, linked to the revision it concerns."
+        actions={data && <>
+          <Badge size="md" variant={STATUS_VARIANT[data.reconciliation.status]}>{humanLabel(data.reconciliation.status)}</Badge>
+          {canWrite && <Button variant={formOpen ? "secondary" : "primary"} aria-expanded={formOpen} onClick={() => setFormOpen(!formOpen)}>
+            {formOpen ? "Close" : "Record event"}
+          </Button>}
+        </>}
+      />
+      <QueryFeedback {...ledger} />
+      {data && <>
+        <Summary ledger={data} />
+        {canWrite && formOpen && <LedgerEventForm
+          ledger={data}
+          invoiceUid={invoiceUid}
+          onCancel={() => setFormOpen(false)}
+          onSaved={() => { setFormOpen(false); ledger.reload(); onChanged?.(); }}
+        />}
+        <Timeline ledger={data} />
+        <Revisions revisions={data.revisions} currency={data.invoice.currency} />
+      </>}
+    </section>
+  );
+}
+
+/* ---------- Reconciliation summary ---------- */
+
+function Summary({ ledger }: { ledger: Ledger }) {
+  const r = ledger.reconciliation;
+  const reconciled = r.realizationLabel === "RECONCILED";
+  const amount = (value: number | null) => value == null ? "—" : money(value, r.currency);
+  return (
+    <div className="space-y-3">
+      <dl className="grid min-w-0 gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+        <Figure label="Billed" value={amount(r.billed)} hint={r.billedCheckUid ? `Revision ${revisionNumber(ledger, r.billedCheckUid)}` : undefined} />
+        <Figure label="Reduced" value={amount(r.reduced)} hint={r.accepted != null ? `Accepted ${amount(r.accepted)}` : "Not accepted yet"} />
+        <Figure
+          label={reconciled ? "Paid" : "Recorded payments"}
+          value={amount(r.paidNet)}
+          hint={r.reversed > 0 || r.refunded > 0 ? `Net of ${amount(r.reversed + r.refunded)} reversed or refunded` : reconciled ? "Reconciled to source" : "Not reconciled"}
+        />
+        <Figure label="Balance" value={amount(r.balance)} emphasis />
+      </dl>
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge variant={reconciled ? "success" : "warning"}>{reconciled ? "Reconciled" : "Unverified"}</Badge>
+        {!reconciled && r.reasons.length > 0 && <p className={helpClassName}>{r.reasons.map((reason) => reason.message).join(" ")}</p>}
+      </div>
+    </div>
+  );
+}
+
+function Figure({ label, value, hint, emphasis }: { label: string; value: string; hint?: string; emphasis?: boolean }) {
+  return (
+    <div className="flex min-w-0 items-baseline justify-between gap-3 bg-surface px-4 py-3.5 sm:flex-col sm:items-stretch sm:gap-1">
+      <dt className={labelClassName}>{label}</dt>
+      <dd className="min-w-0 text-right">
+        <span className={`block whitespace-nowrap tabular-nums ${emphasis ? "text-lg font-bold" : "text-base font-semibold"} text-ink`}>{value}</span>
+        {hint && <span className="block truncate text-[11px] text-ink/55">{hint}</span>}
+      </dd>
+    </div>
+  );
+}
+
+function revisionNumber(ledger: Ledger, checkUid: string) {
+  return ledger.revisions.find((revision) => revision.checkUid === checkUid)?.revision ?? "?";
+}
+
+/* ---------- Timeline ---------- */
+
+function Timeline({ ledger }: { ledger: Ledger }) {
+  const currency = ledger.invoice.currency;
+  const byUid = useMemo(() => new Map(ledger.events.map((event) => [event.uid, event])), [ledger.events]);
+  if (ledger.events.length === 0) return <EmptyNote>Nothing recorded yet. Record the submission first, then responses and payments as they arrive.</EmptyNote>;
+  return (
+    <TableCard>
+      <table className="w-full min-w-[46rem] text-left text-sm">
+        <thead>
+          <tr className={tableHeadRowClassName}>
+            <th scope="col" className={thClassName}>Date</th>
+            <th scope="col" className={thClassName}>Event</th>
+            <th scope="col" className={thClassName}>Revision</th>
+            <th scope="col" className={`${thClassName} text-right`}>Amount</th>
+            <th scope="col" className={`${thClassName} text-right`}>In {currency}</th>
+            <th scope="col" className={thClassName}>Source</th>
+            <th scope="col" className={thClassName}>Recorded by</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border">
+          {ledger.events.map((event) => (
+            <tr key={event.uid}>
+              <td className={`${tdClassName} whitespace-nowrap tabular-nums`}>{event.occurredOn}</td>
+              <td className={`${tdClassName} min-w-[12rem]`}>
+                <Badge variant={EVENT_VARIANT[event.type] ?? "neutral"}>{humanLabel(event.type)}</Badge>
+                <EventNotes event={event} reversed={event.reversesEventUid ? byUid.get(event.reversesEventUid) : undefined} />
+              </td>
+              <td className={`${tdClassName} whitespace-nowrap tabular-nums text-ink/70`}>{event.checkRevision != null ? `Rev ${event.checkRevision}` : "—"}</td>
+              <td className={numericTdClassName}>{event.amount != null ? signed(event, event.amount, event.currency) : "—"}</td>
+              <td className={`${numericTdClassName} font-semibold`}>{isMoney(event.type) && event.settledAmountInvoiceCurrency != null ? signed(event, event.settledAmountInvoiceCurrency, currency) : event.type === "REDUCED" && event.amount != null ? money(event.amount, currency) : "—"}</td>
+              <td className={`${tdClassName} max-w-[14rem]`}>
+                {event.sourceTransactionId
+                  ? <><span className="block text-xs font-semibold text-ink">{event.sourceSystem}</span><Uid>{event.sourceTransactionId}</Uid></>
+                  : <span className="text-xs text-ink/60">{isMoney(event.type) ? "Manual, no transaction ID" : "Manual entry"}</span>}
+                {event.sourceReference && <span className="block truncate text-[11px] text-ink/55" title={event.sourceReference}>{event.sourceReference}</span>}
+              </td>
+              <td className={`${tdClassName} whitespace-nowrap text-xs text-ink/70`}><PersonName uid={event.recordedBy} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </TableCard>
+  );
+}
+
+function signed(event: LedgerEvent, amount: number, currency: string) {
+  return isOutflow(event.type) ? `−${money(amount, currency)}` : money(amount, currency);
+}
+
+function EventNotes({ event, reversed }: { event: LedgerEvent; reversed?: LedgerEvent }) {
+  const notes: ReactNode[] = [];
+  if (event.reductionKind && event.reductionKind !== "CLIENT_REDUCTION") notes.push(humanLabel(event.reductionKind));
+  if (event.reasonCode || event.reasonText) notes.push([event.reasonCode && humanLabel(event.reasonCode), event.reasonText].filter(Boolean).join(" · "));
+  if (reversed) notes.push(`Reverses payment of ${reversed.occurredOn}`);
+  if (event.fxRate != null) notes.push(`FX ${event.fxRate} (${event.fxRateSource}, ${event.fxRateDate})`);
+  if (event.allocation) notes.push(`Part of receipt ${event.allocation.receiptTransactionId}${event.allocation.receiptInvoiceCount > 1 ? ` across ${event.allocation.receiptInvoiceCount} invoices` : ""}`);
+  if (notes.length === 0) return null;
+  return <ul className="mt-1.5 space-y-0.5 text-xs text-ink/60">{notes.map((note, index) => <li key={index} className="wrap-anywhere">{note}</li>)}</ul>;
+}
+
+/* ---------- Linked revisions ---------- */
+
+function Revisions({ revisions, currency }: { revisions: LedgerRevision[]; currency: string }) {
+  if (revisions.length === 0) return null;
+  return (
+    <div className="space-y-2">
+      <p className={labelClassName}>Linked revisions</p>
+      <ul className="divide-y divide-border rounded-2xl border border-border">
+        {[...revisions].reverse().map((revision) => (
+          <li key={revision.checkUid} className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3 text-sm">
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold text-ink">
+                Revision {revision.revision}{revision.latest && <span className="ml-2 text-xs font-normal text-ink/55">latest</span>}
+                {revision.matterReference && <span className="ml-2 text-xs font-normal text-ink/60">Matter {revision.matterReference}</span>}
+              </p>
+              <p className="mt-0.5 text-xs text-ink/60 wrap-anywhere">
+                {revision.agreements.length === 0
+                  ? "No rate agreement applied"
+                  : revision.agreements.map((agreement) => `Rate agreement v${agreement.version || "?"} (${humanLabel(agreement.status)})${agreement.engagement ? ` · engagement ${humanLabel(agreement.engagement.status)}` : ""}`).join("; ")}
+              </p>
+            </div>
+            <span className="whitespace-nowrap text-right tabular-nums text-ink/80">{revision.invoiceAmount != null ? money(revision.invoiceAmount, currency) : "—"}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/* ---------- Record event ---------- */
+
+function LedgerEventForm({ ledger, invoiceUid, onSaved, onCancel }: { ledger: Ledger; invoiceUid: string; onSaved: () => void; onCancel: () => void }) {
+  const invoiceCurrency = ledger.invoice.currency;
+  const latest = ledger.revisions.find((revision) => revision.latest) ?? ledger.revisions[ledger.revisions.length - 1];
+  const hasSubmission = ledger.events.some((event) => event.type === "SUBMITTED" || event.type === "RESUBMITTED");
+  const [type, setType] = useState<LedgerEventType>(hasSubmission ? "PAYMENT_RECEIVED" : "SUBMITTED");
+  const [checkUid, setCheckUid] = useState(latest?.checkUid ?? "");
+  const [occurredOn, setOccurredOn] = useState("");
+  const [currency, setCurrency] = useState(invoiceCurrency);
+  const [fxRateSource, setFxRateSource] = useState<FxRateSource>("ECB");
+  const [fxRateDate, setFxRateDate] = useState("");
+  const [reductionKind, setReductionKind] = useState<ReductionKind>("CLIENT_REDUCTION");
+  const [namespace, setNamespace] = useState<SourceNamespace>("MANUAL");
+  const [reverses, setReverses] = useState("");
+  // One key per open form, so a retried save of the same manual payment is recognised, not doubled.
+  const [idempotencyKey] = useState(() => crypto.randomUUID());
+  const action = useBillingAction();
+
+  const money_ = isMoney(type);
+  const foreign = money_ && currency.trim().toUpperCase() !== invoiceCurrency;
+  const payments = ledger.events.filter((event) => event.type === "PAYMENT_RECEIVED");
+  const hasAmount = money_ || type === "REDUCED";
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const text = (key: string) => String(form.get(key) ?? "").trim() || undefined;
+    const input: RecordLedgerEvent = {
+      type,
+      checkUid: checkUid || undefined,
+      occurredOn,
+      reasonCode: text("reasonCode")?.toUpperCase().replace(/[^A-Z0-9]+/g, "_"),
+      reasonText: text("reasonText"),
+      sourceNamespace: namespace,
+      sourceSystem: text("sourceSystem"),
+      sourceTransactionId: text("sourceTransactionId"),
+      sourceReference: text("sourceReference"),
+    };
+    if (hasAmount) input.amount = text("amount");
+    if (type === "REDUCED") input.reductionKind = reductionKind;
+    if (money_) {
+      input.currency = currency.trim().toUpperCase();
+      if (!input.sourceTransactionId) input.idempotencyKey = idempotencyKey;
+      if (foreign) {
+        input.fxRate = text("fxRate");
+        input.fxRateSource = fxRateSource;
+        input.fxRateDate = fxRateDate;
+        input.settledAmountInvoiceCurrency = text("settled");
+      }
+    }
+    if (type === "PAYMENT_REVERSED") input.reversesEventUid = reverses;
+    void action.run(async () => {
+      await recordLedgerEvent(invoiceUid, input);
+      onSaved();
+    });
+  }
+
+  const typeOptions = LEDGER_EVENT_TYPES
+    .filter((value) => hasSubmission ? value !== "SUBMITTED" : value !== "RESUBMITTED")
+    .filter((value) => value !== "PAYMENT_REVERSED" || payments.length > 0)
+    .map((value) => ({ value, label: humanLabel(value) }));
+
+  return (
+    <form onSubmit={submit} className={`${insetClassName} space-y-4`}>
+      <ActionError message={action.error} />
+      <fieldset disabled={action.busy} className="min-w-0 space-y-4">
+        <div className={gridClassName}>
+          <SelectField label="Event" value={type} onChange={(value) => setType(value as LedgerEventType)} options={typeOptions} />
+          <Field label="Date it happened"><DatePicker value={occurredOn} onChange={setOccurredOn} placeholder="Select date" /></Field>
+          {ledger.revisions.length > 1 && <SelectField label="Revision" value={checkUid} onChange={setCheckUid}
+            options={[...ledger.revisions].reverse().map((revision) => ({ value: revision.checkUid, label: `Revision ${revision.revision}${revision.latest ? " (latest)" : ""}` }))} />}
+          {type === "PAYMENT_REVERSED" && <SelectField label="Payment reversed" value={reverses} onChange={setReverses} required name="reverses" placeholder="Select payment"
+            options={payments.map((payment) => ({ value: payment.uid, label: `${payment.occurredOn} · ${money(payment.amount ?? 0, payment.currency)}` }))} />}
+          {hasAmount && <Field label={type === "REDUCED" ? `Reduction (${invoiceCurrency})` : "Amount"}>
+            <Input name="amount" inputMode="decimal" required pattern="[0-9]+([.][0-9]+)?" placeholder="0.00" className="text-right tabular-nums" />
+          </Field>}
+          {money_ && <Field label="Currency" hint={foreign ? `Converted to ${invoiceCurrency} with the rate below` : undefined}>
+            <Input value={currency} onChange={(event) => setCurrency(event.target.value.toUpperCase().slice(0, 3))} required pattern="[A-Za-z]{3}" aria-label="Currency (ISO code)" />
+          </Field>}
+          {type === "REDUCED" && <SelectField label="Kind" value={reductionKind} onChange={(value) => setReductionKind(value as ReductionKind)}
+            options={REDUCTION_KINDS.map((value) => ({ value, label: humanLabel(value) }))} />}
+        </div>
+
+        {foreign && <div className={gridClassName}>
+          <Field label={`FX rate (${invoiceCurrency} per ${currency || "unit"})`}><Input name="fxRate" inputMode="decimal" required pattern="[0-9]+([.][0-9]+)?" className="text-right tabular-nums" /></Field>
+          <SelectField label="Rate source" value={fxRateSource} onChange={(value) => setFxRateSource(value as FxRateSource)} options={FX_RATE_SOURCES.map((value) => ({ value, label: value === "ECB" ? "ECB reference rate" : humanLabel(value) }))} />
+          <Field label="Rate date"><DatePicker value={fxRateDate} onChange={setFxRateDate} placeholder="Select date" /></Field>
+          <Field label={`Settled in ${invoiceCurrency}`} hint="Optional. Leave empty to apply the rate."><Input name="settled" inputMode="decimal" pattern="[0-9]+([.][0-9]+)?" className="text-right tabular-nums" /></Field>
+        </div>}
+
+        <div className={gridClassName}>
+          <SelectField label="Source" value={namespace} onChange={(value) => setNamespace(value as SourceNamespace)} options={SOURCE_NAMESPACES.map((value) => ({ value, label: value === "PMS" ? "Practice management" : humanLabel(value) }))} />
+          <Field label="Source system" hint={namespace === "MANUAL" ? "Bank, platform or PMS name" : undefined}><Input name="sourceSystem" maxLength={64} placeholder="e.g. TYMETRIX or BARCLAYS" /></Field>
+          <Field label="Transaction ID" hint={money_ ? "Needed for the amount to count as reconciled" : "The platform's submission or response ID"}><Input name="sourceTransactionId" maxLength={256} /></Field>
+          <Field label="Reference"><Input name="sourceReference" maxLength={256} placeholder="Remittance or document reference" /></Field>
+          {type !== "SUBMITTED" && type !== "PAYMENT_RECEIVED" && <>
+            <Field label="Reason code"><Input name="reasonCode" maxLength={64} placeholder="e.g. RATE_ABOVE_AGREED" /></Field>
+            <Field label="Reason"><Input name="reasonText" maxLength={2000} /></Field>
+          </>}
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <Button type="submit" loading={action.busy} disabled={!occurredOn || (foreign && !fxRateDate)}>Save event</Button>
+          <Button variant="secondary" onClick={onCancel}>Cancel</Button>
+        </div>
+      </fieldset>
+    </form>
+  );
+}

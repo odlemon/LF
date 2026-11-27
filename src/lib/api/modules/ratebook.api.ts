@@ -1,0 +1,133 @@
+import { apiClient } from "@/lib/api/client";
+import type {
+  AddApprovedTimekeeperInput, ApprovedTimekeeper, EndApprovedTimekeeperInput, ReplaceTimekeeperIdInput, ReplaceTimekeeperIdResponse,
+} from "@/modules/commercial-billing/ratebook.types";
+import type {
+  AgreementInput, RateImportColumns, RateImportInput, RateImportPreview, RateImportResult, RateResolutionPreview, RateResolutionQuery, RateTerm, RateTermInput,
+  RatebookAgreement, RatebookHistoryEvent,
+} from "@/modules/commercial-billing/ratebook.types";
+
+const AGREEMENTS = "/api/v1/ratebook/agreements";
+const agreementPath = (uid: string) => `${AGREEMENTS}/${encodeURIComponent(uid)}`;
+
+export async function listAgreements(signal?: AbortSignal) {
+  return (await apiClient.get<RatebookAgreement[]>(AGREEMENTS, { signal })).data;
+}
+
+export async function getAgreement(uid: string, signal?: AbortSignal) {
+  return (await apiClient.get<RatebookAgreement>(agreementPath(uid), { signal })).data;
+}
+
+export async function getAgreementHistory(uid: string, signal?: AbortSignal) {
+  return (await apiClient.get<RatebookHistoryEvent[]>(`${agreementPath(uid)}/history`, { signal })).data;
+}
+
+export async function saveAgreement(input: AgreementInput, uid?: string) {
+  const response = uid
+    ? await apiClient.put<RatebookAgreement>(agreementPath(uid), input)
+    : await apiClient.post<RatebookAgreement>(AGREEMENTS, input);
+  return response.data;
+}
+
+export async function importAgreement(negotiationUid: string) {
+  return (await apiClient.post<RatebookAgreement>(`${AGREEMENTS}/from-engagement/${encodeURIComponent(negotiationUid)}`)).data;
+}
+
+export async function agree(uid: string) {
+  return (await apiClient.post<RatebookAgreement>(`${agreementPath(uid)}/agree`)).data;
+}
+
+export async function returnToDraft(uid: string) {
+  return (await apiClient.post<RatebookAgreement>(`${agreementPath(uid)}/return-to-draft`)).data;
+}
+
+export async function activate(uid: string, reason: string) {
+  return (await apiClient.post<RatebookAgreement>(`${agreementPath(uid)}/activate`, reason ? { reason } : undefined)).data;
+}
+
+export async function amend(uid: string) {
+  return (await apiClient.post<RatebookAgreement>(`${agreementPath(uid)}/amend`)).data;
+}
+
+const timekeepersPath = (agreementUid: string) => `${agreementPath(agreementUid)}/timekeepers`;
+const timekeeperPath = (agreementUid: string, uid: string) => `${timekeepersPath(agreementUid)}/${encodeURIComponent(uid)}`;
+
+/** Dated approval records. With `asOf` (YYYY-MM-DD) only the records effective that day are returned. */
+export async function listApprovedTimekeepers(agreementUid: string, asOf?: string, signal?: AbortSignal) {
+  return (await apiClient.get<ApprovedTimekeeper[]>(timekeepersPath(agreementUid), { params: asOf ? { asOf } : undefined, signal })).data;
+}
+
+export async function addApprovedTimekeeper(agreementUid: string, body: AddApprovedTimekeeperInput) {
+  return (await apiClient.post<ApprovedTimekeeper>(timekeepersPath(agreementUid), body)).data;
+}
+
+export async function endApprovedTimekeeper(agreementUid: string, uid: string, body: EndApprovedTimekeeperInput) {
+  return (await apiClient.post<ApprovedTimekeeper>(`${timekeeperPath(agreementUid, uid)}/end`, body)).data;
+}
+
+export async function replaceApprovedTimekeeperId(agreementUid: string, uid: string, body: ReplaceTimekeeperIdInput) {
+  return (await apiClient.post<ReplaceTimekeeperIdResponse>(`${timekeeperPath(agreementUid, uid)}/replace-id`, body)).data;
+}
+
+const rateTermsPath = (agreementUid: string) => `${agreementPath(agreementUid)}/rate-terms`;
+
+/** R02 matter overrides and agreed discounts of one agreement version. */
+export async function listRateTerms(agreementUid: string, signal?: AbortSignal) {
+  return (await apiClient.get<RateTerm[]>(rateTermsPath(agreementUid), { signal })).data;
+}
+
+/** Adds a draft rate term; the agreement must be PROPOSED (400 on overlap or invalid shape, 409 otherwise). */
+export async function addRateTerm(agreementUid: string, body: RateTermInput) {
+  return (await apiClient.post<RateTerm>(rateTermsPath(agreementUid), body)).data;
+}
+
+export async function removeRateTerm(agreementUid: string, termUid: string) {
+  return (await apiClient.delete<RateTerm>(`${rateTermsPath(agreementUid)}/${encodeURIComponent(termUid)}`)).data;
+}
+
+/** Explains which Ratebook rate applies to a line (applied layer, every candidate, proposed context). */
+export async function resolveRate(query: RateResolutionQuery, signal?: AbortSignal) {
+  const params: Record<string, string> = {
+    clientProfileUid: query.clientProfileUid,
+    matterReference: query.matterReference,
+    serviceDate: query.serviceDate,
+    currency: query.currency,
+  };
+  if (query.timekeeperId) params.timekeeperId = query.timekeeperId;
+  if (query.grade) params.grade = query.grade;
+  return (await apiClient.get<RateResolutionPreview>("/api/v1/ratebook/rate-resolution", { params, signal })).data;
+}
+
+const RATE_IMPORTS ="/api/v1/ratebook/imports";
+
+function rateImportBody(input: RateImportInput, file: File) {
+  const body = new FormData();
+  body.set("file", file);
+  body.set("clientProfileUid", input.clientProfileUid);
+  body.set("currency", input.currency);
+  body.set("effectiveFrom", input.effectiveFrom);
+  if (input.effectiveTo) body.set("effectiveTo", input.effectiveTo);
+  if (input.matterReference) body.set("matterReference", input.matterReference);
+  if (input.externalClientNumber) body.set("externalClientNumber", input.externalClientNumber);
+  if (input.columnMapping && Object.keys(input.columnMapping).length) body.set("columnMapping", JSON.stringify(input.columnMapping));
+  return body;
+}
+
+/** Reads the headers of a CSV or XLSX rate file and suggests a column mapping. Nothing is stored. */
+export async function readRateImportColumns(file: File) {
+  const body = new FormData();
+  body.set("file", file);
+  return (await apiClient.postForm<RateImportColumns>(`${RATE_IMPORTS}/columns`, body)).data;
+}
+
+/** Validates a rate schedule (CSV or XLSX) with the chosen column mapping. Nothing is stored. */
+export async function previewRateImport(input: RateImportInput, file: File) {
+  return (await apiClient.postForm<RateImportPreview>(`${RATE_IMPORTS}/preview`, rateImportBody(input, file))).data;
+}
+
+/** Imports the previewed file and mapping as a PROPOSED draft; `expectedDigest` is the digest the preview returned. */
+export async function commitRateImport(input: RateImportInput, file: File, expectedDigest: string) {
+  const body = rateImportBody(input, file);
+  body.set("expectedDigest", expectedDigest);
+  return (await apiClient.postForm<RateImportResult>(RATE_IMPORTS, body)).data;
+}

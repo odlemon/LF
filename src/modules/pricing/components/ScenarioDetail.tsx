@@ -8,6 +8,7 @@ import { WhatIfPanel } from "./WhatIfPanel";
 import { PartnerReturnBanner } from "./PartnerReturnBanner";
 import { ScenarioChangeTrailPanel } from "./ScenarioChangeTrailPanel";
 import { ComparablesPanel } from "./ComparablesPanel";
+import { ScenarioPolicyFlags } from "./ScenarioPolicyFlags";
 import { ConfidenceBreakdown } from "./ConfidenceBreakdown";
 import {
   ScenarioStatusBadge,
@@ -16,6 +17,21 @@ import {
 import type { PricingScenario, UpdateScenarioCommand } from "../types";
 import { PRICING_MODEL_LABELS } from "../types";
 import { isAwaitingDecision } from "../types";
+import { AiPolicyNotice } from "@/modules/ai-config/components/AiPolicyNotice";
+import type { AiPolicyDeniedError } from "@/lib/api/modules/client-ai-policy.api";
+
+/** R10: AI_POLICY_FALLBACK scenarios carry the refusal as "REASON: message" in generationNote. */
+function policyDenialFromNote(note: string | null | undefined): AiPolicyDeniedError {
+  const match = /^(POLICY_UNKNOWN|POLICY_NOT_PERMITTED|PROVIDER_NOT_LOCAL):\s*([\s\S]*)$/.exec(note ?? "");
+  return {
+    code: "AI_POLICY_DENIED",
+    reason: (match?.[1] as AiPolicyDeniedError["reason"]) ?? "POLICY_NOT_PERMITTED",
+    message: match?.[2] ?? note ?? "",
+    policy: null,
+    fallback: "DETERMINISTIC",
+    clientProfileUid: null,
+  };
+}
 
 function formatMoney(amount: number, currency: string) {
   try {
@@ -154,7 +170,15 @@ export function ScenarioDetail({
           </div>
         </div>
 
-        {scenario.generationMode && scenario.generationMode !== "AGENT" && (
+        {scenario.generationMode === "AI_POLICY_FALLBACK" && (
+          <AiPolicyNotice
+            className="mt-5"
+            denial={policyDenialFromNote(scenario.generationNote)}
+            manualPath="These options were priced by rules from your scope and rate card; adjust any figure directly."
+          />
+        )}
+
+        {scenario.generationMode && scenario.generationMode !== "AGENT" && scenario.generationMode !== "AI_POLICY_FALLBACK" && (
           <div className="mt-5 rounded-xl border border-border bg-field px-4 py-3 flex items-start gap-2.5">
             <HiOutlineExclamation className="w-4 h-4 text-ink/60 shrink-0 mt-0.5" />
             <div className="min-w-0">
@@ -201,6 +225,12 @@ export function ScenarioDetail({
             dense
           />
         )}
+
+        <ScenarioPolicyFlags
+          requestUid={scenario.pricingRequestUid}
+          scenarioUid={scenario.id}
+          refreshKey={`${scenario.status}-${scenario.grossFees}`}
+        />
 
         <ComparablesPanel requestUid={scenario.pricingRequestUid} scenarioUid={scenario.id} />
 

@@ -83,6 +83,7 @@ export function Sidebar({ isMobileOpen = false, onMobileClose }: SidebarProps = 
     { label: "Negotiations", route: "/negotiations", permission: PERMISSIONS.NEGOTIATION_READ, icon: HiScale },
     { label: "Analytics", route: "/analytics", permission: PERMISSIONS.ANALYTICS_READ, icon: HiChartBar },
     { label: "Clients", route: "/clients", permission: PERMISSIONS.CLIENT_READ, icon: HiUserGroup },
+    { label: "Commercial Billing", route: "/commercial-billing", permission: [PERMISSIONS.RATEBOOK_READ, PERMISSIONS.PREFLIGHT_READ], icon: HiReceiptRefund },
   ];
 
   const settingsNavGroups: { heading: string; items: NavItem[] }[] = [
@@ -108,7 +109,7 @@ export function Sidebar({ isMobileOpen = false, onMobileClose }: SidebarProps = 
     {
       heading: "Data & AI",
       items: [
-        { label: "Data Room", route: "/settings/data-room", permission: "DATAROOM_READ", icon: HiDatabase },
+        { label: "Data Warehouse", route: "/settings/data-room", permission: "DATAROOM_READ", icon: HiDatabase },
         { label: "PMS Connectors", route: "/settings/data-room/pms-connectors", permission: "DATAROOM_READ", icon: HiOutlineCloudUpload },
         { label: "AI Configuration", route: "/settings/ai-config", permission: "AI_CONFIG_READ", icon: HiChip },
       ],
@@ -123,7 +124,7 @@ export function Sidebar({ isMobileOpen = false, onMobileClose }: SidebarProps = 
     },
   ];
 
-  // A route that is itself a sub-path of a sibling (e.g. PMS Connectors under Data Room) must
+  // A route that is itself a sub-path of a sibling (e.g. PMS Connectors under Data Warehouse) must
   // be the ONLY one that lights up. Picking independently per item let both match at once;
   // this picks the single longest (most specific) matching route across every nav item first.
   const allNavRoutes = [
@@ -201,6 +202,7 @@ export function Sidebar({ isMobileOpen = false, onMobileClose }: SidebarProps = 
     Array.isArray(permission) ? permission.some(checkPermission) : checkPermission(permission);
 
   const visibleMainItems = mainNavItems.filter((i) => {
+    if (i.route === "/commercial-billing") return checkNavPermission(i.permission);
     if (isPartnerOnly) {
       return partnerRoutes.has(i.route);
     }

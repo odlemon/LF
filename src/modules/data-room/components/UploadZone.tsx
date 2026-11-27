@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useState, useRef } from "react";
+import Link from "next/link";
 import { HiCloudUpload, HiDocumentText, HiTrash, HiCheckCircle } from "react-icons/hi";
 import { Button } from "@/components/ui/Button";
+import { DataRoomDocument } from "../types";
 
 interface UploadZoneProps {
-  onUpload: (file: File) => Promise<any>;
+  onUpload: (file: File) => Promise<DataRoomDocument | void>;
   isUploading: boolean;
   progress: number;
 }
@@ -15,6 +17,7 @@ export function UploadZone({ onUpload, isUploading, progress }: UploadZoneProps)
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const [uploadedDocumentUid, setUploadedDocumentUid] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -33,6 +36,7 @@ export function UploadZone({ onUpload, isUploading, progress }: UploadZoneProps)
   const validateAndSetFile = (file: File) => {
     setError(null);
     setSuccess(false);
+    setUploadedDocumentUid(null);
     const extension = file.name.substring(file.name.lastIndexOf(".")).toLowerCase();
     
     if (!allowedExtensions.includes(extension)) {
@@ -77,13 +81,14 @@ export function UploadZone({ onUpload, isUploading, progress }: UploadZoneProps)
     if (!selectedFile) return;
     setError(null);
     try {
-      await onUpload(selectedFile);
+      const uploadedDocument = await onUpload(selectedFile);
+      setUploadedDocumentUid(uploadedDocument?.uid || null);
       setSuccess(true);
       setSelectedFile(null);
       // Automatically clear success banner after 4 seconds
       setTimeout(() => setSuccess(false), 4000);
-    } catch (err: any) {
-      setError(err.message || "Failed to upload file.");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to upload file.");
     }
   };
 
@@ -200,9 +205,17 @@ export function UploadZone({ onUpload, isUploading, progress }: UploadZoneProps)
       )}
 
       {success && (
-        <div className="p-3.5 bg-hover border border-border/50 text-ink text-xs font-bold rounded-[2rem] flex items-center gap-2 animate-fade-in">
+        <div className="p-3.5 bg-hover border border-border/50 text-ink text-xs font-bold rounded-[2rem] flex flex-wrap items-center gap-2 animate-fade-in" role="status" aria-live="polite">
           <HiCheckCircle className="w-5 h-5 text-ink/60 shrink-0" />
-          File uploaded successfully! Processing will begin in the background.
+          <span>File uploaded successfully. Processing will begin in the background.</span>
+          {uploadedDocumentUid && (
+            <Link
+              href={`/settings/data-room/documents/${uploadedDocumentUid}`}
+              className="ml-auto rounded-full px-2 py-1 text-primary underline underline-offset-2 hover:text-primary/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              Open document details
+            </Link>
+          )}
         </div>
       )}
     </div>

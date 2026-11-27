@@ -5,6 +5,7 @@ import { HiOutlineSparkles, HiArrowUp, HiStop } from "react-icons/hi";
 import { Button } from "@/components/ui/Button";
 import { MarkdownContent } from "@/modules/intake/components/MarkdownContent";
 import { useNegotiationChat } from "@/modules/negotiation/hooks/useNegotiationChat";
+import { AiPolicyNotice } from "@/modules/ai-config/components/AiPolicyNotice";
 import { formatMoney } from "@/modules/negotiation/utils";
 import type { NegotiationLineCommand } from "@/modules/negotiation/types";
 
@@ -53,6 +54,8 @@ export function RateCoachWorkspace({
     loadingHistory,
     streaming,
     error,
+    aiPolicyDenial,
+    dismissAiPolicy,
     suggestedRates,
     setSuggestedRates,
     send,
@@ -219,6 +222,15 @@ export function RateCoachWorkspace({
             )}
             <div ref={bottomRef} />
           </div>
+        )}
+        {aiPolicyDenial && (
+          <AiPolicyNotice
+            className="mt-3"
+            denial={aiPolicyDenial}
+            manualPath="Adjust the proposed rates yourself in the editor, or message the firm directly."
+            continueLabel="Continue without the coach"
+            onContinue={dismissAiPolicy}
+          />
         )}
         {error && (
           <p className="mt-3 text-center text-xs text-red-600 dark:text-red-400">{error}</p>

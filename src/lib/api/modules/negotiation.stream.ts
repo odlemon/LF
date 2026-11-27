@@ -1,5 +1,7 @@
 import { ENDPOINTS } from "../endpoints";
 import { resolveApiUrl, getAuthHeaders } from "../streamClient";
+import { asAiPolicyDenied } from "@/lib/api/modules/client-ai-policy.api";
+import type { AiPolicyDeniedError } from "@/lib/api/modules/client-ai-policy.api";
 
 export type NegotiationChatSide = "FIRM" | "CLIENT";
 
@@ -30,7 +32,8 @@ export interface NegotiationStreamCallbacks {
     aiMessage?: NegotiationChatMessageDto;
     suggestedRates?: unknown;
   }) => void;
-  onError?: (data: { message: string }) => void;
+  /** aiPolicy is set when the client's AI policy declined the request (R10). */
+  onError?: (data: { message: string; aiPolicy?: AiPolicyDeniedError }) => void;
 }
 
 function parseSseBlock(block: string): { event: string; data: string } | null {
@@ -185,7 +188,7 @@ function dispatch(
         const m = (parsed as Record<string, unknown>).message;
         if (typeof m === "string" && m.trim()) message = m;
       }
-      callbacks.onError?.({ message });
+      callbacks.onError?.({ message, aiPolicy: asAiPolicyDenied(parsed) ?? undefined });
       break;
     }
     default: {

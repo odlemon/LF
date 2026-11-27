@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { ClioManageCallbackRedirect } from "@/modules/data-room/components/ClioManageCallbackRedirect";
 import {
   useDataRoomSummary,
   useDatasets,
@@ -71,10 +72,11 @@ export default function DataRoomOverviewPage() {
 
   return (
     <div className="px-5 py-8 sm:px-8 max-w-[1400px] w-full mx-auto flex flex-col gap-6 text-ink/90">
+      <ClioManageCallbackRedirect />
       {/* Header bar */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-ink tracking-tight">Data Room</h1>
+          <h1 className="text-2xl font-bold text-ink tracking-tight">Data Warehouse</h1>
           <p className="text-sm text-ink/60 mt-1 max-w-2xl leading-relaxed">
             Your firm&apos;s own history — past matters, time, billing and benchmarks. Everything
             ingested here is what the pricing agent reasons from.
@@ -178,7 +180,7 @@ export default function DataRoomOverviewPage() {
         </div>
 
         {/* Files that need a human. Kept below the datasets and in the platform's own colours:
-            a wall of red down the side made a working data room look broken, when the normal
+            a wall of red down the side made a working data warehouse look broken, when the normal
             state is a handful of exports with an unfamiliar column. */}
         <div className="flex flex-col gap-4">
           <div className="flex justify-between items-center px-1">

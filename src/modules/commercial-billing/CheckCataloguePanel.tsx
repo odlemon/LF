@@ -1,0 +1,161 @@
+"use client";
+
+import { useCallback, useMemo, useState } from "react";
+import { Badge } from "@/components/ui/Badge";
+import { getCheckCatalogue, getCheckPacks } from "@/lib/api/modules/check-catalogue.api";
+import { Button, EmptyNote, PanelHeader, QueryFeedback, StatusBadge, Uid, focusRingClassName, humanLabel, panelClassName, useBillingQuery } from "./billing-ui";
+import {
+  CATEGORY_LABELS, OWNER_ROLE_LABELS, RULE_BASIS_LABELS, SOURCE_TYPE_LABELS,
+} from "./check-catalogue.types";
+import type { CatalogueCategory, CheckCatalogue, CheckDefinition, PlatformPack } from "./check-catalogue.types";
+
+/** R15: the read-only Preflight check catalogue, reachable from the Preflight area. */
+export function CheckCataloguePanel() {
+  const [open, setOpen] = useState(false);
+  return (
+    <section aria-label="Check catalogue" className={`${panelClassName} space-y-4`}>
+      <PanelHeader
+        title="Check catalogue"
+        description="Every check Preflight runs, with the verdict it gives, who acts on it, which files it reads and where its rule comes from."
+        actions={<Button variant="secondary" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Hide catalogue" : "Show catalogue"}</Button>}
+      />
+      {open && <CatalogueBody />}
+    </section>
+  );
+}
+
+function CatalogueBody() {
+  const load = useCallback((signal: AbortSignal) => getCheckCatalogue(signal), []);
+  const catalogue = useBillingQuery(load);
+  const [category, setCategory] = useState<CatalogueCategory | "ALL">("ALL");
+  const data = catalogue.data;
+  const groups = useMemo(() => group(data), [data]);
+  if (!data) return <QueryFeedback {...catalogue} />;
+  const shown = category === "ALL" ? groups : groups.filter(([key]) => key === category);
+
+  return (
+    <div className="space-y-6">
+      <p className="text-sm text-ink/70">
+        Catalogue <span className="font-semibold tabular-nums text-ink">v{data.version}</span> · <span className="tabular-nums">{data.checks.length}</span> checks · an invoice with no finding is <StatusBadge status="READY" />
+      </p>
+      <div role="group" aria-label="Filter by category" className="flex flex-wrap gap-2">
+        {(["ALL", ...groups.map(([key]) => key)] as const).map((key) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={category === key}
+            onClick={() => setCategory(key)}
+            className={`h-9 cursor-pointer whitespace-nowrap rounded-full border px-4 text-xs font-bold ${focusRingClassName} ${category === key ? "border-ink bg-ink text-surface" : "border-border bg-surface text-ink/70 hover:border-ink/30"}`}
+          >
+            {key === "ALL" ? "All" : CATEGORY_LABELS[key]}
+          </button>
+        ))}
+      </div>
+
+      {shown.map(([key, checks]) => (
+        <section key={key} aria-label={CATEGORY_LABELS[key]} className="space-y-3">
+          <h3 className="text-sm font-bold text-ink">{CATEGORY_LABELS[key]} <span className="font-normal tabular-nums text-ink/50">· {checks.length}</span></h3>
+          <ul className="space-y-2">
+            {checks.map((check) => <CheckRow key={check.code} check={check} packs={data.platformPacks} />)}
+          </ul>
+        </section>
+      ))}
+
+      <section aria-label="Platform packs" className="space-y-3 border-t border-border pt-5">
+        <h3 className="text-sm font-bold text-ink">Platform packs</h3>
+        <p className="text-xs text-ink/60">Rules marked Unconfirmed could not be checked against published vendor guidance; they only ever give REVIEW.</p>
+        {data.platformPacks.length === 0 && <EmptyNote>No platform packs are published.</EmptyNote>}
+        {data.platformPacks.map((pack) => <PlatformPackCard key={pack.id} pack={pack} />)}
+      </section>
+
+      <section aria-label="Client pack terms" className="space-y-2 border-t border-border pt-5">
+        <h3 className="text-sm font-bold text-ink">Client pack terms</h3>
+        <p className="text-xs text-ink/60">A client pack is versioned and states these terms (a value, or NONE for no restriction). A term the pack does not state is reported as a coverage gap, never a silent pass.</p>
+        <ul className="flex flex-wrap gap-2">
+          {data.clientPackTerms.map((term) => <li key={term}><Badge>{humanLabel(term)}</Badge></li>)}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+function CheckRow({ check, packs }: { check: CheckDefinition; packs: PlatformPack[] }) {
+  const platformRules = packs.flatMap((pack) => pack.rules.filter((rule) => rule.code === check.code).map((rule) => ({ pack, rule })));
+  return (
+    <li className="min-w-0 space-y-2 rounded-2xl border border-border bg-surface p-4 text-sm">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <p className="font-bold text-ink wrap-anywhere">{check.title}</p>
+          <Uid>{check.code}</Uid>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">
+          <StatusBadge status={check.defaultVerdict} />
+          <Badge>{OWNER_ROLE_LABELS[check.ownerRole]}</Badge>
+          {check.coverageGap && <Badge>Coverage gap</Badge>}
+        </div>
+      </div>
+      <p className="text-ink/80"><span className="font-semibold text-ink">Next action:</span> {check.nextAction}</p>
+      <dl className="grid gap-x-5 gap-y-1 text-xs text-ink/60 sm:grid-cols-2">
+        <div className="min-w-0"><dt className="inline font-semibold">Applies to </dt><dd className="inline">{check.appliesTo.map((type) => SOURCE_TYPE_LABELS[type]).join(", ")}</dd></div>
+        <div className="min-w-0"><dt className="inline font-semibold">Source </dt><dd className="inline">{RULE_BASIS_LABELS[check.basis]}{check.governingTerm ? ` · ${check.governingTerm}` : ""}</dd></div>
+        <div className="min-w-0 wrap-anywhere"><dt className="inline font-semibold">Reads </dt><dd className="inline">{check.inputFields.join(", ")}</dd></div>
+        <div className="min-w-0"><dt className="inline font-semibold">Risk </dt><dd className="inline">{check.currencyBearing ? "Amount in the invoice currency" : "No amount"}</dd></div>
+      </dl>
+      {platformRules.length > 0 && <ul className="space-y-1 border-t border-border pt-2 text-xs text-ink/70">
+        {platformRules.map(({ pack, rule }) => <li key={`${pack.id}-${rule.ruleId}`} className="wrap-anywhere">
+          {pack.name} v{pack.version} · {rule.ruleId} · {humanLabel(rule.verdict)}{rule.confirmation === "UNCONFIRMED" ? " · Unconfirmed" : ""}
+        </li>)}
+      </ul>}
+    </li>
+  );
+}
+
+function PlatformPackCard({ pack }: { pack: PlatformPack }) {
+  return (
+    <div className="min-w-0 space-y-3 rounded-2xl border border-border bg-field/40 p-4 text-sm">
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="font-bold text-ink">{pack.name}</p>
+        <Badge>Version {pack.version}</Badge>
+        <span className="text-xs text-ink/60">{pack.accepts.map((type) => SOURCE_TYPE_LABELS[type]).join(", ")}</span>
+      </div>
+      <ul className="space-y-2">
+        {pack.rules.map((rule) => (
+          <li key={rule.ruleId} className="min-w-0 space-y-1 border-t border-border pt-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="font-semibold tabular-nums text-ink">{rule.ruleId}</span>
+              <StatusBadge status={rule.verdict} />
+              <Badge variant={rule.confirmation === "CONFIRMED" ? "success" : "warning"}>{rule.confirmation === "CONFIRMED" ? "Confirmed" : "Unconfirmed"}</Badge>
+              <Uid>{rule.code}</Uid>
+            </div>
+            <p className="text-ink/80">{rule.description}</p>
+            <p className="text-xs text-ink/60 wrap-anywhere">Basis: {rule.source}</p>
+          </li>
+        ))}
+      </ul>
+      {pack.notes && <p className="text-xs text-ink/60">{pack.notes}</p>}
+    </div>
+  );
+}
+
+/** R15: the catalogue and pack versions one check applied, shown with its findings. */
+export function CheckPacksApplied({ checkUid }: { checkUid: string }) {
+  const load = useCallback((signal: AbortSignal) => getCheckPacks(checkUid, signal), [checkUid]);
+  const packs = useBillingQuery(load);
+  if (packs.error) return null;
+  if (!packs.data) return <QueryFeedback {...packs} />;
+  if (packs.data.length === 0) return <p className="text-xs text-ink/60">Checked before pack versions were recorded.</p>;
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-xs text-ink/70">
+      <span className="font-semibold text-ink">Rules applied</span>
+      {packs.data.map((pack) => <Badge key={`${pack.kind}-${pack.packId}`}>{pack.label}</Badge>)}
+    </div>
+  );
+}
+
+function group(data?: CheckCatalogue): [CatalogueCategory, CheckDefinition[]][] {
+  if (!data) return [];
+  const order = Object.keys(CATEGORY_LABELS) as CatalogueCategory[];
+  return order
+    .map((key) => [key, data.checks.filter((check) => check.category === key)] as [CatalogueCategory, CheckDefinition[]])
+    .filter(([, checks]) => checks.length > 0);
+}

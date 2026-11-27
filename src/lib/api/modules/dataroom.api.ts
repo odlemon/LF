@@ -11,10 +11,32 @@ import {
   UpdateColumnMappingCommand,
   PmsConnectorConfig,
   CreatePmsConnectorCommand,
+  ClioSettingsView,
+  ClioManageRegion,
+  ClioConnectionView,
+  ClioRunView,
+  ClioConnectionRecords,
+  AuthorizeClioManageCommand,
+  AuthorizeClioManageResponse,
+  TimeEntryQualityAssessment,
 } from "@/modules/data-room/types";
 import { PaginatedResponse } from "./audit.api";
 
 export const dataRoomApi = {
+  getClioSettings: async (): Promise<ClioSettingsView> => {
+    const response = await apiClient.get<ClioSettingsView>(ENDPOINTS.DATA_ROOM.CLIO_SETTINGS);
+    return response.data;
+  },
+  saveClioSettings: async (settings: { clientId: string; clientSecret?: string; region: ClioManageRegion }): Promise<ClioSettingsView> => {
+    const response = await apiClient.put<ClioSettingsView>(ENDPOINTS.DATA_ROOM.CLIO_SETTINGS, settings);
+    return response.data;
+  },
+  listClioConnections: async (): Promise<ClioConnectionView[]> => (await apiClient.get<ClioConnectionView[]>(ENDPOINTS.DATA_ROOM.CLIO_CONNECTIONS)).data,
+  authorizeClio: async (payload: { region: ClioManageRegion; connectionUid?: string }): Promise<{ authorizationUrl: string; expiresAt: string }> => (await apiClient.post(ENDPOINTS.DATA_ROOM.CLIO_AUTHORIZE, payload)).data,
+  syncClio: async (uid: string): Promise<ClioRunView> => (await apiClient.post<ClioRunView>(ENDPOINTS.DATA_ROOM.CLIO_SYNC(uid))).data,
+  getClioRun: async (uid: string, runUid: string): Promise<ClioRunView> => (await apiClient.get<ClioRunView>(ENDPOINTS.DATA_ROOM.CLIO_RUN(uid, runUid))).data,
+  getClioRecords: async (uid: string): Promise<ClioConnectionRecords> => (await apiClient.get<ClioConnectionRecords>(ENDPOINTS.DATA_ROOM.CLIO_RECORDS(uid))).data,
+  disconnectClio: async (uid: string): Promise<{ status: string; upstreamRevoked: boolean }> => (await apiClient.post(ENDPOINTS.DATA_ROOM.CLIO_DISCONNECT(uid))).data,
   getSummary: async (): Promise<DataRoomSummary> => {
     const response = await apiClient.get<DataRoomSummary>(ENDPOINTS.DATA_ROOM.SUMMARY);
     return response.data;
@@ -59,6 +81,13 @@ export const dataRoomApi = {
 
   getDocument: async (uid: string): Promise<DataRoomDocument> => {
     const response = await apiClient.get<DataRoomDocument>(ENDPOINTS.DATA_ROOM.DOCUMENT_BY_UID(uid));
+    return response.data;
+  },
+
+  getTimeEntryQuality: async (uid: string): Promise<TimeEntryQualityAssessment> => {
+    const response = await apiClient.get<TimeEntryQualityAssessment>(
+      ENDPOINTS.DATA_ROOM.DOCUMENT_TIME_ENTRY_QUALITY(uid)
+    );
     return response.data;
   },
 
@@ -157,11 +186,11 @@ export const dataRoomApi = {
 
   updateColumnMapping: async (
     documentUid: string,
-    command: UpdateColumnMappingCommand
+    mapping: UpdateColumnMappingCommand
   ): Promise<void> => {
     await apiClient.put(
       ENDPOINTS.DATA_ROOM.DOCUMENT_MAPPING(documentUid),
-      command
+      mapping
     );
   },
 
@@ -256,6 +285,14 @@ export const dataRoomApi = {
 
   listPmsConnectors: async (): Promise<PmsConnectorConfig[]> => {
     const response = await apiClient.get<PmsConnectorConfig[]>(ENDPOINTS.DATA_ROOM.PMS_CONNECTORS);
+    return response.data;
+  },
+
+  authorizeClioManage: async (command: AuthorizeClioManageCommand): Promise<AuthorizeClioManageResponse> => {
+    const response = await apiClient.post<AuthorizeClioManageResponse>(
+      ENDPOINTS.DATA_ROOM.PMS_CONNECTOR_CLIO_AUTHORIZE,
+      command
+    );
     return response.data;
   },
 

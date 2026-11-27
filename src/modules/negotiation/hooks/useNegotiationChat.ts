@@ -7,6 +7,7 @@ import {
   type NegotiationChatMessageDto,
   type NegotiationChatSide,
 } from "@/lib/api/modules/negotiation.stream";
+import { asAiPolicyDenied, type AiPolicyDeniedError } from "@/lib/api/modules/client-ai-policy.api";
 
 export type ChatBubble = {
   id: string;
@@ -28,6 +29,8 @@ export function useNegotiationChat(
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [suggestedRates, setSuggestedRates] = useState<unknown>(null);
+  /** R10: the gateway declined this turn under the client's AI policy (shown as a notice, not an error). */
+  const [aiPolicyDenial, setAiPolicyDenial] = useState<AiPolicyDeniedError | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const aiTempIdRef = useRef<string | null>(null);
   const onUpdatedRef = useRef(options?.onNegotiationUpdated);
@@ -73,6 +76,7 @@ export function useNegotiationChat(
       const text = content.trim();
       if (!text || streaming) return;
       setError(null);
+      setAiPolicyDenial(null);
       setSuggestedRates(null);
       setStreaming(true);
       mutationNotifiedRef.current = false;
@@ -159,7 +163,13 @@ export function useNegotiationChat(
               if (data.suggestedRates) setSuggestedRates(data.suggestedRates);
               setStreaming(false);
             },
-            onError: ({ message }) => {
+            onError: ({ message, aiPolicy }) => {
+              if (aiPolicy) {
+                setAiPolicyDenial(aiPolicy);
+                setStreaming(false);
+                setMessages((prev) => prev.filter((m) => m.id !== tempAiId && m.role !== "tool"));
+                return;
+              }
               setError(message);
               setStreaming(false);
               setMessages((prev) =>
@@ -182,6 +192,13 @@ export function useNegotiationChat(
           setStreaming(false);
           return;
         }
+        const denial = asAiPolicyDenied(err);
+        if (denial) {
+          setAiPolicyDenial(denial);
+          setMessages((prev) => prev.filter((m) => m.id !== tempAiId && m.role !== "tool"));
+          setStreaming(false);
+          return;
+        }
         const message =
           err instanceof Error ? err.message : "Could not reach the advisor";
         setError(message);
@@ -199,6 +216,8 @@ export function useNegotiationChat(
     loadingHistory,
     streaming,
     error,
+    aiPolicyDenial,
+    dismissAiPolicy: () => setAiPolicyDenial(null),
     suggestedRates,
     setSuggestedRates,
     send,

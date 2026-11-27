@@ -310,7 +310,7 @@ export default function RolesPage() {
                     {Object.entries(permissionsByModule).map(([moduleName, modulePerms]) => (
                       <div key={moduleName} className="flex flex-col gap-3 shrink-0">
                         <h5 className="text-[10px] font-extrabold text-ink/60 uppercase tracking-widest px-1">
-                          {moduleName} Module Controls
+                          {moduleName === "DATA_ROOM" ? "Data Warehouse" : moduleName} Module Controls
                         </h5>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           {modulePerms.map((perm) => {

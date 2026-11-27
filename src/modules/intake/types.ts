@@ -43,8 +43,10 @@ export interface IntakeMessage {
 
 export interface ChatBubble {
   id: string;
-  type: "user" | "ai" | "tool";
+  type: "user" | "ai" | "tool" | "ai_policy";
   role?: MessageRole;
+  /** For type "ai_policy": the gateway's typed refusal. */
+  aiPolicy?: import("@/lib/api/modules/client-ai-policy.api").AiPolicyDeniedError;
   content?: string;
   toolName?: string;
   humanLabel?: string;
@@ -206,4 +208,6 @@ export interface StreamScopeGeneratedEvent {
 
 export interface StreamErrorEvent {
   message: string;
+  /** Set when the client's AI policy declined the request (R10); show the manual path instead. */
+  aiPolicy?: import("@/lib/api/modules/client-ai-policy.api").AiPolicyDeniedError;
 }

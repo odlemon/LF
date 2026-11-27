@@ -46,7 +46,8 @@ export function UsageChart({ data, loading }: UsageChartProps) {
   const maxVal = Math.max(...data.map((d) => d.totalCredits), 1);
 
   const chartData = data.map((row) => ({
-    feature: row.feature.replace(/_/g, " "),
+    feature: row.feature === "DATA_ROOM" ? "Data Warehouse" : row.feature.replace(/_/g, " "),
+    featureCode: row.feature,
     credits: row.totalCredits,
     amount: row.totalAmount,
     pct: totalCredits > 0 ? (row.totalCredits / totalCredits) * 100 : 0,
@@ -117,7 +118,7 @@ export function UsageChart({ data, loading }: UsageChartProps) {
                 <Bar dataKey="credits" name="Credits" radius={[0, 6, 6, 0]} barSize={18}>
                   {chartData.map((entry, index) => {
                     const opacity = 0.35 + (entry.credits / maxVal) * 0.65;
-                    return <Cell key={index} fill={FEATURE_COLORS[entry.feature] || `rgba(10,10,10,${opacity})`} />;
+                    return <Cell key={index} fill={FEATURE_COLORS[entry.featureCode] || `rgba(10,10,10,${opacity})`} />;
                   })}
                 </Bar>
               </BarChart>

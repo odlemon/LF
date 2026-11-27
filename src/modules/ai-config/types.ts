@@ -14,6 +14,8 @@ export interface AiProviderConfig {
   baseUrl?: string | null
   apiVersion?: string | null
   deploymentName?: string | null
+  /** R10: an admin marked this endpoint as hosted by the firm; only these may serve LOCAL_ONLY clients. */
+  selfHosted?: boolean
 }
 
 export interface SaveAiProviderCommand {
@@ -23,6 +25,7 @@ export interface SaveAiProviderCommand {
   baseUrl?: string
   apiVersion?: string
   deploymentName?: string
+  selfHosted?: boolean
 }
 
 export interface AiConnectionTestResult {

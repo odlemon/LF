@@ -69,7 +69,7 @@ export default function RateRecommendationsPage() {
       ) : !recommendations || recommendations.length === 0 ? (
         <EmptyState
           title="No rate recommendations yet"
-          description="Recommendations are generated from market benchmark data in the Data Room. Ingest benchmarks to unlock guidance."
+          description="Recommendations are generated from market benchmark data in the Data Warehouse. Ingest benchmarks to unlock guidance."
           icon={<HiLightBulb className="w-5 h-5" />}
         />
       ) : (

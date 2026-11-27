@@ -1,0 +1,18 @@
+import type { FrontDoorFlagCode, FrontDoorPolicyFlag } from "@/lib/api/modules/front-door.api";
+
+export const FLAG_LABELS: Record<FrontDoorFlagCode, string> = {
+  RATE_ABOVE_GUIDELINE_CAP: "Above rate cap",
+  RATE_CAP_CURRENCY_UNMATCHED: "Cap currency differs",
+  UNAPPROVED_GRADE: "Unapproved grade",
+  PO_REQUIRED_MISSING: "PO missing",
+  GRADE_NOT_ALLOWED: "Grade not allowed",
+  STAFFING_LIMIT_EXCEEDED: "Over staffing limit",
+  APPROVAL_THRESHOLD_EXCEEDED: "Client approval needed",
+  BUDGET_EXCEEDED: "Over client budget",
+};
+
+export const SEVERITY_LABELS: Record<FrontDoorPolicyFlag["severity"], string> = {
+  BLOCKER: "Blocks send",
+  WARNING: "Client approval",
+  REVIEW: "Review",
+};

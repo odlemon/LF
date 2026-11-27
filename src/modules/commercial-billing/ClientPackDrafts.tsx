@@ -1,0 +1,130 @@
+"use client";
+
+import { useCallback, useState } from "react";
+import type { FormEvent } from "react";
+import { Badge } from "@/components/ui/Badge";
+import { useAuth } from "@/hooks/useAuth";
+import { usePermission } from "@/hooks/usePermission";
+import { apiClient } from "@/lib/api/client";
+import {
+  getClientPackDraftDiff, getGuidelineDiff, listClientPackDrafts, listClientPacks, publishClientPackDraft,
+} from "@/lib/api/modules/check-catalogue.api";
+import { PERMISSIONS } from "@/lib/utils/permissions";
+import {
+  ActionError, Button, ClientField, EmptyNote, QueryFeedback, StatusBadge, helpClassName, insetClassName, labelClassName,
+  useBillingAction, useBillingClients, useBillingQuery,
+} from "./billing-ui";
+import type { ClientPackDraft, ClientPackTerm, ClientPackTermType, VersionDiff } from "./check-catalogue.types";
+
+/** Rule/term-level diff shown before publishing (client packs and guidelines). */
+export function VersionDiffView({ diff }: { diff: VersionDiff }) {
+  const nothing = diff.added.length + diff.removed.length + diff.changed.length === 0;
+  return (
+    <div className={`${insetClassName} space-y-2 text-xs`}>
+      <p className="font-semibold text-ink">
+        {diff.fromVersion == null ? `First ${diff.subject} version` : `Changes from v${diff.fromVersion}`} to v{diff.toVersion}
+        <span className="font-normal text-ink/60"> · {diff.unchanged} unchanged</span>
+      </p>
+      {nothing && <p className="text-ink/60">No rule or term changes.</p>}
+      <ul className="space-y-1">
+        {diff.added.map((entry) => <li key={`a-${entry.key}`} className="wrap-anywhere"><Badge variant="success">Added</Badge> <span className="font-semibold">{entry.key}</span>: {entry.after || "—"}</li>)}
+        {diff.changed.map((entry) => <li key={`c-${entry.key}`} className="wrap-anywhere"><Badge variant="warning">Changed</Badge> <span className="font-semibold">{entry.key}</span>: <span className="line-through text-ink/50">{entry.before || "—"}</span> → {entry.after || "—"}</li>)}
+        {diff.removed.map((entry) => <li key={`r-${entry.key}`} className="wrap-anywhere"><Badge variant="error">Removed</Badge> <span className="font-semibold">{entry.key}</span>: <span className="line-through text-ink/50">{entry.before || "—"}</span></li>)}
+      </ul>
+    </div>
+  );
+}
+
+/** Diff of a guideline against the previous published version (used in the guideline publish view). */
+export function GuidelineDiff({ guidelineUid }: { guidelineUid: string }) {
+  const load = useCallback((signal: AbortSignal) => getGuidelineDiff(guidelineUid, signal), [guidelineUid]);
+  const diff = useBillingQuery(load);
+  if (!diff.data) return <QueryFeedback {...diff} />;
+  return <VersionDiffView diff={diff.data} />;
+}
+
+/**
+ * Parses one term per line: TYPE = value, optionally "| amount CUR" for EXPENSE_CAP, BUDGET_AMOUNT and
+ * RECEIPT_THRESHOLD, optionally "# source reference".
+ */
+function parseTerms(text: string): ClientPackTerm[] {
+  return text.split("\n").map((line) => line.trim()).filter((line) => line && !line.startsWith("//")).map((line) => {
+    const [body, source] = line.split("#").map((part) => part.trim());
+    const [typed, money] = body.split("|").map((part) => part.trim());
+    const at = typed.indexOf("=");
+    if (at < 0) throw new Error(`"${line}" needs TYPE = value`);
+    const type = typed.slice(0, at).trim().toUpperCase() as ClientPackTermType;
+    const value = typed.slice(at + 1).trim() || null;
+    const [amount, currency] = money ? money.split(/\s+/) : [];
+    return { type, value, amount: amount ? Number(amount) : null, currency: currency ?? null, sourceReference: source || null };
+  });
+}
+
+/** Four-eyes client packs: draft (PREFLIGHT_WRITE), review the term diff, publish by a different user (PREFLIGHT_PUBLISH). */
+export function ClientPackDrafts({ clients }: { clients: ReturnType<typeof useBillingClients> }) {
+  const { user } = useAuth();
+  const canWrite = usePermission(PERMISSIONS.PREFLIGHT_WRITE);
+  const canPublish = usePermission(PERMISSIONS.PREFLIGHT_PUBLISH);
+  const [client, setClient] = useState("");
+  const [refresh, setRefresh] = useState(0);
+  const action = useBillingAction();
+  const loadDrafts = useCallback((signal: AbortSignal) => client ? listClientPackDrafts(client, signal) : Promise.resolve([]), [client, refresh]); // eslint-disable-line react-hooks/exhaustive-deps
+  const loadPacks = useCallback((signal: AbortSignal) => client ? listClientPacks(client, signal) : Promise.resolve([]), [client, refresh]); // eslint-disable-line react-hooks/exhaustive-deps
+  const drafts = useBillingQuery(loadDrafts);
+  const packs = useBillingQuery(loadPacks);
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const target = event.currentTarget;
+    void action.run(async () => {
+      const terms = parseTerms(String(form.get("terms") ?? ""));
+      await apiClient.post("/api/v1/preflight/client-packs/drafts", { clientProfileUid: client, terms, note: String(form.get("note") ?? "") || null });
+      target.reset();
+      setRefresh((value) => value + 1);
+    });
+  }
+
+  return (
+    <section aria-label="Client packs" className="space-y-4 border-t border-border pt-5">
+      <h3 className="text-sm font-bold text-ink">Client packs</h3>
+      <p className="text-xs text-ink/60">One user drafts a client pack; a different user reviews the term-by-term changes and publishes it as the next version.</p>
+      <ClientField clients={clients} value={client} onChange={setClient} />
+      {client && <>
+        <p className="text-xs text-ink/70">Published: {packs.data?.length ? packs.data.map((pack) => `v${pack.version}`).join(", ") : "none yet"}</p>
+        {canWrite && <form onSubmit={submit} className="space-y-2">
+          <label className={labelClassName} htmlFor="client-pack-terms">New draft terms (one per line: TYPE = value | amount CUR # source)</label>
+          <textarea id="client-pack-terms" name="terms" required rows={6} className="w-full rounded-xl border border-border bg-surface p-3 font-mono text-xs" placeholder={"BILLING_INCREMENT_HOURS = 0.1 # OCG 3.3\nEXPENSE_CAP = hotel | 150 GBP # OCG 6.2\nGRADES_NOT_ALLOWED = NONE"} />
+          <input name="note" placeholder="Note (optional)" className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm" />
+          <Button type="submit" variant="secondary" disabled={action.busy}>Save draft</Button>
+        </form>}
+        <ActionError message={action.error} />
+        <QueryFeedback {...drafts} />
+        {drafts.data?.length === 0 && <EmptyNote>No client pack drafts for this client.</EmptyNote>}
+        <ul className="space-y-3">
+          {drafts.data?.map((draft) => <DraftRow key={draft.uid} draft={draft} canPublish={canPublish} self={draft.draftedBy === user?.id} busy={action.busy}
+            onPublish={() => void action.run(async () => { await publishClientPackDraft(draft.uid); setRefresh((value) => value + 1); })} />)}
+        </ul>
+      </>}
+    </section>
+  );
+}
+
+function DraftRow({ draft, canPublish, self, busy, onPublish }: { draft: ClientPackDraft; canPublish: boolean; self: boolean; busy: boolean; onPublish: () => void }) {
+  const load = useCallback((signal: AbortSignal) => getClientPackDraftDiff(draft.uid, signal), [draft.uid]);
+  const diff = useBillingQuery(load);
+  return (
+    <li className="space-y-2 rounded-2xl border border-border p-4 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="font-semibold text-ink">Draft on v{draft.baseVersion} · {new Date(draft.draftedAt).toLocaleString()} <StatusBadge status={draft.status} /></span>
+        {draft.status === "PENDING" && canPublish && (self
+          ? <p className={helpClassName}>Another authorised user must publish this draft.</p>
+          : <Button variant="secondary" disabled={busy} onClick={onPublish}>Publish as v{draft.baseVersion + 1}</Button>)}
+        {draft.status === "STALE" && <p className={helpClassName}>A newer version was published after this draft; redraft it.</p>}
+        {draft.status === "PUBLISHED" && <p className={helpClassName}>Published as v{draft.publishedVersion}.</p>}
+      </div>
+      {draft.note && <p className="text-xs text-ink/70">{draft.note}</p>}
+      {diff.data ? <VersionDiffView diff={diff.data} /> : <QueryFeedback {...diff} />}
+    </li>
+  );
+}

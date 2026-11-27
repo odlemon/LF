@@ -1,0 +1,2102 @@
+{
+  "lastUpdated": "2026-11-27T23:45:19+02:00",
+  "refreshSeconds": 15,
+  "overallStatus": "Latest verified run (LIVE, Claude in-app browser, no mocks): backend JAR rebuilt and restarted with the final PREFLIGHT_REVIEW route policy; local PostgreSQL 16.16 on 127.0.0.1:5434; MinIO tunnel 19000 healthy and bucket ready at startup. The QA client's identifier and matter mapping were added through the coverage UI; invoice revision 2 has a CONFIRMED identity and the expected manual guideline finding. The biller assigned the partner; the partner recorded NOT_COMPLIANT with reason and next action; after reload the history persists in PostgreSQL and the effective verdict is HOLD. Duplicate request, self-assignment, unassigned decision (403) and stale-revision request were all rejected. Three backend defects found by the live run were fixed (request lock SQL 500; HOLD not applied behind an earlier REVIEW finding; re-request dropping HOLD). R09 stays active: the reviewer slice is accepted, the wider rule catalogue is open. Overall plan: 20/68 done (29%), 12 active, 1 blocked, 35 remaining. Open follow-ups: roles and permission grants, effective verdict in list/overview, reviewer queue, design-system polish of Commercial Billing and connectors.",
+  "counts": {
+    "done": 45,
+    "active": 15,
+    "blocked": 2,
+    "remaining": 6,
+    "total": 68
+  },
+  "taskOwnership": [
+    {
+      "prefix": "D",
+      "from": 1,
+      "to": 13,
+      "owner": "Codex · Technical Lead with QA evidence",
+      "phase": "Verified pilot",
+      "dependsOn": "Completed implementation and focused verification"
+    },
+    {
+      "prefix": "I",
+      "from": 1,
+      "to": 1,
+      "owner": "Codex · Backend; Poincare · Database; Confucius · UI/UX; Tesla · QA; Laplace · Product",
+      "phase": "Client coverage slice",
+      "dependsOn": "Firm client profiles and local PostgreSQL"
+    },
+    {
+      "prefix": "I",
+      "from": 2,
+      "to": 2,
+      "owner": "Pascal · Project Manager",
+      "phase": "Live delivery tracking and acceptance",
+      "dependsOn": "67-item ledger, current owners and screenshot-backed evidence"
+    },
+    {
+      "prefix": "I",
+      "from": 3,
+      "to": 3,
+      "owner": "Laplace · Product Manager",
+      "phase": "Product acceptance",
+      "dependsOn": "Completed PM review with remaining acceptance findings tracked"
+    },
+    {
+      "prefix": "I",
+      "from": 4,
+      "to": 4,
+      "owner": "Codex · Tech Lead; Tesla · QA; Poincare · Database",
+      "phase": "Private storage gate",
+      "dependsOn": "Private tunnel or server-side network route"
+    },
+    {
+      "prefix": "R",
+      "from": 1,
+      "to": 7,
+      "owner": "Codex · Backend; Poincare · Database; Confucius · UI/UX; Tesla · QA; Laplace · Product",
+      "phase": "Client and rate foundation",
+      "dependsOn": "Stable client/entity identity"
+    },
+    {
+      "prefix": "R",
+      "from": 8,
+      "to": 13,
+      "owner": "Laplace · Product; Codex · Backend; Poincare · Database; Tesla · QA",
+      "phase": "Guidelines and governed AI",
+      "dependsOn": "Client identity, source storage and policy decisions"
+    },
+    {
+      "prefix": "R",
+      "from": 14,
+      "to": 20,
+      "owner": "Codex · Backend; Confucius · UI/UX; Tesla · QA; Lovelace · UAT",
+      "phase": "Preflight operations",
+      "dependsOn": "Reliable client, rate and guideline checks"
+    },
+    {
+      "prefix": "R",
+      "from": 21,
+      "to": 26,
+      "owner": "Codex · Backend; Poincare · Database; Laplace · Product; Tesla · QA",
+      "phase": "Outcomes and adapters",
+      "dependsOn": "Stable source IDs and vendor access"
+    },
+    {
+      "prefix": "R",
+      "from": 27,
+      "to": 32,
+      "owner": "Codex · Tech Lead; Poincare · Database; Tesla · QA; Lovelace · UAT",
+      "phase": "Security and acceptance",
+      "dependsOn": "Private storage, tenant controls and design-partner evidence"
+    },
+    {
+      "prefix": "R",
+      "from": 33,
+      "to": 38,
+      "owner": "Laplace · Product; Pascal · Project; Codex · Tech Lead; Tesla · QA",
+      "phase": "Reference decisions and delivery map",
+      "dependsOn": "Product scope and cross-document review"
+    },
+    {
+      "prefix": "C",
+      "from": 1,
+      "to": 12,
+      "owner": "Laplace · Product; Pascal · Project; Codex · Backend; Poincare · Database; Confucius · UI/UX; Tesla · QA; Lovelace · UAT",
+      "phase": "Clio Manage first PMS connector",
+      "dependsOn": "Main-workspace implementation, secure OAuth, read-only mappings and authorized live test account"
+    }
+  ],
+  "team": [
+    {
+      "name": "Claude",
+      "title": "Technical Lead (took over from Codex)",
+      "status": "Active",
+      "owns": "R09 live acceptance done; permissions, UI polish and next tracker items in progress."
+    },
+    {
+      "name": "Hooke",
+      "title": "Clio Backend Engineer",
+      "status": "Stopped: usage limit",
+      "owns": "Integrate Clio into main backend and per-firm encrypted admin settings."
+    },
+    {
+      "name": "Galileo",
+      "title": "Clio UI/UX Engineer",
+      "status": "Stopped: usage limit",
+      "owns": "Clio administrator setup, official logo and Playwright evidence in main frontend."
+    },
+    {
+      "name": "Franklin",
+      "title": "Ratebook and Preflight Engineer",
+      "status": "Stopped: usage limit",
+      "owns": "Coverage correctness, pending approvals and regression checks in main backend."
+    },
+    {
+      "name": "Kepler",
+      "title": "Product Manager",
+      "status": "Review completed",
+      "owns": "Acceptance priorities from advisor materials and prototypes."
+    },
+    {
+      "name": "Codex",
+      "title": "Technical Lead",
+      "status": "Handed over to Claude",
+      "owns": "Coordinate main workspace integration and restore local services."
+    },
+    {
+      "name": "James",
+      "title": "Project Manager",
+      "status": "Review completed",
+      "owns": "Project delivery ledger and dependencies reviewed; live statuses are maintained in this tracker."
+    },
+    {
+      "name": "Parfit",
+      "title": "Product Manager · workflow acceptance",
+      "status": "Review completed",
+      "owns": "Compared advisor workflow, Ratebook and Preflight references against current Lysp behavior; recorded the pilot acceptance boundary."
+    },
+    {
+      "name": "Fermat",
+      "title": "QA and security reviewer",
+      "status": "Review completed",
+      "owns": "Reviewed Clio tenant security, token lifecycle, asynchronous status and evidence limits; findings are tracked in the acceptance ledger."
+    },
+    {
+      "name": "Linnaeus",
+      "title": "Independent Product/PM reviewer",
+      "status": "Source review complete · broader R01 remains active",
+      "owns": "Completed source-derived invoice identity preview review against the advisor and reference workflows. Narrow live identity slice accepted separately by Erdos; broader R01 identity model and design-partner decisions remain open."
+    },
+    {
+      "name": "Aquinas",
+      "title": "Independent PM/Project Acceptance Reviewer",
+      "status": "Accepted I04 scope",
+      "owns": "Reviewed remote storage smoke evidence and its explicit acceptance limits."
+    },
+    {
+      "name": "Pasteur",
+      "title": "Matter Identity Remediation Engineer",
+      "status": "Completed · remediation implementation and focused tests",
+      "owns": "Completed correction UI/replay/reason, configured-target labeling, exact whitespace normalization, and PostgreSQL boundary/constraint coverage."
+    },
+    {
+      "name": "Erdos",
+      "title": "Independent PM Acceptance Reviewer",
+      "status": "Accepted · narrow live identity slice; R01 remains open",
+      "owns": "Independent PM reviewed migration 013, PostgreSQL fence tests, three persisted invoice revisions and the rendered matter identity UI. Accepted the narrow live slice; broader source-of-truth/merge/alias work remains open."
+    }
+  ],
+  "work": [
+    {
+      "id": "CONNECTORS-UI",
+      "title": "Connectors page: categories and design-system pass",
+      "status": "done",
+      "owner": "Claude · frontend agent",
+      "detail": "Practice management / Billing & e-billing / Other sources tabs, category badges, custom dropdowns. Verified in the in-app browser. Category is derived from system type on the frontend; persisting it needs a backend field. Two Playwright specs were edited for the new dropdowns and are unrun."
+    },
+    {
+      "id": "UI-POLISH",
+      "title": "Commercial Billing design-system pass",
+      "status": "done",
+      "owner": "Claude · frontend agent",
+      "detail": "Native selects/inputs replaced with Lysp primitives across Ratebook, Preflight and Clients & coverage; invoice detail restructured; queue, withdraw and effective verdict wired. Verified live in the in-app browser for the Preflight journey; drawers/modals for guideline, coverage and agreement forms not yet clicked through. Existing Playwright specs that use selectOption on these fields will need updating."
+    },
+    {
+      "id": "R09-LIVE",
+      "title": "R09 assigned reviewer decision · live acceptance",
+      "status": "done",
+      "owner": "Claude",
+      "detail": "Accepted on live evidence; see the acceptance report. Follow-ups: effective verdict in list/overview, reviewer queue, permission grants."
+    },
+    {
+      "id": "OPS-RECOVERY",
+      "title": "Services after restart",
+      "status": "done",
+      "owner": "Codex",
+      "detail": "Frontend/tracker 3001 and main backend 8080 are live. Isolated PostgreSQL 16.16 runs on 127.0.0.1:5434 with 162/162 Liquibase changesets; the private MinIO tunnel on 19000 is healthy and backend startup confirmed the bucket is ready."
+    },
+    {
+      "id": "PM-01",
+      "title": "Product acceptance slice",
+      "status": "done",
+      "owner": "Kepler",
+      "detail": "Parfit completed the source-based review of the advisor workflow and reference repos. Pilot acceptance only; remaining invoice-identity, approved platform-pack, outcome-reconciliation and workflow-parity gaps are recorded in the PM gap register."
+    },
+    {
+      "id": "PMS-CLIO",
+      "title": "Clio Manage · first PMS connector",
+      "status": "active",
+      "owner": "Codex",
+      "detail": "Clio firm-admin configuration, encrypted tokens, allowed-region selection, OAuth state checks, read-only time entries, async status propagation and UI are in the main workspaces. Sixteen focused backend tests, TypeScript and mocked Playwright pass. Refresh/clear and concurrent-sync races use conditional database updates; asynchronous results carry a per-run ID. Live OAuth, PostgreSQL-backed tenant isolation, broader mapping, durable recovery and full API-to-warehouse acceptance remain open."
+    },
+    {
+      "id": "BE-01",
+      "title": "Client coverage API and tenant boundaries",
+      "status": "active",
+      "owner": "Franklin",
+      "detail": "Exact firm-scoped client IDs resolve by service date and unresolved identity fails closed before client rules. Explicit authenticated biller confirmation with actor/time and hierarchy-aware effective child matching are implemented; 43 focused backend tests pass. PostgreSQL boundary/isolation acceptance remains open."
+    },
+    {
+      "id": "DB-01",
+      "title": "PostgreSQL migrations and as-of data",
+      "status": "active",
+      "owner": "Codex",
+      "detail": "Isolated PostgreSQL 16.16 on 5434 is running; migration 017 applied (162 total changesets). Focused manual-review service/effective-verdict/controller tests pass 10/10. Local QA client/rule/check fixture exists, but the check returns CLIENT_IDENTITY_MISSING and has no review event."
+    },
+    {
+      "id": "PF-01",
+      "title": "Preflight route and evidence snapshots",
+      "status": "active",
+      "owner": "Franklin",
+      "detail": "Linked evidence is immutable; publication checks source/date/effective period; only publication can close; received requests can be cancelled with an audit reason. Focused service suite 19/19 and mocked lifecycle Playwright pass. Authenticated DB/browser acceptance, exception linkage and firm-local date policy remain open."
+    },
+    {
+      "id": "UX-01",
+      "title": "Clients & coverage workspace",
+      "status": "done",
+      "owner": "Confucius",
+      "detail": "Main frontend TypeScript passes; the Clio firm-admin setup, official Clio mark, responsive views and async status messaging have mocked Playwright coverage."
+    },
+    {
+      "id": "QA-01",
+      "title": "Automated regression and security checks",
+      "status": "active",
+      "owner": "Tesla",
+      "detail": "10 focused backend tests pass; the complete 22-module Maven package succeeded before the final route-permission tightening; frontend TypeScript passes. One mocked-API Playwright journey passed as historical evidence. Live admin/partner sign-in and read APIs pass. New UI acceptance must use Claude in-app browser. Persisted review journey, cross-firm rejection and broader security/regression acceptance remain open."
+    },
+    {
+      "id": "UAT-01",
+      "title": "End-user Playwright acceptance",
+      "status": "active",
+      "owner": "Lovelace",
+      "detail": "Authenticated local UAT passes 1/1 through the main UI, API and isolated PostgreSQL after migration 013: client/entity IDs and exact matter mapping; resolve by service date; create three linked invoice revisions; require fresh attestation after correction; reload all snapshots. Detail UI now exposes the canonical Ratebook target and the live screenshot is refreshed. Broader Ratebook/Preflight workflow acceptance and live-provider acceptance remain open."
+    },
+    {
+      "id": "OPS-01",
+      "title": "Private object storage reachability",
+      "status": "done",
+      "owner": "Codex + Tesla",
+      "detail": "Private MinIO tunnel restored at 127.0.0.1:19000 after restart. The real application storage smoke passed: temporary PDF upload, firm-scoped PostgreSQL metadata, cross-firm denial, exact-byte download, object absence after deletion and metadata cleanup. Authenticated guideline UI/page-preview remains separate."
+    },
+    {
+      "id": "PLAN-01",
+      "title": "Remaining full-workflow gaps",
+      "status": "active",
+      "owner": "Pascal + Laplace",
+      "detail": "Migration 017 is live with 162 total changesets. Focused backend tests, full package, TypeScript and a mocked-API Playwright journey pass; the package predates the final route annotation change. PM re-review is complete. Overall tracker remains 20 done, 12 active, 1 blocked and 35 remaining of 68. Local manual-review acceptance currently stops at CLIENT_IDENTITY_MISSING; use Claude in-app browser for the remaining UI journey."
+    }
+  ],
+  "evidence": [
+    {
+      "title": "live r02 r07 r10 r14 r21 r22 r35 2026 11 27",
+      "url": "/ratebook-preflight-evidence/live-r02-r07-r10-r14-r21-r22-r35-2026-11-27.md",
+      "type": "report"
+    },
+    {
+      "title": "ui responsive polish and names",
+      "url": "/ratebook-preflight-evidence/ui-responsive-polish-and-names-2026-11-27.md",
+      "type": "report"
+    },
+    {
+      "title": "Invoice check flags a leaver and a replaced ID · LIVE",
+      "url": "/ratebook-preflight-evidence/r03-live-02-invoice-leaver-and-replaced-id-2026-11-27.jpg",
+      "alt": "Findings: timekeeper approved until 10 November (left firm); ID replaced by a new ID",
+      "caption": "Live. Approval is decided by timekeeper ID and service date; a replaced ID is never mapped automatically."
+    },
+    {
+      "title": "Partner exception accepted · LIVE",
+      "url": "/ratebook-preflight-evidence/r17-live-02-exception-accepted-2026-11-27.jpg",
+      "alt": "Rate breach finding still marked HOLD with a partner exception block showing acceptance, conditions, expiry and expected write-down",
+      "caption": "Live. The finding stays on record; acceptance is the firm's internal decision and does not record client approval."
+    },
+    {
+      "title": "Changes since previous revision · LIVE",
+      "url": "/ratebook-preflight-evidence/r16-live-01-changes-since-revision-2026-11-27.jpg",
+      "alt": "Changes since revision 2 with one cleared and two new findings and their explanations",
+      "caption": "Live. The cleared finding is explained by the imported agreement becoming active; the new rate breach by the added line."
+    },
+    {
+      "title": "Rate schedule import preview · LIVE",
+      "url": "/ratebook-preflight-evidence/r05-live-01-import-preview-errors-2026-11-27.jpg",
+      "alt": "Import drawer preview showing one row error and one duplicate with import unavailable",
+      "caption": "Live backend. Nothing is saved at preview; import stays disabled until the file is clean."
+    },
+    {
+      "title": "Partner review queue · LIVE",
+      "url": "/ratebook-preflight-evidence/ui-live-04-partner-review-queue-2026-11-27.jpg",
+      "alt": "Preflight tab for the partner showing a For your review card with one pending request and an Open button",
+      "caption": "Live backend and PostgreSQL, in-app browser, signed in as the assigned partner."
+    },
+    {
+      "title": "Redesigned invoice check detail · LIVE",
+      "url": "/ratebook-preflight-evidence/ui-live-02-invoice-detail-redesign-2026-11-27.jpg",
+      "alt": "Invoice check detail with effective status HOLD and findings listed first",
+      "caption": "Live. Lysp design-system components; findings first, other sections collapsed."
+    },
+    {
+      "title": "Connectors with categories · LIVE",
+      "url": "/ratebook-preflight-evidence/ui-live-05-connectors-categories-2026-11-27.jpg",
+      "alt": "Connectors settings page with All, Practice management, Billing and e-billing, Other sources tabs",
+      "caption": "Live. Category derived from system type on the frontend."
+    },
+    {
+      "title": "R09 · effective HOLD after partner decision · LIVE",
+      "url": "/ratebook-preflight-evidence/r09-live-03-effective-hold-after-reload-2026-11-27.jpg",
+      "alt": "Invoice detail showing effective invoice status HOLD with automated result Review and confirmed identity",
+      "caption": "Live backend and PostgreSQL, captured in Claude's in-app browser after a fresh reload. Not mocked."
+    },
+    {
+      "title": "R09 · persisted reviewer history · LIVE",
+      "url": "/ratebook-preflight-evidence/r09-live-04-persisted-history-2026-11-27.jpg",
+      "alt": "Manual guideline finding with review request and not-compliant decision by the assigned partner",
+      "caption": "Live backend and PostgreSQL. Request by the biller, decision by the assigned partner, with reason and next action."
+    },
+    {
+      "title": "Invoice identity preview · mocked Playwright",
+      "url": "/ratebook-preflight-evidence/invoice-identity-preview-mock-evidence.png",
+      "alt": "Preflight extracts invoice fields, shows exact date-scoped client/entity mapping candidates and retains explicit biller attestation",
+      "caption": "Mocked API response; UI evidence only, not a live mapping integration."
+    },
+    {
+      "title": "Clio Manage · account reauthorization state",
+      "url": "/ratebook-preflight-evidence/clio-settings-desktop.png",
+      "alt": "Clio settings show saved secret protected and a visible reauthorization message",
+      "caption": "Mocked Playwright; no live Clio token exchange."
+    },
+    {
+      "title": "Clio sync · completed state",
+      "url": "/ratebook-preflight-evidence/clio-sync-completed-desktop.png",
+      "alt": "Clio connector UI showing final completed async sync state",
+      "caption": "Mocked Playwright; no live Clio import."
+    },
+    {
+      "title": "Client coverage · desktop",
+      "url": "/ratebook-preflight-evidence/clients-coverage-desktop.png",
+      "alt": "Clients and coverage workspace on desktop",
+      "caption": "Desktop client hierarchy, IDs and coverage UI."
+    },
+    {
+      "title": "Client coverage · mobile",
+      "url": "/ratebook-preflight-evidence/clients-coverage-mobile.png",
+      "alt": "Responsive client coverage UI at mobile width",
+      "caption": "Responsive client coverage UI."
+    },
+    {
+      "title": "Preflight route · desktop",
+      "url": "/ratebook-preflight-evidence/preflight-route-desktop.png",
+      "alt": "Invoice upload form with billing route and platform on desktop",
+      "caption": "Desktop route and platform selection."
+    },
+    {
+      "title": "Preflight route · mobile",
+      "url": "/ratebook-preflight-evidence/preflight-route-mobile.png",
+      "alt": "Invoice upload form with billing route and platform on mobile",
+      "caption": "Responsive route and platform selection."
+    },
+    {
+      "title": "Preflight evidence · desktop",
+      "url": "/ratebook-preflight-evidence/preflight-route-evidence-desktop.png",
+      "alt": "Per-service-date coverage evidence rows on desktop",
+      "caption": "Persisted route and per-date coverage evidence."
+    },
+    {
+      "title": "Preflight evidence · mobile",
+      "url": "/ratebook-preflight-evidence/preflight-route-evidence-mobile.png",
+      "alt": "Responsive per-date evidence view",
+      "caption": "Responsive per-date evidence view."
+    },
+    {
+      "title": "Invoice identity · review required",
+      "url": "/ratebook-preflight-evidence/invoice-identity-review-required-mock-evidence.png",
+      "alt": "One-line invoice shown in REVIEW pending biller attestation",
+      "caption": "Mocked Playwright UI/API response evidence; not a live API or persistence test."
+    },
+    {
+      "title": "Invoice identity · live confirmed revision",
+      "url": "/ratebook-preflight-evidence/invoice-identity-live-confirmed-2026-11-27.png",
+      "alt": "Live authenticated revision 3 with a persisted biller attestation and matched service-date identifiers",
+      "caption": "Authenticated local UI with exact client/entity/matter matches and confirmed revision 3; synthetic QA data."
+    },
+    {
+      "url": "/ratebook-preflight-evidence/tracker-overview-storage-verified-2026-11-27.png",
+      "title": "Live tracker · I04 storage verified"
+    },
+    {
+      "title": "Matter mapping preview · mocked Playwright",
+      "url": "/ratebook-preflight-evidence/matter-identity-mapped-preview-mock-2026-11-27.png",
+      "alt": "Exact matter ID resolves to a canonical Ratebook reference while explicit biller confirmation remains unchecked",
+      "caption": "Mock API response; not a live integration."
+    },
+    {
+      "title": "Matter mapping administration · mocked Playwright",
+      "url": "/ratebook-preflight-evidence/matter-identifier-management-mock-2026-11-27.png",
+      "alt": "Client coverage shows effective dates, source provenance and prior superseded mapping history",
+      "caption": "Mock API response; not a live integration."
+    },
+    {
+      "title": "Guideline request lifecycle · mocked Playwright",
+      "url": "/ratebook-preflight-evidence/guideline-request-lifecycle-2026-11-27.png",
+      "alt": "Guideline request shows published, date-aligned linked draft, a closed state and complete audit history",
+      "caption": "Mocked API lifecycle evidence; UI flow only, not authenticated database acceptance."
+    }
+  ],
+  "recentUpdates": [
+    {
+      "text": "R07, R10 and R23 verified LIVE and marked done. R07: the full front-door journey runs on the local app. The engagement pack is sent; the signed PDF is stored on remote MinIO and downloads byte-identical; acknowledgement is recorded (repeat 409, billing 403); person matching is human-confirmed (an unsuggested candidate gets 400); the acknowledged pack imports into Ratebook (idempotent; 403 without NEGOTIATION_READ); the front door now shows Ratebook agreement IN_PROGRESS. R23: the variance extract classifies lines; recurring OVER is detected; uploader independence is enforced (409); measures are per currency with confidence; screens are checked at desktop and 375 px. R10: policy enforcement live; model-stream denial is unit-tested only (no local model key).",
+      "at": "2026-11-27T23:45:19+02:00"
+    },
+    {
+      "text": "LIVE: R02, R21, R22 and R35 accepted (API and in-app browser, local only). R07, R10 and R14 verified live but kept active for their remaining scope. Four defects found live and fixed: ledger billed amount, Pricing Director negotiation access, front-door rate currency and encoding, and the old outcome endpoint accepting ledger-only types.",
+      "at": "2026-11-27T23:08:42+02:00"
+    },
+    {
+      "text": "R27 done (LIVE): guideline source PDFs are retained at the database level. Direct SQL delete or update of a cited source, or deleting its file metadata, is refused. Local backend restarted with migrations 025–028, ai-config 003/004 and file-storage 004; tests 490 run, 0 failures.",
+      "at": "2026-11-27T22:54:35+02:00"
+    },
+    {
+      "text": "R02, R07, R10 and R21/R22 built and unit-tested. Wired in: new outcome types (resubmitted, payment reversed, refund issued), the invoice ledger on check detail, the AI policy card on client coverage, and a firm-scoped client agreement lookup for the front door. Live verification follows the local backend restart.",
+      "at": "2026-11-27T22:49:31+02:00"
+    },
+    {
+      "text": "R24 done: three internal data flows specified and contract-tested (41 contract tests passing). Vendor adapters confirmed read-only (GET only). Discount spend fixed: no double counting on replay, other currencies refused, and API-entered spend always recorded as MANUAL.",
+      "at": "2026-11-27T22:30:52+02:00"
+    },
+    {
+      "text": "R29 reproducible build verified locally (frontend production build exit 0 in a separate dist dir; backend jar packaging recorded). No deployment — rollout held until everything is done. R28: removed the frontend ADMIN/SUPER_ADMIN permission bypass so the UI mirrors backend grants.",
+      "at": "2026-11-27T21:53:08+02:00"
+    },
+    {
+      "text": "R13 accepted: warehouse entity and provenance definition for 14 entities (3 covered, 10 partial, 1 missing) with tenant, source identity, bitemporal and append-only principles, plus 17 ranked gaps feeding R21, R22, R23 and R14.",
+      "at": "2026-11-27T21:44:22+02:00"
+    },
+    {
+      "text": "R31 accepted: one firm-private deployment defined: modular monolith (no Ratebook/Preflight split), one firm per install, no outbound internet by default, firm identity provider via OIDC, database-enforced immutability, signed releases, and a 25-item infrastructure sign-off checklist.",
+      "at": "2026-11-27T21:42:07+02:00"
+    },
+    {
+      "text": "R32 marked blocked on an external design partner. R31 (firm-private deployment definition) and R13 (warehouse entities and provenance) are being specified, and R14 (LEDES intake) is building alongside R02 and R35.",
+      "at": "2026-11-27T21:39:11+02:00"
+    },
+    {
+      "text": "R38 crosswalk done: 66/68 IDs mapped to workstreams, 2 orphans (R07, R38) and 4 untracked data-warehouse tickets. Stale status docs flagged, and the tracker's broken evidence links repaired.",
+      "at": "2026-11-27T21:35:28+02:00"
+    },
+    {
+      "text": "R36 accepted: DR acceptance criteria defined (RPO/RTO, completeness, integrity, object-store consistency, restore order, custody), and a live local drill passed: dump and restore of 108 tables with 0 mismatches, append-only triggers intact, and the MinIO document byte-identical to its recorded SHA-256.",
+      "at": "2026-11-27T21:32:34+02:00"
+    },
+    {
+      "text": "Adopt/defer decisions recorded for the reference capabilities (R33, R34, R37). R02 (rate model) and R35 (requests across corrected revisions) are building in parallel, and the R38 crosswalk is underway.",
+      "at": "2026-11-27T21:29:56+02:00"
+    },
+    {
+      "text": "R04, R18 and R20 accepted on live API plus browser evidence. A responsive and premium UI pass fixed oval pills, wrapping controls and page-level overflow (verified at 375px, 768px and desktop), and the UI now shows names instead of raw user IDs.",
+      "at": "2026-11-27T21:24:47+02:00"
+    },
+    {
+      "text": "R18 and R20 deployed. Migration 024 ran on Postgres. Pre-bill approvals were verified live (four eyes, assigned approver, PO approval clears the R04 gap, rejection holds the invoice, persisted on reload), and the reports API was verified live. Browser screenshots are still pending.",
+      "at": "2026-11-27T20:59:07+02:00"
+    },
+    {
+      "text": "R18 (pre-bill approval requests, incl. PO/approval satisfaction of the R04 findings) and R20 (first-pass acceptance, cycle time, recorded rejection reasons, recurring themes) are being built in parallel.",
+      "at": "2026-11-27T20:30:34+02:00"
+    },
+    {
+      "text": "R04 deployed. Migration 023 ran on real Postgres, and the coverage, approval-requirement and missing-term endpoints plus the Preflight PO finding were verified live via the API. One live bug (500 on the client list) was fixed. The browser check of the new screens is still pending.",
+      "at": "2026-11-27T20:17:09+02:00"
+    },
+    {
+      "text": "R04 started: adding client approval requirements (PO / pre-bill approval), missing-term reasons and a Ratebook coverage strip on top of the existing coverage model.",
+      "at": "2026-11-27T19:49:18+02:00"
+    },
+    {
+      "text": "R19 re-verified after a cold restart. The batch persists, the board API and CSV are correct, and the Data health and Recent batches panels rendered live in the browser.",
+      "at": "2026-11-27T19:48:34+02:00"
+    },
+    {
+      "text": "R19 batch checking and data health deployed (migration 022) and verified LIVE at API level: six files in one request - two checked (REVIEW pending per-invoice identity confirmation), four listed as not checked with reasons (client not mapped, no invoice reference, duplicate in batch, unreadable); nothing reported as passed; data health shows 0 of 6 invoices fully checked with causes by owner. 217 backend tests pass. Screens in build. Coverage findings are now reported once per service date (deployed).",
+      "at": "2026-11-27T16:56:25+02:00"
+    },
+    {
+      "text": "R03 DONE on live evidence: the Approved timekeepers screen shows the live records (approved, ended - left firm, replaced ID); revision 5 of the QA invoice is held with 'Timekeeper TK-QA2 was approved until 2026-11-10 (left firm); this time was recorded on 2026-11-11' and 'ID TK-QA3 was replaced by TK-QA3-NEW from 2026-11-11; confirm and correct the invoice'. Defect found and fixed in code (155 tests pass, deploy pending): coverage findings were reported once per invoice line instead of once per service date. Overall 24/68.",
+      "at": "2026-11-27T16:34:21+02:00"
+    },
+    {
+      "text": "R03 dated approved timekeepers deployed (migration 021) and verified LIVE at API level: approvals by stable ID with effective windows; source reference required and rates locked once an agreement is agreed or active; overlaps refused; a leaver ended with a reason; a re-keyed ID replaced with the old ID kept on record. 155 backend tests pass. Screen in build; invoice-check outcomes for leaver/replaced-ID not yet shown live. Overview counters now re-evaluate invoices with positive partner rulings.",
+      "at": "2026-11-27T16:30:36+02:00"
+    },
+    {
+      "text": "R17 and R16 DONE on live browser evidence. R17: accepted exception shown on the finding (still HOLD, still listed) with reviewer, conditions, expiry and expected write-down 60.00; on revision 4 the acceptance carried forward; a new 50.00 breach was sent for exception through the UI, appeared in the partner's queue tagged Exception, and was declined through the decision form with a corrective action; invoice effective verdict HOLD. R16: corrected explanation confirmed on revision 4. Corrected-revision drawer now keeps the client identifier when a file is chosen. Open defects: overview counters ignore accepted exceptions; identical 'coverage unknown' findings repeat on one invoice. Overall 23/68.",
+      "at": "2026-11-27T16:20:43+02:00"
+    },
+    {
+      "text": "R17 partner exceptions deployed (migration 020) and verified LIVE at API level with the demo Billing user and the Partner: ineligible finding refused (409), non-reviewer refused (403), acceptance without the 'does not record client approval' attestation refused (400), acceptance with conditions and expiry recorded (200); the finding stays listed, automated verdict stays HOLD, effective verdict becomes REVIEW, expected write-down 60.00. 128 backend tests pass. Exception screens in build; overview counters do not yet reflect accepted exceptions. R16 explanation defect fixed in code.",
+      "at": "2026-11-27T16:14:58+02:00"
+    },
+    {
+      "text": "R16 verified LIVE in the in-app browser on QA invoice revision 3: 'Changes since revision 2' shows 1 cleared (no live agreement, cleared because the imported agreement is now active), 2 new (billed rate 250 above agreed 220 on the added line, exposure 60.00; a second coverage finding), 2 unchanged, with invoice-level and line changes; 'Action list' groups 4 open items by owner with next actions; CSV download returns the same list with the expected filename. This run also proves Ratebook to Preflight end to end: rates imported by CSV, independently activated, then applied to the invoice check. One explanation defect open (a per-service-date coverage finding introduced by a new date is described as 'no change detected'), so R16 stays active.",
+      "at": "2026-11-27T16:04:29+02:00"
+    },
+    {
+      "text": "R06 DONE on live evidence: the importer/agreer was refused (409), Billing and Partner were refused for lack of permission (403), and the Pricing Director independently confirmed the rate load (200); the agreement is ACTIVE with three distinct recorded steps. Role grants verified live with seeded local-only demo Billing and Pricing Director users. R16 backend (revision diff, action list, CSV) deployed; its screens and R17 partner exceptions are in build. Overall 21/68.",
+      "at": "2026-11-27T16:01:20+02:00"
+    },
+    {
+      "text": "R05/R06 rate schedule import verified LIVE (in-app browser, PostgreSQL): a file with a bad rate and a duplicate timekeeper is blocked at preview with row-level messages; a clean 3-row file imports (201) as a PROPOSED draft with source 'Rate schedule import' and the file digest in its history; the importer who then agreed it is refused activation (409) and the UI offers no confirm action. Partner (read-only) does not see the import button. Both items stay active: XLSX/column mapping deferred; a second user holding RATEBOOK_ACTIVATE is needed to show the positive independent activation live (unit-tested only).",
+      "at": "2026-11-27T15:55:50+02:00"
+    },
+    {
+      "text": "Commercial Billing redesign verified LIVE in the in-app browser: overview counts the QA invoice as HOLD; invoice list shows effective verdict with the automated verdict beneath; invoice detail leads with effective status and findings, other sections collapsible; biller re-assigned the partner through the new custom dropdown; pending request shows the standing Not compliant ruling plus Withdraw request; partner sees the request in a 'For your review' queue. Ratebook and Clients & coverage tabs render. Not clicked through in the UI: withdraw confirm (API-verified), drawers/modals for new guideline, coverage and agreement forms.",
+      "at": "2026-11-27T15:45:02+02:00"
+    },
+    {
+      "text": "Decisions taken by tech lead and deployed: (1) role grants seeded - Billing drafts and checks, Pricing Director activates/publishes/confirms coverage, Partner reviews, Auditor reads; (2) reviewer eligibility follows the PREFLIGHT_REVIEW grant only; (3) the drafter, as well as the agreer, cannot attest the rate load; (4) client-portal users excluded on every Preflight endpoint. New and verified LIVE at API level: effective verdict in the invoice list and overview (QA invoice now counts as HOLD), partner 'assigned to me' queue, withdraw of a pending request (migration 018). 68 backend tests pass. UI wiring for these, the Commercial Billing design-system pass and CSV rate import (R05/R06) are in progress. Connectors page now has categories (frontend-derived). Overall 20/68.",
+      "at": "2026-11-27T15:40:45+02:00"
+    },
+    {
+      "text": "R09 reviewer slice accepted on LIVE evidence (in-app browser, PostgreSQL): request, assigned-partner NOT_COMPLIANT decision, persisted append-only history, effective HOLD after reload; duplicate/self/unassigned/stale attempts rejected. Fixed three backend defects found live. R09 remains active for the rule catalogue. Overall 20/68 (29%).",
+      "at": "2026-11-27T15:19:38+02:00"
+    },
+    {
+      "text": "R08: PM findings closed in code for unknown coverage dates and non-e-billing request creation. Focused service tests pass 22/22. Frontend dashboard and remote MinIO health are live. Shared server PostgreSQL left untouched; restoring isolated local PostgreSQL before restarting API and completing authenticated browser acceptance. Overall 20/68 (29%).",
+      "at": "2026-11-27T12:18:48+02:00"
+    },
+    {
+      "text": "R08 backend suite now passes 19/19, including reason-required cancellation and rejection of manual closure. Lifecycle Playwright and TypeScript pass; tracker summary is being refreshed. Main app package/restart and PM re-review are underway. Overall 20/68 (29%).",
+      "at": "2026-11-27T11:49:20+02:00"
+    },
+    {
+      "text": "R08 closes the manual-closure bypass and adds reason-required cancellation for unusable received documents. Previous service suite passed 17/17; two cancellation tests and the final lifecycle UI check are running. Overall 20/68 (29%).",
+      "at": "2026-11-27T11:43:56+02:00"
+    },
+    {
+      "text": "R08 verification: service tests 17/17, mocked lifecycle + tracker Playwright 2/2, TypeScript pass. User-initiated CLOSED is rejected; only a linked, cited guideline that is currently effective closes the request. Main app rebuild/restart and PM re-review underway. Overall 20/68 (29%).",
+      "at": "2026-11-27T11:36:36+02:00"
+    },
+    {
+      "text": "R08 hardening: manual CLOSED transitions now fail; only a linked guideline publication can close after becoming effective, while cancellation remains separate. Prior 16/16 service tests, lifecycle/tracker Playwright 2/2 and TypeScript pass; the new transition test is running. Overall remains 20/68 (29%).",
+      "at": "2026-11-27T11:35:00+02:00"
+    },
+    {
+      "at": "2026-11-27T14:36:48+02:00",
+      "text": "Delivery update: backend package succeeds across 22 modules; 10 targeted backend tests, TypeScript and focused Playwright pass. Liquibase migration 017 is live (162 total); backend and remote MinIO bucket are ready. PM review aligned the decision permission with assigned-reviewer-only policy. Live seeded data has no manual-review finding yet, so the real persisted partner decision journey remains active."
+    },
+    {
+      "at": "2026-11-27T14:51:36+02:00",
+      "text": "Handoff preparation: overall scope remains 20/68 (29%). Local QA attempt now creates a client, published manual rule and check; check returns CLIENT_IDENTITY_MISSING, no disposition event. Handoff records exact fixture paths/IDs. Future UI/UAT must use Claude in-app browser, not Playwright."
+    },
+    {
+      "at": "2026-11-27T14:52:47+02:00",
+      "text": "Handoff state: 20/68 done (29%). Manual-review fixture is seeded but its invoice check returns CLIENT_IDENTITY_MISSING; no disposition event exists. The running JAR predates the last controller permission change. Claude in-app browser is the required UI test method going forward."
+    }
+  ],
+  "items": [
+    {
+      "id": "D01",
+      "title": "DONE · Local PostgreSQL 16.16, isolated database, 162 Liquibase changesets, backend startup and remote MinIO bucket are verified.",
+      "status": "done",
+      "owner": "Codex · Technical Lead; Poincare · Database; Tesla · QA",
+      "phase": "Local runtime verified",
+      "dependsOn": "Authenticated PostgreSQL-to-browser acceptance is tracked separately",
+      "source": "LYSP",
+      "evidence": [
+        {
+          "title": "Main backend startup and QA database evidence",
+          "url": "/LYSP_RATEBOOK_PREFLIGHT_STATUS.md#latest-runtime-verification"
+        },
+        {
+          "title": "guideline request database",
+          "url": "/lysp-frontend/public/ratebook-preflight-evidence/guideline-request-database-2026-11-27.md",
+          "type": "report"
+        },
+        {
+          "title": "local postgres runtime",
+          "url": "/ratebook-preflight-evidence/local-postgres-runtime-2026-11-27.md",
+          "type": "report"
+        },
+        {
+          "title": "Latest backend, database, storage and test verification",
+          "url": "/ratebook-preflight-evidence/manual-review-live-runtime-2026-11-27.md",
+          "type": "report"
+        }
+      ],
+      "detail": "Portable PostgreSQL 16.16 runs bound to 127.0.0.1:5434 with SCRAM authentication. The isolated Lysp database and app role connect; main backend listens on 8080 and startup applied Liquibase changesets 159–162 (162 total). The SSH tunnel on 19000 is healthy; backend startup confirmed the private MinIO bucket is ready. The pre-existing PostgreSQL 18 and shared remote lysp database remain untouched. Authenticated invoice identity revision journey passed; broader guideline and client-coverage browser acceptance remains in I01/R08/R09."
+    },
+    {
+      "id": "D02",
+      "title": "An acknowledged Lysp engagement pack creates one idempotent Ratebook draft and leaves the source pack unchanged.",
+      "status": "done",
+      "owner": "Codex · Technical Lead with QA evidence",
+      "phase": "Verified pilot",
+      "dependsOn": "Completed implementation and focused verification",
+      "source": "PDF, RB, LYSP",
+      "evidence": [
+        {
+          "title": "Engagement import acceptance record",
+          "url": "/ratebook-preflight-evidence.md#d02"
+        }
+      ]
+    },
+    {
+      "id": "D03",
+      "title": "Ratebook records effective dates, currency, matter/client references, grade and named-timekeeper rates; proposed/agreed/active lifecycle and immutable amendments are retained.",
+      "status": "done",
+      "owner": "Codex · Technical Lead with QA evidence",
+      "phase": "Verified pilot",
+      "dependsOn": "Completed implementation and focused verification",
+      "source": "PDF, RB, LYSP",
+      "evidence": [
+        {
+          "title": "Rate lifecycle and immutability evidence",
+          "url": "/ratebook-preflight-evidence.md#d03"
+        }
+      ]
+    },
+    {
+      "id": "D04",
+      "title": "A separate authorized user confirms a rate load before the terms become usable by Preflight; actor/time and lifecycle history are recorded. This is a manual attestation, not a PMS write.",
+      "status": "done",
+      "owner": "Codex · Technical Lead with QA evidence",
+      "phase": "Verified pilot",
+      "dependsOn": "Completed implementation and focused verification",
+      "source": "PDF, RB, LYSP",
+      "evidence": [
+        {
+          "title": "Independent rate attestation evidence",
+          "url": "/ratebook-preflight-evidence.md#d04"
+        }
+      ]
+    },
+    {
+      "id": "D05",
+      "title": "Versioned guideline rules can be drafted and separately published; missing guideline coverage produces REVIEW rather than an implicit pass.",
+      "status": "done",
+      "owner": "Codex · Technical Lead with QA evidence",
+      "phase": "Verified pilot",
+      "dependsOn": "Completed implementation and focused verification",
+      "source": "PDF, PF, LYSP",
+      "evidence": [
+        {
+          "title": "Guideline publication and fail-closed evidence",
+          "url": "/ratebook-preflight-evidence.md#d05"
+        }
+      ]
+    },
+    {
+      "id": "D06",
+      "title": "PDF evidence records source, page, clause and verbatim excerpt; quote presence is checked against extracted page text; legacy references remain explicitly unverified.",
+      "status": "done",
+      "owner": "Codex · Technical Lead with QA evidence",
+      "phase": "Verified pilot",
+      "dependsOn": "Completed implementation and focused verification",
+      "source": "PDF, PF, LYSP",
+      "evidence": [
+        {
+          "title": "PDF provenance evidence",
+          "url": "/ratebook-preflight-evidence.md#d06"
+        }
+      ]
+    },
+    {
+      "id": "D07",
+      "title": "At code/unit-test and mocked-API UI-test level, authors, a separate publisher and invoice reviewers can view the cited PDF page; download verifies byte size and SHA-256, and referenced files are protected from generic deletion. Real object-store acceptance remains open.",
+      "status": "done",
+      "owner": "Codex · Technical Lead with QA evidence",
+      "phase": "Verified pilot",
+      "dependsOn": "Completed implementation and focused verification",
+      "source": "PF, LYSP",
+      "evidence": [
+        {
+          "title": "Source-page review evidence",
+          "url": "/ratebook-preflight-evidence.md#d07"
+        }
+      ]
+    },
+    {
+      "id": "D08",
+      "title": "CSV Preflight checks applicable rate, approved-timekeeper, required-matter, blocked-task and hourly-cap conditions; it reports line findings/exposure and retains corrected invoice revisions.",
+      "status": "done",
+      "owner": "Codex · Technical Lead with QA evidence",
+      "phase": "Verified pilot",
+      "dependsOn": "Completed implementation and focused verification",
+      "source": "PDF, PF, LYSP",
+      "evidence": [
+        {
+          "title": "CSV Preflight evidence",
+          "url": "/ratebook-preflight-evidence.md#d08"
+        }
+      ]
+    },
+    {
+      "id": "D09",
+      "title": "Manual submission/response/reduction/payment facts are distinct from check verdicts; payment entries have invoice currency, actor/time and invoice history.",
+      "status": "done",
+      "owner": "Codex · Technical Lead with QA evidence",
+      "phase": "Verified pilot",
+      "dependsOn": "Completed implementation and focused verification",
+      "source": "PDF, PF, LYSP",
+      "evidence": [
+        {
+          "title": "Billing outcome separation evidence",
+          "url": "/ratebook-preflight-evidence.md#d09"
+        }
+      ]
+    },
+    {
+      "id": "D10",
+      "title": "Payment retry uses an idempotency key scoped to invoice UID. A simulated lost response, refresh, switch to another revision, replay and separate equal installment pass in the focused Playwright journeys.",
+      "status": "done",
+      "owner": "Codex · Technical Lead with QA evidence",
+      "phase": "Verified pilot",
+      "dependsOn": "Completed implementation and focused verification",
+      "source": "LYSP",
+      "evidence": [
+        {
+          "title": "Payment idempotency Playwright evidence",
+          "url": "/ratebook-preflight-evidence.md#d10"
+        }
+      ]
+    },
+    {
+      "id": "D11",
+      "title": "Focused Preflight tests, mocked UI tests and isolated PostgreSQL migration/schema checks have recorded passing results; the full browser-to-API-to-database journey remains open.",
+      "status": "done",
+      "owner": "Codex · Technical Lead with QA evidence",
+      "phase": "Verified pilot",
+      "dependsOn": "Completed implementation and focused verification",
+      "source": "LYSP",
+      "evidence": [
+        {
+          "title": "Focused verification evidence",
+          "url": "/ratebook-preflight-evidence.md#d11"
+        }
+      ]
+    },
+    {
+      "id": "D12",
+      "title": "PM compared the pilot with the advisor PDF and both repos; source-preview and publisher-review gaps are closed at code/UI-test level. Full workflow parity is explicitly not accepted.",
+      "status": "done",
+      "owner": "Codex · Technical Lead with QA evidence",
+      "phase": "Verified pilot",
+      "dependsOn": "Completed implementation and focused verification",
+      "source": "PDF, RB, PF, LYSP",
+      "evidence": [
+        {
+          "title": "Product parity review evidence",
+          "url": "/ratebook-preflight-evidence.md#d12"
+        }
+      ]
+    },
+    {
+      "id": "D13",
+      "title": "Server diagnosis is complete: MinIO is healthy but bound to loopback; public-IP TCP 9000 times out; local health/console checks return HTTP 200; OpenGate was not found in checked server services/config. No changes were made.",
+      "status": "done",
+      "owner": "Codex · Technical Lead with QA evidence",
+      "phase": "Verified pilot",
+      "dependsOn": "Completed implementation and focused verification",
+      "source": "LYSP/server review",
+      "evidence": [
+        {
+          "title": "Storage reachability diagnosis evidence",
+          "url": "/ratebook-preflight-evidence.md#d13"
+        }
+      ]
+    },
+    {
+      "id": "I01",
+      "title": "Client hierarchy and broad coverage remain active. Effective dates, firm isolation, invoice identity snapshot, and the authenticated three-revision invoice round trip now pass; broader client-coverage acceptance remains open.",
+      "status": "active",
+      "owner": "Codex · Backend; Poincare · Database; Confucius · UI/UX; Tesla · QA; Laplace · Product",
+      "phase": "Live invoice identity accepted · broader coverage active",
+      "dependsOn": "Firm-scoped hierarchy and broader client coverage; live invoice identity revision flow is verified",
+      "source": "PDF, RB, PF, LYSP",
+      "evidence": [
+        {
+          "title": "Client coverage · desktop",
+          "url": "/ratebook-preflight-evidence/clients-coverage-desktop.png",
+          "type": "screenshot"
+        },
+        {
+          "title": "Client coverage · mobile",
+          "url": "/ratebook-preflight-evidence/clients-coverage-mobile.png",
+          "type": "screenshot"
+        },
+        {
+          "title": "Preflight route · desktop",
+          "url": "/ratebook-preflight-evidence/preflight-route-desktop.png",
+          "type": "screenshot"
+        },
+        {
+          "title": "Preflight evidence · desktop",
+          "url": "/ratebook-preflight-evidence/preflight-route-evidence-desktop.png",
+          "type": "screenshot"
+        },
+        {
+          "title": "Preflight evidence · mobile",
+          "url": "/ratebook-preflight-evidence/preflight-route-evidence-mobile.png",
+          "type": "screenshot"
+        },
+        {
+          "title": "Invoice identity · confirmed view",
+          "url": "/ratebook-preflight-evidence/invoice-identity-confirmed-desktop.png",
+          "type": "screenshot"
+        },
+        {
+          "title": "Invoice identity · backend acceptance report",
+          "url": "/ratebook-preflight-evidence/invoice-identity-backend-2026-11-27.md",
+          "type": "document"
+        },
+        {
+          "title": "Authenticated PostgreSQL invoice identity journey · Playwright",
+          "url": "/tests/e2e/ratebook-preflight/invoice-identity-live.spec.ts",
+          "type": "test"
+        },
+        {
+          "title": "Live confirmed invoice identity screenshot",
+          "url": "/ratebook-preflight-evidence/invoice-identity-live-confirmed-2026-11-27.png",
+          "type": "screenshot"
+        },
+        {
+          "title": "Local PostgreSQL runtime report",
+          "url": "/ratebook-preflight-evidence/local-postgres-runtime-2026-11-27.md",
+          "type": "document"
+        }
+      ]
+    },
+    {
+      "id": "I02",
+      "title": "Live requirement ledger and visual tracker. Keep this Markdown list and HTML page synchronized; each acceptance item has status, evidence or a clear blocker.",
+      "status": "active",
+      "owner": "Project manager",
+      "phase": "Live delivery tracking",
+      "dependsOn": "Full ledger, current owners, evidence and 15-second JSON polling",
+      "source": "PDF, RB, PF, LYSP",
+      "evidence": [
+        {
+          "title": "Current live tracker overview · Playwright",
+          "url": "/ratebook-preflight-evidence/tracker-overview-current-2026-11-27.png"
+        },
+        {
+          "title": "Done filter · 18 items · Playwright",
+          "url": "/ratebook-preflight-evidence/tracker-done-filter-current-2026-11-27.png"
+        }
+      ]
+    },
+    {
+      "id": "I03",
+      "title": "PM compared the advisor workflow and both reference repositories with the current Lysp implementation. The pilot boundary is accepted; invoice identity, platform packs, reconciled actual outcomes and parity gaps remain open.",
+      "status": "done",
+      "owner": "Laplace · Product Manager",
+      "phase": "Product acceptance",
+      "dependsOn": "Current source review and explicit resolution of PM/QA findings",
+      "source": "PDF, RB, PF",
+      "evidence": [
+        {
+          "title": "PM acceptance review and gap register",
+          "url": "/LYSP_RATEBOOK_PREFLIGHT_PM_REVIEW.md#pm-review-findings"
+        }
+      ]
+    },
+    {
+      "id": "I04",
+      "title": "Verify remote object upload, firm-scoped metadata persistence, download integrity and cleanup.",
+      "status": "done",
+      "owner": "Codex · Tech Lead; Tesla · QA; Poincare · Database; Aquinas · PM acceptance",
+      "phase": "Private storage gate",
+      "dependsOn": "Remote MinIO through the local SSH tunnel and isolated PostgreSQL 16.16 on 127.0.0.1:5434",
+      "source": "LYSP",
+      "evidence": [
+        {
+          "title": "Remote MinIO upload/readback smoke · passed after tunnel restoration",
+          "type": "document",
+          "url": "/ratebook-preflight-evidence/remote-minio-smoke-2026-11-27.md"
+        },
+        {
+          "title": "Initial storage reachability diagnosis · historical",
+          "type": "document",
+          "url": "/LYSP_RATEBOOK_PREFLIGHT_STATUS.md#storage-reachability-investigation"
+        }
+      ]
+    },
+    {
+      "id": "R01",
+      "title": "Model client groups, entities, source IDs, matter IDs, aliases, matching and source-of-truth rules.",
+      "status": "active",
+      "owner": "Codex · Backend; Poincare · Database; Confucius · UI/UX; Tesla · QA; Laplace · Product",
+      "phase": "Client and rate foundation",
+      "dependsOn": "I01 client-coverage foundation; design-partner identity model",
+      "source": "PDF, RB, PF",
+      "evidence": [
+        {
+          "title": "Invoice identity preview · mocked UI",
+          "url": "/ratebook-preflight-evidence/invoice-identity-preview-mock-evidence.png",
+          "caption": "Mocked API response; Playwright UI evidence only, not live mapping acceptance."
+        },
+        {
+          "title": "Matter identifier mapping implementation and verification",
+          "type": "document",
+          "url": "/ratebook-preflight-evidence/matter-identity-mapping-2026-11-27.md",
+          "caption": "One R01 slice implemented. Focused backend/PostgreSQL tests pass; live matter mapping E2E remains open."
+        },
+        {
+          "title": "Preflight matter mapping preview · mocked Playwright",
+          "type": "screenshot",
+          "url": "/ratebook-preflight-evidence/matter-identity-mapped-preview-mock-2026-11-27.png",
+          "alt": "Preflight shows exact matter ID, mapped canonical Ratebook reference and biller confirmation gate",
+          "caption": "Mock API response; screenshot is not live integration evidence."
+        },
+        {
+          "title": "Matter mapping administration · mocked Playwright",
+          "type": "screenshot",
+          "url": "/ratebook-preflight-evidence/matter-identifier-management-mock-2026-11-27.png",
+          "alt": "Client coverage shows exact source ID, effective dates, provenance and superseded history",
+          "caption": "Mock API response; screenshot is not live integration evidence."
+        },
+        {
+          "title": "PM review · not accepted",
+          "type": "document",
+          "url": "/ratebook-preflight-evidence/matter-identity-pm-review-2026-11-27.md",
+          "caption": "Four change requests remain open; do not close R01."
+        },
+        {
+          "title": "Matter identity safeguards · PostgreSQL and full backend verification",
+          "type": "document",
+          "url": "/ratebook-preflight-evidence/matter-identity-atomic-migration-verification-2026-11-27.md",
+          "caption": "Migration 013 write fence, legacy recheck and guard installation; focused 13/13 and full reactor 105/105."
+        },
+        {
+          "title": "Authenticated live matter identity journey · Playwright 1/1",
+          "type": "test",
+          "url": "/tests/e2e/ratebook-preflight/invoice-identity-live.spec.ts",
+          "caption": "Main UI/API/PostgreSQL; exact client, entity and matter resolution; revision and persisted reload assertions."
+        },
+        {
+          "title": "Live confirmed invoice identity · revision 3",
+          "type": "screenshot",
+          "url": "/ratebook-preflight-evidence/invoice-identity-live-confirmed-2026-11-27.png",
+          "alt": "Live local Preflight invoice with client, entity and matter matched and biller confirmation recorded",
+          "caption": "Authenticated local UI backed by main API and isolated PostgreSQL; synthetic QA data."
+        },
+        {
+          "title": "Live matter identity acceptance report",
+          "type": "document",
+          "url": "/ratebook-preflight-evidence/matter-identity-live-acceptance-2026-11-27.md",
+          "caption": "Live authenticated UI/API/PostgreSQL; migration 013 applied; every revision reloaded."
+        },
+        {
+          "title": "Independent PM acceptance · narrow live identity slice",
+          "type": "document",
+          "url": "/ratebook-preflight-evidence/matter-identity-live-pm-acceptance-2026-11-27.md",
+          "caption": "PM accepted the tested matter-mapping/invoice-identity slice; broader R01 master-data scope remains open."
+        }
+      ],
+      "detail": "The narrow exact matter mapping and invoice identity slice is independently PM-accepted: migration 013 write fence and legacy recheck, authenticated live UI/API/PostgreSQL resolution by service date, persisted reload of all three revisions, and fresh biller attestation after correction. Invoice detail now displays the submitted reference separately from the resolved canonical Ratebook target. Broader client/entity source-of-truth, duplicate/merge, alias and design-partner rules remain open; this is not full R01 completion."
+    },
+    {
+      "id": "R02",
+      "title": "Represent standard rates, proposed rates, agreed/contract rates, discounts and matter-specific overrides with currency, rank/timekeeper, effective dates, provenance and precedence. Reject overlaps or return REVIEW when applicability is ambiguous.",
+      "status": "done",
+      "owner": "Codex · Backend; Poincare · Database; Confucius · UI/UX; Tesla · QA; Laplace · Product",
+      "phase": "Live: rate layers, precedence and resolution preview",
+      "dependsOn": "R01 identity model; effective-rate precedence decision",
+      "source": "PDF, RB",
+      "evidence": [
+        {
+          "title": "live r02 r07 r10 r14 r21 r22 r35 2026 11 27",
+          "url": "/ratebook-preflight-evidence/live-r02-r07-r10-r14-r21-r22-r35-2026-11-27.md",
+          "type": "report"
+        },
+        {
+          "title": "r02 live 01 rate resolution",
+          "url": "/ratebook-preflight-evidence/r02-live-01-rate-resolution.jpg",
+          "type": "screenshot"
+        }
+      ],
+      "detail": "One shared RateResolver for Preflight and the preview. Precedence: matter override for the timekeeper, then matter override for the grade, then named timekeeper rate, then agreement grade rate, then agreed discount on the firm standard rate. The firm standard rate alone is reference only and never counts as agreed. Proposed rates are shown as context only. Same-key terms cannot overlap (service returns 400; DB trigger 23P01). RATE_APPLICABILITY_AMBIGUOUS and RATE_CURRENCY_MISMATCH are REVIEW coverage gaps. Currency is never converted. Discount = standard × (100−p)/100, rounded HALF_UP to minor units. Terms are editable only on PROPOSED versions, with lifecycle events and provenance on each. Migration 025. Endpoints: rate-terms CRUD and a rate-resolution preview. 28 new tests. Gaps: client-wide multi-matter agreements; R05 import does not yet create overrides or discounts; office- and practice-specific standard cards not used."
+    },
+    {
+      "id": "R03",
+      "title": "Store approved timekeepers by stable external/person ID, rate/grade, client/matter and effective window. Never infer identity solely from name; handle leavers and changed IDs.",
+      "status": "done",
+      "owner": "Claude · Tech lead; backend and frontend agents",
+      "phase": "Accepted on live evidence",
+      "dependsOn": "R01 stable client and timekeeper identifiers",
+      "source": "PDF, RB, PF",
+      "evidence": [
+        {
+          "title": "LIVE (API) · approved timekeepers: add, guards, leaver, replaced ID",
+          "url": "/ratebook-preflight-evidence/r03-approved-timekeepers-live-api-2026-11-27.md",
+          "type": "report"
+        },
+        {
+          "title": "LIVE · approved timekeepers screen",
+          "url": "/ratebook-preflight-evidence/r03-live-01-approved-timekeepers-screen-2026-11-27.jpg",
+          "type": "screenshot"
+        },
+        {
+          "title": "LIVE · invoice check flags leaver and replaced ID",
+          "url": "/ratebook-preflight-evidence/r03-live-02-invoice-leaver-and-replaced-id-2026-11-27.jpg",
+          "type": "screenshot"
+        }
+      ],
+      "detail": "LIVE: dated approvals by stable timekeeper ID stored and shown per agreement; guards verified at API level (source reference required and rates locked once agreed/active, overlap refused, read-only role refused); leaver ended and re-keyed ID replaced; the invoice check on revision 5 held both affected lines with precise reasons and never auto-mapped the old ID or matched on name. Follow-ups: the Add / End / Replace dialogs were exercised through the API rather than the UI; voiding mistaken draft rows; firm people directory (R33)."
+    },
+    {
+      "id": "R04",
+      "title": "Record client e-billing coverage, current guideline status, coverage dates, approval requirements, outside-counsel-guideline request status and missing-term reason. Coverage gaps must be visible in Ratebook and Preflight.",
+      "status": "done",
+      "owner": "Codex · Backend; Poincare · Database; Confucius · UI/UX; Tesla · QA; Laplace · Product",
+      "phase": "Accepted",
+      "dependsOn": "R01 client/entity model; guideline coverage lifecycle",
+      "source": "PDF, RB, PF",
+      "evidence": [
+        {
+          "title": "LIVE · R04 client terms live api",
+          "url": "/ratebook-preflight-evidence/r04-client-terms-live-api-2026-11-27.md",
+          "type": "report"
+        },
+        {
+          "title": "LIVE · R04 live 01 client terms",
+          "url": "/ratebook-preflight-evidence/r04-live-01-client-terms.jpg",
+          "type": "screenshot"
+        }
+      ],
+      "detail": "Done. Live API: approval requirements, missing-term reasons, validation, partner 403, gap codes, Preflight PO finding. Browser: Clients & coverage terms section and the Ratebook client-coverage strip with gap badges."
+    },
+    {
+      "id": "R05",
+      "title": "Support rate schedule intake (manual plus validated CSV/XLSX mapping, preview, row errors and duplicate handling); do not activate imported terms until the chosen independent-review gate is satisfied.",
+      "status": "active",
+      "owner": "Claude · Tech lead; backend agent",
+      "phase": "CSV import accepted on live evidence; XLSX and column mapping deferred",
+      "dependsOn": "R02 rate model; representative customer rate files",
+      "source": "RB, PDF",
+      "evidence": [
+        {
+          "title": "LIVE · import preview blocks invalid rows and duplicates",
+          "url": "/ratebook-preflight-evidence/r05-live-01-import-preview-errors-2026-11-27.jpg",
+          "type": "screenshot"
+        },
+        {
+          "title": "LIVE · clean preview, import enabled",
+          "url": "/ratebook-preflight-evidence/r05-live-02-import-preview-clean-2026-11-27.jpg",
+          "type": "screenshot"
+        },
+        {
+          "title": "LIVE · draft created from rate file",
+          "url": "/ratebook-preflight-evidence/r05-live-03-draft-created-2026-11-27.jpg",
+          "type": "screenshot"
+        }
+      ],
+      "detail": "LIVE: preview-then-commit CSV import in the Ratebook tab. Preview reports row errors, in-file duplicates and overlaps with existing agreements and saves nothing; commit is all-or-nothing, digest-checked and idempotent, and creates a PROPOSED draft through the normal creation path (source RATE_IMPORT, lifecycle IMPORTED_FROM_RATE_FILE with sha256 digest, migration 019). Verified in the in-app browser with an invalid file (blocked) and a clean file (201, draft opened, row persisted). 38 Ratebook backend tests pass. Open: XLSX and column mapping; standard_rate and timekeeper_name are validated and previewed but not stored (depends on R02/R03)."
+    },
+    {
+      "id": "R06",
+      "title": "Decide and implement independent review for changed/imported rate feeds, preserving the separate human attestation that the terms were loaded into the billing system.",
+      "status": "done",
+      "owner": "Claude · Tech lead; backend agent",
+      "phase": "Accepted on live evidence",
+      "dependsOn": "R05 import workflow; independent reviewer role",
+      "source": "PDF, RB",
+      "evidence": [
+        {
+          "title": "LIVE · importer cannot confirm rate load",
+          "url": "/ratebook-preflight-evidence/r06-live-01-importer-cannot-confirm-2026-11-27.jpg",
+          "type": "screenshot"
+        },
+        {
+          "title": "LIVE (API) · roles and independent activation",
+          "url": "/ratebook-preflight-evidence/roles-independent-activation-live-2026-11-27.md",
+          "type": "report"
+        }
+      ],
+      "detail": "Decision: imported or changed rates are never auto-activated; they land as a draft, are agreed, and the rate-load attestation must be made by a different user who is neither the drafter/importer nor the agreer and who holds RATEBOOK_ACTIVATE. LIVE: importer refused in the browser (409, no confirm action shown); Billing and Partner refused (403); Pricing Director activated (200); agreement ACTIVE with createdBy, agreedBy and activatedBy recorded. Unit tests cover the same cases."
+    },
+    {
+      "id": "R07",
+      "title": "Provide pricing front door/triage from request through negotiation, approved team/rates and acknowledged engagement pack into Ratebook. Surface applicable guideline terms and flag out-of-policy pricing scenarios before negotiation; support engagement-letter intake and human-reviewed person matching.",
+      "status": "done",
+      "owner": "Codex · Backend; Poincare · Database; Confucius · UI/UX; Tesla · QA; Laplace · Product",
+      "phase": "Done: verified LIVE from request to Ratebook import (API and browser)",
+      "dependsOn": "R01-R06 client, rate and negotiation records",
+      "source": "PDF, RB",
+      "evidence": [
+        {
+          "title": "live r02 r07 r10 r14 r21 r22 r35 2026 11 27",
+          "url": "/ratebook-preflight-evidence/live-r02-r07-r10-r14-r21-r22-r35-2026-11-27.md",
+          "type": "report"
+        },
+        {
+          "title": "r07 live 01 front door stages",
+          "url": "/ratebook-preflight-evidence/r07-live-01-front-door-stages.jpg",
+          "type": "screenshot"
+        },
+        {
+          "title": "r07 live 02 front door terms",
+          "url": "/ratebook-preflight-evidence/r07-live-02-front-door-terms.jpg",
+          "type": "screenshot"
+        },
+        {
+          "title": "LIVE · R07 R10 R23 report",
+          "url": "/ratebook-preflight-evidence/live-r07-r10-r23-2026-11-27.md",
+          "type": "report"
+        },
+        {
+          "title": "r07 live 03 front door ratebook in progress",
+          "url": "/ratebook-preflight-evidence/r07-live-03-front-door-ratebook-in-progress.jpg",
+          "type": "screenshot"
+        },
+        {
+          "title": "r07 live 04 signed letter and matches",
+          "url": "/ratebook-preflight-evidence/r07-live-04-signed-letter-and-matches.jpg",
+          "type": "screenshot"
+        }
+      ],
+      "detail": "GET /pricing-requests/{uid}/front-door returns stages from request to scenario, negotiation, agreed team and rates, engagement pack and Ratebook agreement, each with status, links and next action. Also returns the published guideline terms with coverage, and deterministic flags: RATE_ABOVE_GUIDELINE_CAP, RATE_CAP_CURRENCY_UNMATCHED, UNAPPROVED_GRADE, PO_REQUIRED_MISSING. Stages are RESTRICTED without negotiation or Ratebook read. Client-scoped agreement lookup. Route /pricing-requests/[uid]/front-door. Not yet built: engagement-letter intake with person matching; flags do not yet block the negotiation send. LIVE 27 Nov: pack sent, signed letter uploaded to MinIO (sha256 match on download), acknowledged, person match confirmed, acknowledged pack imported into Ratebook (PROPOSED, idempotent), front door RATEBOOK_AGREEMENT IN_PROGRESS / AGREE_RATEBOOK. Send-guard BLOCKER refusal is unit-tested only (no seeded scenario breaches a published cap)."
+    },
+    {
+      "id": "R08",
+      "title": "ACTIVE · Current e-billing gaps, client-level duplicate-safe requests, immutable linked evidence, exact dates, publication-only closure and reasoned cancellation. Migration 016 is live; the legacy duplicate guard and new client-wide index passed PostgreSQL verification.",
+      "status": "active",
+      "owner": "Codex · Backend/UI; Kepler · PM review; Tesla · QA",
+      "phase": "Client-level scope decided · isolated DB migration and browser acceptance underway",
+      "dependsOn": "Authenticated API/browser acceptance; firm timezone policy; canonical matter IDs; rate-exception linkage; reminder policy",
+      "source": "PDF, RB, PF",
+      "evidence": [
+        {
+          "title": "GuidelineRequestService.java",
+          "url": "/lysp-backend/commercial-billing/src/main/java/com/lysp/commercialbilling/preflight/GuidelineRequestService.java",
+          "type": "report"
+        },
+        {
+          "title": "GuidelineRequestRepository.java",
+          "url": "/lysp-backend/commercial-billing/src/main/java/com/lysp/commercialbilling/preflight/GuidelineRequestRepository.java",
+          "type": "report"
+        },
+        {
+          "title": "GuidelineRequestsPanel.tsx",
+          "url": "/lysp-frontend/src/modules/commercial-billing/GuidelineRequestsPanel.tsx",
+          "type": "report"
+        },
+        {
+          "title": "guideline request lifecycle mocked",
+          "url": "/lysp-frontend/public/ratebook-preflight-evidence/guideline-request-lifecycle-mocked-2026-11-27.png",
+          "type": "screenshot"
+        },
+        {
+          "title": "guideline request pm review",
+          "url": "/lysp-frontend/public/ratebook-preflight-evidence/guideline-request-pm-review-2026-11-27.md",
+          "type": "report"
+        },
+        {
+          "title": "015 guideline request scope.sql",
+          "url": "/lysp-backend/app/src/main/resources/db/changelog/modules/commercial-billing/015-guideline-request-scope.sql",
+          "type": "report"
+        },
+        {
+          "title": "GuidelineRequestRepositoryPostgresTest.java",
+          "url": "/lysp-backend/commercial-billing/src/test/java/com/lysp/commercialbilling/preflight/GuidelineRequestRepositoryPostgresTest.java",
+          "type": "report"
+        },
+        {
+          "title": "GuidelineRequestServiceTest.java",
+          "url": "/lysp-backend/commercial-billing/src/test/java/com/lysp/commercialbilling/preflight/GuidelineRequestServiceTest.java",
+          "type": "report"
+        },
+        {
+          "title": "guideline request lifecycle.spec.ts",
+          "url": "/lysp-frontend/tests/e2e/ratebook-preflight/guideline-request-lifecycle.spec.ts",
+          "type": "report"
+        },
+        {
+          "title": "guideline request lifecycle",
+          "url": "/lysp-frontend/public/ratebook-preflight-evidence/guideline-request-lifecycle-2026-11-27.png",
+          "type": "screenshot"
+        },
+        {
+          "title": "TEST com.lysp.commercialbilling.preflight.GuidelineRequestServiceTest.xml",
+          "url": "/lysp-backend/commercial-billing/target/surefire-reports/TEST-com.lysp.commercialbilling.preflight.GuidelineRequestServiceTest.xml",
+          "type": "report"
+        },
+        {
+          "title": "016 client guideline request scope.sql",
+          "url": "/lysp-backend/app/src/main/resources/db/changelog/modules/commercial-billing/016-client-guideline-request-scope.sql",
+          "type": "report"
+        },
+        {
+          "title": "TEST com.lysp.commercialbilling.preflight.GuidelineRequestRepositoryPostgresTest.xml",
+          "url": "/lysp-backend/commercial-billing/target/surefire-reports/TEST-com.lysp.commercialbilling.preflight.GuidelineRequestRepositoryPostgresTest.xml",
+          "type": "report"
+        },
+        {
+          "title": "guideline request database",
+          "url": "/lysp-frontend/public/ratebook-preflight-evidence/guideline-request-database-2026-11-27.md",
+          "type": "report"
+        },
+        {
+          "title": "tracker overview storage verified",
+          "url": "/lysp-frontend/public/ratebook-preflight-evidence/tracker-overview-storage-verified-2026-11-27.png",
+          "type": "screenshot"
+        },
+        {
+          "title": "tracker done filter storage verified",
+          "url": "/lysp-frontend/public/ratebook-preflight-evidence/tracker-done-filter-storage-verified-2026-11-27.png",
+          "type": "screenshot"
+        }
+      ],
+      "detail": "R08 is client-level for v1; entity-specific guideline requests are rejected until coverage and guideline scope support them. The API gates creation on current e-billing and guideline gaps; the UI lists eligible clients without open requests. Date lifecycle safeguards, source alignment, immutable evidence, publication closure and reason-required cancellation pass 26/26 service tests; TypeScript and mocked lifecycle Playwright pass. Isolated development database migration and authenticated API/browser verification remain underway; firm timezone policy, canonical matter IDs, exception linkage, reminders and final PM acceptance remain open."
+    },
+    {
+      "id": "R09",
+      "title": "Expand rule catalogue and coverage across timekeeping, staffing, narratives, expenses, budgets, deadlines, task/activity codes, matter/PO requirements, billing fields and client-specific clauses. Version effective dates and platform/client rule packs.",
+      "status": "active",
+      "owner": "Laplace · Product; Codex · Backend; Poincare · Database; Tesla · QA",
+      "phase": "Assigned reviewer decision slice ACCEPTED on live evidence · rule catalogue and client/platform packs remain open",
+      "dependsOn": "Expand rule catalogue and platform/client rule packs; model evaluation needs the required source citation and REVIEW-only behavior for unsupported obligations",
+      "source": "PDF, RB, PF",
+      "evidence": [
+        {
+          "title": "PreflightEvaluator.java",
+          "url": "/lysp-backend/commercial-billing/src/main/java/com/lysp/commercialbilling/preflight/PreflightEvaluator.java",
+          "type": "report"
+        },
+        {
+          "title": "PreflightEvaluatorTest.java",
+          "url": "/lysp-backend/commercial-billing/src/test/java/com/lysp/commercialbilling/preflight/PreflightEvaluatorTest.java",
+          "type": "report"
+        },
+        {
+          "title": "GuidelinesPanel.tsx",
+          "url": "/lysp-frontend/src/modules/commercial-billing/GuidelinesPanel.tsx",
+          "type": "report"
+        },
+        {
+          "title": "guideline source ui.spec.ts",
+          "url": "/lysp-frontend/tests/e2e/ratebook-preflight/guideline-source-ui.spec.ts",
+          "type": "report"
+        },
+        {
+          "title": "guideline manual rule review",
+          "url": "/ratebook-preflight-evidence/guideline-manual-rule-review-2026-11-27.png",
+          "type": "screenshot"
+        },
+        {
+          "title": "R09 manual rule pm review",
+          "url": "/ratebook-preflight-evidence/r09-manual-rule-pm-review-2026-11-27.md",
+          "type": "report"
+        },
+        {
+          "title": "Assigned partner review and audit history · mocked-API Playwright",
+          "url": "/ratebook-preflight-evidence/manual-partner-review-history-mocked-api-2026-11-27.png",
+          "type": "screenshot"
+        },
+        {
+          "title": "Partner review browser acceptance journey",
+          "url": "/tests/e2e/ratebook-preflight/guideline-source-ui.spec.ts",
+          "type": "test"
+        },
+        {
+          "title": "Live runtime and R09 verification",
+          "url": "/ratebook-preflight-evidence/manual-review-live-runtime-2026-11-27.md",
+          "type": "report"
+        },
+        {
+          "title": "LIVE acceptance report · assigned reviewer decision",
+          "url": "/ratebook-preflight-evidence/r09-assigned-review-live-acceptance-2026-11-27.md",
+          "type": "report"
+        },
+        {
+          "title": "LIVE · biller assigned partner reviewer",
+          "url": "/ratebook-preflight-evidence/r09-live-01-review-requested-2026-11-27.jpg",
+          "type": "screenshot"
+        },
+        {
+          "title": "LIVE · partner decision form (not compliant, reason, next action)",
+          "url": "/ratebook-preflight-evidence/r09-live-02-partner-decision-form-2026-11-27.jpg",
+          "type": "screenshot"
+        },
+        {
+          "title": "LIVE · effective HOLD after reload, identity confirmed",
+          "url": "/ratebook-preflight-evidence/r09-live-03-effective-hold-after-reload-2026-11-27.jpg",
+          "type": "screenshot"
+        },
+        {
+          "title": "LIVE · persisted request and decision history",
+          "url": "/ratebook-preflight-evidence/r09-live-04-persisted-history-2026-11-27.jpg",
+          "type": "screenshot"
+        },
+        {
+          "title": "LIVE · overview and list show effective HOLD",
+          "url": "/ratebook-preflight-evidence/ui-live-01-preflight-overview-effective-hold-2026-11-27.jpg",
+          "type": "screenshot"
+        },
+        {
+          "title": "LIVE · redesigned invoice detail, findings first",
+          "url": "/ratebook-preflight-evidence/ui-live-02-invoice-detail-redesign-2026-11-27.jpg",
+          "type": "screenshot"
+        },
+        {
+          "title": "LIVE · pending re-review with standing ruling and withdraw form",
+          "url": "/ratebook-preflight-evidence/ui-live-03-pending-review-withdraw-form-2026-11-27.jpg",
+          "type": "screenshot"
+        },
+        {
+          "title": "LIVE · partner 'For your review' queue",
+          "url": "/ratebook-preflight-evidence/ui-live-04-partner-review-queue-2026-11-27.jpg",
+          "type": "screenshot"
+        }
+      ],
+      "detail": "Reviewer slice ACCEPTED on LIVE evidence (in-app browser, rebuilt backend, local PostgreSQL): biller assigned the partner; partner recorded NOT_COMPLIANT with reason and next action; after reload effective verdict HOLD, automated findings still visible, append-only history persisted (UPDATE rejected). Duplicate request 409, self-assignment 409, unassigned admin decision 403, stale-revision request 409. Follow-ups now built and verified LIVE at API level: list returns effective verdicts and awaiting-review markers; overview counts the QA invoice as HOLD (1 hold, 3 review); re-request keeps HOLD; withdraw records WITHDRAWN and a second withdraw is refused 409; assigned-to-me queue endpoint returns 200. UI for queue/withdraw/list verdict is being wired and is NOT yet browser-verified. Not covered live: cross-firm denial (single-firm dev DB), VERIFIED_COMPLIANT path, carry-forward across revisions (R35). Full rule catalogue and client/platform packs remain open, so this item stays active."
+    },
+    {
+      "id": "R10",
+      "title": "For any future model/RAG workflow, capture each client's AI policy before processing. Enforce permitted/local-only/not-permitted at the gateway, redact per policy, and offer a deterministic/manual path when AI is unavailable or prohibited.",
+      "status": "done",
+      "owner": "Laplace · Product; Codex · Backend; Poincare · Database; Tesla · QA",
+      "phase": "Done: policy enforcement verified LIVE; model-stream denials unit-tested",
+      "dependsOn": "Client AI policy and firm approval before model processing",
+      "source": "PDF, PF",
+      "evidence": [
+        {
+          "title": "live r02 r07 r10 r14 r21 r22 r35 2026 11 27",
+          "url": "/ratebook-preflight-evidence/live-r02-r07-r10-r14-r21-r22-r35-2026-11-27.md",
+          "type": "report"
+        },
+        {
+          "title": "r10 live 01 ai policy card",
+          "url": "/ratebook-preflight-evidence/r10-live-01-ai-policy-card.jpg",
+          "type": "screenshot"
+        },
+        {
+          "title": "LIVE · R07 R10 R23 report",
+          "url": "/ratebook-preflight-evidence/live-r07-r10-r23-2026-11-27.md",
+          "type": "report"
+        }
+      ],
+      "detail": "Append-only client AI policy (PERMITTED, LOCAL_ONLY, NOT_PERMITTED, or UNKNOWN treated as deny) with redaction; the AiPolicyGate audits every client-context call. Now also: the analytics advisor is gated per client (named clients refuse the turn; single-client tools refuse before querying; per-client row tools withhold denied clients and redact the rest). A typed AI_POLICY_DENIED payload is sent on the intake, negotiation and advisor streams. Pricing falls back to deterministic AI_POLICY_FALLBACK scenarios. A shared AiPolicyNotice offers the manual path (manual scope endpoint for intake). The provider form can mark a provider self-hosted (base URL required). Gaps: mention detection over-matches; streamed output is not de-redacted; negotiation 'continue manually' only dismisses the notice. LIVE 27 Nov: UNKNOWN enforced as NOT_PERMITTED, LOCAL_ONLY recorded, billing and portal writes 403, policy card in Clients & coverage. Not live: AI_POLICY_DENIED on model streams (no local model key); covered by 31 tests."
+    },
+    {
+      "id": "R11",
+      "title": "Build document ingestion as staged extraction: classify/source and digest → policy gate → text/OCR decision → chunk with page/clause provenance → retrieval → structured suggestions with citations/confidence → human review/edit → separately approved publication. Evaluate on a curated expected-rule set; measure precision, recall and unmapped-clause coverage, and test that zero model calls occur without an applicable client policy. Never treat model output or quote presence as authoritative approval.",
+      "status": "remaining",
+      "owner": "Laplace · Product; Codex · Backend; Poincare · Database; Tesla · QA",
+      "phase": "Guidelines and governed AI",
+      "dependsOn": "R10 policy gate; source storage, parser/OCR and human review",
+      "source": "PDF, PF",
+      "evidence": []
+    },
+    {
+      "id": "R12",
+      "title": "Add scanned-PDF OCR decision and quality state; retain original document, page-level provenance, extraction version, reviewer and rule lineage. Test unsupported, low-quality and conflicting source evidence.",
+      "status": "remaining",
+      "owner": "Laplace · Product; Codex · Backend; Poincare · Database; Tesla · QA",
+      "phase": "Guidelines and governed AI",
+      "dependsOn": "R11 ingestion pipeline; OCR quality thresholds",
+      "source": "PDF, PF",
+      "evidence": []
+    },
+    {
+      "id": "R13",
+      "title": "Define data warehouse entities/provenance for client, entity, matter, engagement, rate term, timekeeper, guideline/rule, invoice line, check/revision, approval, submission, response, reduction and payment. Preserve source IDs, tenant boundaries and effective/observed times.",
+      "status": "done",
+      "owner": "Laplace · Product; Codex · Backend; Poincare · Database; Tesla · QA",
+      "phase": "Accepted: definition published",
+      "dependsOn": "Source ownership, stable identifiers and effective/observed time decisions",
+      "source": "PDF, RB, PF, LYSP",
+      "evidence": [
+        {
+          "title": "r13 warehouse entities provenance 2026 11 27",
+          "url": "/ratebook-preflight-evidence/r13-warehouse-entities-provenance-2026-11-27.md",
+          "type": "report"
+        }
+      ],
+      "detail": "Done (definition). Principles: firm_uid on every row, verbatim source identity, effective vs observed vs superseded time, append-only corrections, provenance columns. Catalogue maps each entity to its existing tables. Top gaps: no firm_uid on check/outcome rows (G1); payment currency, FX, refunds (G3, R22); no relational invoice-line table and no reduction reasons (G4/G5, R21/R23); no canonical matter or timekeeper table (G7/G8)."
+    },
+    {
+      "id": "R14",
+      "title": "Support CSV, LEDES 1998B, LEDES 1998BI and mapped Word bills. Validate fields and reconcile imported rows/totals; compare PDF and LEDES when both are supplied; handle duplicate/resubmitted bills and client notices; preserve original file, digest and parser version.",
+      "status": "active",
+      "owner": "Codex · Backend; Confucius · UI/UX; Tesla · QA; Lovelace · UAT",
+      "phase": "CSV and LEDES 1998B/1998BI live; Word bills, PDF comparison and original-file retention open",
+      "dependsOn": "R13 shared billing entities; target bill formats",
+      "source": "PDF, PF",
+      "evidence": [
+        {
+          "title": "live r02 r07 r10 r14 r21 r22 r35 2026 11 27",
+          "url": "/ratebook-preflight-evidence/live-r02-r07-r10-r14-r21-r22-r35-2026-11-27.md",
+          "type": "report"
+        },
+        {
+          "title": "r14 live 01 ledes mismatch",
+          "url": "/ratebook-preflight-evidence/r14-live-01-ledes-mismatch.jpg",
+          "type": "screenshot"
+        }
+      ],
+      "detail": "Format detection is by content. LEDES 1998B and 1998BI parsing maps fields by name; UTF-8 and Windows-1252 are accepted. PDF and Word bills, unsupported LEDES variants and multi-invoice files are refused with named reasons. Line totals, invoice net and tax are reconciled, producing the findings LINE_TOTAL_MISMATCH, INVOICE_TOTAL_MISMATCH and INVOICE_TAX_MISMATCH (REVIEW). Expense and adjustment lines are listed as not rate-checked. Source and parser version are recorded on the check. Wired into single upload, identity preview and batch. Suite: 362 run, 0 failures. QA samples are in qa-artifacts/ledes. Deferred: mapped Word bills and PDF comparison (wait on R11/R12); keeping the original file waits on a retention policy."
+    },
+    {
+      "id": "R15",
+      "title": "Enumerate and test the check catalogue and versioned client/platform packs: rates/timekeepers, matter and PO, entity/tax, currency/VAT, field lengths, timekeeping, staffing, narratives, expenses, budgets, deadlines, codes and e-billing fields. Confirm platform-pack behavior against vendor guidance. Report READY/HOLD/REVIEW, source, line, owner, next action and currency-safe risk.",
+      "status": "remaining",
+      "owner": "Codex · Backend; Confucius · UI/UX; Tesla · QA; Lovelace · UAT",
+      "phase": "Preflight operations",
+      "dependsOn": "R14 parsers; approved client/platform rules",
+      "source": "PDF, PF",
+      "evidence": []
+    },
+    {
+      "id": "R16",
+      "title": "Provide actionable correction/fix packs, recheck workflow and full revision history. Keep original findings and explain which changes cleared or introduced each issue.",
+      "status": "done",
+      "owner": "Claude · Tech lead; backend and frontend agents",
+      "phase": "Accepted on live browser evidence",
+      "dependsOn": "R15 stable finding identifiers and revision history",
+      "source": "PDF, PF",
+      "evidence": [
+        {
+          "title": "LIVE · changes since previous revision",
+          "url": "/ratebook-preflight-evidence/r16-live-01-changes-since-revision-2026-11-27.jpg",
+          "type": "screenshot"
+        },
+        {
+          "title": "LIVE · per-owner action list with CSV download",
+          "url": "/ratebook-preflight-evidence/r16-live-02-action-list-2026-11-27.jpg",
+          "type": "screenshot"
+        }
+      ],
+      "detail": "LIVE: cleared/new/unchanged findings with deterministic explanations, invoice-level and line-level before/after, verdict/exposure/write-down transitions, per-owner action list with next actions and review/exception state, CSV download. Explanation for line-driven invoice-level findings corrected and confirmed on revision 4. Earlier revisions remain reachable. Accepted limits: comparison is against the immediate predecessor; the fix pack is CSV (no Word/Excel)."
+    },
+    {
+      "id": "R17",
+      "title": "Add partner exception disposition, notes/reason, owner, expiry/conditions and approval history. An override must not erase the underlying finding or fabricate client approval.",
+      "status": "done",
+      "owner": "Claude · Tech lead; backend agent",
+      "phase": "Accepted on live browser evidence",
+      "dependsOn": "R16 exception records; partner and firm role model",
+      "source": "PDF, PF",
+      "evidence": [
+        {
+          "title": "LIVE (API) · partner exception request, guards and acceptance",
+          "url": "/ratebook-preflight-evidence/r17-partner-exceptions-live-api-2026-11-27.md",
+          "type": "report"
+        },
+        {
+          "title": "LIVE · header shows expected write-down",
+          "url": "/ratebook-preflight-evidence/r17-live-01-header-expected-write-down-2026-11-27.jpg",
+          "type": "screenshot"
+        },
+        {
+          "title": "LIVE · accepted exception on a HOLD finding",
+          "url": "/ratebook-preflight-evidence/r17-live-02-exception-accepted-2026-11-27.jpg",
+          "type": "screenshot"
+        },
+        {
+          "title": "LIVE · partner queue with exception request",
+          "url": "/ratebook-preflight-evidence/r17-live-03-partner-queue-exception-2026-11-27.jpg",
+          "type": "screenshot"
+        },
+        {
+          "title": "LIVE · exception decision form",
+          "url": "/ratebook-preflight-evidence/r17-live-04-exception-decision-form-2026-11-27.jpg",
+          "type": "screenshot"
+        },
+        {
+          "title": "LIVE · declined exception and carried-forward acceptance on revision 4",
+          "url": "/ratebook-preflight-evidence/r17-live-05-exception-declined-and-carried-2026-11-27.jpg",
+          "type": "screenshot"
+        }
+      ],
+      "detail": "LIVE (in-app browser + API, PostgreSQL): request, guards, acceptance with conditions/expiry and mandatory 'does not record client approval' attestation, decline with corrective action, append-only history, finding never removed, expected write-down reported, carry-forward to the next revision when the same finding persists at no greater exposure. Eligible codes are an explicit allow-list; identity/coverage and manual-guideline findings are refused. 23 dedicated backend tests. Follow-ups (not blocking acceptance): overview counters do not yet reflect accepted exceptions; no revoke action, expiry job or notifications; acceptance through the UI form itself was exercised via API (the decline path was exercised through the UI)."
+    },
+    {
+      "id": "R18",
+      "title": "Add pre-bill approval requests for missing client approvals/POs and unbilled time, including approval state, requester, approver, due date and hold/review behavior.",
+      "status": "done",
+      "owner": "Codex · Backend; Confucius · UI/UX; Tesla · QA; Lovelace · UAT",
+      "phase": "Accepted",
+      "dependsOn": "R01 matter/PO coverage; approval roles",
+      "source": "PDF, PF",
+      "evidence": [
+        {
+          "title": "LIVE · R18 r20 live api",
+          "url": "/ratebook-preflight-evidence/r18-r20-live-api-2026-11-27.md",
+          "type": "report"
+        },
+        {
+          "title": "LIVE · R18 live 01 hold rejected approval",
+          "url": "/ratebook-preflight-evidence/r18-live-01-hold-rejected-approval.jpg",
+          "type": "screenshot"
+        }
+      ],
+      "detail": "Done. Live API: requests with requester, approver and due date; four eyes; assigned approver only; an approved PO clears the R04 gap; a rejection gives HOLD and persists. Browser: Approvals queue, Awaiting-approval chip, HOLD reason on the invoice. Follow-up: overdue shown live only once a due date passes (unit-tested)."
+    },
+    {
+      "id": "R19",
+      "title": "Add batch checking and data-health reporting; expose unsupported/missing identity/rates/guidelines as incomplete coverage, never as a successful check.",
+      "status": "done",
+      "owner": "Claude · Tech lead; backend agent",
+      "phase": "Accepted",
+      "dependsOn": "R01-R15 source mappings and coverage health",
+      "source": "PDF, PF",
+      "evidence": [
+        {
+          "title": "LIVE (API) · batch of six files and data health",
+          "url": "/ratebook-preflight-evidence/r19-batch-and-data-health-live-api-2026-11-27.md",
+          "type": "report"
+        }
+      ],
+      "detail": "Done. Live browser: the Data health panel, Recent batches and incomplete-coverage chips. Live API after restart: the six-file batch with four not-checked reasons, and the results CSV. Remaining: a browser walkthrough of the batch board drawer, and batch processing is synchronous (follow-up)."
+    },
+    {
+      "id": "R20",
+      "title": "Build reports for first-pass acceptance, cycle time, rejection/reduction reasons and recurring guideline themes by client, platform and biller; distinguish predicted/proposed metrics from verified actuals.",
+      "status": "done",
+      "owner": "Codex · Backend; Confucius · UI/UX; Tesla · QA; Lovelace · UAT",
+      "phase": "Accepted",
+      "dependsOn": "R21 verified outcomes; R23 rejection/reduction reasons",
+      "source": "PDF, PF",
+      "evidence": [
+        {
+          "title": "LIVE · R18 r20 live api",
+          "url": "/ratebook-preflight-evidence/r18-r20-live-api-2026-11-27.md",
+          "type": "report"
+        },
+        {
+          "title": "LIVE · R20 live 01 reports filters",
+          "url": "/ratebook-preflight-evidence/r20-live-01-reports-filters.jpg",
+          "type": "screenshot"
+        }
+      ],
+      "detail": "Done. Live API and browser: reports by client, platform and biller; RECORDED vs ESTIMATE labels; insufficient-data states; themes; CSV; 403 for portal users. Known gap: outcomes have no recorded reason field, so likely causes are shown as estimates."
+    },
+    {
+      "id": "R21",
+      "title": "Reconcile invoice submission, e-billing response, acceptance, rejection, reduction, resubmission and payment to client/entity/matter, engagement, rate version and check revision using stable source transaction IDs.",
+      "status": "done",
+      "owner": "Codex · Backend; Poincare · Database; Laplace · Product; Tesla · QA",
+      "phase": "Live: ledger with source IDs, revisions, idempotent replay",
+      "dependsOn": "R13 common event entities; stable source transaction IDs",
+      "source": "PDF, PF",
+      "evidence": [
+        {
+          "title": "live r02 r07 r10 r14 r21 r22 r35 2026 11 27",
+          "url": "/ratebook-preflight-evidence/live-r02-r07-r10-r14-r21-r22-r35-2026-11-27.md",
+          "type": "report"
+        },
+        {
+          "title": "r21 r22 live 01 ledger",
+          "url": "/ratebook-preflight-evidence/r21-r22-live-01-ledger.jpg",
+          "type": "screenshot"
+        }
+      ],
+      "detail": "Migration 028 (G1, G2, G5, G6): firm_uid on checks and outcomes; source transaction identity; reason codes; resubmission dedupe; append-only triggers. Invoice ledger API: idempotent on the source transaction ID (replay returns 200, a different payload 409). Each event links to its check revision, matter, agreement and engagement. Old outcome endpoint refuses ledger-only types. Ledger mounted on check detail."
+    },
+    {
+      "id": "R22",
+      "title": "Handle partial payments, installments, reversals/refunds, currency precision, exchange-rate source/date and bill balance. Only label paid/realized amounts when reconciled evidence supports it.",
+      "status": "done",
+      "owner": "Codex · Backend; Poincare · Database; Laplace · Product; Tesla · QA",
+      "phase": "Live: partials, FX evidence, reversals, refunds, precision, balance",
+      "dependsOn": "R21 reconciled events; accounting reversal and FX policy",
+      "source": "PDF, PF",
+      "evidence": [
+        {
+          "title": "live r02 r07 r10 r14 r21 r22 r35 2026 11 27",
+          "url": "/ratebook-preflight-evidence/live-r02-r07-r10-r14-r21-r22-r35-2026-11-27.md",
+          "type": "report"
+        },
+        {
+          "title": "r21 r22 live 02 ledger 375",
+          "url": "/ratebook-preflight-evidence/r21-r22-live-02-ledger-375.jpg",
+          "type": "screenshot"
+        }
+      ],
+      "detail": "Payment currency and FX rate with source and date are required for foreign payments. Reversals are capped at the unreversed amount; refunds cannot take net paid below zero. Receipt allocation across invoices. ISO minor-unit precision. Statuses: UNSUBMITTED, SUBMITTED, REJECTED, PARTIALLY_PAID, PAID, OVERPAID, DISPUTED. realizedPaid is returned only when the label is RECONCILED (every money event has a source ID and complete FX evidence); otherwise UNVERIFIED with reasons. The old 'Payments recorded' sum, which ignored reversals and refunds, is removed."
+    },
+    {
+      "id": "R23",
+      "title": "Ingest billed-rate extracts; detect billed-versus-agreed variance and recurring discrepancies; route to a rates-team resolution queue; record correction/resolution; then calculate write-offs/reductions, realization and volume tiers from verified events with currency, period and data completeness/confidence.",
+      "status": "done",
+      "owner": "Codex · Backend; Poincare · Database; Laplace · Product; Tesla · QA",
+      "phase": "Done: verified LIVE (API, desktop and 375 px)",
+      "dependsOn": "R21-R22 outcomes; agreed rate versions",
+      "source": "PDF, RB, PF",
+      "evidence": [
+        {
+          "title": "LIVE · R07 R10 R23 report",
+          "url": "/ratebook-preflight-evidence/live-r07-r10-r23-2026-11-27.md",
+          "type": "report"
+        },
+        {
+          "title": "r23 live 01 variance queue",
+          "url": "/ratebook-preflight-evidence/r23-live-01-variance-queue.jpg",
+          "type": "screenshot"
+        },
+        {
+          "title": "r23 live 02 variance 375",
+          "url": "/ratebook-preflight-evidence/r23-live-02-variance-375.jpg",
+          "type": "screenshot"
+        }
+      ],
+      "detail": "Migration 029 adds four append-only tables: extract run, extract line, variance item and item event. A CSV extract is idempotent on its digest; restated source rows replace earlier ones. Every line resolves through R02 RateTermService.preview to MATCH, OVER, UNDER, NO_AGREED_RATE, AMBIGUOUS or CURRENCY_MISMATCH, and variance = (billed − agreed) × hours, never converted. A group is RECURRING when it spans at least 2 invoices or months. The rates-team queue handles assignment, independence (the uploader cannot resolve) and resolutions (CORRECTED_IN_PMS, AGREEMENT_AMENDED, ACCEPTED_AS_BILLED, WRITE_OFF), and reopens an item when new rows arrive. Measures are per currency; realization counts only RECONCILED ledger invoices. A confidence block (HIGH, MEDIUM, LOW or NONE) lists exclusion reasons. Volume-tier progress is read-only. Gaps: matched at invoice level, not line level (G4/G5); timekeeper ID matched verbatim (G8); no Postgres integration test. LIVE 27 Nov: lines classified OVER/MATCH/OVER/CURRENCY_MISMATCH/NO_AGREED_RATE; replay idempotent; recurring OVER flagged; uploader resolve 409; second person 201; reason required 400; measures per currency with confidence; portal 403."
+    },
+    {
+      "id": "R24",
+      "title": "Define and contract-test the three internal data flows: (a) agreed terms/team from pricing into Ratebook/billing load, (b) structured guideline terms and AI policy back into pricing, and (c) verified billing outcomes into analytics/discount tiers. Specify IDs, ownership, versioning, permission, freshness, idempotency/replay, failure handling and monitoring. Also define read-only vendor adapters; no write-back until separately approved.",
+      "status": "done",
+      "owner": "Codex · Backend; Poincare · Database; Laplace · Product; Tesla · QA",
+      "phase": "Contracts defined and contract-tested (unit level)",
+      "dependsOn": "R01-R23 internal event and entity contracts",
+      "source": "PDF, RB, PF",
+      "evidence": [
+        {
+          "title": "r24 internal data flow contracts 2026 11 27",
+          "url": "/ratebook-preflight-evidence/r24-internal-data-flow-contracts-2026-11-27.md",
+          "type": "report"
+        }
+      ],
+      "detail": "Spec: producer, consumer, trigger, payload, ownership, versioning, permissions, freshness, idempotency and replay, failure handling and monitoring for (a) agreed terms into Ratebook (built: idempotent per firm, pack and version; a replay into a different negotiation, client or currency is refused); (b) guideline terms and AI policy into pricing (GuidelinePricingTermsV1 contract and mapper; transport not built, AI policy emitted as NOT_STATED until R10); (c) verified outcomes into discount and analytics (VerifiedBillingOutcomeV1 contract and mapper; outbox transport is target state, tied to R21/R22). Vendor adapters are read-only, with an approval gate before any write-back. Fixed: discount spend replay no longer double-counts; mixed-currency spend refused; API spend forced to MANUAL. 9 contract test classes (41 tests) plus discount suite (39) pass. Mock level only: no concurrent Postgres or end-to-end transport proof."
+    },
+    {
+      "id": "R25",
+      "title": "Implement customer-specific read-only adapters only after vendor access, sample data, permissions and mappings are available. Clio Manage is the first selected PMS connector; keep the shared adapter contract vendor-neutral and keep PMS data identities separate from eBilling providers.",
+      "status": "remaining",
+      "owner": "Codex · Backend; Poincare · Database; Laplace · Product; Tesla · QA",
+      "phase": "Outcomes and adapters",
+      "dependsOn": "R24 adapter contract; C01-C07 Clio Manage first-PMS workstream; vendor documentation and customer access",
+      "source": "PDF, RB, PF",
+      "evidence": []
+    },
+    {
+      "id": "R26",
+      "title": "Add client-facing portal views for teams/rates/approvals/compliance only after firm-side access controls, data ownership and client UX are agreed.",
+      "status": "remaining",
+      "owner": "Codex · Backend; Poincare · Database; Laplace · Product; Tesla · QA",
+      "phase": "Outcomes and adapters",
+      "dependsOn": "R28 client access/data ownership; agreed client UX",
+      "source": "PDF, PF",
+      "evidence": []
+    },
+    {
+      "id": "R27",
+      "title": "Complete real PostgreSQL + object-store end-to-end acceptance (upload, database record, citation PNG, download integrity, tenant/client isolation and deletion retention) via the approved private endpoint.",
+      "status": "done",
+      "owner": "Codex · Tech Lead; Poincare · Database; Tesla · QA; Lovelace · UAT",
+      "phase": "Live: storage, citation, isolation and retention all verified",
+      "dependsOn": "I04 private path; local PostgreSQL; source-document metadata",
+      "source": "LYSP",
+      "evidence": [
+        {
+          "title": "r27 storage e2e live 2026 11 27",
+          "url": "/ratebook-preflight-evidence/r27-storage-e2e-live-2026-11-27.md",
+          "type": "report"
+        },
+        {
+          "title": "r27 live citation page1",
+          "url": "/ratebook-preflight-evidence/r27-live-citation-page1.png",
+          "type": "screenshot"
+        },
+        {
+          "title": "r27 live citation page1 retest",
+          "url": "/ratebook-preflight-evidence/r27-live-citation-page1-retest.png",
+          "type": "screenshot"
+        }
+      ],
+      "detail": "Upload, download and SHA-256 match; page-1 citation PNG; client, portal and unauthenticated isolation; app-level delete returns 409. DB triggers now refuse a direct DELETE or UPDATE of the source-document row and a DELETE of the cited file_metadata (verified as the app role on Postgres with the remote MinIO object intact)."
+    },
+    {
+      "id": "R28",
+      "title": "Verify tenant and per-client access at every parent/child lookup, invoice, document, revision, event, import/export; test OIDC/roles, independent approval, audit-log redaction, upload/parser limits, retention and safe errors.",
+      "status": "active",
+      "owner": "Codex · Tech Lead; Poincare · Database; Tesla · QA; Lovelace · UAT",
+      "phase": "Role and permission audit done; grants, reviewer eligibility, drafter attestation and portal exclusion fixed; cross-firm and OIDC tests open",
+      "dependsOn": "Tenant identity; firm/client roles and document ownership",
+      "source": "PDF, PF, LYSP",
+      "evidence": [
+        {
+          "title": "LIVE (API) · role grants enforced for Billing, Partner, Pricing Director",
+          "url": "/ratebook-preflight-evidence/roles-independent-activation-live-2026-11-27.md",
+          "type": "report"
+        }
+      ],
+      "detail": "Audit (27 Nov): every Ratebook/Preflight/coverage/bridge endpoint has a @PreAuthorize guard and firm-scoped lookups; no write is guarded by READ. Fixed: role grants for Billing, Pricing Director, Partner and Auditor; reviewer eligibility requires PREFLIGHT_REVIEW; rate-load attestation refuses drafter and agreer; every Preflight endpoint excludes CLIENT_USER; frontend usePermission no longer bypasses on ADMIN/SUPER_ADMIN role names (backend has no such bypass; SUPER_ADMIN holds every permission the app uses). Still open: PostgreSQL-backed cross-firm tests, per-client access, OIDC, audit-log redaction, upload/parser limits, role seeding for newly provisioned firms."
+    },
+    {
+      "id": "R29",
+      "title": "Resolve production build/startup reliability on the supported Next builder and backend packaging path; record reproducible commands and known platform limits.",
+      "status": "done",
+      "owner": "Codex · Tech Lead; Poincare · Database; Tesla · QA; Lovelace · UAT",
+      "phase": "Reproducible local build verified (no deployment)",
+      "dependsOn": "Supported build/startup path and reproducible environment",
+      "source": "LYSP",
+      "evidence": [
+        {
+          "title": "r29 reproducible build 2026 11 27",
+          "url": "/ratebook-preflight-evidence/r29-reproducible-build-2026-11-27.md",
+          "type": "report"
+        }
+      ],
+      "detail": "Frontend `NEXT_DIST_DIR=.next-build npx next build` exits 0 (154 s, all routes); tsc clean; backend `mvnw -pl app -am -DskipTests package` produces the app jar. Commands recorded. Not a deployment: production rollout is held until the whole programme is complete."
+    },
+    {
+      "id": "R30",
+      "title": "Establish realistic synthetic/design-partner fixtures for hierarchy, rates, guidelines, AI policies and outcomes; prove migrations, API persistence and browser flows together against local PostgreSQL. Curate expected guideline rules and measure extraction precision/recall/unmapped clauses.",
+      "status": "remaining",
+      "owner": "Codex · Tech Lead; Poincare · Database; Tesla · QA; Lovelace · UAT",
+      "phase": "Security and acceptance",
+      "dependsOn": "R01-R13 synthetic data; migrations, API and browser journeys",
+      "source": "PDF, RB, PF",
+      "evidence": []
+    },
+    {
+      "id": "R31",
+      "title": "Define one Lysp product deployment for firm-controlled private infrastructure: identity, secrets, backups and restore drills, encryption, retention, audit, monitoring, upgrades and network/data boundaries. No separate Ratebook/Preflight service split is the chosen direction.",
+      "status": "done",
+      "owner": "Codex · Tech Lead; Poincare · Database; Tesla · QA; Lovelace · UAT",
+      "phase": "Accepted: definition published",
+      "dependsOn": "Single firm-private deployment boundary and infrastructure decisions",
+      "source": "PDF/advisor clarification",
+      "evidence": [
+        {
+          "title": "r31 firm private deployment definition 2026 11 27",
+          "url": "/ratebook-preflight-evidence/r31-firm-private-deployment-definition-2026-11-27.md",
+          "type": "report"
+        }
+      ],
+      "detail": "Done (definition). Topology, egress policy, identity and role mapping, secrets inventory, encryption, backups (R36 D1–D9), retention and legal hold, audit, 12 monitoring signals, upgrades, network and data boundaries, RACI, and a 25-item firm sign-off checklist. Not built yet: purge/legal-hold job, key re-encryption on rotation, management-port split. Liquibase contexts must be set to prod in firm installs."
+    },
+    {
+      "id": "R32",
+      "title": "Obtain design-partner sign-off for data mapping, rule truth, exception handling, reporting and actual-value calculations before making production accuracy or realization claims.",
+      "status": "blocked",
+      "owner": "Codex · Tech Lead; Poincare · Database; Tesla · QA; Lovelace · UAT",
+      "phase": "Needs an external design partner",
+      "dependsOn": "Design-partner review of mapping, rules, exceptions and metrics",
+      "source": "PDF, RB, PF",
+      "evidence": [],
+      "detail": "Blocked on an outside party: needs a design-partner firm to sign off data mapping, rule truth, exception handling, reporting and actual-value calculations. Until then Lysp makes no production accuracy or realization claims; reports already separate RECORDED from ESTIMATE (R20)."
+    },
+    {
+      "id": "R33",
+      "title": "Decide whether to adopt and, if adopted, build the firm people directory with stable ID matching, leaver status and checks for time recorded after departure.",
+      "status": "done",
+      "owner": "Laplace · Product; Pascal · Project; Codex · Tech Lead; Tesla · QA",
+      "phase": "Decided: adopt (agreement-scoped built); firm-wide directory deferred to PMS import",
+      "dependsOn": "Reference-workflow decision; stable people IDs and directory",
+      "source": "PF",
+      "evidence": [
+        {
+          "title": "R33 r34 r37 adopt defer decisions",
+          "url": "/ratebook-preflight-evidence/r33-r34-r37-adopt-defer-decisions-2026-11-27.md",
+          "type": "report"
+        }
+      ],
+      "detail": "Decision recorded. Adopted scope (approved timekeepers, leaver end dates, ID replacement, after-departure findings) was built and live-verified in R03. A firm-wide directory will come from the Clio people import (C04, blocked by C07), not from re-keying in Lysp."
+    },
+    {
+      "id": "R34",
+      "title": "Decide whether to adopt bulk guideline intake and review, including client/entity mapping, duplicate detection, staged approval and recovery from partial imports.",
+      "status": "done",
+      "owner": "Laplace · Product; Pascal · Project; Codex · Tech Lead; Tesla · QA",
+      "phase": "Decided: defer until R10–R12",
+      "dependsOn": "R08 guideline intake lifecycle and client/entity mapping",
+      "source": "PF",
+      "evidence": [
+        {
+          "title": "R33 r34 r37 adopt defer decisions",
+          "url": "/ratebook-preflight-evidence/r33-r34-r37-adopt-defer-decisions-2026-11-27.md",
+          "type": "report"
+        }
+      ],
+      "detail": "Decision recorded: defer bulk guideline intake until staged ingestion with provenance (R11), OCR quality state (R12) and the AI-policy gate (R10) exist. The R19 batch-intake pattern (duplicates, per-file reasons, partial failure) will be reused."
+    },
+    {
+      "id": "R35",
+      "title": "Define partner approval requests across corrected or superseded invoice runs; specify stale-request invalidation, reissue and audit behavior.",
+      "status": "done",
+      "owner": "Claude · Tech lead",
+      "phase": "Live: carry, stale, 409 on old revision, requester-only reissue",
+      "dependsOn": "R16 revision/supersession model; approval state",
+      "source": "PDF, PF",
+      "evidence": [
+        {
+          "title": "live r02 r07 r10 r14 r21 r22 r35 2026 11 27",
+          "url": "/ratebook-preflight-evidence/live-r02-r07-r10-r14-r21-r22-r35-2026-11-27.md",
+          "type": "report"
+        },
+        {
+          "title": "r35 live 01 reissued request",
+          "url": "/ratebook-preflight-evidence/r35-live-01-reissued-request.jpg",
+          "type": "screenshot"
+        }
+      ],
+      "detail": "When a corrected revision is uploaded, the previous check is locked and each open request is classified. CARRIED: same reviewer and reason, linked to the original. STALE: the finding was removed, exposure rose, or the term, evidence or line changed; recorded with a reason code. Rulings never carry silently. Deciding on a non-latest revision returns 409 and says where the request went. Only the original requester can reissue a stale request. Migration 026; endpoints request-lifecycle, reissue and needs-reissue. PreflightRequestCarryTest (8) and PreflightRequestLifecycleTest (11) pass. Not yet verified live."
+    },
+    {
+      "id": "R36",
+      "title": "Define backup, restore and disaster-recovery acceptance for firm-private deployment, including object storage/document metadata consistency.",
+      "status": "done",
+      "owner": "Laplace · Product; Pascal · Project; Codex · Tech Lead; Tesla · QA",
+      "phase": "Accepted: definition plus local live drill",
+      "dependsOn": "R31 deployment boundary and storage metadata model",
+      "source": "PF",
+      "evidence": [
+        {
+          "title": "R36 backup restore dr acceptance",
+          "url": "/ratebook-preflight-evidence/r36-backup-restore-dr-acceptance-2026-11-27.md",
+          "type": "report"
+        }
+      ],
+      "detail": "Done. Criteria D1–D9 defined. Local drill: restore with 0 table mismatches, append-only enforced after restore, 1/1 MinIO object byte-identical to its recorded SHA-256. Production WAL/PITR, bucket versioning and custody are proven in the firm's environment under R31. Drill script: lysp-backend/ops/dr-drill.js."
+    },
+    {
+      "id": "R37",
+      "title": "Record an explicit adopt/defer decision and acceptance owner for each reference-only capability: directory/leavers, bulk guideline intake, after-departure time checks, platform packs, data-health/watchers and partner requests across runs.",
+      "status": "done",
+      "owner": "Laplace · Product; Pascal · Project; Codex · Tech Lead; Tesla · QA",
+      "phase": "Decisions and acceptance owners recorded",
+      "dependsOn": "R33-R35 decisions; vendor/platform evidence",
+      "source": "PF",
+      "evidence": [
+        {
+          "title": "R33 r34 r37 adopt defer decisions",
+          "url": "/ratebook-preflight-evidence/r33-r34-r37-adopt-defer-decisions-2026-11-27.md",
+          "type": "report"
+        }
+      ],
+      "detail": "Adopt/defer and acceptance owner recorded for each capability: directory/leavers, after-departure checks, bulk guideline intake, platform packs, data health/watchers, partner requests across runs."
+    },
+    {
+      "id": "R38",
+      "title": "Crosswalk the build-plan workstreams, repo milestones/ADRs and Clio Manage PMS connector to all acceptance IDs in this tracker.",
+      "status": "done",
+      "owner": "Laplace · Product; Pascal · Project; Codex · Tech Lead; Tesla · QA",
+      "phase": "Accepted: crosswalk published",
+      "dependsOn": "Build plan, prototype milestones and current requirement IDs",
+      "source": "PDF, RB, PF, LYSP",
+      "evidence": [
+        {
+          "title": "r38 crosswalk 2026 11 27",
+          "url": "/ratebook-preflight-evidence/r38-crosswalk-2026-11-27.md",
+          "type": "report"
+        }
+      ],
+      "detail": "Done. Forward table (workstreams → IDs, status, migrations, feature docs, evidence) and reverse table for all 68 IDs. 2 orphans (R07, R38), 4 untracked (DW01, DW02, DW06, DW07), no ADRs in either repo, plus 16 reconciliation findings. Applied fix: evidence arrays repaired."
+    },
+    {
+      "id": "C01",
+      "title": "Record the product decision: Clio Manage is the first PMS connector. Keep its client/person/matter source identity and import mapping separate from all eBilling-provider configuration and IDs.",
+      "status": "done",
+      "owner": "Laplace · Product; Pascal · Project",
+      "phase": "Clio Manage PMS foundation",
+      "dependsOn": "User direction selecting Clio Manage as first PMS; separate PMS/eBilling boundary",
+      "source": "Product decision",
+      "evidence": [
+        {
+          "title": "Clio Manage selection and PMS/eBilling boundary",
+          "url": "/ratebook-preflight-evidence.md#c01"
+        }
+      ]
+    },
+    {
+      "id": "C02",
+      "title": "Main-workspace firm-admin Clio app setup, region selection and OAuth authorization URL are implemented and covered by mocked UI/API checks. Live registered redirect and a consenting test tenant remain gated under C07.",
+      "status": "active",
+      "owner": "Codex · Backend; Laplace · Product; Tesla · QA",
+      "phase": "Clio Manage PMS connector",
+      "dependsOn": "C01; approved OAuth scope/mapping design; Clio developer-app configuration",
+      "source": "Clio Manage official docs",
+      "evidence": []
+    },
+    {
+      "id": "C03",
+      "title": "OAuth state is one-time, hashed, expiring and firm/user/dataset/credential-version bound; secrets and tokens are encrypted. Local clear now wipes token material; invalid refresh grants require reauthorization. Database-backed tenant, key-rotation and provider-revocation acceptance remain open.",
+      "status": "active",
+      "owner": "Codex · Backend; Poincare · Database; Tesla · QA",
+      "phase": "Clio Manage PMS connector",
+      "dependsOn": "C02; secure encryption-key/configuration and tenant identity",
+      "source": "Clio Manage official docs; LYSP security model",
+      "evidence": []
+    },
+    {
+      "id": "C04",
+      "title": "Read-only Clio time-entry activities import through the warehouse identity/version path. Client contacts, matter directory and broader people/bill/payment mappings remain unimplemented; unmatched/ambiguous identity handling needs acceptance.",
+      "status": "active",
+      "owner": "Codex · Backend; Laplace · Product; Poincare · Database",
+      "phase": "Clio Manage PMS connector",
+      "dependsOn": "C03; agreed field mapping and tenant-scoped identity/matching rules",
+      "source": "Clio Manage official docs; LYSP data model",
+      "evidence": []
+    },
+    {
+      "id": "C05",
+      "title": "Atomic sync reservation and per-run correlation prevent stale or overlapping runs from overwriting connector status; durable history, restart recovery, retry/backoff and deletion reconciliation remain open.",
+      "status": "active",
+      "owner": "Codex · Backend; Poincare · Database; Confucius · UI/UX",
+      "phase": "Clio Manage PMS connector",
+      "dependsOn": "C04; connector contract, durable sync-run state and source identity",
+      "source": "Clio Manage official docs; LYSP Data Warehouse",
+      "evidence": [
+        {
+          "title": "Clio sync · submitted state · mocked Playwright",
+          "url": "/ratebook-preflight-evidence/clio-sync-submitted-desktop.png"
+        },
+        {
+          "title": "Clio sync · completed state · mocked Playwright",
+          "url": "/ratebook-preflight-evidence/clio-sync-completed-desktop.png"
+        }
+      ]
+    },
+    {
+      "id": "C06",
+      "title": "Focused service tests 26/26, PostgreSQL migration/repository test 1/1, and tracker/guideline lifecycle Playwright checks 2/2 pass. Live OAuth, authenticated PostgreSQL tenant isolation and complete import acceptance remain open.",
+      "status": "active",
+      "owner": "Tesla · QA; Codex · Backend; Confucius · UI/UX; Lovelace · UAT",
+      "phase": "Clio Manage PMS connector",
+      "dependsOn": "C02-C05 implemented contracts and fixture decisions",
+      "source": "LYSP acceptance plan",
+      "evidence": [
+        {
+          "title": "Clio admin and consent flow · mocked Playwright",
+          "url": "/ratebook-preflight-evidence/clio-settings-desktop.png"
+        }
+      ]
+    },
+    {
+      "id": "C07",
+      "title": "Live Clio authorization and real read-only import require a registered Clio developer app, matching redirect URL, client credentials and an authorized consenting test account. No live-provider success is claimed.",
+      "status": "blocked",
+      "owner": "Codex · Backend; Tesla · QA; Lovelace · UAT",
+      "phase": "Clio Manage live verification gate",
+      "dependsOn": "C02-C06; Clio developer-app credentials and authorized test firm/account",
+      "source": "External credentials gate",
+      "evidence": []
+    },
+    {
+      "id": "C08",
+      "title": "Firm administrator configuration UI: Provide a polished Clio Manage setup and status UI in the main frontend, with the official Clio logo; only authorized firm system administrators can configure or reconnect their firm’s integration.",
+      "status": "done",
+      "owner": "Clio frontend owner",
+      "phase": "Clio Manage main-workspace integration",
+      "dependsOn": "C02 and firm admin permissions",
+      "source": "User direction; Lysp security requirements",
+      "evidence": [
+        {
+          "title": "Clio admin setup · desktop",
+          "url": "/ratebook-preflight-evidence/clio-settings-desktop.png"
+        },
+        {
+          "title": "Clio admin setup · mobile",
+          "url": "/ratebook-preflight-evidence/clio-settings-mobile.png"
+        }
+      ]
+    },
+    {
+      "id": "C09",
+      "title": "Firm-admin authorization and firm-bound SQL are implemented across app settings, OAuth state and connections. Add PostgreSQL-backed cross-firm access and credential-rotation tests before accepting the security boundary.",
+      "status": "active",
+      "owner": "Meitner · backend integration",
+      "phase": "Clio Manage main-workspace integration",
+      "dependsOn": "C03 and firm identity",
+      "source": "User direction; Lysp security requirements",
+      "evidence": []
+    },
+    {
+      "id": "C10",
+      "title": "Locally stored tokens clear idempotently; in-flight refresh cannot restore them; invalid_grant triggers reauthorization; invalid_client shows an app credential error. Admin UI exposes OAuth state. Provider grant revoke, managed key rotation and PostgreSQL isolation tests remain open.",
+      "status": "active",
+      "owner": "Meitner · backend integration; QA",
+      "phase": "Clio Manage main-workspace integration",
+      "dependsOn": "C03 and secret management design",
+      "source": "User direction; Lysp security requirements",
+      "evidence": [
+        {
+          "title": "Clio app credentials and reauthorization state · mocked Playwright",
+          "url": "/ratebook-preflight-evidence/clio-settings-desktop.png"
+        }
+      ]
+    },
+    {
+      "id": "C11",
+      "title": "Region and endpoint validation: Validate Clio Manage region, provider endpoints and redirects against trusted configuration; reject unsupported or mismatched endpoints.",
+      "status": "done",
+      "owner": "Meitner · backend integration; QA",
+      "phase": "Clio Manage main-workspace integration",
+      "dependsOn": "C02 and documented Clio regions",
+      "source": "User direction; Lysp security requirements",
+      "evidence": [
+        {
+          "title": "Clio settings and region-selection UI",
+          "url": "/ratebook-preflight-evidence/clio-settings-desktop.png"
+        }
+      ]
+    },
+    {
+      "id": "C12",
+      "title": "Clio backend and admin UI are integrated in the main Lysp workspaces. Main backend package build and startup pass on port 8080; isolated Clio worktree runtime is no longer the integration target.",
+      "status": "done",
+      "owner": "Meitner · backend; Clio frontend owner",
+      "phase": "Clio Manage main-workspace integration",
+      "dependsOn": "Existing implementation and main workspace verification",
+      "source": "User direction; Lysp security requirements",
+      "evidence": [
+        {
+          "title": "Main-workspace PM and implementation review",
+          "url": "/LYSP_RATEBOOK_PREFLIGHT_PM_REVIEW.md#clio-manage-implementation-update"
+        }
+      ]
+    },
+    {
+      "id": "D14",
+      "title": "Human-confirmed invoice identity audit gate",
+      "status": "done",
+      "owner": "Codex · Backend; Confucius · UI; Tesla · QA; Laplace · PM",
+      "phase": "Preflight identity",
+      "dependsOn": "Accepted by independent PM review after five PostgreSQL tests and one authenticated live browser-to-API-to-database revision journey passed. Manual biller attestation is accepted; automatic recognition remains outside D14.",
+      "source": "Advisor workflow; Preflight reference; PM risk review",
+      "evidence": [
+        {
+          "title": "Invoice identity backend acceptance report",
+          "url": "/ratebook-preflight-evidence/invoice-identity-backend-2026-11-27.md",
+          "type": "document"
+        },
+        {
+          "title": "Invoice identity Playwright journeys",
+          "url": "/ratebook-preflight-evidence/invoice-identity-ui.spec.ts",
+          "type": "test"
+        },
+        {
+          "title": "One-line identity REVIEW screenshot · mocked API",
+          "url": "/ratebook-preflight-evidence/invoice-identity-review-required-mock-evidence.png",
+          "type": "screenshot"
+        },
+        {
+          "title": "Independent PM re-review · partial acceptance",
+          "url": "/ratebook-preflight-evidence/invoice-identity-pm-followup-2026-11-27.md",
+          "type": "document"
+        },
+        {
+          "title": "PostgreSQL identity persistence, revision and firm-isolation tests",
+          "url": "/ratebook-preflight-evidence/invoice-identity-postgres-2026-11-27.md",
+          "type": "document"
+        },
+        {
+          "type": "test",
+          "title": "Live authenticated invoice identity revision journey",
+          "url": "/tests/e2e/ratebook-preflight/invoice-identity-live.spec.ts"
+        },
+        {
+          "type": "screenshot",
+          "title": "Invoice identity · live confirmed revision screenshot",
+          "url": "/ratebook-preflight-evidence/invoice-identity-live-confirmed-2026-11-27.png"
+        },
+        {
+          "title": "Independent PM acceptance · D14",
+          "url": "/ratebook-preflight-evidence/invoice-identity-pm-acceptance-2026-11-27.md",
+          "type": "document"
+        }
+      ]
+    }
+  ]
+}

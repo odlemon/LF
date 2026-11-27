@@ -333,6 +333,13 @@ export default function PricingWorkspacePage() {
             <ScenarioStatusBadge status={stageScenario.status} />
           )}
           {request?.chatMode && <ChatModeBadge chatMode={request.chatMode} />}
+          {/* R07: request-to-Ratebook tracker with guideline terms and policy flags. */}
+          <Link
+            href={`/pricing-requests/${uid}/front-door`}
+            className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-border bg-field px-4 text-sm font-semibold leading-none text-ink transition-colors hover:border-ink/20 hover:bg-hover"
+          >
+            Front door
+          </Link>
           {!workspace.isEmpty && !workspace.isGenerating && (
             <Button
               variant="secondary"

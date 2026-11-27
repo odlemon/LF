@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
@@ -15,48 +15,43 @@ interface FixMappingModalProps {
   onSuccess: () => void;
 }
 
+function getInitialMapping(document: DataRoomDocument): Record<string, string> {
+  const initialMap: Record<string, string> = {};
+
+  Object.entries(document.columnMapping || {}).forEach(([header, field]) => {
+    if (field) initialMap[field] = header;
+  });
+
+  if (document.category === "TIME_ENTRIES") {
+    ["matterReference", "hoursLogged", "feeEarnerLevelCode", "taskDescription"].forEach((field) => {
+      if (!(field in initialMap)) initialMap[field] = "";
+    });
+  }
+
+  return initialMap;
+}
+
 export function FixMappingModal({ isOpen, onClose, document, onSuccess }: FixMappingModalProps) {
-  // Mapping of System Field -> Column Header
-  const [mapping, setMapping] = useState<Record<string, string>>({});
+  // The editor uses canonical field -> source header. The API stores the inverse
+  // (source header -> canonical field), which is what the importer resolves.
+  const [mapping, setMapping] = useState<Record<string, string>>(() => getInitialMapping(document));
   // If a field is set to manual override, we track it here
   const [manualFields, setManualFields] = useState<Record<string, string>>({});
   const [saveTemplate, setSaveTemplate] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  // Initialize mapping from document's existing columnMapping
-  useEffect(() => {
-    if (document && document.columnMapping) {
-      const initialMap: Record<string, string> = {};
-      const initialManuals: Record<string, string> = {};
-      
-      Object.entries(document.columnMapping).forEach(([key, val]) => {
-        initialMap[key] = val || "";
-      });
-      
-      setMapping(initialMap);
-      setManualFields(initialManuals);
-    }
-  }, [document]);
-
   // Dropdown options derived from resolved mapping and matching keys.
   // PRAGMATIC FRONTEND WORKAROUND:
   // Since we do not have a dedicated backend endpoint to retrieve the raw unparsed headers list
   // from the file itself, we populate options with:
-  // 1. The currently matched values inside column_mapping.
-  // 2. Fallback option "Type column name manually" to let the admin override.
+  // Source headers are the keys in the backend's header -> canonical field map.
   const getDropdownOptions = (currentVal: string) => {
     const optionsSet = new Set<string>();
-    
     // Add current value
     if (currentVal) optionsSet.add(currentVal);
-    
-    // Add all matched columns from the existing document response
     if (document && document.columnMapping) {
-      Object.values(document.columnMapping).forEach((v) => {
-        if (v) optionsSet.add(v);
-      });
+      Object.keys(document.columnMapping).forEach((header) => optionsSet.add(header));
     }
-
     return Array.from(optionsSet);
   };
 
@@ -77,36 +72,29 @@ export function FixMappingModal({ isOpen, onClose, document, onSuccess }: FixMap
   const handleSaveAndReprocess = async () => {
     setIsSaving(true);
     try {
-      // Build final mapping payload resolving manual inputs
+      // The document processor stores source header -> canonical field.
       const finalMapping: Record<string, string | null> = {};
+      const templateMapping: Record<string, string> = {};
       Object.entries(mapping).forEach(([key, val]) => {
-        if (val === "__MANUAL__") {
-          finalMapping[key] = manualFields[key]?.trim() || null;
-        } else {
-          finalMapping[key] = val || null;
+        const header = val === "__MANUAL__" ? manualFields[key]?.trim() : val?.trim();
+        if (header) {
+          finalMapping[header] = key;
+          templateMapping[key] = header;
         }
       });
 
       // 1. Update document's column mapping
-      await dataRoomApi.updateColumnMapping(document.uid, {
-        columnMapping: finalMapping,
-      });
+      await dataRoomApi.updateColumnMapping(document.uid, finalMapping);
 
       // 2. Optionally save mapping template
       if (saveTemplate) {
         // Retrieve dataset detail first to extract category and sourceSystem if available
         try {
           const dataset = await dataRoomApi.getDatasetDetail(document.datasetUid);
-          const activeMapping: Record<string, string> = {};
-          
-          Object.entries(finalMapping).forEach(([k, v]) => {
-            if (v) activeMapping[k] = v;
-          });
-
           await dataRoomApi.saveMappingTemplate({
             category: dataset.category,
             sourceSystem: dataset.sourceSystem || "Manual Upload",
-            mapping: activeMapping,
+            mapping: templateMapping,
           });
           toast.success("Mapping template saved successfully.");
         } catch (templateErr) {
@@ -121,8 +109,8 @@ export function FixMappingModal({ isOpen, onClose, document, onSuccess }: FixMap
       toast.success("Column mappings saved! Re-processing initiated.");
       onSuccess();
       onClose();
-    } catch (err: any) {
-      toast.error(err.message || "Failed to save column mapping and retry.");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to save column mapping and retry.");
     } finally {
       setIsSaving(false);
     }
@@ -162,7 +150,14 @@ export function FixMappingModal({ isOpen, onClose, document, onSuccess }: FixMap
 
                   return (
                     <tr key={sysField}>
-                      <td className="px-4 py-3 text-ink/80 font-bold max-w-[120px] truncate">{sysField}</td>
+                      <td className="px-4 py-3 text-ink/80 font-bold max-w-[120px] truncate">
+                        {({
+                          matterReference: "Matter reference",
+                          hoursLogged: "Hours",
+                          feeEarnerLevelCode: "Grade",
+                          taskDescription: "Narrative",
+                        } as Record<string, string>)[sysField] || sysField}
+                      </td>
                       <td className="px-4 py-3 flex flex-col gap-1.5">
                         <Select
                           placeholder="-- Choose Header --"

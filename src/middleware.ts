@@ -27,6 +27,7 @@ const FIRM_PREFIXES = [
   "/approvals",
   "/audit-trail",
   "/clients",
+  "/commercial-billing",
   "/negotiations",
   "/pricing-requests",
   "/settings",

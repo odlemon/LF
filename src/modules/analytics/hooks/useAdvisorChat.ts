@@ -194,6 +194,20 @@ export function useAdvisorChat() {
               }
             },
             onError: (data) => {
+              if (data.aiPolicy) {
+                // R10: a client named here does not permit AI. Answer calmly in the thread with the
+                // manual path rather than raising an error banner.
+                receivedToken = true;
+                appendBubble({
+                  id: aiBubbleId,
+                  type: "ai",
+                  content:
+                    `${data.aiPolicy.message} This conversation mentions a client whose AI policy does not allow it, ` +
+                    "so the advisor cannot answer here. Review that client's figures directly in Analytics, " +
+                    "or start a new conversation that does not name them.",
+                });
+                return;
+              }
               setError(data.message || "Advisor stream error");
             },
           },

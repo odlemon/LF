@@ -63,6 +63,7 @@ export function ConnectDeploymentDrawer({
   const [baseUrl, setBaseUrl] = useState("");
   const [apiVersion, setApiVersion] = useState(DEFAULT_API_VERSION);
   const [deploymentName, setDeploymentName] = useState("");
+  const [selfHosted, setSelfHosted] = useState(false);
   const [apiKey, setApiKey] = useState("");
   const [showKey, setShowKey] = useState(false);
   const [error, setError] = useState("");
@@ -76,6 +77,7 @@ export function ConnectDeploymentDrawer({
       setBaseUrl(existing.baseUrl ?? "");
       setApiVersion(existing.apiVersion ?? DEFAULT_API_VERSION);
       setDeploymentName(existing.deploymentName ?? "");
+      setSelfHosted(Boolean(existing.selfHosted));
     } else {
       setKind("AZURE");
       setProvider("OPENAI");
@@ -83,6 +85,7 @@ export function ConnectDeploymentDrawer({
       setBaseUrl("");
       setApiVersion(DEFAULT_API_VERSION);
       setDeploymentName("");
+      setSelfHosted(false);
     }
     setApiKey("");
     setShowKey(false);
@@ -137,6 +140,8 @@ export function ConnectDeploymentDrawer({
         baseUrl: kind === "MANAGED" ? "" : baseUrl.trim(),
         apiVersion: kind === "AZURE" ? apiVersion.trim() : "",
         deploymentName: kind === "AZURE" ? deploymentName.trim() : "",
+        // R10: managed inference is never self-hosted, whatever was ticked before switching kind.
+        selfHosted: kind !== "MANAGED" && selfHosted,
       });
       onSaved();
       onClose();
@@ -232,6 +237,29 @@ export function ConnectDeploymentDrawer({
               gateway expects one.
             </span>
           </div>
+        )}
+
+        {kind !== "MANAGED" && (
+          <label
+            htmlFor="dep-self-hosted"
+            className="flex cursor-pointer items-start gap-3 rounded-[2rem] border border-border bg-canvas p-4"
+          >
+            <input
+              id="dep-self-hosted"
+              type="checkbox"
+              checked={selfHosted}
+              onChange={(e) => setSelfHosted(e.target.checked)}
+              className="mt-0.5 size-4 shrink-0 cursor-pointer accent-current text-ink"
+            />
+            <span className="min-w-0">
+              <span className="block text-sm font-bold text-ink">Self-hosted by our firm</span>
+              <span className="mt-1 block text-[12px] leading-relaxed text-ink/60">
+                Tick this only if the endpoint above runs on infrastructure your firm controls. Clients whose AI
+                policy is &ldquo;self-hosted only&rdquo; can be processed only by a deployment marked self-hosted,
+                and it needs its own base URL: a vendor&rsquo;s default endpoint never counts.
+              </span>
+            </span>
+          </label>
         )}
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

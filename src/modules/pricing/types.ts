@@ -111,7 +111,7 @@ export interface PricingScenario {
   changeSummaryJson?: string | null;
   confidenceDrivers?: string | null;
   confidenceMethod?: "v1" | "deterministic-v1" | string | null;
-  generationMode?: "AGENT" | "DETERMINISTIC_FALLBACK" | "PARTIAL_FALLBACK" | string | null;
+  generationMode?: "AGENT" | "DETERMINISTIC_FALLBACK" | "PARTIAL_FALLBACK" | "AI_POLICY_FALLBACK" | string | null;
   generationNote?: string | null;
   createdAt?: string;
   updatedAt?: string;

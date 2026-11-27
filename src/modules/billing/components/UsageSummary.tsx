@@ -55,7 +55,7 @@ export function UsageSummary({ data, loading }: UsageSummaryProps) {
           <div key={row.feature} className="px-6 py-4 flex items-center justify-between hover:bg-field/30 transition-colors">
             <div className="flex items-center gap-3">
               <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-bold border border-border bg-field/50 text-ink/70 uppercase tracking-wider">
-                {row.feature}
+                {row.feature === "DATA_ROOM" ? "Data Warehouse" : row.feature}
               </span>
             </div>
             <div className="text-right">

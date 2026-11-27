@@ -124,7 +124,9 @@ export function usePricingWorkspace(requestUid: string) {
       try {
         const list = await pricingApi.listScenarios(requestUid);
         applyScenarioList(list);
-        if (opts?.checkFallback && list.some((s) => s.generationMode && s.generationMode !== "AGENT")) {
+        if (opts?.checkFallback && list.some((s) => s.generationMode === "AI_POLICY_FALLBACK")) {
+          toast("Priced by rules: this client's AI policy does not permit AI. Adjust the options directly.");
+        } else if (opts?.checkFallback && list.some((s) => s.generationMode && s.generationMode !== "AGENT")) {
           toast("Generated without the AI agent — check provider settings.", { icon: "⚠️" });
         }
       } catch (err) {

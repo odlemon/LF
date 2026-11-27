@@ -191,6 +191,12 @@ export const intakeApi = {
     return normalizeMatterPhase(res.data as Record<string, unknown>);
   },
 
+  /** R10 manual path: a blank, editable scope when AI is unavailable or not permitted for the client. */
+  startManualScope: async (uid: string): Promise<MatterScope> => {
+    const res = await apiClient.post(`${ENDPOINTS.PRICING_REQUESTS.SCOPE(uid)}/manual`);
+    return normalizeMatterScope(res.data as Record<string, unknown>);
+  },
+
   addPhase: async (uid: string, command: CreatePhaseCommand): Promise<MatterPhase> => {
     const res = await apiClient.post(ENDPOINTS.PRICING_REQUESTS.PHASES(uid), command);
     return normalizeMatterPhase(res.data as Record<string, unknown>);

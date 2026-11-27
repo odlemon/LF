@@ -127,12 +127,14 @@ export function Navbar({ onMenuClick }: NavbarProps = {}) {
       users: "Users",
       roles: "Roles",
       "rate-cards": "Rate Cards",
+      "data-room": "Data Warehouse",
       "practice-areas": "Practice Areas",
       "fee-earner-levels": "Fee Earner Levels",
       dashboard: "Dashboard",
       pricing: "Pricing",
       approvals: "Approvals",
       negotiations: "Negotiations",
+      "commercial-billing": "Commercial Billing",
     };
 
     if (segments.length >= 2 && looksLikeUid(segments[segments.length - 1])) {

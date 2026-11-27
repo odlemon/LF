@@ -1,0 +1,371 @@
+"use client";
+
+import { useState } from "react";
+import { Badge } from "@/components/ui/Badge";
+import type { BadgeVariant } from "@/components/ui/Badge";
+import { Input, Textarea } from "@/components/ui/Input";
+import {
+  createDraftFromSuggestions, decideSuggestion, getGuidelineLineage, getIngestionRun, listIngestionRuns, startIngestionRun,
+} from "@/lib/api/modules/guideline-ingestion.api";
+import { listGuidelineSourceDocuments } from "@/lib/api/modules/preflight.api";
+import {
+  ActionError, Button, ClientField, CollapsibleSection, Detail, EmptyNote, Field, QueryFeedback, SelectField, helpClassName, humanLabel,
+  insetClassName, labelClassName, useBillingAction, useBillingClients, useLazyBillingQuery,
+} from "./billing-ui";
+import type {
+  DecisionAction, IngestionPage, IngestionRunDetail, IngestionStage, PageTextState, StageStatus, Suggestion,
+} from "./guideline-ingestion.types";
+import { PersonName } from "./PersonName";
+import { RULE_KINDS } from "./preflight.types";
+import type { RuleKind } from "./preflight.types";
+
+/*
+ * R11/R12: staged extraction of a retained guideline PDF into rule SUGGESTIONS. Nothing here is authoritative:
+ * every suggestion needs a reviewer decision, accepted suggestions become a DRAFT guideline, and publishing stays
+ * the separate guideline action performed by a different user.
+ */
+
+const STAGE_VARIANTS: Record<StageStatus, BadgeVariant> = { COMPLETED: "success", WARNING: "warning", SKIPPED: "neutral", DENIED: "neutral", FAILED: "error" };
+const PAGE_VARIANTS: Record<PageTextState, BadgeVariant> = {
+  TEXT_LAYER: "success", OCR_TEXT: "info", NEEDS_OCR: "warning", OCR_UNAVAILABLE: "warning", OCR_LOW_QUALITY: "warning", UNSUPPORTED: "error", BLANK: "neutral",
+};
+const PAGE_LABELS: Record<PageTextState, string> = {
+  TEXT_LAYER: "Text layer", OCR_TEXT: "OCR text", NEEDS_OCR: "Needs OCR", OCR_UNAVAILABLE: "OCR unavailable",
+  OCR_LOW_QUALITY: "OCR low quality", UNSUPPORTED: "Unsupported", BLANK: "Blank",
+};
+const TYPE_LABELS: Record<Suggestion["type"], string> = {
+  RULE: "Suggested rule", CONFLICT: "Conflicting sources", UNMAPPED_CLAUSE: "Unmapped clause", UNMAPPED_PAGE: "Unreadable page",
+};
+
+function percent(value: number | null | undefined) {
+  return value == null ? "n/a" : `${Math.round(value * 100)}%`;
+}
+
+export function GuidelineIngestionPanel({ clients, canWrite, onDraftCreated }: {
+  clients: ReturnType<typeof useBillingClients>;
+  canWrite: boolean;
+  onDraftCreated: () => void;
+}) {
+  const [clientUid, setClientUid] = useState("");
+  const [documentUid, setDocumentUid] = useState("");
+  const [runUid, setRunUid] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
+  const action = useBillingAction();
+  const documents = useLazyBillingQuery(!!clientUid, (signal) => listGuidelineSourceDocuments(clientUid, signal), refreshKey);
+  const runs = useLazyBillingQuery(!!clientUid && !!documentUid, (signal) => listIngestionRuns(documentUid, clientUid, signal), refreshKey);
+  const detail = useLazyBillingQuery(!!runUid, (signal) => getIngestionRun(runUid, signal), refreshKey);
+  const reload = () => setRefreshKey((value) => value + 1);
+
+  return (
+    <CollapsibleSection title="Extract rules from a guideline PDF" ariaLabel="Guideline rule extraction">
+      <div className="space-y-4">
+        <p className={helpClassName}>
+          Lysp reads the retained PDF page by page, records which pages have a usable text layer, and proposes rules with a page, clause and verbatim quote.
+          Suggestions are not rules: each one needs your decision, accepted ones become a draft guideline, and another user publishes it.
+          No AI model is called unless the client&apos;s AI policy permits it.
+        </p>
+        <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+          <ClientField clients={clients} value={clientUid} onChange={(next) => { setClientUid(next); setDocumentUid(""); setRunUid(""); }} />
+          <SelectField
+            label="Source PDF"
+            value={documentUid}
+            disabled={!clientUid || documents.loading}
+            placeholder={documents.data?.length === 0 ? "No PDFs uploaded for this client" : "Choose a retained PDF"}
+            onChange={(next) => { setDocumentUid(next); setRunUid(""); }}
+            options={(documents.data ?? []).map((document) => ({
+              value: document.uid, label: document.originalFileName, description: `${document.pageCount} pages · sha256 ${document.sha256.slice(0, 12)}`,
+            }))}
+          />
+        </div>
+        {documents.error && <QueryFeedback loading={false} error={documents.error} reload={reload} />}
+        {documentUid && <div className="flex flex-wrap items-center gap-3">
+          {canWrite && <Button disabled={action.busy} onClick={() => void action.run(async () => {
+            const created = await startIngestionRun(documentUid, clientUid);
+            setRunUid(created.run.uid);
+            reload();
+          })}>{action.busy ? "Extracting…" : "Run extraction"}</Button>}
+          {!!runs.data?.length && <SelectField
+            className="min-w-0 flex-1"
+            label="Extraction run"
+            value={runUid}
+            placeholder="Open an earlier run"
+            onChange={setRunUid}
+            options={runs.data.map((run) => ({
+              value: run.uid,
+              label: `${new Date(run.startedAt).toLocaleString()} · ${run.suggestionCount} suggestions`,
+              description: `${run.openCount} awaiting review · ${humanLabel(run.documentQuality)}`,
+            }))}
+          />}
+        </div>}
+        <ActionError message={action.error} />
+        {runUid && <QueryFeedback loading={detail.loading && !detail.data} error={detail.error} reload={reload} />}
+        {runUid && detail.data && detail.data.run.uid === runUid && (
+          <RunDetail detail={detail.data} canWrite={canWrite} onChanged={reload} onDraftCreated={() => { reload(); onDraftCreated(); }} />
+        )}
+      </div>
+    </CollapsibleSection>
+  );
+}
+
+function RunDetail({ detail, canWrite, onChanged, onDraftCreated }: {
+  detail: IngestionRunDetail; canWrite: boolean; onChanged: () => void; onDraftCreated: () => void;
+}) {
+  const { run, stages, pages, suggestions } = detail;
+  const draftable = suggestions.filter((suggestion) => suggestion.decision?.finalRule && !suggestion.draftedGuidelineUid);
+  return (
+    <div className="space-y-4">
+      <div className={`${insetClassName} grid min-w-0 gap-3 text-sm sm:grid-cols-3`}>
+        <Detail label="Document">{run.sourceFileName}<span className="block text-xs text-ink/60 wrap-anywhere">sha256 {run.sourceSha256}{run.digestVerified ? " · verified" : " · NOT verified"}</span></Detail>
+        <Detail label="Text quality"><StateBadge label={humanLabel(run.documentQuality)} variant={run.documentQuality === "FULL_TEXT" ? "success" : run.documentQuality === "PARTIAL" ? "warning" : "error"} /></Detail>
+        <Detail label="AI policy">{humanLabel(run.aiPolicyOutcome)}{run.aiDenialReason ? ` (${humanLabel(run.aiDenialReason)})` : ""} · <span className="tabular-nums">{run.modelCalls}</span> model calls</Detail>
+        <Detail label="Versions"><span className="wrap-anywhere text-xs">{run.pipelineVersion} · {run.chunkerVersion} · {run.extractorVersion}</span></Detail>
+        <Detail label="OCR engine"><span className="wrap-anywhere text-xs">{run.ocrEngine}</span></Detail>
+        <Detail label="Started by"><PersonName uid={run.startedBy} /></Detail>
+      </div>
+      <StageList stages={stages} />
+      <PageList pages={pages} />
+      <div className="space-y-3">
+        <p className={labelClassName}>Suggestions ({suggestions.length})</p>
+        {suggestions.length === 0 && <EmptyNote>No suggestions. Check the page states above: pages without usable text cannot produce rules.</EmptyNote>}
+        <ul className="space-y-3">
+          {suggestions.map((suggestion) => <SuggestionCard key={suggestion.uid} suggestion={suggestion} canWrite={canWrite} onDecided={onChanged} />)}
+        </ul>
+      </div>
+      {canWrite && <DraftForm runUid={run.uid} count={draftable.length} onCreated={onDraftCreated} />}
+    </div>
+  );
+}
+
+function StateBadge({ label, variant }: { label: string; variant: BadgeVariant }) {
+  return <Badge variant={variant}>{label}</Badge>;
+}
+
+function StageList({ stages }: { stages: IngestionStage[] }) {
+  return (
+    <div className="space-y-2">
+      <p className={labelClassName}>Stages</p>
+      <ol className="space-y-2">
+        {stages.map((stage, index) => (
+          <li key={`${stage.name}-${index}`} className="flex min-w-0 flex-wrap items-start gap-x-3 gap-y-1 text-sm">
+            <span className="w-36 shrink-0 font-semibold text-ink">{humanLabel(stage.name)}</span>
+            <StateBadge label={humanLabel(stage.status)} variant={STAGE_VARIANTS[stage.status] ?? "neutral"} />
+            <span className="min-w-0 basis-full text-xs text-ink/70 wrap-anywhere sm:basis-auto sm:flex-1">{stage.detail}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function PageList({ pages }: { pages: IngestionPage[] }) {
+  return (
+    <div className="space-y-2">
+      <p className={labelClassName}>Pages ({pages.length})</p>
+      <ul className="grid min-w-0 gap-2 sm:grid-cols-2">
+        {pages.map((page) => (
+          <li key={page.pageNumber} className={`${insetClassName} space-y-1 text-sm`}>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-semibold tabular-nums text-ink">Page {page.pageNumber}</span>
+              <StateBadge label={PAGE_LABELS[page.quality] ?? page.quality} variant={PAGE_VARIANTS[page.quality] ?? "neutral"} />
+            </div>
+            <p className="text-xs text-ink/60 tabular-nums">
+              {page.textChars} characters{page.hasImages ? " · has images" : ""}{page.ocrConfidence != null ? ` · OCR confidence ${percent(page.ocrConfidence)}` : ""}
+            </p>
+            {page.note && <p className="text-xs text-ink/70 wrap-anywhere">{page.note}</p>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function CitationBlock({ suggestion }: { suggestion: Pick<Suggestion, "citation"> }) {
+  const { citation } = suggestion;
+  return (
+    <div className="space-y-1 text-xs text-ink/70">
+      <p className="wrap-anywhere">
+        {citation.fileName} · page <span className="tabular-nums">{citation.pageNumber}</span>
+        {citation.clauseRef ? ` · clause ${citation.clauseRef}` : ""}
+        {citation.textSource === "OCR" ? " · from OCR text" : ""}
+        {citation.quote ? (citation.quoteVerified ? " · quote verified on page" : " · quote NOT verified") : ""}
+      </p>
+      {citation.quote && <blockquote className="border-l-2 border-ink/30 pl-3 text-ink/80 wrap-anywhere">&ldquo;{citation.quote}&rdquo;</blockquote>}
+    </div>
+  );
+}
+
+function ruleText(rule: Suggestion["proposed"]) {
+  if (!rule) return "";
+  const parts = [humanLabel(rule.ruleKind)];
+  if (rule.taskCode) parts.push(rule.taskCode);
+  if (rule.rateCap != null) parts.push(`${rule.currency ?? ""} ${rule.rateCap}`.trim());
+  return parts.join(" · ");
+}
+
+function SuggestionCard({ suggestion, canWrite, onDecided }: { suggestion: Suggestion; canWrite: boolean; onDecided: () => void }) {
+  const decided = suggestion.decision;
+  return (
+    <li className={`${insetClassName} space-y-3 text-sm`}>
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge variant={suggestion.type === "CONFLICT" ? "error" : suggestion.type === "RULE" ? "primary" : "warning"}>{TYPE_LABELS[suggestion.type]}</Badge>
+        {suggestion.category && <Badge>{humanLabel(suggestion.category)}</Badge>}
+        <span className="text-xs tabular-nums text-ink/60">confidence {percent(suggestion.confidence)}</span>
+        <span className="text-xs text-ink/60">{suggestion.source === "MODEL" ? "AI model (unverified)" : "Deterministic"}</span>
+      </div>
+      {suggestion.proposed && <div className="min-w-0">
+        <p className="font-semibold text-ink wrap-anywhere">{suggestion.proposed.summary}</p>
+        <p className="text-xs text-ink/60">Would draft as: {ruleText(suggestion.proposed)}</p>
+      </div>}
+      <CitationBlock suggestion={suggestion} />
+      {suggestion.type === "CONFLICT" && <ol className="space-y-2">
+        {suggestion.alternatives.map((alternative, index) => (
+          <li key={index} className="rounded-2xl border border-border p-3">
+            <p className="text-xs font-bold text-ink">Option {index + 1}: {alternative.rule.summary}</p>
+            <CitationBlock suggestion={alternative} />
+          </li>
+        ))}
+      </ol>}
+      {suggestion.note && <p className={helpClassName}>{suggestion.note}</p>}
+      {decided ? (
+        <div className="flex flex-wrap items-center gap-2 text-xs text-ink/70">
+          <Badge variant={decided.action === "REJECT" ? "neutral" : decided.action === "ACKNOWLEDGE" ? "info" : "success"}>{humanLabel(decided.action)}</Badge>
+          <span>by <PersonName uid={decided.decidedBy} /> · {new Date(decided.decidedAt).toLocaleString()}</span>
+          {decided.reason && <span className="basis-full wrap-anywhere">Reason: {decided.reason}</span>}
+          {decided.finalRule && <span className="basis-full wrap-anywhere">Draft rule: {humanLabel(decided.finalRule.ruleKind)} · {decided.finalRule.sourceClause}</span>}
+          {suggestion.draftedGuidelineUid && <span className="basis-full">Included in a draft guideline.</span>}
+        </div>
+      ) : canWrite ? <DecisionForm suggestion={suggestion} onDecided={onDecided} /> : <p className={helpClassName}>Awaiting review.</p>}
+    </li>
+  );
+}
+
+function actionsFor(suggestion: Suggestion): { value: DecisionAction; label: string }[] {
+  switch (suggestion.type) {
+    case "RULE": return [
+      { value: "ACCEPT", label: "Accept" }, { value: "EDIT_AND_ACCEPT", label: "Edit, then accept" }, { value: "REJECT", label: "Reject" },
+    ];
+    case "CONFLICT": return [{ value: "RESOLVE_CONFLICT", label: "Choose a source" }, { value: "REJECT", label: "Reject" }];
+    case "UNMAPPED_CLAUSE": return [
+      { value: "EDIT_AND_ACCEPT", label: "Write a rule for it" }, { value: "ACKNOWLEDGE", label: "Acknowledge, no rule" }, { value: "REJECT", label: "Reject" },
+    ];
+    case "UNMAPPED_PAGE": return [{ value: "ACKNOWLEDGE", label: "Acknowledge" }, { value: "REJECT", label: "Reject" }];
+  }
+}
+
+function DecisionForm({ suggestion, onDecided }: { suggestion: Suggestion; onDecided: () => void }) {
+  const options = actionsFor(suggestion);
+  const proposed = suggestion.proposed;
+  const [decision, setDecision] = useState<DecisionAction>(options[0].value);
+  const [reason, setReason] = useState("");
+  const [chosen, setChosen] = useState("");
+  const [kind, setKind] = useState<RuleKind>(proposed?.ruleKind ?? "MANUAL_REVIEW_REQUIRED");
+  const [taskCode, setTaskCode] = useState(proposed?.taskCode ?? "");
+  const [rateCap, setRateCap] = useState(proposed?.rateCap != null ? String(proposed.rateCap) : "");
+  const [currency, setCurrency] = useState(proposed?.currency ?? "");
+  const [clause, setClause] = useState("");
+  const action = useBillingAction();
+  const editing = decision === "EDIT_AND_ACCEPT";
+  const reasonRequired = decision !== "ACCEPT" || suggestion.source === "MODEL" || suggestion.confidence < 0.6
+    || suggestion.citation.textSource === "OCR" || !suggestion.citation.quoteVerified;
+
+  return (
+    <form className="space-y-3 border-t border-border pt-3" onSubmit={(event) => {
+      event.preventDefault();
+      void action.run(async () => {
+        await decideSuggestion(suggestion.uid, {
+          action: decision,
+          reason: reason.trim() || undefined,
+          chosenAlternative: decision === "RESOLVE_CONFLICT" && chosen !== "" ? Number(chosen) : undefined,
+          edit: editing ? {
+            ruleKind: kind,
+            taskCode: taskCode.trim() || undefined,
+            rateCap: rateCap.trim() ? Number(rateCap) : undefined,
+            currency: currency.trim() || undefined,
+            sourceClause: clause.trim() || undefined,
+          } : undefined,
+        });
+        onDecided();
+      });
+    }}>
+      <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+        <SelectField label="Decision" value={decision} onChange={(next) => setDecision(next as DecisionAction)} options={options} />
+        {decision === "RESOLVE_CONFLICT" && <SelectField
+          label="Source to keep"
+          value={chosen}
+          placeholder="Choose an option"
+          onChange={setChosen}
+          options={suggestion.alternatives.map((alternative, index) => ({
+            value: String(index), label: `Option ${index + 1}`, description: `${alternative.citation.fileName} p${alternative.citation.pageNumber}`,
+          }))}
+        />}
+      </div>
+      {editing && <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+        <SelectField label="Rule kind" value={kind} onChange={(next) => setKind(next as RuleKind)} options={RULE_KINDS.map((value) => ({ value, label: humanLabel(value) }))} />
+        {kind === "BLOCKED_TASK_CODE" && <Field label="Task code"><Input value={taskCode} onChange={(event) => setTaskCode(event.target.value)} placeholder="L120" /></Field>}
+        {kind === "HOURLY_RATE_CAP" && <>
+          <Field label="Rate cap"><Input inputMode="decimal" value={rateCap} onChange={(event) => setRateCap(event.target.value)} /></Field>
+          <Field label="Currency"><Input value={currency} maxLength={3} onChange={(event) => setCurrency(event.target.value.toUpperCase())} placeholder="USD" /></Field>
+        </>}
+        <Field label="Source clause text" className="sm:col-span-2" hint="Optional. Defaults to the cited clause and summary.">
+          <Input value={clause} onChange={(event) => setClause(event.target.value)} />
+        </Field>
+      </div>}
+      <Field label={reasonRequired ? "Reason (required)" : "Reason (optional)"} hint={reasonRequired && decision === "ACCEPT" ? "This suggestion is low-confidence, model-sourced, OCR-sourced or unverified, so accepting it needs a reason." : undefined}>
+        <Textarea rows={2} value={reason} required={reasonRequired} onChange={(event) => setReason(event.target.value)} />
+      </Field>
+      <ActionError message={action.error} />
+      <Button type="submit" variant="secondary" disabled={action.busy || (decision === "RESOLVE_CONFLICT" && chosen === "")}>Record decision</Button>
+    </form>
+  );
+}
+
+function DraftForm({ runUid, count, onCreated }: { runUid: string; count: number; onCreated: () => void }) {
+  const [effectiveFrom, setEffectiveFrom] = useState("");
+  const [effectiveTo, setEffectiveTo] = useState("");
+  const [created, setCreated] = useState<string>();
+  const action = useBillingAction();
+  return (
+    <form className={`${insetClassName} space-y-3`} onSubmit={(event) => {
+      event.preventDefault();
+      void action.run(async () => {
+        const guideline = await createDraftFromSuggestions(runUid, { effectiveFrom, effectiveTo: effectiveTo || undefined });
+        setCreated(`Draft guideline v${guideline.version} created with ${guideline.rules.length} rules. Another authorised user must publish it.`);
+        onCreated();
+      });
+    }}>
+      <p className="text-sm font-semibold text-ink">Create a draft guideline from <span className="tabular-nums">{count}</span> accepted suggestion{count === 1 ? "" : "s"}</p>
+      <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+        <Field label="Effective from"><Input type="date" required value={effectiveFrom} onChange={(event) => setEffectiveFrom(event.target.value)} /></Field>
+        <Field label="Effective to (optional)"><Input type="date" value={effectiveTo} onChange={(event) => setEffectiveTo(event.target.value)} /></Field>
+      </div>
+      <ActionError message={action.error} />
+      {created && <p role="status" className="text-sm font-semibold text-ink">{created}</p>}
+      <Button type="submit" disabled={action.busy || count === 0}>Create draft</Button>
+    </form>
+  );
+}
+
+/** Rule lineage for one guideline: reviewer decision, extraction run and the cited page of the retained source. */
+export function GuidelineLineage({ guidelineUid }: { guidelineUid: string }) {
+  const [open, setOpen] = useState(false);
+  const lineage = useLazyBillingQuery(open, (signal) => getGuidelineLineage(guidelineUid, signal), 0);
+  return (
+    <details className="text-ink/80" onToggle={(event) => setOpen((event.target as HTMLDetailsElement).open)}>
+      <summary className="w-fit cursor-pointer rounded-md text-xs font-bold text-ink/70 hover:text-ink">Extraction lineage</summary>
+      <div className="mt-3 space-y-2">
+        <QueryFeedback loading={lineage.loading} error={lineage.error} reload={() => setOpen(true)} />
+        {lineage.data?.length === 0 && <p className={helpClassName}>These rules were drafted by hand, not from an extraction run.</p>}
+        <ul className="space-y-2">
+          {lineage.data?.map((entry) => (
+            <li key={entry.ruleUid} className={`${insetClassName} space-y-1 text-xs`}>
+              <p className="font-semibold text-ink">Rule {entry.ruleIndex + 1}: {humanLabel(entry.action)} by <PersonName uid={entry.reviewedBy} /> · {humanLabel(entry.extractorSource)} {entry.extractorVersion}</p>
+              <p className="wrap-anywhere text-ink/70">{entry.sourceFileName} · page {entry.pageNumber}{entry.clauseRef ? ` · clause ${entry.clauseRef}` : ""} · sha256 {entry.sourceSha256.slice(0, 16)}… · run {entry.pipelineVersion}</p>
+              {entry.quote && <p className="wrap-anywhere text-ink/70">&ldquo;{entry.quote}&rdquo;</p>}
+              {entry.decisionReason && <p className="wrap-anywhere text-ink/70">Reason: {entry.decisionReason}</p>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </details>
+  );
+}

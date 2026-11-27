@@ -23,10 +23,15 @@ import {
   formatDelta,
 } from "@/modules/analytics/utils/format";
 import type { PeriodParams } from "@/modules/analytics/types";
+import { MeasuredOutcomesSection } from "@/modules/analytics/components/MeasuredOutcomesSection";
+import { usePermission } from "@/hooks/usePermission";
+import { PERMISSIONS } from "@/lib/utils/permissions";
 
 export default function AnalyticsFirmHealthPage() {
   const router = useRouter();
-  const { crmRestricted } = useAnalyticsScope();
+  const { crmRestricted, firmWide } = useAnalyticsScope();
+  const financeView = usePermission(PERMISSIONS.ANALYTICS_FINANCE_VIEW);
+  const canSeeMeasured = firmWide || financeView;
 
   // Firm health is firm-wide financial data, which the server refuses for CRM users. Send them
   // to the view they are entitled to rather than to a permission error on the landing tab.
@@ -245,6 +250,9 @@ export default function AnalyticsFirmHealthPage() {
           description="Pricing metrics will appear once matters are priced."
         />
       )}
+
+      {/* Stage 6: what billing outcomes measured, beside the projected-at-pricing figures above. */}
+      {canSeeMeasured && <MeasuredOutcomesSection period={period} />}
     </div>
   );
 }

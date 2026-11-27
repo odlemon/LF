@@ -3,6 +3,9 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import toast from "react-hot-toast";
 import { streamMessage } from "@/lib/api/modules/intake.stream";
+import type { StreamErrorEvent } from "../types";
+import { asAiPolicyDenied } from "@/lib/api/modules/client-ai-policy.api";
+import { AI_POLICY_MANUAL_EVENT } from "@/modules/ai-config/components/AiPolicyNotice";
 import { intakeApi } from "@/lib/api/modules/intake.api";
 import {
   normalizeIntakeMessage,
@@ -155,6 +158,8 @@ export function useIntakeChat(
   const tokenBufferRef = useRef("");
   const flushIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const aiMessagePlaceholderIdRef = useRef<string | null>(null);
+  /** R10: set by the stream's typed AI-policy refusal so the catch below shows the manual path, not an error. */
+  const aiPolicyDenialRef = useRef<StreamErrorEvent["aiPolicy"] | null>(null);
   const currentAiTextRef = useRef("");
   const userOptimisticIdRef = useRef<string | null>(null);
   const firstTokenReceivedRef = useRef(false);
@@ -441,7 +446,15 @@ export function useIntakeChat(
           applyScopeUpdate(response.scope);
         }
         await refreshMessagesFromServer();
-      } catch {
+      } catch (err: unknown) {
+        const denial = asAiPolicyDenied(err);
+        if (denial) {
+          syncMessages((prev) => [
+            ...prev.filter((m) => !m.id.startsWith("ai-streaming-") && !m.id.startsWith("temp-ai-")),
+            { id: `ai-policy-${Date.now()}`, type: "ai_policy", content: "", aiPolicy: denial } as ChatBubble,
+          ]);
+          return;
+        }
         syncMessages((prev) =>
           prev.filter(
             (m) =>
@@ -680,6 +693,7 @@ export function useIntakeChat(
               }
             },
             onError: (data) => {
+              if (data.aiPolicy) aiPolicyDenialRef.current = data.aiPolicy;
               throw new Error(data.message || "Stream error");
             },
           },
@@ -687,6 +701,19 @@ export function useIntakeChat(
         );
         streamSucceeded = true;
       } catch (err: unknown) {
+        const policyDenial = aiPolicyDenialRef.current;
+        if (policyDenial) {
+          // The client's AI policy declined the agent: replace the empty AI placeholder with the
+          // policy notice (rendered by ChatMessage) and stop. Not an error, so no toast and no retry.
+          aiPolicyDenialRef.current = null;
+          const placeholderId = aiMessagePlaceholderIdRef.current;
+          syncMessages((prev) => [
+            ...prev.filter((m) => !((m.id === placeholderId || m.id === aiPlaceholderId) && !m.content)),
+            { id: `ai-policy-${Date.now()}`, type: "ai_policy", aiPolicy: policyDenial },
+          ]);
+          finalizeStream();
+          return;
+        }
         const isAbort =
           err instanceof Error &&
           (err.name === "AbortError" || err.message.includes("aborted"));
@@ -960,6 +987,28 @@ export function useIntakeChat(
       abortControllerRef.current?.abort();
     };
   }, [clearFlushInterval]);
+
+  // R10 manual path: the AI-policy notice in the thread asks for a manual scope. ChatMessage raises a
+  // window event (it has no access to this hook); start a blank editable scope and show it.
+  useEffect(() => {
+    const onManual = (event: Event) => {
+      const detail = (event as CustomEvent<{ surface?: string }>).detail;
+      if (detail?.surface !== "intake") return;
+      void (async () => {
+        try {
+          const manual = await intakeApi.startManualScope(uid);
+          applyScopeUpdate(manual);
+          syncMessages((prev) => prev.filter((m) => m.type !== "ai_policy"));
+          toast.success("Manual scope started. Add phases, tasks and hours in the scope panel.");
+        } catch (err: unknown) {
+          const e = err as { response?: { data?: { message?: string } }; message?: string };
+          toast.error(e.response?.data?.message || e.message || "Could not start a manual scope");
+        }
+      })();
+    };
+    window.addEventListener(AI_POLICY_MANUAL_EVENT, onManual);
+    return () => window.removeEventListener(AI_POLICY_MANUAL_EVENT, onManual);
+  }, [uid, applyScopeUpdate, syncMessages]);
 
   return {
     messages,

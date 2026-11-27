@@ -67,6 +67,7 @@ export interface DatasetStats {
 export interface DataRoomDocument {
   uid: string;
   datasetUid: string;
+  category: DataCategory;
   originalFilename: string;
   filePath: string;
   fileSizeBytes: number;
@@ -188,7 +189,27 @@ export interface CreateDatasetCommand {
 }
 
 export interface UpdateColumnMappingCommand {
-  columnMapping: Record<string, string | null>;
+  /** Source header -> canonical field, matching the backend processor's stored shape. */
+  [sourceHeader: string]: string | null;
+}
+
+export type TimeEntryAssessmentStatus = "AVAILABLE" | "PENDING" | "UNAVAILABLE";
+
+export interface TimeEntryQualityCounts {
+  storedRows: number;
+  missingMatterReference: number;
+  missingHours: number;
+  nonPositiveHours: number;
+  missingGrade: number;
+  missingNarrative: number;
+  rowsWithReferenceAndPositiveHours: number;
+}
+
+export interface TimeEntryQualityAssessment {
+  documentUid: string;
+  documentStatus: DocumentStatus;
+  assessmentStatus: TimeEntryAssessmentStatus;
+  counts: TimeEntryQualityCounts | null;
 }
 
 export interface SaveMappingTemplateCommand {
@@ -215,7 +236,49 @@ export interface FileMetadata {
   deleted: boolean;
 }
 
-export type PmsSystemType = "ADERANT" | "ELITE_3E" | "INTAPP" | "GENERIC_REST";
+export type PmsSystemType = "CLIO_MANAGE" | "ADERANT" | "ELITE_3E" | "INTAPP" | "GENERIC_REST";
+
+export type ClioManageRegion = "US" | "EU" | "CA" | "AU";
+
+/** Read-only settings returned by the server; secrets are never returned. */
+export interface ClioSettingsView {
+  configured: boolean;
+  secretConfigured?: boolean;
+  clientId?: string;
+  region?: ClioManageRegion;
+  callbackUrl?: string;
+  connectionStatus?: string;
+}
+
+export interface ClioConnectionView {
+  uid: string;
+  region: ClioManageRegion;
+  accountName?: string;
+  status: string;
+  lastCompleteSyncAt?: string;
+  recordCounts: Record<string, number>;
+  financialSummary?: Record<string, Record<string, number>>;
+}
+export interface ClioRunView {
+  uid: string;
+  status: string;
+  resourceCounts: Record<string, number>;
+  pageCounts: Record<string, number>;
+  errorCode?: string;
+  startedAt?: string;
+  finishedAt?: string;
+}
+export interface ClioSourceRecord {
+  uid: string;
+  resourceType: string;
+  externalId: string;
+  sourceVersion?: string;
+  sourceUpdatedAt?: string;
+  observedAt: string;
+  simulated: boolean;
+  sourcePayload: Record<string, unknown>;
+}
+export interface ClioConnectionRecords { connectionUid: string; records: ClioSourceRecord[] }
 
 export interface PmsConnectorConfig {
   uid: string;
@@ -229,6 +292,8 @@ export interface PmsConnectorConfig {
   lastSyncedAt?: string;
   lastSyncStatus?: string;
   lastSyncMessage?: string;
+  /** Present once the Clio Manage OAuth fields are exposed by the API. */
+  region?: ClioManageRegion;
 }
 
 export interface CreatePmsConnectorCommand {
@@ -238,4 +303,14 @@ export interface CreatePmsConnectorCommand {
   baseUrl: string;
   apiKey?: string;
   syncIntervalHours?: number;
+}
+
+export interface AuthorizeClioManageCommand {
+  datasetUid: string;
+  region: ClioManageRegion;
+  displayName?: string;
+}
+
+export interface AuthorizeClioManageResponse {
+  authorizationUrl: string;
 }

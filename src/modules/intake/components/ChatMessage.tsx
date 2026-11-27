@@ -2,6 +2,7 @@ import React from "react";
 import { HiStop } from "react-icons/hi";
 import { ChatBubble } from "../types";
 import { MarkdownContent } from "./MarkdownContent";
+import { AiPolicyNotice, AI_POLICY_MANUAL_EVENT } from "@/modules/ai-config/components/AiPolicyNotice";
 
 interface ChatMessageProps {
   message: ChatBubble;
@@ -19,6 +20,21 @@ function ChatMessageComponent({
   // Tool steps are rendered by ThinkingProcess — skip standalone pills
   if (message.type === "tool") {
     return null;
+  }
+
+  if (message.type === "ai_policy" && message.aiPolicy) {
+    return (
+      <div className="mb-3.5">
+        <AiPolicyNotice
+          denial={message.aiPolicy}
+          manualPath="Build the scope by hand in the scope panel: phases, tasks and hours."
+          continueLabel="Scope manually"
+          onContinue={() =>
+            window.dispatchEvent(new CustomEvent(AI_POLICY_MANUAL_EVENT, { detail: { surface: "intake" } }))
+          }
+        />
+      </div>
+    );
   }
 
   if (message.type === "user") {

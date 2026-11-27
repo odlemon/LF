@@ -1,0 +1,293 @@
+export type GuidelineCoverageStatus = "PUBLISHED" | "MISSING" | "AMBIGUOUS";
+
+export type MissingTermScope = "GUIDELINES" | "EBILLING_COVERAGE";
+export type MissingTermReasonCode =
+  | "REQUESTED_AWAITING_CLIENT"
+  | "CLIENT_HAS_NO_GUIDELINES"
+  | "NOT_YET_REQUESTED"
+  | "CLIENT_DECLINED_TO_SHARE"
+  | "OTHER";
+
+/** R04: effective-dated client approval requirement. Append-only; a change supersedes the prior row. */
+export interface ClientApprovalRequirement {
+  uid: string;
+  clientProfileUid: string;
+  poRequired: boolean;
+  poNumber: string | null;
+  prebillApprovalRequired: boolean;
+  approvalThresholdAmount: number | null;
+  approvalThresholdCurrency: string | null;
+  approverContact: string | null;
+  effectiveFrom: string;
+  effectiveTo: string | null;
+  sourceReference: string | null;
+  changeReason: string | null;
+  recordedBy: string | null;
+  recordedAt: string | null;
+  supersededBy: string | null;
+  supersededAt: string | null;
+}
+
+/** R04: why guidelines are missing or e-billing coverage is unknown. */
+export interface ClientMissingTermReason {
+  uid: string;
+  clientProfileUid: string;
+  termScope: MissingTermScope;
+  reasonCode: MissingTermReasonCode;
+  note: string | null;
+  effectiveFrom: string;
+  effectiveTo: string | null;
+  recordedBy: string | null;
+  recordedAt: string | null;
+  supersededBy: string | null;
+  supersededAt: string | null;
+}
+
+export interface GuidelineRequestStatusSummary {
+  uid: string;
+  status: string;
+  dueOn: string | null;
+  updatedAt: string;
+  open: boolean;
+}
+
+export interface ClientCoverageGap {
+  code: string;
+  label: string;
+}
+
+export interface CreateClientApprovalRequirement {
+  poRequired: boolean;
+  poNumber: string | null;
+  prebillApprovalRequired: boolean;
+  approvalThresholdAmount: number | null;
+  approvalThresholdCurrency: string | null;
+  approverContact: string | null;
+  effectiveFrom: string;
+  effectiveTo: string | null;
+  sourceReference: string;
+  changeReason: string | null;
+  supersedesUid: string | null;
+}
+
+export interface CreateClientMissingTermReason {
+  termScope: MissingTermScope;
+  reasonCode: MissingTermReasonCode;
+  note: string | null;
+  effectiveFrom: string;
+  effectiveTo: string | null;
+  supersedesUid: string | null;
+}
+
+export type BillingCoverageStatus = "UNKNOWN" | "PENDING" | "COVERED" | "NOT_COVERED" | "NOT_REQUIRED";
+
+/** Backend enum values returned by ClientCoverageModels.BillingCoverageStatus. */
+export type ClientCoverageWireStatus = Exclude<BillingCoverageStatus, "PENDING">;
+
+/** Raw list DTO from GET /api/v1/ratebook/client-coverage. */
+export interface ClientCoverageSummaryDto {
+  clientProfileUid: string;
+  clientName: string;
+  parentClientProfileUid: string | null;
+  parentClientName: string | null;
+  pmsMappingCount: number;
+  ebillingMappingCount: number;
+  billingCoverageSummary: string;
+  guidelineCoverageStatus: GuidelineCoverageStatus;
+  /** R04: reason recorded for missing guidelines at the date, if any. */
+  guidelineMissingReason?: MissingTermReasonCode | null;
+  /** R04: "PO_REQUIRED, PREBILL_APPROVAL", "NONE" or "UNKNOWN" (nothing recorded). */
+  approvalRequirementSummary?: string;
+  /** R04: client-record gap codes at the date. */
+  coverageGaps?: string[];
+}
+
+export interface ClientCoveragePageDto {
+  items: ClientCoverageSummaryDto[];
+  page: number;
+  size: number;
+  totalElements: number;
+  hasNext: boolean;
+}
+
+/** Normalized model consumed by the coverage panel. */
+export interface ClientCoverageSummary {
+  clientProfileUid: string;
+  clientName: string;
+  parentClientProfileUid: string | null;
+  parentClientName: string | null;
+  pmsMappingCount: number;
+  ebillingMappingCount: number;
+  externalIdentifierCount: number;
+  billingCoverageStatuses: BillingCoverageStatus[];
+  /** NOT_REQUIRED is kept pending in the list until detail confirms the second-user state. */
+  billingCoveragePendingConfirmation: boolean;
+  guidelineCoverageStatus: GuidelineCoverageStatus;
+  guidelineMissingReason: MissingTermReasonCode | null;
+  approvalRequirementSummary: string;
+  coverageGaps: string[];
+}
+
+export interface ClientCoveragePage {
+  items: ClientCoverageSummary[];
+  page: number;
+  size: number;
+  totalElements: number;
+  hasNext: boolean;
+}
+
+export interface ClientHierarchyRecord {
+  uid?: string;
+  clientProfileUid?: string;
+  parentClientProfileUid: string;
+  parentClientName?: string | null;
+  effectiveFrom: string;
+  effectiveTo?: string | null;
+  sourceReference?: string | null;
+  changeReason?: string | null;
+  recordedBy?: string | null;
+  recordedAt?: string | null;
+  supersededBy?: string | null;
+  supersededAt?: string | null;
+}
+
+export interface ClientExternalIdentifier {
+  uid?: string;
+  clientProfileUid?: string;
+  systemNamespace: string;
+  sourceSystem: string;
+  identifierType: string;
+  identifierValue: string;
+  effectiveFrom: string;
+  effectiveTo?: string | null;
+  sourceReference?: string | null;
+  recordedBy?: string | null;
+  recordedAt?: string | null;
+  supersededBy?: string | null;
+  supersededAt?: string | null;
+}
+
+export type MatterIdentifierNamespace = "PMS" | "EBILLING";
+
+/** Exact external matter ID linked to an existing Ratebook client/matter pair. */
+export interface ClientMatterIdentifier {
+  uid: string;
+  clientProfileUid: string;
+  clientName: string;
+  matterReference: string;
+  systemNamespace: MatterIdentifierNamespace;
+  sourceSystem: string;
+  identifierValue: string;
+  effectiveFrom: string;
+  effectiveTo: string | null;
+  sourceReference: string | null;
+  recordedBy: string | null;
+  recordedAt: string | null;
+  supersededBy: string | null;
+  supersededAt: string | null;
+  correctionReason: string | null;
+}
+
+export interface ClientBillingCoverage {
+  /** View-model alias for the backend BillingCoverage.uid. */
+  coverageUid: string;
+  clientProfileUid?: string;
+  platform: string | null;
+  status: BillingCoverageStatus;
+  effectiveFrom: string;
+  effectiveTo?: string | null;
+  changeReason?: string | null;
+  sourceReference?: string | null;
+  recordedBy?: string | null;
+  recordedAt?: string | null;
+  confirmedBy?: string | null;
+  confirmedAt?: string | null;
+  supersededBy?: string | null;
+  supersededAt?: string | null;
+}
+
+/** Raw detail DTO from GET/POST /api/v1/ratebook/client-coverage/{clientProfileUid}. */
+export interface ClientCoverageDetailDto {
+  clientProfileUid: string;
+  clientName: string;
+  asOf: string;
+  guidelineCoverageStatus: "PUBLISHED" | "MISSING" | "AMBIGUOUS";
+  hierarchyCoverageStatus: "RESOLVED" | "MISSING" | "AMBIGUOUS";
+  hierarchyAtDate: ClientHierarchyRecord | null;
+  hierarchyHistory: ClientHierarchyRecord[];
+  externalIdentifiers: ClientExternalIdentifier[];
+  matterIdentifiers?: ClientMatterIdentifier[];
+  billingCoverageAtDate: ClientBillingCoverageDto[];
+  billingCoverageHistory: ClientBillingCoverageDto[];
+  approvalRequirementsAtDate?: ClientApprovalRequirement | null;
+  approvalRequirementHistory?: ClientApprovalRequirement[];
+  missingTermReason?: ClientMissingTermReason | null;
+  billingCoverageMissingReason?: ClientMissingTermReason | null;
+  missingTermReasonHistory?: ClientMissingTermReason[];
+  latestGuidelineRequest?: GuidelineRequestStatusSummary | null;
+  coverageGaps?: ClientCoverageGap[];
+}
+
+/** Raw billing record DTO uses uid, not coverageUid. */
+export interface ClientBillingCoverageDto extends Omit<ClientBillingCoverage, "coverageUid" | "status"> {
+  uid: string;
+  status: ClientCoverageWireStatus;
+}
+
+/** Normalized view model used by the existing panel. */
+export interface ClientCoverageDetail {
+  clientProfileUid: string;
+  clientName: string;
+  asOf: string;
+  hierarchy: ClientHierarchyRecord[];
+  externalIdentifiers: ClientExternalIdentifier[];
+  matterIdentifiers: ClientMatterIdentifier[];
+  billingCoverage: ClientBillingCoverage[];
+  guidelineCoverageStatus: GuidelineCoverageStatus;
+  approvalRequirement: ClientApprovalRequirement | null;
+  approvalRequirementHistory: ClientApprovalRequirement[];
+  missingTermReason: ClientMissingTermReason | null;
+  billingCoverageMissingReason: ClientMissingTermReason | null;
+  missingTermReasonHistory: ClientMissingTermReason[];
+  latestGuidelineRequest: GuidelineRequestStatusSummary | null;
+  coverageGaps: ClientCoverageGap[];
+}
+
+export interface CreateClientHierarchy {
+  parentClientProfileUid: string;
+  effectiveFrom: string;
+  effectiveTo: string | null;
+  sourceReference: string | null;
+  changeReason: string;
+}
+
+export interface CreateClientExternalIdentifier {
+  systemNamespace: string;
+  sourceSystem: string;
+  identifierType: string;
+  identifierValue: string;
+  effectiveFrom: string;
+  effectiveTo: string | null;
+  sourceReference: string | null;
+}
+
+export interface CreateClientMatterIdentifier {
+  systemNamespace: MatterIdentifierNamespace;
+  sourceSystem: string;
+  identifierValue: string;
+  matterReference: string;
+  effectiveFrom: string;
+  effectiveTo: string | null;
+  sourceReference: string;
+  supersedesUid: string | null;
+  correctionReason: string | null;
+}
+
+export interface CreateClientBillingCoverage {
+  platform: string;
+  status: Exclude<BillingCoverageStatus, "UNKNOWN" | "PENDING">;
+  effectiveFrom: string;
+  effectiveTo: string | null;
+  changeReason: string;
+  sourceReference: string | null;
+}

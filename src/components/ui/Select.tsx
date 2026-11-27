@@ -30,6 +30,10 @@ interface SelectProps {
   variant?: "platform" | "marketing";
   /** Render without the built-in label when the caller supplies its own. */
   id?: string;
+  /** Accessible name for the trigger when there is no visible `label` (or to override it). */
+  ariaLabel?: string;
+  /** When set, a hidden input carries the value so the field takes part in native form submission. */
+  name?: string;
 }
 
 export function Select({
@@ -44,6 +48,8 @@ export function Select({
   className = "",
   variant = "platform",
   id,
+  ariaLabel,
+  name,
 }: SelectProps) {
   const marketing = variant === "marketing";
   const [isOpen, setIsOpen] = useState(false);
@@ -70,12 +76,14 @@ export function Select({
   };
 
   return (
-    <div className={`flex flex-col gap-1.5 w-full relative ${className}`} ref={dropdownRef}>
+    <div className={`flex min-w-0 flex-col gap-1.5 w-full relative ${className}`} ref={dropdownRef}>
       {label && (
-        <label className="text-[10px] font-bold text-ink/60 uppercase tracking-wider pl-1 select-none">
+        <label className="truncate whitespace-nowrap text-[10px] font-bold text-ink/60 uppercase tracking-wider pl-1 select-none">
           {label} {required && <span className="text-red-600 dark:text-red-400">*</span>}
         </label>
       )}
+
+      {name && <input type="hidden" name={name} value={value} />}
 
       {/* Trigger Button */}
       <button
@@ -83,17 +91,27 @@ export function Select({
         disabled={disabled}
         onClick={() => setIsOpen(!isOpen)}
         id={id}
-        className={`w-full flex items-center justify-between gap-2 bg-surface border ${
-          marketing ? "px-4 py-2.5 rounded-xl text-[15px]" : "px-5 py-2.5 rounded-full text-xs font-bold"
+        aria-label={ariaLabel}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && isOpen) {
+            event.stopPropagation();
+            setIsOpen(false);
+          }
+        }}
+        title={selectedOption?.label}
+        className={`w-full min-w-0 flex items-center justify-between gap-2 whitespace-nowrap bg-surface border ${
+          marketing ? "px-4 py-2.5 rounded-xl text-[15px]" : "h-9 pl-4 pr-3 rounded-full text-xs font-bold"
         } ${
           error
             ? "border-red-300 focus:ring-red-100 dark:border-red-800 dark:focus:ring-red-950/40"
             : isOpen
             ? "border-primary focus:ring-primary/20"
             : "border-border hover:border-ink/20"
-        } text-ink/90 transition-all focus:outline-none focus:ring-2 disabled:opacity-50 disabled:bg-field cursor-pointer`}
+        } text-ink/90 transition-all focus:outline-none focus-visible:ring-2 disabled:opacity-50 disabled:bg-field cursor-pointer`}
       >
-        <span className={selectedOption ? "text-ink/90" : `text-ink/60 ${marketing ? "" : "font-semibold"}`}>
+        <span className={`min-w-0 truncate ${selectedOption ? "text-ink/90" : `text-ink/60 ${marketing ? "" : "font-semibold"}`}`}>
           {selectedOption ? selectedOption.label : placeholder}
         </span>
         <ChevronDownIcon
@@ -105,7 +123,7 @@ export function Select({
 
       {/* Options Dropdown list */}
       {isOpen && (
-        <div className="absolute left-0 right-0 top-full mt-2 bg-surface border border-border rounded-[2rem] shadow-xl z-50 overflow-hidden max-h-56 overflow-y-auto rates-scrollable animate-fade-in-up">
+        <div className="absolute left-0 right-0 top-full mt-2 min-w-[12rem] bg-surface border border-border rounded-2xl shadow-xl z-50 overflow-hidden max-h-56 overflow-y-auto rates-scrollable animate-fade-in-up">
           <div className="py-1">
             {options.length === 0 ? (
               <div className="px-5 py-3 text-xs font-semibold text-ink/60 text-center">
@@ -119,7 +137,7 @@ export function Select({
                     key={opt.value}
                     type="button"
                     onClick={() => handleSelect(opt.value)}
-                    className={`w-full flex items-center justify-between px-5 py-2.5 text-left transition-colors ${
+                    className={`w-full flex items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors ${
                       marketing ? "text-[15px]" : "text-xs font-bold"
                     } ${
                       isSelected
@@ -127,10 +145,10 @@ export function Select({
                         : "text-ink/80 hover:bg-field hover:text-ink"
                     }`}
                   >
-                    <div className="flex flex-col gap-0.5">
-                      <span>{opt.label}</span>
+                    <div className="flex min-w-0 flex-col gap-0.5">
+                      <span className="break-words">{opt.label}</span>
                       {opt.description && (
-                        <span className="text-[10px] text-ink/60 font-medium">
+                        <span className="break-all text-[10px] text-ink/60 font-medium">
                           {opt.description}
                         </span>
                       )}

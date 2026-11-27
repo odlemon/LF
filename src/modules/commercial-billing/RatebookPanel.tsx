@@ -1,0 +1,287 @@
+"use client";
+
+import { isAxiosError } from "axios";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCallback, useState } from "react";
+import type { FormEvent } from "react";
+import { HiOutlineDocumentText } from "react-icons/hi";
+import { Drawer } from "@/components/ui/Drawer";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Textarea } from "@/components/ui/Input";
+import { useAuth } from "@/hooks/useAuth";
+import { usePermission } from "@/hooks/usePermission";
+import { activate, agree, amend, getAgreement, getAgreementHistory, importAgreement, listAgreements, returnToDraft } from "@/lib/api/modules/ratebook.api";
+import { PERMISSIONS } from "@/lib/utils/permissions";
+import { AgreementForm } from "./AgreementForm";
+import { ApprovedTimekeepersSection } from "./ApprovedTimekeepersSection";
+import { ClientCoverageStrip } from "./ClientCoverageStrip";
+import { RateImportDrawer } from "./RateImportDrawer";
+import { RateResolutionTool } from "./RateResolutionTool";
+import { RateTermsSection } from "./RateTermsSection";
+import {
+  ActionError, Button, Detail, Field, PanelHeader, QueryFeedback, StatusBadge, TableCard, Timeline, TimelineItem, Uid, checkboxClassName,
+  eyebrowClassName, fieldText, focusRingClassName, gridClassName, helpClassName, humanLabel, insetClassName, labelClassName, linkClassName,
+  panelClassName, tableHeadRowClassName, tdClassName, thClassName, useBillingAction, useBillingClients, useBillingQuery,
+} from "./billing-ui";
+import type { RateImportResult, RatebookAgreement, RatebookHistoryEvent } from "./ratebook.types";
+import { PersonName } from "./PersonName";
+
+const SOURCE_LABELS: Partial<Record<RatebookAgreement["source"], string>> = { RATE_IMPORT: "Rate schedule import" };
+const HISTORY_ACTION_LABELS: Partial<Record<RatebookHistoryEvent["action"], string>> = {
+  IMPORTED_FROM_RATE_FILE: "Imported from rate file",
+  RATE_TERM_ADDED: "Override or discount added",
+  RATE_TERM_REMOVED: "Draft override or discount removed",
+};
+
+function agreementHref(agreement: string) {
+  return { pathname: "/commercial-billing", query: { view: "ratebook", agreement } };
+}
+
+export function RatebookPanel({ agreementUid, negotiationUid }: { agreementUid?: string; negotiationUid?: string }) {
+  const router = useRouter();
+  const clients = useBillingClients();
+  const canWrite = usePermission(PERMISSIONS.RATEBOOK_WRITE);
+  const canReadNegotiation = usePermission(PERMISSIONS.NEGOTIATION_READ);
+  const agreements = useBillingQuery(listAgreements);
+  const action = useBillingAction();
+  const [showCreate, setShowCreate] = useState(false);
+  const [showImport, setShowImport] = useState(false);
+  const [notice, setNotice] = useState<string>();
+
+  function openAgreement(agreement: RatebookAgreement) {
+    setShowCreate(false);
+    setShowImport(false);
+    setNotice(undefined);
+    agreements.reload();
+    router.replace(`/commercial-billing?view=ratebook&agreement=${encodeURIComponent(agreement.agreementUid)}`, { scroll: false });
+  }
+
+  function onRatesImported(result: RateImportResult) {
+    openAgreement(result.agreement);
+    setNotice(result.created
+      ? `Draft created from ${result.fileName} · ${result.importedRows} ${result.importedRows === 1 ? "rate" : "rates"}`
+      : "This file was already imported — opened the existing draft");
+  }
+
+  return (
+    <div className="space-y-6">
+      {negotiationUid && canWrite && canReadNegotiation && (
+        <section className={`${panelClassName} space-y-4`}>
+          <PanelHeader title="Import acknowledged engagement" description="Copy the rate schedule into a Ratebook proposal, then complete the references, dates and approved timekeepers." />
+          <ActionError message={action.error} />
+          <Button loading={action.busy} onClick={() => void action.run(async () => openAgreement(await importAgreement(negotiationUid)))}>Import engagement into Ratebook</Button>
+        </section>
+      )}
+      <section className={`${panelClassName} space-y-4`}>
+        <PanelHeader
+          title="Ratebook agreements"
+          description="Agreed client rates by matter, with every version and decision recorded."
+          actions={canWrite && <>
+            <Button variant="secondary" onClick={() => { setNotice(undefined); setShowImport(true); }}>Import rate schedule</Button>
+            <Button onClick={() => setShowCreate(true)}>Create manual agreement</Button>
+          </>}
+        />
+        {notice && <p role="status" className="text-sm text-ink/65">{notice}</p>}
+        <RateImportDrawer isOpen={canWrite && showImport} onClose={() => setShowImport(false)} clients={clients} onImported={onRatesImported} />
+        <Drawer isOpen={canWrite && showCreate} onClose={() => setShowCreate(false)} title="New manual agreement" size="lg">
+          <AgreementForm clients={clients} onSaved={openAgreement} />
+        </Drawer>
+        <QueryFeedback {...agreements} />
+        {!agreements.loading && agreements.data?.length === 0 && <EmptyState title="No Ratebook agreements found." description={canWrite ? "Create a manual agreement or import an acknowledged engagement." : undefined} icon={<HiOutlineDocumentText className="h-5 w-5" />} />}
+        {!!agreements.data?.length && (
+          <TableCard>
+            <table className="w-full min-w-[560px] border-collapse text-left text-sm">
+              <thead>
+                <tr className={tableHeadRowClassName}><th scope="col" className={thClassName}>Client and matter</th><th scope="col" className={thClassName}>Status</th><th scope="col" className={thClassName}>Currency</th><th scope="col" className={thClassName}>Effective from</th></tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {agreements.data.map((agreement) => (
+                  <tr key={agreement.agreementUid} className={`transition-colors ${agreementUid === agreement.agreementUid ? "bg-field" : "hover:bg-field/50"}`}>
+                    <td className={tdClassName}>
+                      <Link href={agreementHref(agreement.agreementUid)} scroll={false} className={linkClassName} aria-current={agreementUid === agreement.agreementUid ? "true" : undefined}>
+                        {clients.find((client) => client.uid === agreement.clientProfileUid)?.name ?? agreement.externalClientNumber ?? agreement.clientProfileUid} · {agreement.matterReference || "Matter pending"} · v{agreement.version}
+                      </Link>
+                    </td>
+                    <td className={tdClassName}><StatusBadge status={agreement.status} /></td>
+                    <td className={`${tdClassName} text-ink/80`}>{agreement.currency}</td>
+                    <td className={`${tdClassName} tabular-nums text-ink/80`}>{agreement.effectiveFrom ?? "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TableCard>
+        )}
+      </section>
+      {agreementUid && <AgreementDetails key={agreementUid} uid={agreementUid} clients={clients} onUpdated={agreements.reload} onOpen={openAgreement} />}
+    </div>
+  );
+}
+
+function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
+  uid: string;
+  clients: ReturnType<typeof useBillingClients>;
+  onUpdated: () => void;
+  onOpen: (agreement: RatebookAgreement) => void;
+}) {
+  const { user } = useAuth();
+  const canWrite = usePermission(PERMISSIONS.RATEBOOK_WRITE);
+  const canActivate = usePermission(PERMISSIONS.RATEBOOK_ACTIVATE);
+  const canReadPreflight = usePermission(PERMISSIONS.PREFLIGHT_READ);
+  const load = useCallback((signal: AbortSignal) => getAgreement(uid, signal), [uid]);
+  const loadHistory = useCallback((signal: AbortSignal) => getAgreementHistory(uid, signal), [uid]);
+  const detail = useBillingQuery(load);
+  const history = useBillingQuery(loadHistory);
+  const action = useBillingAction();
+  const [editing, setEditing] = useState(false);
+  const [returnedToDraft, setReturnedToDraft] = useState(false);
+  const [timekeeperNotice, setTimekeeperNotice] = useState<string>();
+
+  function onTimekeepersChanged(message: string) {
+    setTimekeeperNotice(message);
+    detail.reload();
+    onUpdated();
+  }
+
+  function onSaved() {
+    setTimekeeperNotice(undefined);
+    setEditing(false);
+    detail.reload();
+    history.reload();
+    onUpdated();
+  }
+
+  const agreement = detail.data;
+  if (!agreement) return <section className={panelClassName}><QueryFeedback {...detail} /></section>;
+  const agreedByCurrentUser = !!user && agreement.agreedBy === user.id;
+  const canEdit = agreement.status === "PROPOSED" && canWrite;
+  const draftedByCurrentUser = !!user && agreement.createdBy === user.id;
+  const canConfirm = canActivate && agreement.status === "AGREED" && !agreedByCurrentUser && !draftedByCurrentUser;
+  const clientName = clients.find((client) => client.uid === agreement.clientProfileUid)?.name;
+
+  function handleReturnToDraft() {
+    void action.run(async () => {
+      try {
+        await returnToDraft(uid);
+      } catch (error) {
+        if (isAxiosError(error)) {
+          const status = error.response?.status;
+          if (status === 401 || status === 403) throw new Error("You are not authorised to return this agreement to draft. Check your access and sign in again if needed.");
+          if (status === 404) throw new Error("This agreement could not be found. It may no longer be available to your firm.");
+          if (status === 409) {
+            detail.reload();
+            onUpdated();
+            throw new Error("This agreement is no longer agreed and cannot be returned to draft. Its current status is being refreshed.");
+          }
+        }
+        throw error;
+      }
+      setReturnedToDraft(true);
+      onSaved();
+    });
+  }
+
+  function submitActivation(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    void action.run(async () => {
+      await activate(uid, fieldText(data, "reason"));
+      onSaved();
+    });
+  }
+
+  return (
+    <section aria-label="Ratebook agreement detail" className={`${panelClassName} space-y-5`}>
+      <QueryFeedback {...detail} />
+      <ActionError message={action.error} />
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div className="min-w-0">
+          <p className={eyebrowClassName}>Ratebook agreement</p>
+          <div className="mt-1 flex flex-wrap items-center gap-3"><h2 className="text-xl font-bold tracking-tight text-ink">Agreement v{agreement.version}</h2><StatusBadge status={agreement.status} size="md" /></div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {canEdit && <>
+            <Button variant="secondary" disabled={detail.loading || action.busy} onClick={() => setEditing(!editing)} aria-expanded={editing}>{editing ? "Close draft editor" : "Edit proposed agreement"}</Button>
+            {!editing && <Button disabled={detail.loading || action.busy} onClick={() => void action.run(async () => { await agree(uid); onSaved(); })}>Mark agreed</Button>}
+          </>}
+          {canWrite && agreement.status === "AGREED" && <Button variant="secondary" disabled={detail.loading || action.busy} onClick={handleReturnToDraft}>Return to draft</Button>}
+          {canWrite && agreement.status === "ACTIVE" && !agreement.supersededFrom && <Button variant="secondary" disabled={detail.loading || action.busy} onClick={() => void action.run(async () => onOpen(await amend(uid)))}>Create amendment</Button>}
+        </div>
+      </div>
+      {canWrite && agreement.status === "AGREED" && <p className={helpClassName}>Return to draft to correct this agreement. It must be agreed again before activation.</p>}
+      {returnedToDraft && agreement.status === "PROPOSED" && <p role="status" className="text-sm text-ink/65">Agreement returned to draft. Update the terms as needed, then mark it agreed again before activation.</p>}
+      <dl className={`${gridClassName} lg:grid-cols-4`}>
+        <Detail label="Client">{clientName ?? <Uid>{agreement.clientProfileUid}</Uid>}{agreement.externalClientNumber ? ` · ${agreement.externalClientNumber}` : ""}{clientName && <Uid className="block">{agreement.clientProfileUid}</Uid>}</Detail>
+        <Detail label="Matter reference">{agreement.matterReference ?? "Pending"}</Detail>
+        <Detail label="Currency and effective period">{agreement.currency} · {agreement.effectiveFrom ?? "Start date pending"}{agreement.effectiveTo ? ` to ${agreement.effectiveTo}` : ""}{agreement.supersededFrom ? ` · superseded from ${agreement.supersededFrom}` : ""}</Detail>
+        <Detail label="Source">{agreement.negotiationUid ? <Link href={`/negotiations/${encodeURIComponent(agreement.negotiationUid)}/engagement-pack`} className={linkClassName}>Engagement pack</Link> : SOURCE_LABELS[agreement.source] ?? humanLabel(agreement.source)}</Detail>
+        {agreement.agreedBy && <Detail label="Agreed by"><PersonName uid={agreement.agreedBy} />{agreement.agreedAt ? ` · ${new Date(agreement.agreedAt).toLocaleString()}` : ""}</Detail>}
+        {agreement.activatedBy && <Detail label="Rates confirmed by"><PersonName uid={agreement.activatedBy} />{agreement.activatedAt ? ` · ${new Date(agreement.activatedAt).toLocaleString()}` : ""}</Detail>}
+        {agreement.publishedGuidelineAtActivation === false && <Detail label="Guideline override">{agreement.activationReason}</Detail>}
+      </dl>
+      <ClientCoverageStrip clientProfileUid={agreement.clientProfileUid} />
+      {(canReadPreflight || agreement.previousAgreementUid) && <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        {canReadPreflight && <Link href={{ pathname: "/commercial-billing", query: { view: "preflight", agreement: uid } }} className={linkClassName}>View related invoice checks</Link>}
+        {agreement.previousAgreementUid && <Link href={agreementHref(agreement.previousAgreementUid)} scroll={false} className={linkClassName}>Open previous agreement version</Link>}
+      </div>}
+      {canEdit && editing ? <div className={insetClassName}><AgreementForm agreement={agreement} clients={clients} onSaved={onSaved} /></div> : (
+        <div className={`${insetClassName} ${gridClassName} text-sm`}>
+          <RateList title="Grade rates" rates={agreement.gradeRates} />
+          <RateList title="Named rates" rates={agreement.timekeeperRates} />
+          <div><h3 className={labelClassName}>Approved timekeepers</h3><p className="mt-1.5 font-semibold">{agreement.approvedTimekeeperIds.join(", ") || "None recorded"}</p>{agreement.approvedTimekeeperCount > 0 && <p className={`mt-1 ${helpClassName}`}>Superseded by dated approvals below.</p>}</div>
+          {!!Object.keys(agreement.gradeRateCandidates).length && <div>
+            <h3 className={labelClassName}>Imported grade candidates</h3>
+            <ul className="mt-1.5 space-y-1">{Object.entries(agreement.gradeRateCandidates).map(([grade, values]) => <li key={grade}>{grade} · {values.join(", ")}</li>)}</ul>
+          </div>}
+        </div>
+      )}
+      {timekeeperNotice && <p role="status" className="text-sm text-ink/65">{timekeeperNotice}</p>}
+      <ApprovedTimekeepersSection agreement={agreement} canWrite={canWrite} onChanged={onTimekeepersChanged} />
+      <RateTermsSection agreement={agreement} canWrite={canWrite} onChanged={(message) => { onTimekeepersChanged(message); history.reload(); }} />
+      <RateResolutionTool key={agreement.agreementUid} agreement={agreement} />
+      {agreement.status === "AGREED" && (agreedByCurrentUser || draftedByCurrentUser) && <p className={helpClassName}>Another authorised user must confirm the rates are loaded.</p>}
+      {canConfirm && (
+        <form onSubmit={submitActivation} className={`${insetClassName} space-y-4`}>
+          <h3 className="text-sm font-bold text-ink">Confirm rates loaded</h3>
+          <fieldset disabled={action.busy || detail.loading} className="space-y-4">
+            <label className="flex cursor-pointer items-start gap-3 text-sm font-semibold"><input type="checkbox" className={`mt-0.5 ${checkboxClassName}`} required />I confirm that these rates are loaded in the firm’s billing system.</label>
+            <Field label="Override reason if no guideline is published"><Textarea name="reason" rows={2} maxLength={2000} /></Field>
+            <Button type="submit" loading={action.busy}>Activate agreement</Button>
+          </fieldset>
+        </form>
+      )}
+      <section aria-label="Ratebook agreement history" className="space-y-4 border-t border-border pt-5">
+        <h3 className="text-sm font-bold text-ink">Agreement history</h3>
+        <QueryFeedback {...history} />
+        {!!history.data?.length && <Timeline>
+          {history.data.map((event) => (
+            <TimelineItem
+              key={event.eventUid}
+              title={<>{HISTORY_ACTION_LABELS[event.action] ?? humanLabel(event.action)}{event.previousStatus ? ` · ${humanLabel(event.previousStatus)} → ${humanLabel(event.newStatus)}` : ` · ${humanLabel(event.newStatus)}`}</>}
+              meta={<>{new Date(event.occurredAt).toLocaleString()} · <PersonName uid={event.actorUid} /></>}
+            >
+              {event.sourceReference && <p className="wrap-anywhere text-ink/65">Source reference: {event.sourceReference}</p>}
+              {event.decisionNote && <p>Reason: {event.decisionNote}</p>}
+              {event.termsSnapshot && <details className="pt-1">
+                <summary className={`w-fit cursor-pointer rounded-md text-xs font-bold text-ink/70 hover:text-ink ${focusRingClassName}`}>Terms at this decision · {event.termsSnapshot.currency}</summary>
+                <div className="mt-2 space-y-1.5 text-xs text-ink/75">
+                  <p>{event.termsSnapshot.externalClientNumber || "No external client number"} · {event.termsSnapshot.matterReference || "No matter reference"} · {event.termsSnapshot.effectiveFrom || "No start date"}{event.termsSnapshot.effectiveTo ? ` to ${event.termsSnapshot.effectiveTo}` : " onward"}</p>
+                  {!!Object.keys(event.termsSnapshot.gradeRates ?? {}).length && <p>Grade rates: {Object.entries(event.termsSnapshot.gradeRates).map(([key, rate]) => `${key} ${rate}`).join(" · ")}</p>}
+                  {!!Object.keys(event.termsSnapshot.timekeeperRates ?? {}).length && <p>Named rates: {Object.entries(event.termsSnapshot.timekeeperRates).map(([key, rate]) => `${key} ${rate}`).join(" · ")}</p>}
+                  <p>Approved timekeepers: {event.termsSnapshot.approvedTimekeeperIds?.join(", ") || "None"}</p>
+                  {!!event.termsSnapshot.rateTerms?.length && <p className="wrap-anywhere">Overrides and discounts: {event.termsSnapshot.rateTerms.map((term) => `${term.subjectType === "ALL" ? "All grades" : term.subject} ${term.termType === "OVERRIDE" ? term.rate : `${term.discountPercent}% off standard`} from ${term.effectiveFrom}`).join(" · ")}</p>}
+                </div>
+              </details>}
+            </TimelineItem>
+          ))}
+        </Timeline>}
+        {!history.loading && !history.error && !history.data?.length && <p className="text-sm text-ink/60">No lifecycle events found.</p>}
+      </section>
+    </section>
+  );
+}
+
+function RateList({ title, rates }: { title: string; rates: Record<string, number> }) {
+  const entries = Object.entries(rates);
+  return <div><h3 className={labelClassName}>{title}</h3>{entries.length === 0 ? <p className="mt-1.5 text-ink/60">None recorded</p> : <ul className="mt-1.5 space-y-1">{entries.map(([id, amount]) => <li key={id} className="font-semibold tabular-nums">{id} · {amount}</li>)}</ul>}</div>;
+}

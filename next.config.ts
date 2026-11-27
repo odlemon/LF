@@ -27,6 +27,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // NEXT_DIST_DIR lets a production build run beside a live `next dev` without sharing .next (R29).
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   // Never ship browser source maps in production (keeps casual reverse-engineering harder).
   productionBrowserSourceMaps: false,
   turbopack: {

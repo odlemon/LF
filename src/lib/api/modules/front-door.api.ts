@@ -1,0 +1,174 @@
+import { apiClient } from "@/lib/api/client";
+
+/** R07 pricing front door: request -> scenario -> negotiation -> agreed rates -> engagement pack -> Ratebook. */
+
+export type FrontDoorStageCode =
+  | "REQUEST"
+  | "SCENARIO"
+  | "NEGOTIATION"
+  | "AGREED_TEAM_RATES"
+  | "ENGAGEMENT_PACK"
+  | "RATEBOOK_AGREEMENT";
+
+export type FrontDoorStageStatus =
+  | "NOT_STARTED"
+  | "IN_PROGRESS"
+  | "ACTION_REQUIRED"
+  | "COMPLETE"
+  | "BLOCKED"
+  | "RESTRICTED";
+
+export type FrontDoorActionCode =
+  | "CONFIRM_SCOPE"
+  | "GENERATE_SCENARIOS"
+  | "SUBMIT_FOR_APPROVAL"
+  | "AWAIT_APPROVAL"
+  | "CORRECT_SCENARIO"
+  | "RESOLVE_POLICY_FLAGS"
+  | "START_NEGOTIATION"
+  | "SEND_TO_CLIENT"
+  | "CONTINUE_NEGOTIATION"
+  | "RECORD_AGREED_RATES"
+  | "GENERATE_ENGAGEMENT_PACK"
+  | "SEND_ENGAGEMENT_PACK"
+  | "AWAIT_ACKNOWLEDGEMENT"
+  | "SEND_TO_RATEBOOK"
+  | "AGREE_RATEBOOK"
+  | "ACTIVATE_RATEBOOK"
+  | "START_NEW_REQUEST";
+
+export type FrontDoorFlagCode =
+  | "RATE_ABOVE_GUIDELINE_CAP"
+  | "RATE_CAP_CURRENCY_UNMATCHED"
+  | "UNAPPROVED_GRADE"
+  | "PO_REQUIRED_MISSING"
+  | "GRADE_NOT_ALLOWED"
+  | "STAFFING_LIMIT_EXCEEDED"
+  | "APPROVAL_THRESHOLD_EXCEEDED"
+  | "BUDGET_EXCEEDED";
+
+export type FrontDoorFixTarget = "SCENARIO" | "CLIENT_COVERAGE" | "GUIDELINES" | "RATEBOOK" | "CLIENT_PACK";
+
+export interface FrontDoorLinks {
+  requestUid: string | null;
+  scenarioUid: string | null;
+  negotiationUid: string | null;
+  engagementPackUid: string | null;
+  agreementUid: string | null;
+  clientProfileUid: string | null;
+}
+
+export interface FrontDoorNextAction {
+  code: FrontDoorActionCode;
+  label: string;
+  targetUid: string | null;
+}
+
+export interface FrontDoorStage {
+  code: FrontDoorStageCode;
+  label: string;
+  status: FrontDoorStageStatus;
+  detail: string;
+  links: FrontDoorLinks;
+  nextAction: FrontDoorNextAction | null;
+  personUid: string | null;
+}
+
+export interface FrontDoorRateCap {
+  ruleUid: string;
+  maxHourlyRate: number;
+  currency: string;
+  sourceReference: string | null;
+  sourceClause: string | null;
+}
+
+export interface FrontDoorGuidelineTerms {
+  asOf: string;
+  coverage: "PUBLISHED" | "MISSING" | "AMBIGUOUS";
+  guidelineUid: string | null;
+  version: number | null;
+  effectiveFrom: string | null;
+  effectiveTo: string | null;
+  publishedByUid: string | null;
+  rateCaps: FrontDoorRateCap[];
+  blockedTaskCodes: string[];
+  matterReferenceRequired: boolean;
+  manualReviewRuleCount: number;
+  timekeeperTerms: {
+    evaluation: "EVALUATED" | "NOT_APPLICABLE" | "NOT_EVALUATED";
+    currency: string | null;
+    approvedGrades: string[];
+    sourceAgreementUids: string[];
+    note: string | null;
+  };
+  approvalTerms: {
+    recorded: boolean;
+    poRequired: boolean;
+    poNumberOnFile: boolean;
+    prebillApprovalRequired: boolean;
+    approvalThresholdAmount: number | null;
+    approvalThresholdCurrency: string | null;
+    effectiveFrom: string | null;
+    sourceReference: string | null;
+  };
+  missingReason: { reasonCode: string; note: string | null } | null;
+  coverageGaps: { code: string; label: string }[];
+}
+
+export interface FrontDoorPolicyFlag {
+  code: FrontDoorFlagCode;
+  /** BLOCKER stops the send; WARNING: sendable, but the client must approve before work proceeds. */
+  severity: "BLOCKER" | "WARNING" | "REVIEW";
+  scenarioUid: string;
+  scenarioName: string;
+  grade: string | null;
+  rate: number | null;
+  limit: number | null;
+  currency: string | null;
+  reason: string;
+  sourceReference: string | null;
+  fixTarget: FrontDoorFixTarget;
+  fixTargetUid: string | null;
+}
+
+export interface FrontDoorAgreedRate {
+  grade: string;
+  gradeName: string | null;
+  hourlyRate: number | null;
+  /** The followed scenario's currency; never converted. */
+  currency: string | null;
+  hours: number;
+}
+
+export interface FrontDoorView {
+  pricingRequestUid: string;
+  title: string;
+  clientProfileUid: string;
+  clientName: string | null;
+  requestStatus: string | null;
+  currentStage: FrontDoorStageCode | null;
+  stages: FrontDoorStage[];
+  guidelineTerms: FrontDoorGuidelineTerms;
+  policyFlags: FrontDoorPolicyFlag[];
+  agreedRates: FrontDoorAgreedRate[];
+  /** Staffing and budget limits from the client's latest client pack. */
+  clientLimits?: FrontDoorClientLimits;
+}
+
+export interface FrontDoorClientLimits {
+  recorded: boolean;
+  packVersion: number | null;
+  maxTimekeepers: number | null;
+  gradesNotAllowed: string[];
+  budgetAmount: number | null;
+  budgetCurrency: string | null;
+  sourceReference: string | null;
+}
+
+export async function getFrontDoor(pricingRequestUid: string, signal?: AbortSignal): Promise<FrontDoorView> {
+  const { data } = await apiClient.get<FrontDoorView>(
+    `/api/v1/pricing-requests/${encodeURIComponent(pricingRequestUid)}/front-door`,
+    { signal },
+  );
+  return data;
+}

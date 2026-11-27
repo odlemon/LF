@@ -57,9 +57,10 @@ export default function DatasetDetailPage() {
   const [confirmDeleteUid, setConfirmDeleteUid] = useState<string | null>(null);
 
   const handleSingleUpload = async (file: File) => {
-    await uploadSingle(file);
+    const uploadedDocument = await uploadSingle(file);
     refetchDocs();
     refetchDetail();
+    return uploadedDocument;
   };
 
   const handleBatchUploadSubmit = async (files: File[]) => {
@@ -134,7 +135,7 @@ export default function DatasetDetailPage() {
           href="/settings/data-room"
           className="text-xs font-bold text-ink/60 hover:text-primary flex items-center gap-1 w-fit transition-colors py-1.5 -my-1.5 rounded"
         >
-          <HiArrowSmLeft className="w-4 h-4" /> Back to Data Room Overview
+          <HiArrowSmLeft className="w-4 h-4" /> Back to Data Warehouse Overview
         </Link>
       </div>
 

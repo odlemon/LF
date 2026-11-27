@@ -217,3 +217,12 @@ export async function acknowledgeEngagementPack(
   );
   return res.data;
 }
+
+/** Names the approved team (timekeeper ID per agreed grade line) while the pack is a draft. */
+export async function updateEngagementPackTeam(
+  uid: string,
+  members: import("./types").EngagementPackTeamMember[]
+): Promise<import("./types").EngagementPack> {
+  const res = await apiClient.put(`${ENDPOINTS.NEGOTIATIONS.ENGAGEMENT_PACK(uid)}/team`, { members });
+  return res.data;
+}

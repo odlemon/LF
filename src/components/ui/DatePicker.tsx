@@ -46,15 +46,18 @@ export function DatePicker({
     };
   }, []);
 
-  // Update currentMonth if value changes from outside
-  useEffect(() => {
+  // Follow the value when it changes from outside: adjusted during render (React's
+  // "storing information from previous renders" pattern) rather than in an effect.
+  const [syncedValue, setSyncedValue] = useState(value);
+  if (value !== syncedValue) {
+    setSyncedValue(value);
     if (value) {
       const parsed = new Date(value);
       if (!isNaN(parsed.getTime())) {
         setCurrentMonth(parsed);
       }
     }
-  }, [value]);
+  }
 
   const year = currentMonth.getFullYear();
   const month = currentMonth.getMonth();
@@ -156,22 +159,23 @@ export function DatePicker({
   const DAYS_OF_WEEK = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
   return (
-    <div className={`relative w-full ${className}`} ref={containerRef}>
+    <div className={`relative w-full min-w-[9.5rem] ${className}`} ref={containerRef}>
       {/* Trigger */}
       <button
         type="button"
         disabled={disabled}
         onClick={() => setIsOpen(!isOpen)}
-        className={`w-full px-5 py-2.5 bg-field border rounded-full text-sm font-semibold text-left flex items-center justify-between text-ink hover:bg-canvas/40 focus:outline-none focus:ring-2 transition-all duration-200 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed select-none ${
+        title={value ? formatSelectedDate(value) : undefined}
+        className={`w-full h-9 pl-4 pr-3 gap-2 whitespace-nowrap bg-field border rounded-full text-xs font-bold text-left flex items-center justify-between text-ink hover:bg-canvas/40 hover:border-ink/20 focus:outline-none focus-visible:ring-2 transition-all duration-200 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed select-none ${
           error
             ? "border-red-300 focus:ring-red-100 dark:border-red-800 dark:focus:ring-red-950/40"
             : "border-border focus:ring-primary/20 focus:border-primary/80"
         }`}
       >
-        <span className={value ? "text-ink" : "text-ink/60"}>
+        <span className={`min-w-0 truncate tabular-nums ${value ? "text-ink" : "text-ink/60"}`}>
           {formatSelectedDate(value)}
         </span>
-        <HiCalendar className="w-4 h-4 text-ink/60" />
+        <HiCalendar className="w-4 h-4 shrink-0 text-ink/60" />
       </button>
       {error && (
         <span className="mt-1.5 block text-[10px] font-bold text-red-600 dark:text-red-400 pl-1">
@@ -181,7 +185,7 @@ export function DatePicker({
 
       {/* Calendar Overlay */}
       {isOpen && (
-        <div className="absolute left-0 mt-2 w-72 bg-surface rounded-[2rem] border border-border shadow-[0_12px_40px_rgba(0,0,0,0.08)] p-4 z-50 transform origin-top animate-fade-in select-none">
+        <div className="absolute left-0 mt-2 w-72 max-w-[calc(100vw-2rem)] bg-surface rounded-2xl border border-border shadow-[0_12px_40px_rgba(0,0,0,0.08)] p-4 z-50 transform origin-top animate-fade-in select-none">
           {/* Header */}
           <div className="flex items-center justify-between mb-4">
             <button

@@ -2,7 +2,6 @@
 
 import React, { useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { Quicksand } from "next/font/google";
 import { AuthProvider } from "@/context/AuthContext";
 import { ThemeProvider, platformRootClass, useTheme, PLATFORM_THEME_VARS } from "@/context/ThemeContext";
 import { useAuth } from "@/hooks/useAuth";
@@ -10,11 +9,6 @@ import { Sidebar } from "@/components/layout/Sidebar";
 import { Navbar } from "@/components/layout/Navbar";
 import { AppToaster } from "@/components/ui/AppToaster";
 import { ConnectionBanner } from "@/components/layout/ConnectionBanner";
-
-const quicksand = Quicksand({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
 
 function FirmShell({ children }: { children: React.ReactNode }) {
   const { theme } = useTheme();
@@ -38,7 +32,7 @@ function FirmShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div
-      className={platformRootClass(theme, `${quicksand.className} flex min-h-screen antialiased`)}
+      className={platformRootClass(theme, "flex min-h-screen antialiased")}
       style={PLATFORM_THEME_VARS[theme]}
       data-theme={theme}
     >
@@ -82,7 +76,7 @@ function FirmAuthGuard({ children }: { children: React.ReactNode }) {
       <div
         className={platformRootClass(
           theme,
-          `${quicksand.className} flex h-screen w-screen items-center justify-center`
+          "flex h-screen w-screen items-center justify-center"
         )}
         style={PLATFORM_THEME_VARS[theme]}
       >
@@ -96,7 +90,7 @@ function FirmAuthGuard({ children }: { children: React.ReactNode }) {
       <div
         className={platformRootClass(
           theme,
-          `${quicksand.className} flex h-screen w-screen flex-col items-center justify-center gap-4 px-6 text-center`
+          "flex h-screen w-screen flex-col items-center justify-center gap-4 px-6 text-center"
         )}
         style={PLATFORM_THEME_VARS[theme]}
       >

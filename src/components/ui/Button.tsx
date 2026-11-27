@@ -20,29 +20,29 @@ export function Button({
   // whitespace-nowrap: without it a two-word label ("Add Client", "New Request") wrapped
   // inside the pill on narrow columns and the button rendered at double height.
   const baseStyles =
-    "transition-all duration-200 inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer";
+    "transition-all duration-200 inline-flex shrink-0 items-center justify-center gap-2 font-semibold leading-none whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/30 focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer";
   let variantStyles = "";
 
   switch (variant) {
     case "primary":
       variantStyles =
-        "px-4 py-2 text-sm text-on-primary bg-primary hover:bg-primary-hover rounded-full shadow-sm";
+        "h-9 px-4 text-sm text-on-primary bg-primary hover:bg-primary-hover rounded-full shadow-sm";
       break;
     case "cta":
       variantStyles =
-        "px-5 py-2.5 text-sm text-on-primary bg-primary hover:bg-primary-hover rounded-full shadow-[0_14px_40px_-20px_rgba(10,10,10,0.55)]";
+        "h-10 px-5 text-sm text-on-primary bg-primary hover:bg-primary-hover rounded-full shadow-[0_14px_40px_-20px_rgba(10,10,10,0.55)]";
       break;
     case "client":
       variantStyles =
-        "w-full py-2.5 px-4 bg-primary hover:bg-primary-hover text-on-primary text-sm rounded-full shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2 focus:ring-offset-surface";
+        "w-full h-10 px-4 bg-primary hover:bg-primary-hover text-on-primary text-sm rounded-full shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2 focus:ring-offset-surface";
       break;
     case "secondary":
       variantStyles =
-        "px-4 py-2 text-sm text-ink bg-field hover:bg-hover rounded-full border border-border";
+        "h-9 px-4 text-sm text-ink bg-field hover:bg-hover hover:border-ink/20 rounded-full border border-border";
       break;
     case "danger":
       variantStyles =
-        "px-4 py-2 text-sm text-red-700 bg-red-50 hover:bg-red-100 rounded-full border border-red-100 dark:text-red-300 dark:bg-red-950/40 dark:border-red-900/50 dark:hover:bg-red-950/60";
+        "h-9 px-4 text-sm text-red-700 bg-red-50 hover:bg-red-100 rounded-full border border-red-100 dark:text-red-300 dark:bg-red-950/40 dark:border-red-900/50 dark:hover:bg-red-950/60";
       break;
   }
 

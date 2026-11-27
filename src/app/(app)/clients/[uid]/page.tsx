@@ -10,6 +10,11 @@ import toast from "react-hot-toast";
 import { HiArrowLeft, HiMail, HiUser, HiPlus, HiLockOpen, HiCheck, HiX, HiPencil, HiLink } from "react-icons/hi";
 import { AuditTrailPanel } from "@/components/shared/AuditTrailPanel";
 import { ClientIntelligencePanel } from "@/modules/analytics/components/ClientIntelligencePanel";
+import { MeasuredOutcomesSection } from "@/modules/analytics/components/MeasuredOutcomesSection";
+import { useAnalyticsScope } from "@/modules/analytics/useAnalyticsScope";
+import { usePermission } from "@/hooks/usePermission";
+import { PERMISSIONS } from "@/lib/utils/permissions";
+import { NegotiatedRatesCard } from "@/modules/commercial-billing/variance/NegotiatedRatesCard";
 import { ClientTierBadge } from "@/modules/firm/components/ClientTierBadge";
 import { ClientFormModal } from "@/modules/firm/components/ClientFormModal";
 
@@ -20,6 +25,9 @@ interface ClientDetailPageProps {
 export default function ClientDetailPage({ params }: ClientDetailPageProps) {
   const { uid } = use(params);
   const { client, portalUsers, isLoading, error, updateClient, invitePortalUser } = useClientDetail(uid);
+  const analyticsScope = useAnalyticsScope();
+  const financeView = usePermission(PERMISSIONS.ANALYTICS_FINANCE_VIEW);
+  const canSeeMeasured = analyticsScope.firmWide || financeView;
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
@@ -212,6 +220,12 @@ export default function ClientDetailPage({ params }: ClientDetailPageProps) {
           "is this healthy", not "what changed on the record". */}
       <div className="mt-2">
         <ClientIntelligencePanel clientProfileUid={uid} />
+      </div>
+
+      {/* Stage 6: negotiated rates vs what is actually billed (read-only; hidden without RATEBOOK_READ). */}
+      <div className="mt-2 flex flex-col gap-4">
+        <NegotiatedRatesCard clientProfileUid={uid} />
+        {canSeeMeasured && <MeasuredOutcomesSection clientProfileUid={uid} compact />}
       </div>
 
       {/* Activity History timeline compliance panel */}

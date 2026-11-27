@@ -1,12 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import toast from "react-hot-toast";
 import { HiOutlinePrinter, HiX } from "react-icons/hi";
 import { Button } from "@/components/ui/Button";
 import { Tabs } from "@/components/ui/Tabs";
+import { usePermission } from "@/hooks/usePermission";
+import { PERMISSIONS } from "@/lib/utils/permissions";
 import * as negotiationApi from "../api";
 import type { EngagementPack } from "../types";
+import { EngagementPackTeam } from "./EngagementPackTeam";
 import {
   EngagementPackDocument,
   EngagementPackStatusBadge,
@@ -21,6 +25,22 @@ interface Props {
   onAcknowledged?: () => void;
 }
 
+function RatebookHandoff({ negotiationUid }: { negotiationUid: string }) {
+  const canReadRatebook = usePermission(PERMISSIONS.RATEBOOK_READ);
+  const canWriteRatebook = usePermission(PERMISSIONS.RATEBOOK_WRITE);
+  const canReadNegotiation = usePermission(PERMISSIONS.NEGOTIATION_READ);
+  if (!canReadRatebook || !canWriteRatebook || !canReadNegotiation) return null;
+
+  return (
+    <Link
+      href={{ pathname: "/commercial-billing", query: { view: "ratebook", engagement: negotiationUid } }}
+      className="inline-flex rounded-full bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover"
+    >
+      Open in Ratebook
+    </Link>
+  );
+}
+
 export function EngagementPackWorkspace({
   negotiationUid,
   open,
@@ -31,7 +51,7 @@ export function EngagementPackWorkspace({
   const [pack, setPack] = useState<EngagementPack | null>(null);
   const [loading, setLoading] = useState(false);
   const [acting, setActing] = useState(false);
-  const [section, setSection] = useState<"letter" | "schedule">("letter");
+  const [section, setSection] = useState<"letter" | "schedule" | "team">("letter");
   const [missing, setMissing] = useState(false);
 
   const load = useCallback(async () => {
@@ -148,9 +168,10 @@ export function EngagementPackWorkspace({
               </Button>
             </>
           )}
+          {mode === "firm" && pack?.status === "ACKNOWLEDGED" && <RatebookHandoff negotiationUid={negotiationUid} />}
           {mode === "portal" && pack?.status === "SENT" && (
             <Button variant="cta" loading={acting} onClick={acknowledge}>
-              Acknowledge engagement
+              Acknowledge rates and team
             </Button>
           )}
           {pack && (
@@ -180,6 +201,7 @@ export function EngagementPackWorkspace({
             tabs={[
               { id: "letter", label: "Engagement letter" },
               { id: "schedule", label: "Fee schedule" },
+              { id: "team", label: "Approved team" },
             ]}
             activeId={section}
             onChange={setSection}
@@ -203,7 +225,11 @@ export function EngagementPackWorkspace({
                 .
               </p>
             )}
-            <EngagementPackDocument pack={pack} section={section} />
+            {section === "team" ? (
+              <EngagementPackTeam pack={pack} editable={mode === "firm" && pack.status === "DRAFT"} onSaved={setPack} />
+            ) : (
+              <EngagementPackDocument pack={pack} section={section} />
+            )}
             {/* Print both sections */}
             <div className="hidden print:block">
               {section !== "letter" && (
@@ -212,6 +238,11 @@ export function EngagementPackWorkspace({
               {section !== "schedule" && (
                 <div className="mt-10">
                   <EngagementPackDocument pack={pack} section="schedule" />
+                </div>
+              )}
+              {section !== "team" && (
+                <div className="mt-10">
+                  <EngagementPackTeam pack={pack} editable={false} onSaved={setPack} />
                 </div>
               )}
             </div>

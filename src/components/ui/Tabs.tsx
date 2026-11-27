@@ -62,7 +62,10 @@ export function Tabs<T extends string>({
   // Routing every re-measure through a ref that's updated on each render keeps every caller,
   // including long-lived observers, reading the current tab's position.
   const measureRef = useRef(measure);
-  measureRef.current = measure;
+  // Declared before the measuring effects so it runs first on every commit.
+  useEffect(() => {
+    measureRef.current = measure;
+  });
 
   useEffect(() => {
     measure();
@@ -88,12 +91,14 @@ export function Tabs<T extends string>({
     return () => observer.disconnect();
   }, []);
 
+  // 21px = half the single-row height (h-8 tab + p-1 + border): a perfect pill on one row, but
+  // a rounded rectangle — never a stretched oval — when the tabs wrap onto a second row.
   return (
     <div
       ref={containerRef}
       role="tablist"
-      className={`relative inline-flex gap-1 rounded-full border border-border bg-field p-1 ${
-        scrollable ? "flex-nowrap overflow-x-auto rates-scrollable" : "flex-wrap"
+      className={`relative inline-flex max-w-full gap-1 border border-border bg-field p-1 ${
+        scrollable ? "flex-nowrap overflow-x-auto rates-scrollable rounded-full" : "flex-wrap rounded-[21px]"
       } ${className}`}
     >
       {indicator && (
@@ -117,7 +122,7 @@ export function Tabs<T extends string>({
             role="tab"
             aria-selected={isActive}
             onClick={() => onChange(tab.id)}
-            className={`relative z-10 inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-colors cursor-pointer ${
+            className={`relative z-10 inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-xs font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/30 ${
               isActive ? "text-on-primary" : "text-ink/60 hover:text-ink"
             }`}
           >
