@@ -92,7 +92,24 @@ export function RatebookPanel({ agreementUid, negotiationUid }: { agreementUid?:
         <QueryFeedback {...agreements} />
         {!agreements.loading && agreements.data?.length === 0 && <EmptyState title="No Ratebook agreements found." description={canWrite ? "Create a manual agreement or import an acknowledged engagement." : undefined} icon={<HiOutlineDocumentText className="h-5 w-5" />} />}
         {!!agreements.data?.length && (
-          <TableCard>
+          <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border sm:hidden" aria-label="Ratebook agreements">
+            {agreements.data.map((agreement) => (
+              <li key={agreement.agreementUid} className={agreementUid === agreement.agreementUid ? "bg-field" : undefined}>
+                <Link href={agreementHref(agreement.agreementUid)} scroll={false} className="block space-y-2 px-5 py-4" aria-current={agreementUid === agreement.agreementUid ? "true" : undefined}>
+                  <span className="block font-semibold text-ink">{clients.find((client) => client.uid === agreement.clientProfileUid)?.name ?? agreement.externalClientNumber ?? agreement.clientProfileUid}</span>
+                  <span className="block break-all text-xs text-ink/70">{agreement.matterReference || "Matter pending"} · v{agreement.version}</span>
+                  <span className="flex flex-wrap items-center gap-2 text-xs text-ink/70">
+                    <StatusBadge status={agreement.status} />
+                    <span>{agreement.currency}</span>
+                    <span className="tabular-nums">{agreement.effectiveFrom ? `from ${agreement.effectiveFrom}` : "No start date"}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        {!!agreements.data?.length && (
+          <TableCard className="hidden sm:block">
             <table className="w-full min-w-[560px] border-collapse text-left text-sm">
               <thead>
                 <tr className={tableHeadRowClassName}><th scope="col" className={thClassName}>Client and matter</th><th scope="col" className={thClassName}>Status</th><th scope="col" className={thClassName}>Currency</th><th scope="col" className={thClassName}>Effective from</th></tr>
