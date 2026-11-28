@@ -1,5 +1,6 @@
 "use client";
 
+import { RawImg } from "@/components/ui/RawImg";
 import React from "react";
 
 type CustomerLogo = {
@@ -69,8 +70,7 @@ function MarqueeTrack({ trackKey }: { trackKey: string }) {
           aria-label={`${customer.name} website`}
           title={customer.name}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <RawImg
             src={customer.src}
             alt={customer.name}
             className="h-6 sm:h-8 w-auto max-w-[150px] object-contain"

@@ -1,5 +1,6 @@
 "use client";
 
+import { RawImg } from "@/components/ui/RawImg";
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -150,8 +151,7 @@ export default function LoginPage() {
       <div className="relative min-h-[100svh] w-full bg-[#fefefc] text-[#0a0a0a] lg:grid lg:grid-cols-12">
         {/* Brand panel */}
         <aside className="relative lg:col-span-7 min-h-[42svh] sm:min-h-[48svh] lg:min-h-[100svh] overflow-hidden text-[#fefefc]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <RawImg
             src="/images/practices/ma-glass.jpg"
             alt=""
             aria-hidden
@@ -181,8 +181,7 @@ export default function LoginPage() {
                 className="inline-flex w-fit transition-opacity hover:opacity-90"
                 aria-label="Lysp home"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <RawImg
                   src="/images/logo/lysp-logo-bw-white.png"
                   alt="Lysp"
                   width={1024}

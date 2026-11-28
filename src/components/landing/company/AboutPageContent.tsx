@@ -1,5 +1,6 @@
 "use client";
 
+import { RawImg } from "@/components/ui/RawImg";
 import React, { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { HiArrowRight } from "react-icons/hi";
@@ -73,8 +74,7 @@ export function AboutPageContent() {
     <div className="relative w-full overflow-hidden bg-[#fefefc] text-[#0a0a0a]">
       {/* Full-bleed atmospheric hero */}
       <section className="relative min-h-[min(92vh,860px)] flex flex-col justify-end overflow-hidden bg-[#0a0f0d] text-[#fefefc]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <RawImg
           src="/images/practices/ma-glass.jpg"
           alt=""
           aria-hidden
@@ -134,8 +134,7 @@ export function AboutPageContent() {
 
       {/* Visual break - architecture photo band */}
       <section className="relative h-[42vh] min-h-[280px] max-h-[480px] overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <RawImg
           src="/images/practices/litigation-glass.jpg"
           alt="Glass towers reflecting sky"
           className="absolute inset-0 h-full w-full object-cover"
@@ -228,8 +227,7 @@ export function AboutPageContent() {
 
       {/* Close */}
       <section className="relative overflow-hidden bg-[#0a0f0d] text-[#fefefc]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <RawImg
           src="/images/practices/banking-glass.jpg"
           alt=""
           aria-hidden

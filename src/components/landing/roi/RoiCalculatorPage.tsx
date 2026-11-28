@@ -1,5 +1,6 @@
 "use client";
 
+import { RawImg } from "@/components/ui/RawImg";
 import React, { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { HiArrowRight } from "react-icons/hi";
 import { MARKETING_SHELL, PageHeroHeader } from "@/components/landing/editorial";
@@ -108,8 +109,7 @@ export function RoiCalculatorPage() {
   return (
     <div className="relative w-full overflow-hidden bg-[#fefefc] text-[#0a0a0a]">
       <section className="relative min-h-[min(100vh,960px)] flex flex-col bg-[#0a0f0d] text-[#fefefc]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <RawImg
           src="/images/practices/litigation-glass.jpg"
           alt=""
           aria-hidden

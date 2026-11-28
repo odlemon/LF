@@ -1,5 +1,6 @@
 "use client";
 
+import { RawImg } from "@/components/ui/RawImg";
 import React, { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { HiArrowRight } from "react-icons/hi";
@@ -42,8 +43,7 @@ export function BlogPageContent() {
     <div className="relative w-full overflow-hidden bg-[#fefefc] text-[#0a0a0a]">
       {/* One composition: brand + featured story */}
       <section className="relative min-h-[min(88vh,820px)] flex flex-col overflow-hidden bg-[#0a0f0d] text-[#fefefc]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <RawImg
           src={FEATURED_IMAGE}
           alt=""
           aria-hidden

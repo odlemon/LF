@@ -1,3 +1,4 @@
+import { RawImg } from "@/components/ui/RawImg";
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -74,8 +75,7 @@ export default async function Image() {
           ...(face ? { fontFamily: face } : {}),
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <RawImg
           src={src}
           alt=""
           width={size.width}
@@ -118,8 +118,7 @@ export default async function Image() {
           }}
         >
           <div style={{ display: "flex", alignItems: "center" }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={logoSrc} alt="" width={44} height={44} style={{ display: "block" }} />
+            <RawImg src={logoSrc} alt="" width={44} height={44} style={{ display: "block" }} />
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", maxWidth: 566 }}>

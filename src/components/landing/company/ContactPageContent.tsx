@@ -1,5 +1,6 @@
 "use client";
 
+import { RawImg } from "@/components/ui/RawImg";
 import React, { useState } from "react";
 import { HiArrowRight } from "react-icons/hi";
 import { MARKETING_SHELL, PageHeroHeader } from "@/components/landing/editorial";
@@ -76,8 +77,7 @@ export function ContactPageContent() {
     <div className="relative w-full overflow-hidden bg-[#fefefc] text-[#0a0a0a]">
       {/* Hero */}
       <section className="relative min-h-[min(78vh,720px)] flex flex-col justify-end overflow-hidden bg-[#0a0f0d] text-[#fefefc]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <RawImg
           src="/images/practices/employment-glass.jpg"
           alt=""
           aria-hidden

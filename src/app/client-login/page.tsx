@@ -1,5 +1,6 @@
 "use client";
 
+import { RawImg } from "@/components/ui/RawImg";
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -138,8 +139,7 @@ export default function ClientLoginPage() {
       <div className="relative min-h-[100svh] w-full bg-[#fefefc] text-[#0a0a0a] lg:grid lg:grid-cols-12">
         {/* Brand panel — same construction as the firm sign-in, different frame and copy. */}
         <aside className="relative min-h-[42svh] overflow-hidden text-[#fefefc] sm:min-h-[48svh] lg:col-span-7 lg:min-h-[100svh]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <RawImg
             src="/images/practices/banking-glass.jpg"
             alt=""
             aria-hidden
@@ -156,8 +156,7 @@ export default function ClientLoginPage() {
 
           <div className="relative z-10 flex h-full min-h-[42svh] flex-col px-6 py-6 sm:min-h-[48svh] sm:px-10 sm:py-8 lg:min-h-[100svh] lg:px-14 lg:py-10 xl:px-16">
             <div className="flex items-start justify-between gap-4">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <RawImg
                 src="/images/logo/lysp-logo-bw-white.png"
                 alt="Lysp"
                 width={1024}

@@ -1,5 +1,6 @@
 "use client";
 
+import { RawImg } from "@/components/ui/RawImg";
 import React, { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { HiArrowLeft, HiArrowRight } from "react-icons/hi";
@@ -70,8 +71,7 @@ export function BlogArticleContent({ post }: { post: BlogPost }) {
     <div className="relative w-full overflow-hidden bg-[#fefefc] text-[#0a0a0a]">
       {/* Article hero */}
       <header className="relative overflow-hidden bg-[#0a0f0d] text-[#fefefc]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <RawImg
           src={hero}
           alt=""
           aria-hidden

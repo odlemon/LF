@@ -1,5 +1,6 @@
 "use client";
 
+import { RawImg } from "@/components/ui/RawImg";
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { HiChevronDown, HiMenu, HiX } from "react-icons/hi";
@@ -139,8 +140,7 @@ export function HeroNavbar({ variant = "default" }: HeroNavbarProps) {
           className="relative z-10 flex shrink-0 items-center"
           onClick={() => setIsMenuOpen(false)}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <RawImg
             src={onDark ? "/images/logo/lysp-lockup-white.png" : "/images/logo/lysp-lockup-black.png"}
             alt="Lysp"
             width={370}

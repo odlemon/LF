@@ -1,5 +1,6 @@
 "use client";
 
+import { RawImg } from "@/components/ui/RawImg";
 import { useEffect, useState } from "react";
 import { previewGuidelineSourcePage } from "@/lib/api/modules/preflight.api";
 import { ActionError, Button, helpClassName, labelClassName, useBillingAction } from "./billing-ui";
@@ -48,8 +49,7 @@ export function CitedPdfReview({ sourceDocumentUid, clientProfileUid, fileName, 
         {previewUrl && validPage ? (
           <div className="flex min-h-40 items-center justify-center overflow-auto rounded-2xl border border-border bg-surface p-2">
             {/* The selected PDF page has arbitrary aspect ratio and arrives as an authenticated blob. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <RawImg
               key={pageNumber}
               src={previewUrl}
               alt={"PDF viewer page " + pageNumber + " from " + fileName}

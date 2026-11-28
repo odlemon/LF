@@ -1,5 +1,6 @@
 "use client";
 
+import { RawImg } from "@/components/ui/RawImg";
 import React, { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { HiArrowRight } from "react-icons/hi";
@@ -149,8 +150,7 @@ export function PracticeAreasSection() {
                   transition: reduceMotion ? undefined : `flex-grow 900ms ${EASE}`,
                 }}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <RawImg
                   src={p.image}
                   alt={p.imageAlt}
                   className={`absolute inset-0 h-full w-full object-cover will-change-transform ${
@@ -273,8 +273,7 @@ export function PracticeAreasSection() {
                   transition: reduceMotion ? undefined : `height 700ms ${EASE}`,
                 }}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <RawImg
                   src={p.image}
                   alt={p.imageAlt}
                   className="absolute inset-0 h-full w-full object-cover"

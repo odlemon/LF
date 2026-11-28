@@ -1,5 +1,6 @@
 "use client";
 
+import { RawImg } from "@/components/ui/RawImg";
 import React from "react";
 import { useBookDemo } from "@/components/landing/BookDemoModal";
 import Link from "next/link";
@@ -67,8 +68,7 @@ export function FooterSection() {
         {/* Top CTA band */}
         <div className="pt-16 sm:pt-20 pb-12 sm:pb-14 border-b border-white/[0.08] flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8">
           <div className="max-w-xl">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <RawImg
               src="/images/logo/lysp-logo-bw-white.png"
               alt="Lysp"
               width={160}

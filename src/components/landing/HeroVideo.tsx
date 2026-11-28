@@ -1,5 +1,6 @@
 "use client";
 
+import { RawImg } from "@/components/ui/RawImg";
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
@@ -126,8 +127,7 @@ export function HeroVideo() {
   if (reduceMotion) {
     return (
       <div className="absolute inset-0" aria-hidden>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <RawImg
           src={HERO_VIDEO.poster}
           alt=""
           className="absolute inset-0 h-full w-full object-cover object-center [transform:translateZ(0)]"
@@ -142,8 +142,7 @@ export function HeroVideo() {
   return (
     <div className="absolute inset-0 bg-[#0a0f0d]" aria-hidden>
       {/* Poster - instant first paint while video buffers */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <RawImg
         src={HERO_VIDEO.poster}
         alt=""
         className={`absolute inset-0 h-full w-full object-cover object-center [transform:translateZ(0)] transition-opacity duration-200 ${

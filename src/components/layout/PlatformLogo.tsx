@@ -1,5 +1,6 @@
 "use client";
 
+import { RawImg } from "@/components/ui/RawImg";
 import React from "react";
 import { useTheme } from "@/context/ThemeContext";
 
@@ -34,8 +35,7 @@ export function PlatformLogo({ className = "", size = 40 }: PlatformLogoProps) {
       className={`relative inline-flex shrink-0 ${className}`}
       style={{ width: size * LOCKUP_ASPECT, height: size }}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt="Lysp" width={370} height={568} className="h-full w-full object-contain" />
+      <RawImg src={src} alt="Lysp" width={370} height={568} className="h-full w-full object-contain" />
     </span>
   );
 }
