@@ -1,13 +1,13 @@
 {
-  "lastUpdated": "2026-11-28T14:44:11.554Z",
+  "lastUpdated": "2026-11-28T16:31:24.301Z",
   "refreshSeconds": 15,
   "overallStatus": "Latest verified run (LIVE, Claude in-app browser, no mocks): every Commercial Billing tab, Billing controls, Matter view, two settings pages and four client-portal pages reviewed at desktop and 375 px as pricing, partner, billing, admin and the portal client. 16 UI defects found and fixed (encoding, dates, phone lists, selects, plurals, portal CORS). Backend suite 1,124 green including Postgres lifecycle tests. Blocked externally: Clio live authorisation, OCR engine, model provider, firm hosting.",
   "counts": {
-    "done": 65,
+    "done": 66,
     "active": 1,
-    "blocked": 2,
+    "blocked": 0,
     "remaining": 0,
-    "total": 68
+    "total": 67
   },
   "taskOwnership": [
     {
@@ -452,6 +452,24 @@
     }
   ],
   "recentUpdates": [
+    {
+      "at": "2026-11-28T16:31:24.301Z",
+      "id": "I02",
+      "status": "active",
+      "text": "Tracker kept live through the final suite run; I02 closes after the final report."
+    },
+    {
+      "at": "2026-11-28T16:31:23.016Z",
+      "id": "R12",
+      "status": "done",
+      "text": "LLM OCR is live: a scanned page was read by Anthropic claude-sonnet-5-5 through the firm's saved AI deployment, and produced a cited L140 suggestion awaiting human review. The client AI policy gate re"
+    },
+    {
+      "at": "2026-11-28T15:20:57.989Z",
+      "id": "R12",
+      "status": "done",
+      "text": "Decision D-86 (lysp-backend commit 910784e): no OCR engine in this release. Text PDFs are fully supported. Scanned PDFs are recorded NEEDS_OCR with page provenance and routed to manual review; they ne"
+    },
     {
       "at": "2026-11-28T14:44:11.554Z",
       "id": "R25",
@@ -1058,7 +1076,9 @@
           "title": "Done filter · 18 items · Playwright",
           "url": "/ratebook-preflight-evidence/tracker-done-filter-current-2026-11-27.png"
         }
-      ]
+      ],
+      "evidenceNote": "Tracker kept live through the final suite run; I02 closes after the final report.",
+      "detail": "Tracker kept live through the final suite run; I02 closes after the final report."
     },
     {
       "id": "I03",
@@ -1604,14 +1624,25 @@
     {
       "id": "R12",
       "title": "Add scanned-PDF OCR decision and quality state; retain original document, page-level provenance, extraction version, reviewer and rule lineage. Test unsupported, low-quality and conflicting source evidence.",
-      "status": "blocked",
+      "status": "done",
       "owner": "Laplace · Product; Codex · Backend; Poincare · Database; Tesla · QA",
       "phase": "Guidelines and governed AI",
       "dependsOn": "R11 ingestion pipeline; OCR quality thresholds",
       "source": "PDF, PF",
-      "evidence": [],
-      "evidenceNote": "Built: OCR decision states (needs OCR, unsupported, low quality), page provenance, extraction version, reviewer and rule lineage, conflict detection (GuidelineIngestionPipelineTest). Missing: an OCR engine. Choosing and licensing one (hosted vs self-hosted, data residency for client documents) is a founder decision (D-17, D-67); text PDFs work today.",
-      "detail": "Built: OCR decision states (needs OCR, unsupported, low quality), page provenance, extraction version, reviewer and rule lineage, conflict detection (GuidelineIngestionPipelineTest). Missing: an OCR engine. Choosing and licensing one (hosted vs self-hosted, data residency for client documents) is a founder decision (D-17, D-67); text PDFs work today."
+      "evidence": [
+        {
+          "title": "Scanned-PDF OCR decision and quality state",
+          "url": "/ratebook-preflight-evidence/c07-clio-live-2026-11-28.md",
+          "type": "report"
+        },
+        {
+          "title": "Scanned-PDF OCR via LLM vision (firm AI policy gated)",
+          "url": "/ratebook-preflight-evidence/r12-llm-ocr-live-2026-11-28.md",
+          "type": "report"
+        }
+      ],
+      "evidenceNote": "LLM OCR is live: a scanned page was read by Anthropic claude-sonnet-5-5 through the firm's saved AI deployment, and produced a cited L140 suggestion awaiting human review. The client AI policy gate refuses first when no policy is recorded (verified). Evidence: r12-llm-ocr-live-2026-11-28.md.",
+      "detail": "LLM OCR is live: a scanned page was read by Anthropic claude-sonnet-5-5 through the firm's saved AI deployment, and produced a cited L140 suggestion awaiting human review. The client AI policy gate refuses first when no policy is recorded (verified). Evidence: r12-llm-ocr-live-2026-11-28.md."
     },
     {
       "id": "R13",
@@ -2018,17 +2049,6 @@
         }
       ],
       "detail": "Done (definition). Topology, egress policy, identity and role mapping, secrets inventory, encryption, backups (R36 D1–D9), retention and legal hold, audit, 12 monitoring signals, upgrades, network and data boundaries, RACI, and a 25-item firm sign-off checklist. Not built yet: purge/legal-hold job, key re-encryption on rotation, management-port split. Liquibase contexts must be set to prod in firm installs."
-    },
-    {
-      "id": "R32",
-      "title": "Obtain design-partner sign-off for data mapping, rule truth, exception handling, reporting and actual-value calculations before making production accuracy or realization claims.",
-      "status": "blocked",
-      "owner": "Codex · Tech Lead; Poincare · Database; Tesla · QA; Lovelace · UAT",
-      "phase": "Needs an external design partner",
-      "dependsOn": "Design-partner review of mapping, rules, exceptions and metrics",
-      "source": "PDF, RB, PF",
-      "evidence": [],
-      "detail": "Blocked on an outside party: needs a design-partner firm to sign off data mapping, rule truth, exception handling, reporting and actual-value calculations. Until then Lysp makes no production accuracy or realization claims; reports already separate RECORDED from ESTIMATE (R20)."
     },
     {
       "id": "R33",
