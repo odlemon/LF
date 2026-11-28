@@ -106,7 +106,7 @@ export function ClioManageSettings({ datasets, connectors, loading, refetch }: {
         {!settingsLoading && settings?.connectionStatus === "CONFIGURATION_ERROR" && <div role="status" className="mt-5"><Alert variant="warning" message="Clio rejected the application credentials. Check the saved client ID and secret, then reconnect." /></div>}
 
         {failed ? <div role="alert" className="mt-5"><Alert variant="error" message="Clio settings are unavailable. Check that the backend supports firm Clio configuration." /></div>
-          : settingsLoading ? <div className="mt-6 grid gap-5 md:grid-cols-2" aria-busy="true"><span className="sr-only">Loading settings…</span><div className="h-11 animate-pulse rounded-full bg-field" /><div className="h-11 animate-pulse rounded-full bg-field" /></div>
+          : settingsLoading ? <div className="mt-6 grid gap-5 md:grid-cols-2" aria-busy="true"><span className="sr-only">Loading settings…</span><div className="h-9 animate-pulse rounded-full bg-field" /><div className="h-9 animate-pulse rounded-full bg-field" /></div>
           : <form onSubmit={save} className="mt-6 flex flex-col gap-5">
             <div className="grid gap-5 md:grid-cols-2 md:items-start">
               <div className="flex flex-col gap-1.5">
@@ -115,9 +115,9 @@ export function ClioManageSettings({ datasets, connectors, loading, refetch }: {
               </div>
               {settings?.configured && !replaceSecret ? <div className="flex flex-col gap-1.5">
                 <span className={labelClass}>Client secret</span>
-                <div className="flex items-center justify-between gap-3 rounded-full border border-border bg-field py-1.5 pl-5 pr-1.5">
+                <div className="flex items-center justify-between gap-3 h-9 rounded-full border border-border bg-field pl-5 pr-1">
                   <p className="truncate text-sm font-semibold text-ink/80">Client secret saved</p>
-                  <button type="button" onClick={() => setReplaceSecret(true)} className="shrink-0 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-bold text-ink hover:bg-hover transition-colors cursor-pointer">Replace secret</button>
+                  <button type="button" onClick={() => setReplaceSecret(true)} className="inline-flex h-7 shrink-0 items-center rounded-full border border-border bg-surface px-3.5 text-xs font-bold text-ink hover:bg-hover transition-colors cursor-pointer">Replace secret</button>
                 </div>
                 <p className={helpClass}>The saved secret is never displayed.</p>
               </div> : <div className="flex flex-col gap-1.5">
