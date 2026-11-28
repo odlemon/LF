@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { HiOutlineBriefcase } from "react-icons/hi";
+import { Select } from "@/components/ui/Select";
+import { formatDate } from "@/lib/utils/format";
+import { humanLabel } from "@/modules/commercial-billing/billing-ui";
 import { listClientCoverage } from "@/lib/api/modules/client-coverage.api";
 import { getMatterView, listMatters, type MatterRef, type MatterView } from "@/lib/api/modules/client-access.api";
 
@@ -72,47 +74,43 @@ export default function MatterViewPage() {
   return (
     <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-6 px-4 py-8 text-ink/90 sm:px-8">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-ink">
-          <HiOutlineBriefcase className="h-6 w-6" /> Matter view
-        </h1>
+        <h1 className="text-2xl font-bold tracking-tight text-ink">Matter view</h1>
         <p className="mt-1 text-sm text-ink/60">Price, negotiation, agreements, approvals, bill checks and outcomes for one matter. Read-only.</p>
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row">
-        <select
-          className="h-9 min-w-0 flex-1 rounded-full border border-border bg-field px-3 text-sm text-ink"
+        <Select
+          className="flex-1"
+          ariaLabel="Client"
+          placeholder="Choose a client"
           value={client}
-          onChange={(e) => {
+          onChange={(value) => {
             setMatters(null);
             setMatter("");
             setView(null);
             setError(null);
-            setClient(e.target.value);
+            setClient(value);
           }}
-          aria-label="Client"
-        >
-          <option value="">Choose a client</option>
-          {clients.map((c) => <option key={c.uid} value={c.uid}>{c.name}</option>)}
-        </select>
-        <select
-          className="h-9 min-w-0 flex-1 rounded-full border border-border bg-field px-3 text-sm text-ink"
+          options={clients.map((c) => ({ value: c.uid, label: c.name }))}
+        />
+        <Select
+          className="flex-1"
+          ariaLabel="Matter"
+          placeholder={matters && matters.length === 0 ? "No matters recorded" : "Choose a matter"}
           value={matter}
-          onChange={(e) => {
+          disabled={!matters || matters.length === 0}
+          onChange={(value) => {
             setView(null);
             setError(null);
-            setLoading(Boolean(e.target.value));
-            setMatter(e.target.value);
+            setLoading(Boolean(value));
+            setMatter(value);
           }}
-          disabled={!matters || matters.length === 0}
-          aria-label="Matter"
-        >
-          <option value="">{matters && matters.length === 0 ? "No matters recorded" : "Choose a matter"}</option>
-          {matters?.map((m) => (
-            <option key={m.matterReference} value={m.matterReference}>
-              {m.matterReference} · {m.checks} checks · {m.agreements} agreements
-            </option>
-          ))}
-        </select>
+          options={(matters ?? []).map((m) => ({
+            value: m.matterReference,
+            label: m.matterReference,
+            description: `${m.checks} ${m.checks === 1 ? "check" : "checks"} · ${m.agreements} ${m.agreements === 1 ? "agreement" : "agreements"}`,
+          }))}
+        />
       </div>
 
       {error && <div className="rounded-[2rem] border border-border/60 bg-surface p-5 text-sm text-ink/70">{error}</div>}
@@ -131,8 +129,8 @@ export default function MatterViewPage() {
                   left={<a className="underline-offset-2 hover:underline" href={`/pricing-requests/${encodeURIComponent(p.pricingRequestUid)}`}>
                     {p.title ?? "Pricing request"}
                   </a>}
-                  right={<>{p.status ?? "—"}</>}
-                  sub={p.createdAt ? `Opened ${new Date(p.createdAt).toLocaleDateString()}` : undefined}
+                  right={<>{p.status ? humanLabel(p.status) : "—"}</>}
+                  sub={p.createdAt ? `Opened ${formatDate(p.createdAt)}` : undefined}
                 />
               ))}
             </ul>
@@ -143,9 +141,9 @@ export default function MatterViewPage() {
               {view.negotiations.map((n) => (
                 <Row
                   key={n.negotiationUid}
-                  left={<a className="underline-offset-2 hover:underline" href={`/negotiations/${encodeURIComponent(n.negotiationUid)}`}>{n.status ?? "—"} · round {n.currentRound ?? 0}</a>}
+                  left={<a className="underline-offset-2 hover:underline" href={`/negotiations/${encodeURIComponent(n.negotiationUid)}`}>{n.status ? humanLabel(n.status) : "—"} · round {n.currentRound ?? 0}</a>}
                   right={<span className="tabular-nums">{n.latestGrossFees != null ? `${n.currency ?? ""} ${n.latestGrossFees.toLocaleString(undefined, { minimumFractionDigits: 2 })}` : "—"}</span>}
-                  sub={`Engagement pack ${n.engagementPackStatus ?? "not issued"}${n.packAcknowledgedAt ? ` · acknowledged ${new Date(n.packAcknowledgedAt).toLocaleDateString()}` : ""}`}
+                  sub={`Engagement pack ${n.engagementPackStatus ?? "not issued"}${n.packAcknowledgedAt ? ` · acknowledged ${formatDate(n.packAcknowledgedAt)}` : ""}`}
                 />
               ))}
             </ul>
@@ -160,7 +158,7 @@ export default function MatterViewPage() {
                     Version {a.version} · {a.currency}
                   </a>}
                   sub={a.matterReference ? "This matter only" : "All matters for the client"}
-                  right={<>{a.status} · {a.effectiveFrom ?? "open"} – {a.effectiveTo ?? "open"}</>}
+                  right={<>{humanLabel(a.status)} · {a.effectiveFrom ?? "open"} – {a.effectiveTo ?? "open"}</>}
                 />
               ))}
             </ul>
@@ -171,9 +169,9 @@ export default function MatterViewPage() {
               {view.approvals.map((a) => (
                 <Row
                   key={`${a.source}:${a.approvalUid}`}
-                  left={a.kind.replaceAll("_", " ").toLowerCase()}
+                  left={humanLabel(a.kind)}
                   sub={a.source === "PREBILL" ? "Pre-bill approval" : "Client portal"}
-                  right={<>{a.status.replaceAll("_", " ").toLowerCase()} · {new Date(a.raisedAt).toLocaleDateString()}</>}
+                  right={<>{humanLabel(a.status)} · {formatDate(a.raisedAt)}</>}
                 />
               ))}
             </ul>
@@ -186,7 +184,7 @@ export default function MatterViewPage() {
                   key={c.checkUid}
                   left={<>{c.invoiceReference} · revision <span className="tabular-nums">{c.revision}</span>{c.latest ? "" : " (superseded)"}</>}
                   sub={c.contentPurged ? "Line content removed under retention" : undefined}
-                  right={<>{c.verdict ?? "—"} · {c.findingCount ?? 0} findings · {new Date(c.receivedAt).toLocaleDateString()}</>}
+                  right={<>{c.verdict ? humanLabel(c.verdict) : "—"} · {c.findingCount ?? 0} {(c.findingCount ?? 0) === 1 ? "finding" : "findings"} · {formatDate(c.receivedAt)}</>}
                 />
               ))}
             </ul>
@@ -195,7 +193,7 @@ export default function MatterViewPage() {
             <ul className="divide-y divide-border/60">
               {view.outcomes.length === 0 && <li className="py-2 text-xs text-ink/50">No outcomes recorded.</li>}
               {view.outcomes.map((o) => (
-                <Row key={o.outcomeUid} left={o.invoiceReference} right={<>{o.eventType.replaceAll("_", " ").toLowerCase()} · {o.occurredOn}</>} />
+                <Row key={o.outcomeUid} left={o.invoiceReference} right={<>{humanLabel(o.eventType)} · {o.occurredOn}</>} />
               ))}
             </ul>
           </Card>
