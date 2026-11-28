@@ -3,7 +3,7 @@ import { CommercialBillingWorkspace } from "@/modules/commercial-billing/Commerc
 type BillingQuery = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function CommercialBillingPage({ searchParams }: { searchParams: BillingQuery }) {
-  const { view, agreement, engagement, client } = await searchParams;
+  const { view, agreement, engagement, client, check, guidelineRun } = await searchParams;
 
   return (
     <CommercialBillingWorkspace
@@ -11,6 +11,8 @@ export default async function CommercialBillingPage({ searchParams }: { searchPa
       agreementUid={typeof agreement === "string" ? agreement : undefined}
       negotiationUid={typeof engagement === "string" ? engagement : undefined}
       clientUid={typeof client === "string" ? client : undefined}
+      checkUid={typeof check === "string" ? check : undefined}
+      runUid={typeof guidelineRun === "string" ? guidelineRun : undefined}
     />
   );
 }

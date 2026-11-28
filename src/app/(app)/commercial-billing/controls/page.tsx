@@ -4,14 +4,11 @@ import React, { useCallback, useEffect, useState } from "react";
 import { HiOutlineAdjustments } from "react-icons/hi";
 import { listClientCoverage } from "@/lib/api/modules/client-coverage.api";
 import {
-  comparePairedPdf,
   completeRenewal,
   deleteRejectionLog,
-  dismissRiskRow,
   draftNotice,
   getRejectionBaseline,
   getRejectionCoverage,
-  getRiskRegister,
   getRuleScorecard,
   importRejectionLog,
   listNotices,
@@ -20,18 +17,22 @@ import {
   lookupRates,
   publishNotice,
   readEngagementLetter,
+  recheckRejectionLog,
   withdrawNotice,
   type BaselineRow,
   type ClientNotice,
   type LetterReading,
-  type PairedPdfComparison,
   type RatebookLookup,
   type RejectionCoverage,
   type RejectionImport,
+  type RejectionRecheck,
   type RenewalTask,
-  type RiskRegister,
   type Scorecard,
 } from "@/lib/api/modules/billing-controls.api";
+import { listChecks, listGuidelineSourceDocuments } from "@/lib/api/modules/preflight.api";
+import { listIngestionRuns } from "@/lib/api/modules/guideline-ingestion.api";
+
+type CheckPage = Awaited<ReturnType<typeof listChecks>>;
 
 function message(error: unknown, fallback: string) {
   return (error as { response?: { data?: { message?: string } } })?.response?.data?.message ?? fallback;
@@ -212,15 +213,29 @@ function Renewals() {
 function LetterReader({ client }: { client: string }) {
   const [file, setFile] = useState<File | null>(null);
   const [reading, setReading] = useState<LetterReading | null>(null);
+  const [mapping, setMapping] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const letterGrades = reading ? Object.keys(reading.gradeRates) : [];
+  const chosen = letterGrades.map((g) => mapping[g] ?? "");
+  const unmapped = letterGrades.filter((g) => !mapping[g]);
+  const duplicated = chosen.filter((code, index) => code && chosen.indexOf(code) !== index);
+  const mappingReady = letterGrades.length > 0 && unmapped.length === 0 && duplicated.length === 0;
 
   const run = async (create: boolean) => {
     if (!file || !client) return;
     setBusy(true);
     setError(null);
     try {
-      setReading(await readEngagementLetter(file, client, create));
+      const result = await readEngagementLetter(file, client, create, create ? mapping : undefined);
+      setReading(result);
+      if (!create) {
+        // Start from Lysp's suggestion; the user confirms or changes each one before drafting.
+        const suggested: Record<string, string> = {};
+        for (const s of result.gradeMapping ?? []) if (s.suggestedCode) suggested[s.letterGrade] = s.suggestedCode;
+        setMapping(suggested);
+      }
     } catch (e) {
       setError(message(e, "The letter could not be read."));
     } finally {
@@ -233,7 +248,7 @@ function LetterReader({ client }: { client: string }) {
       <FileInput id="letter-file" label="Engagement letter" accept=".pdf,.docx" onFile={setFile} />
       <div className="flex flex-wrap gap-2">
         <button type="button" className={ghost} disabled={!file || !client || busy} onClick={() => run(false)}>Read</button>
-        <button type="button" className={button} disabled={!file || !client || busy || !reading || Object.keys(reading.gradeRates).length === 0} onClick={() => run(true)}>
+        <button type="button" className={button} disabled={!file || !client || busy || !reading || !mappingReady || Boolean(reading.draft)} onClick={() => run(true)}>
           Draft agreement
         </button>
       </div>
@@ -254,6 +269,34 @@ function LetterReader({ client }: { client: string }) {
                 </li>
               ))}
             </ul>
+          )}
+          {letterGrades.length > 0 && !reading.draft && (
+            <fieldset className="flex flex-col gap-2 rounded-2xl border border-border/60 px-3 py-3">
+              <legend className="px-1 text-xs font-semibold text-ink">Map letter grades to firm grades</legend>
+              <p className="text-xs text-ink/55">Lysp suggests a grade where it can. Confirm or change each one; the draft uses your firm grades.</p>
+              {(reading.firmGrades ?? []).length === 0 ? (
+                <State text="The firm has no grades set up. Add fee earner levels before drafting from a letter." />
+              ) : letterGrades.map((g) => {
+                const suggestion = reading.gradeMapping?.find((s) => s.letterGrade === g);
+                const isDuplicate = Boolean(mapping[g]) && duplicated.includes(mapping[g]);
+                return (
+                  <label key={g} className="grid grid-cols-1 gap-1 text-xs text-ink/60 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-center sm:gap-3">
+                    <span className="min-w-0 truncate text-sm text-ink">{words(g)} <span className="tabular-nums text-ink/60">{money(reading.gradeRates[g])}</span></span>
+                    <span className="flex min-w-0 flex-col gap-0.5">
+                      <select className={field} value={mapping[g] ?? ""} aria-invalid={isDuplicate || !mapping[g]}
+                        onChange={(e) => setMapping({ ...mapping, [g]: e.target.value })}>
+                        <option value="">Choose a firm grade</option>
+                        {reading.firmGrades.map((fg) => <option key={fg.code} value={fg.code}>{fg.name} ({fg.code})</option>)}
+                      </select>
+                      <span className={isDuplicate ? "text-ink" : "text-ink/50"}>
+                        {isDuplicate ? "Already used for another letter grade" : suggestion?.basis === "REMEMBERED" ? "Suggested: your last choice"
+                          : suggestion?.basis ? "Suggested from the grade name" : "No suggestion; choose one"}
+                      </span>
+                    </span>
+                  </label>
+                );
+              })}
+            </fieldset>
           )}
           {reading.notFound.length > 0 && <p className="text-xs text-ink/60">Not found: {reading.notFound.join(", ")}.</p>}
           {reading.warnings.map((w) => <p key={w} className="text-xs text-ink">{w}</p>)}
@@ -390,6 +433,21 @@ function RejectionLogs({ client }: { client: string }) {
   const [mapping, setMapping] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [rechecking, setRechecking] = useState<string | null>(null);
+  const [rechecked, setRechecked] = useState<Record<string, RejectionRecheck>>({});
+
+  const recheck = async (uid: string) => {
+    setRechecking(uid);
+    setError(null);
+    try {
+      const result = await recheckRejectionLog(uid);
+      setRechecked((previous) => ({ ...previous, [uid]: result }));
+    } catch (e) {
+      setError(message(e, "The bills could not be re-checked. This needs the rejection log and run-checks permissions."));
+    } finally {
+      setRechecking(null);
+    }
+  };
 
   const load = useCallback((signal?: AbortSignal) => {
     Promise.all([listRejectionLogs(signal), getRejectionCoverage(client || undefined, signal), getRejectionBaseline(client || undefined, signal)])
@@ -468,14 +526,56 @@ function RejectionLogs({ client }: { client: string }) {
       {imports && imports.length > 0 && (
         <ul className="divide-y divide-border/60">
           {imports.map((i) => (
-            <li key={i.uid} className="flex items-center justify-between gap-2 py-2 text-sm">
-              <span className="min-w-0 truncate text-ink">{i.sourceFormat} · <span className="tabular-nums">{i.rowCount}</span> rows · {new Date(i.importedAt).toLocaleDateString()}</span>
-              <button type="button" className={ghost} disabled={busy} onClick={() => act(() => deleteRejectionLog(i.uid), "The log could not be deleted.")}>Delete</button>
+            <li key={i.uid} className="flex flex-col gap-2 py-2.5 text-sm">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <span className="min-w-0 truncate text-ink">{i.sourceFormat} · <span className="tabular-nums">{i.rowCount}</span> rows · {new Date(i.importedAt).toLocaleDateString()}</span>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" className={button} disabled={busy || rechecking !== null} onClick={() => recheck(i.uid)}>
+                    {rechecking === i.uid ? "Re-checking…" : "Re-check affected bills"}
+                  </button>
+                  <button type="button" className={ghost} disabled={busy || rechecking !== null} onClick={() => act(() => deleteRejectionLog(i.uid), "The log could not be deleted.")}>Delete</button>
+                </div>
+              </div>
+              {rechecked[i.uid] && <RecheckSummary result={rechecked[i.uid]} />}
             </li>
           ))}
         </ul>
       )}
+      <p className="text-xs text-ink/50">Re-checking runs today&apos;s rates, guidelines and notices against the stored lines of each bill named in the log that Lysp has checked, as a new revision. LEDES and Word bills need their file uploaded again.</p>
     </Card>
+  );
+}
+
+function RecheckSummary({ result }: { result: RejectionRecheck }) {
+  const counts: [string, number][] = [
+    ["Bills in log", result.invoicesInLog],
+    ["Re-checked", result.rechecked],
+    ["Never checked", result.withoutStoredCheck],
+    ["Need the file", result.needsFile],
+    ["Failed", result.failed],
+  ];
+  return (
+    <div role="status" className="flex flex-col gap-2 rounded-2xl border border-border/60 px-3 py-2.5">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:grid-cols-5">
+        {counts.map(([label, value]) => (
+          <div key={label}>
+            <dt className="text-ink/55">{label}</dt>
+            <dd className="text-base font-semibold tabular-nums text-ink">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {Object.keys(result.newVerdicts).length > 0 && (
+        <p className="text-xs text-ink/60">New verdicts: {Object.entries(result.newVerdicts).map(([v, n]) => `${n} ${words(v)}`).join(" · ")}</p>
+      )}
+      {result.newCheckUids.length > 0 && (
+        <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+          {result.newCheckUids.slice(0, 10).map((uid, index) => (
+            <a key={uid} className="underline underline-offset-2" href={`/commercial-billing?view=preflight&check=${encodeURIComponent(uid)}`}>Open re-check {index + 1}</a>
+          ))}
+        </div>
+      )}
+      {result.invoicesInLog === 0 && <p className="text-xs text-ink/60">No row in this log matched a client and invoice number.</p>}
+    </div>
   );
 }
 
@@ -529,131 +629,83 @@ function RuleScorecardCard({ client }: { client: string }) {
 
 /* ------------------------------------------------------------------ Paired PDF, risk register */
 
-function PairedPdf() {
-  const [checkUid, setCheckUid] = useState("");
-  const [file, setFile] = useState<File | null>(null);
-  const [result, setResult] = useState<PairedPdfComparison | null>(null);
+function PairedPdfLinks({ client }: { client: string }) {
+  const [checks, setChecks] = useState<CheckPage | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
 
-  const run = async () => {
-    if (!file || !checkUid.trim()) return;
-    setBusy(true);
-    setError(null);
-    try {
-      setResult(await comparePairedPdf(checkUid.trim(), file));
-    } catch (e) {
-      setError(message(e, "The PDF could not be compared."));
-    } finally {
-      setBusy(false);
-    }
-  };
+  useEffect(() => {
+    if (!client) return;
+    const controller = new AbortController();
+    listChecks({ latestOnly: true, limit: 8, offset: 0, clientProfileUid: client }, controller.signal)
+      .then(setChecks)
+      .catch((e) => !controller.signal.aborted && setError(message(e, "Checks could not be loaded.")));
+    return () => controller.abort();
+  }, [client]);
 
   return (
-    <Card title="Compare the bill PDF" note="Checks the PDF the client will see against the checked file: invoice number, date, matter, total and tax.">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-        <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs text-ink/60">Check reference
-          <input className={field} value={checkUid} onChange={(e) => setCheckUid(e.target.value)} />
-        </label>
-        <FileInput id="paired-pdf" label="Bill PDF" accept=".pdf" onFile={setFile} />
-        <button type="button" className={button} disabled={!file || !checkUid.trim() || busy} onClick={run}>{busy ? "Comparing…" : "Compare"}</button>
-      </div>
+    <Card title="Compare the bill PDF" note="Done in the check itself: open a check and use Bill PDF comparison. A difference holds the bill until a corrected PDF matches or a partner accepts it.">
+      {!client && <State text="Choose a client to list its latest checks." />}
+      {client && checks === null && !error && <State text="Loading checks…" />}
       <Problem text={error} />
-      {result && (
-        <div className="flex flex-col gap-2">
-          <p className="text-sm text-ink">{words(result.status)}{result.holdsBill && " · hold the bill until the PDF and file agree"}</p>
-          {result.message && <p className="text-xs text-ink/60">{result.message}</p>}
-          <ul className="divide-y divide-border/60 text-xs">
-            {result.fields.map((f) => (
-              <li key={f.field} className="flex flex-wrap justify-between gap-2 py-1.5">
-                <span className="text-ink">{words(f.field)}</span>
-                <span className="tabular-nums text-ink/70">{f.inFile ?? "—"} / {f.inPdf ?? "—"} · {words(f.result)}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+      {checks?.items.length === 0 && <State text="No checks for this client yet." />}
+      {checks && checks.items.length > 0 && (
+        <ul className="divide-y divide-border/60">
+          {checks.items.map((c) => (
+            <li key={c.uid} className="flex items-center justify-between gap-3 py-2 text-sm">
+              <span className="min-w-0 truncate text-ink">{c.invoiceReference} <span className="text-xs text-ink/55">· revision {c.revision} · {words(checks.effectiveVerdicts?.[c.uid] ?? c.verdict)}</span></span>
+              <a className={ghost + " inline-flex items-center"} href={`/commercial-billing?view=preflight&check=${encodeURIComponent(c.uid)}`}>Open check</a>
+            </li>
+          ))}
+        </ul>
       )}
+      <a className="w-fit text-xs underline underline-offset-2" href="/commercial-billing?view=preflight">All checks in Preflight</a>
     </Card>
   );
 }
 
-function RiskRegisterCard() {
-  const [runUid, setRunUid] = useState("");
-  const [register, setRegister] = useState<RiskRegister | null>(null);
+type ReadingLink = { uid: string; label: string; detail: string };
+
+function RiskRegisterLinks({ client }: { client: string }) {
+  const [readings, setReadings] = useState<ReadingLink[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [reasons, setReasons] = useState<Record<string, string>>({});
-  const [busy, setBusy] = useState(false);
 
-  const load = async () => {
-    if (!runUid.trim()) return;
-    setBusy(true);
-    setError(null);
-    try {
-      setRegister(await getRiskRegister(runUid.trim()));
-    } catch (e) {
-      setError(message(e, "The risk register could not be built."));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const dismiss = async (rowKey: string) => {
-    if (!register) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await dismissRiskRow(register.runUid, rowKey, reasons[rowKey] ?? "");
-      setRegister(await getRiskRegister(register.runUid));
-    } catch (e) {
-      setError(message(e, "The row could not be dismissed."));
-    } finally {
-      setBusy(false);
-    }
-  };
+  useEffect(() => {
+    if (!client) return;
+    const controller = new AbortController();
+    (async () => {
+      const documents = await listGuidelineSourceDocuments(client, controller.signal);
+      const runs = await Promise.all(documents.slice(0, 5).map(async (d) =>
+        (await listIngestionRuns(d.uid, client, controller.signal)).map((r) => ({
+          uid: r.uid,
+          label: d.originalFileName,
+          detail: new Date(r.startedAt).toLocaleDateString(),
+        }))));
+      return runs.flat().slice(0, 10);
+    })()
+      .then(setReadings)
+      .catch((e) => !controller.signal.aborted && setError(message(e, "Guideline readings could not be loaded.")));
+    return () => controller.abort();
+  }, [client]);
 
   return (
-    <Card title="Guideline risk register" note="Compares a guideline's clauses with the firm's positions. A first review, not legal advice.">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-        <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs text-ink/60">Guideline reading run
-          <input className={field} value={runUid} onChange={(e) => setRunUid(e.target.value)} />
-        </label>
-        <button type="button" className={button} disabled={!runUid.trim() || busy} onClick={load}>Build register</button>
-      </div>
+    <Card title="Guideline risk register" note="Done in the guideline reading: open a reading and use Risk register to review, dismiss and export to Word or Excel. A first review, not legal advice.">
+      {!client && <State text="Choose a client to list its guideline readings." />}
+      {client && readings === null && !error && <State text="Loading guideline readings…" />}
       <Problem text={error} />
-      {register && (
-        <div className="flex flex-col gap-2">
-          <p className="text-xs text-ink/60 tabular-nums">{register.label} · {register.clausesRead} clauses · {register.positions} positions · {register.openDepartures} open departures</p>
-          {register.aiStatus && <p className="text-xs text-ink/50">{register.aiStatus}</p>}
-          {register.departures.length === 0 && <State text="No departures from the firm's positions were found." />}
-          <ul className="divide-y divide-border/60">
-            {register.departures.map((r) => (
-              <li key={r.rowKey} className="flex flex-col gap-1.5 py-2.5 text-sm">
-                <span className="text-ink">{r.clauseRef ?? `Page ${r.page}`} · {r.topic ? words(r.topic) : "clause"} · {r.severity ? words(r.severity) : ""}{r.dismissed ? " · dismissed" : ""}</span>
-                <span className="text-xs text-ink/60">“{r.quote}”</span>
-                {r.why && <span className="text-xs text-ink/70">{r.why}</span>}
-                {r.suggestedResponse && <span className="text-xs text-ink/70">Suggested: {r.suggestedResponse}</span>}
-                {!r.dismissed && (
-                  <div className="flex flex-col gap-2 sm:flex-row">
-                    <input
-                      aria-label="Reason for dismissing"
-                      placeholder="Reason (at least 10 characters)"
-                      className={`${field} flex-1`}
-                      value={reasons[r.rowKey] ?? ""}
-                      onChange={(e) => setReasons({ ...reasons, [r.rowKey]: e.target.value })}
-                    />
-                    <button type="button" className={ghost} disabled={busy || (reasons[r.rowKey] ?? "").trim().length < 10} onClick={() => dismiss(r.rowKey)}>Dismiss</button>
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-          {register.notCompared.length > 0 && <p className="text-xs text-ink/55">{register.notCompared.length} clauses could not be compared and need a person to read them.</p>}
-        </div>
+      {readings?.length === 0 && <State text="No guideline has been read for this client. Upload its guideline PDF and run extraction in Preflight." />}
+      {readings && readings.length > 0 && (
+        <ul className="divide-y divide-border/60">
+          {readings.map((r) => (
+            <li key={r.uid} className="flex items-center justify-between gap-3 py-2 text-sm">
+              <span className="min-w-0 truncate text-ink">{r.label} <span className="text-xs text-ink/55">· read {r.detail}</span></span>
+              <a className={ghost + " inline-flex items-center"} href={`/commercial-billing?view=preflight&guidelineRun=${encodeURIComponent(r.uid)}`}>Open register</a>
+            </li>
+          ))}
+        </ul>
       )}
     </Card>
   );
 }
-
 /* ------------------------------------------------------------------ Page */
 
 export default function BillingControlsPage() {
@@ -693,8 +745,8 @@ export default function BillingControlsPage() {
         <LetterReader client={client} />
         <div className="lg:col-span-2"><RejectionLogs key={`logs-${client}`} client={client} /></div>
         <div className="lg:col-span-2"><RuleScorecardCard key={`card-${client}`} client={client} /></div>
-        <PairedPdf />
-        <RiskRegisterCard />
+        <PairedPdfLinks key={`pdf-${client}`} client={client} />
+        <RiskRegisterLinks key={`risk-${client}`} client={client} />
       </div>
     </div>
   );

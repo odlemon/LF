@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
@@ -35,6 +35,40 @@ import {
 } from "react-icons/hi";
 
 const COLLAPSE_STORAGE_KEY = "lysp.sidebar.collapsed";
+const COLLAPSE_EVENT = "lysp:sidebar-collapsed";
+/** Used when storage is unavailable (private mode), so the toggle still works for this page view. */
+let collapsedFallback = false;
+
+function readCollapsed(): boolean {
+  try {
+    return window.localStorage.getItem(COLLAPSE_STORAGE_KEY) === "1";
+  } catch {
+    return collapsedFallback;
+  }
+}
+
+function writeCollapsed(next: boolean) {
+  collapsedFallback = next;
+  try {
+    window.localStorage.setItem(COLLAPSE_STORAGE_KEY, next ? "1" : "0");
+  } catch {
+    /* preference simply will not persist */
+  }
+  window.dispatchEvent(new Event(COLLAPSE_EVENT));
+}
+
+/** Same-tab changes arrive as COLLAPSE_EVENT; other tabs as "storage". */
+function subscribeCollapsed(onChange: () => void) {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === null || event.key === COLLAPSE_STORAGE_KEY) onChange();
+  };
+  window.addEventListener(COLLAPSE_EVENT, onChange);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener(COLLAPSE_EVENT, onChange);
+    window.removeEventListener("storage", onStorage);
+  };
+}
 
 interface NavItem {
   label: string;
@@ -52,29 +86,11 @@ export function Sidebar({ isMobileOpen = false, onMobileClose }: SidebarProps = 
   const pathname = usePathname();
   const { user } = useAuth();
   const [isSettingsOpen, setIsSettingsOpen] = useState(true);
-  // Read on mount rather than in the initial state so the server and first client
-  // render agree; flipping straight to the stored value would hydrate-mismatch.
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  // The stored preference is an external store: the server snapshot (expanded) keeps the server and
+  // first client render in agreement, then React re-renders with the stored value without an effect.
+  const isCollapsed = useSyncExternalStore(subscribeCollapsed, readCollapsed, () => false);
 
-  useEffect(() => {
-    try {
-      setIsCollapsed(window.localStorage.getItem(COLLAPSE_STORAGE_KEY) === "1");
-    } catch {
-      /* storage unavailable (private mode) — stay expanded */
-    }
-  }, []);
-
-  const toggleCollapsed = () => {
-    setIsCollapsed((prev) => {
-      const next = !prev;
-      try {
-        window.localStorage.setItem(COLLAPSE_STORAGE_KEY, next ? "1" : "0");
-      } catch {
-        /* preference simply will not persist */
-      }
-      return next;
-    });
-  };
+  const toggleCollapsed = () => writeCollapsed(!readCollapsed());
 
   const mainNavItems: NavItem[] = [
     { label: "Dashboard", route: "/dashboard", icon: HiHome },

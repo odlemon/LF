@@ -1,6 +1,7 @@
 "use client";
 
-import { downloadCheckExport, downloadClientCoverageExport, downloadRateCardExport, type CheckExportKind, type RateCardExportKind } from "@/lib/api/modules/exports.api";
+import { useState } from "react";
+import { downloadCheckExport, downloadClientCoverageExport, downloadRateCardExport, downloadRiskRegisterExport, type CheckExportKind, type RateCardExportKind, type RiskRegisterExportKind } from "@/lib/api/modules/exports.api";
 import { ActionError, Button, helpClassName, useBillingAction } from "./billing-ui";
 
 function saveBlob(blob: Blob, fileName: string) {
@@ -73,6 +74,35 @@ export function ClientCoverageExportButton({ asOf }: { asOf: string }) {
           const { blob, fileName } = await downloadClientCoverageExport(asOf);
           saveBlob(blob, fileName ?? `client-coverage-${safe(asOf)}.xlsx`);
         })}>{action.busy ? "Preparing Excel" : "Export to Excel"}</Button>
+      <ActionError message={action.error} />
+    </div>
+  );
+}
+
+const RISK_EXPORTS: { kind: RiskRegisterExportKind; label: string; extension: string }[] = [
+  { kind: "export.docx", label: "Word", extension: "docx" },
+  { kind: "export.xlsx", label: "Excel", extension: "xlsx" },
+];
+
+/** REQ-094 (D-69): the risk register of one guideline reading as Word or Excel; every download is audited. */
+export function RiskRegisterExportButtons({ runUid }: { runUid: string }) {
+  const action = useBillingAction();
+  const [pending, setPending] = useState<RiskRegisterExportKind | null>(null);
+  return (
+    <div className="flex min-w-0 flex-col gap-1">
+      <div className="flex flex-wrap gap-2">
+        {RISK_EXPORTS.map(({ kind, label, extension }) => (
+          <Button key={kind} variant="secondary" className="h-9 max-w-full" disabled={action.busy}
+            onClick={() => { setPending(kind); void action.run(async () => {
+              try {
+                const { blob, fileName } = await downloadRiskRegisterExport(runUid, kind);
+                saveBlob(blob, fileName ?? `guideline-risk-register-${safe(runUid).slice(0, 8)}.${extension}`);
+              } finally {
+                setPending(null);
+              }
+            }); }}>{pending === kind ? `Preparing ${label}` : `Export to ${label}`}</Button>
+        ))}
+      </div>
       <ActionError message={action.error} />
     </div>
   );

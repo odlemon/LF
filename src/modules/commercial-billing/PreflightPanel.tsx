@@ -35,11 +35,18 @@ import {
 } from "./billing-ui";
 import type { BatchDetail, InvoiceCheckDetail, PreflightReviewer } from "./preflight.types";
 import { PersonName } from "./PersonName";
+import { PairedPdfPanel } from "./PairedPdfPanel";
 import { InvoiceLedger } from "./preflight/InvoiceLedger";
 
 const PAGE_SIZE = 25;
 
-export function PreflightPanel({ agreementUid }: { agreementUid?: string }) {
+export function PreflightPanel({ agreementUid, initialCheckUid, initialRunUid }: {
+  agreementUid?: string;
+  /** Opens this check (linked from Billing controls). */
+  initialCheckUid?: string;
+  /** Opens this guideline reading (linked from Billing controls). */
+  initialRunUid?: string;
+}) {
   const { user } = useAuth();
   const clients = useBillingClients();
   const canWrite = usePermission(PERMISSIONS.PREFLIGHT_WRITE);
@@ -48,7 +55,7 @@ export function PreflightPanel({ agreementUid }: { agreementUid?: string }) {
   const reviewerOptions = useBillingQuery(loadReviewers);
   const [latestOnly, setLatestOnly] = useState(true);
   const [offset, setOffset] = useState(0);
-  const [selectedUid, setSelectedUid] = useState<string>();
+  const [selectedUid, setSelectedUid] = useState<string | undefined>(initialCheckUid);
   const [showUpload, setShowUpload] = useState(false);
   const [showBatchUpload, setShowBatchUpload] = useState(false);
   const [openBatch, setOpenBatch] = useState<{ uid: string; initial?: BatchDetail }>();
@@ -62,7 +69,7 @@ export function PreflightPanel({ agreementUid }: { agreementUid?: string }) {
   const loadNeedsReissue = useCallback((signal: AbortSignal) => canWrite ? listRequestsNeedingReissue(signal) : Promise.resolve([]), [canWrite]);
   const needsReissue = useBillingQuery(loadNeedsReissue);
   const detailRef = useRef<HTMLDivElement>(null);
-  const [scrollToDetail, setScrollToDetail] = useState(0);
+  const [scrollToDetail, setScrollToDetail] = useState(initialCheckUid ? 1 : 0);
 
   useEffect(() => {
     if (scrollToDetail > 0) detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -198,7 +205,7 @@ export function PreflightPanel({ agreementUid }: { agreementUid?: string }) {
       </Drawer>
 
       <div ref={detailRef} className="scroll-mt-6">{selectedUid && <CheckDetails key={selectedUid} uid={selectedUid} canWrite={canWrite} canReview={canReview} currentUserUid={user?.id ?? ""} reviewers={reviewerOptions.data ?? []} clients={clients} onChecked={onChecked} onSelect={setSelectedUid} onOutcome={() => { checks.reload(); summary.reload(); }} onReviewChanged={() => { assigned.reload(); needsReissue.reload(); checks.reload(); summary.reload(); setDataRefresh((value) => value + 1); }} />}</div>
-      <GuidelinesPanel clients={clients} />
+      <GuidelinesPanel clients={clients} initialRunUid={initialRunUid} />
       <CheckCataloguePanel />
       <section className={`${panelClassName} space-y-4`}><ClientPackDrafts clients={clients} /></section>
     </div>
@@ -307,6 +314,8 @@ function CheckDetails({ uid, canWrite, canReview, currentUserUid, reviewers, cli
         reviewers={reviewers}
         onSaved={() => { detail.reload(); setReviewRefresh((value) => value + 1); onReviewChanged(); }}
       />
+
+      <PairedPdfPanel key={`pdf-${check.uid}`} checkUid={check.uid} canWrite={canWrite} isLatest={check.latest} onChanged={() => { detail.reload(); onReviewChanged(); }} />
 
       <CheckExportButtons checkUid={check.uid} invoiceReference={check.invoiceReference} revision={check.revision} />
       <ActionListSection checkUid={check.uid} invoiceReference={check.invoiceReference} revision={check.revision} refreshKey={reviewRefresh} />

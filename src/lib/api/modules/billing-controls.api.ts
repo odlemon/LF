@@ -50,7 +50,22 @@ export interface LetterReading {
   evidence: { field: string; value: string; line: string }[];
   notFound: string[];
   warnings: string[];
+  /** D-71: Lysp's suggested firm grade for each letter grade; basis is REMEMBERED, CODE, NAME, WORDS or null. */
+  gradeMapping: { letterGrade: string; suggestedCode: string | null; suggestedName: string | null; basis: string | null }[];
+  firmGrades: { code: string; name: string }[];
   draft: { agreementUid: string; status: string } | null;
+}
+
+/** D-70: what re-checking the bills in one rejection log did. */
+export interface RejectionRecheck {
+  uid: string;
+  invoicesInLog: number;
+  rechecked: number;
+  withoutStoredCheck: number;
+  needsFile: number;
+  failed: number;
+  newVerdicts: Record<string, number>;
+  newCheckUids: string[];
 }
 
 export interface RejectionImport {
@@ -184,13 +199,19 @@ export const listRenewals = async (status: "OPEN" | "DONE" | "ALL", signal?: Abo
 export const completeRenewal = async (uid: string) =>
   (await apiClient.post<RenewalTask>(`${RB}/renewals/${encodeURIComponent(uid)}/complete`)).data;
 
-export async function readEngagementLetter(file: File, clientProfileUid: string, create: boolean) {
+/** `gradeMapping` (letter grade -> firm grade code) is required when `create` is true (D-71). */
+export async function readEngagementLetter(file: File, clientProfileUid: string, create: boolean,
+  gradeMapping?: Record<string, string>) {
   const form = new FormData();
   form.append("file", file);
   form.append("clientProfileUid", clientProfileUid);
   form.append("create", String(create));
+  if (gradeMapping) form.append("gradeMapping", JSON.stringify(gradeMapping));
   return (await apiClient.post<LetterReading>(`${RB}/letter-reading`, form)).data;
 }
+
+export const recheckRejectionLog = async (uid: string) =>
+  (await apiClient.post<RejectionRecheck>(`${PF}/rejection-logs/${encodeURIComponent(uid)}/recheck`)).data;
 
 export async function importRejectionLog(file: File, remap?: string) {
   const form = new FormData();
@@ -240,6 +261,15 @@ export async function comparePairedPdf(checkUid: string, file: File) {
   form.append("file", file);
   return (await apiClient.post<PairedPdfComparison>(`${PF}/checks/${encodeURIComponent(checkUid)}/paired-pdf`, form)).data;
 }
+
+/** The latest comparison of a check (field names only, no values), or null when none was made. */
+export async function getPairedPdf(checkUid: string, signal?: AbortSignal) {
+  const response = await apiClient.get<PairedPdfComparison | "">(`${PF}/checks/${encodeURIComponent(checkUid)}/paired-pdf`, { signal });
+  return response.status === 204 || !response.data ? null : response.data;
+}
+
+export const restoreRiskRow = async (runUid: string, rowKey: string) =>
+  apiClient.post(`${PF}/guideline-ingestion-runs/${encodeURIComponent(runUid)}/risk-register/${rowKey}/restore`);
 
 export const getRiskRegister = async (runUid: string, signal?: AbortSignal) =>
   (await apiClient.get<RiskRegister>(`${PF}/guideline-ingestion-runs/${encodeURIComponent(runUid)}/risk-register`, { signal })).data;

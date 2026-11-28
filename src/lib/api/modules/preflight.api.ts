@@ -78,7 +78,7 @@ export async function previewGuidelineSourcePage(uid: string, clientProfileUid: 
   })).data;
 }
 
-export async function listChecks(params: { latestOnly: boolean; limit: number; offset: number; agreementUid?: string }, signal?: AbortSignal) {
+export async function listChecks(params: { latestOnly: boolean; limit: number; offset: number; agreementUid?: string; clientProfileUid?: string }, signal?: AbortSignal) {
   return (await apiClient.get<CheckPage>(CHECKS, { params, signal })).data;
 }
 

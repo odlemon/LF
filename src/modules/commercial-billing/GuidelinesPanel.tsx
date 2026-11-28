@@ -27,7 +27,7 @@ import { RULE_KINDS } from "./preflight.types";
 import type { GuidelineRequest, GuidelineRule, GuidelineSourceDocument, RuleKind } from "./preflight.types";
 import { saveGuidelinePdf } from "./preflight-download";
 
-export function GuidelinesPanel({ clients }: { clients: ReturnType<typeof useBillingClients> }) {
+export function GuidelinesPanel({ clients, initialRunUid }: { clients: ReturnType<typeof useBillingClients>; initialRunUid?: string }) {
   const { user } = useAuth();
   const canWrite = usePermission(PERMISSIONS.PREFLIGHT_WRITE);
   const canPublish = usePermission(PERMISSIONS.PREFLIGHT_PUBLISH);
@@ -104,7 +104,7 @@ export function GuidelinesPanel({ clients }: { clients: ReturnType<typeof useBil
           </li>
         ))}
       </ul>}
-      <GuidelineIngestionPanel clients={clients} canWrite={canWrite} onDraftCreated={guidelines.reload} />
+      <GuidelineIngestionPanel clients={clients} canWrite={canWrite} onDraftCreated={guidelines.reload} initialRunUid={initialRunUid} />
       <LearnedSuggestionsPanel clients={clients} canWrite={canWrite} onDraftCreated={guidelines.reload} />
       <GuidelineRequestsPanel
         clients={clients}

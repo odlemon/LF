@@ -19,6 +19,13 @@ export function downloadRateCardExport(agreementUid: string, kind: RateCardExpor
   return download(`/api/v1/ratebook/agreements/${encodeURIComponent(agreementUid)}/exports/${kind}`);
 }
 
+/** REQ-094 (D-69): the guideline risk register of one reading as Word or Excel. */
+export type RiskRegisterExportKind = "export.docx" | "export.xlsx";
+
+export function downloadRiskRegisterExport(runUid: string, kind: RiskRegisterExportKind) {
+  return download(`/api/v1/preflight/guideline-ingestion-runs/${encodeURIComponent(runUid)}/risk-register/${kind}`);
+}
+
 /** REQ-130: the client coverage register at a date as Excel. */
 export function downloadClientCoverageExport(asOf: string) {
   return download(`/api/v1/ratebook/client-coverage/export.xlsx?asOf=${encodeURIComponent(asOf)}`);

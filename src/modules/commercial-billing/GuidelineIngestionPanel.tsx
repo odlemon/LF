@@ -16,6 +16,7 @@ import type {
   DecisionAction, IngestionPage, IngestionRunDetail, IngestionStage, PageTextState, StageStatus, Suggestion,
 } from "./guideline-ingestion.types";
 import { PersonName } from "./PersonName";
+import { RiskRegisterPanel } from "./RiskRegisterPanel";
 import { RULE_KINDS } from "./preflight.types";
 import type { RuleKind } from "./preflight.types";
 
@@ -41,14 +42,16 @@ function percent(value: number | null | undefined) {
   return value == null ? "n/a" : `${Math.round(value * 100)}%`;
 }
 
-export function GuidelineIngestionPanel({ clients, canWrite, onDraftCreated }: {
+export function GuidelineIngestionPanel({ clients, canWrite, onDraftCreated, initialRunUid }: {
   clients: ReturnType<typeof useBillingClients>;
   canWrite: boolean;
   onDraftCreated: () => void;
+  /** Opens this reading directly (linked from Billing controls). */
+  initialRunUid?: string;
 }) {
   const [clientUid, setClientUid] = useState("");
   const [documentUid, setDocumentUid] = useState("");
-  const [runUid, setRunUid] = useState("");
+  const [runUid, setRunUid] = useState(initialRunUid ?? "");
   const [refreshKey, setRefreshKey] = useState(0);
   const action = useBillingAction();
   const documents = useLazyBillingQuery(!!clientUid, (signal) => listGuidelineSourceDocuments(clientUid, signal), refreshKey);
@@ -57,7 +60,7 @@ export function GuidelineIngestionPanel({ clients, canWrite, onDraftCreated }: {
   const reload = () => setRefreshKey((value) => value + 1);
 
   return (
-    <CollapsibleSection title="Extract rules from a guideline PDF" ariaLabel="Guideline rule extraction">
+    <CollapsibleSection title="Extract rules from a guideline PDF" ariaLabel="Guideline rule extraction" defaultOpen={!!initialRunUid}>
       <div className="space-y-4">
         <p className={helpClassName}>
           Lysp reads the retained PDF page by page, records which pages have a usable text layer, and proposes rules with a page, clause and verbatim quote.
@@ -132,6 +135,7 @@ function RunDetail({ detail, canWrite, onChanged, onDraftCreated }: {
         </ul>
       </div>
       {canWrite && <DraftForm runUid={run.uid} count={draftable.length} onCreated={onDraftCreated} />}
+      <RiskRegisterPanel runUid={run.uid} canWrite={canWrite} />
     </div>
   );
 }

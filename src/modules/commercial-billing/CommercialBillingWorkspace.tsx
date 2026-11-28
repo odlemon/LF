@@ -14,12 +14,16 @@ import { ApprovalsNeededPanel } from "./approvals/ApprovalsNeededPanel";
 
 type View = "ratebook" | "preflight" | "approvals" | "clients" | "reports" | "variance";
 
-export function CommercialBillingWorkspace({ view, agreementUid, negotiationUid, clientUid }: {
+export function CommercialBillingWorkspace({ view, agreementUid, negotiationUid, clientUid, checkUid, runUid }: {
   view?: View;
   agreementUid?: string;
   negotiationUid?: string;
   /** Pre-selects a client in Clients & coverage (linked from the Ratebook coverage strip). */
   clientUid?: string;
+  /** Opens a check in Preflight (linked from Billing controls). */
+  checkUid?: string;
+  /** Opens a guideline reading in Preflight (linked from Billing controls). */
+  runUid?: string;
 }) {
   const canReadRatebook = usePermission(PERMISSIONS.RATEBOOK_READ);
   const canReadPreflight = usePermission(PERMISSIONS.PREFLIGHT_READ);
@@ -81,7 +85,7 @@ export function CommercialBillingWorkspace({ view, agreementUid, negotiationUid,
       ) : activeView === "clients" ? (
         <ClientCoveragePanel key={clientUid ?? "all"} initialClientUid={clientUid} />
       ) : (
-        <PreflightPanel key={agreementUid ?? "all"} agreementUid={agreementUid} />
+        <PreflightPanel key={`${agreementUid ?? "all"}-${checkUid ?? ""}-${runUid ?? ""}`} agreementUid={agreementUid} initialCheckUid={checkUid} initialRunUid={runUid} />
       )}
     </div>
   );
