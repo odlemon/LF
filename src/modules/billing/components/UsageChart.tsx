@@ -4,7 +4,6 @@ import React from "react";
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { UsageSummaryRow } from "@/modules/billing/types";
 
-const INK = "#0a0a0a";
 const MUTED = "rgba(10,10,10,0.35)";
 const GRID = "rgba(10,10,10,0.06)";
 

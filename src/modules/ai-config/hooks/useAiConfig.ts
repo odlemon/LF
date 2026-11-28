@@ -1,10 +1,17 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
 import { aiConfigApi } from "@/lib/api/modules/aiconfig.api";
 import { AiProviderConfig, SaveAiProviderCommand, AiConnectionTestResult } from "../types";
 import toast from "react-hot-toast";
+import { apiErrorMessage } from "@/lib/apiError";
+
+function httpStatus(err: unknown): number | undefined {
+  return (err as { response?: { status?: number } } | null)?.response?.status;
+}
+
+const PROVIDERS_FALLBACK = "Failed to load provider configurations";
+const ACTIVE_FALLBACK = "Failed to load active provider";
 
 export function useAiProviders() {
   const [providers, setProviders] = useState<AiProviderConfig[]>([]);
@@ -17,16 +24,20 @@ export function useAiProviders() {
     try {
       const data = await aiConfigApi.listProviders();
       setProviders(data || []);
-    } catch (err: any) {
-      setError(err.response?.data?.message || err.message || "Failed to load provider configurations");
+    } catch (err) {
+      setError(apiErrorMessage(err, PROVIDERS_FALLBACK));
     } finally {
       setIsLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchProviders();
-  }, [fetchProviders]);
+    aiConfigApi
+      .listProviders()
+      .then((data) => setProviders(data || []))
+      .catch((err) => setError(apiErrorMessage(err, PROVIDERS_FALLBACK)))
+      .finally(() => setIsLoading(false));
+  }, []);
 
   return { providers, isLoading, error, refetch: fetchProviders };
 }
@@ -36,26 +47,34 @@ export function useActiveProvider() {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
+  const handleActiveError = useCallback((err: unknown) => {
+    if (httpStatus(err) === 404) {
+      setActiveProvider(null);
+    } else {
+      setError(apiErrorMessage(err, ACTIVE_FALLBACK));
+    }
+  }, []);
+
   const fetchActive = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     try {
       const data = await aiConfigApi.getActiveProvider();
       setActiveProvider(data);
-    } catch (err: any) {
-      if (err.response?.status === 404) {
-        setActiveProvider(null);
-      } else {
-        setError(err.response?.data?.message || err.message || "Failed to load active provider");
-      }
+    } catch (err) {
+      handleActiveError(err);
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [handleActiveError]);
 
   useEffect(() => {
-    fetchActive();
-  }, [fetchActive]);
+    aiConfigApi
+      .getActiveProvider()
+      .then((data) => setActiveProvider(data))
+      .catch(handleActiveError)
+      .finally(() => setIsLoading(false));
+  }, [handleActiveError]);
 
   return { activeProvider, isLoading, error, refetch: fetchActive };
 }
@@ -69,8 +88,6 @@ export function useSaveProvider() {
       const data = await aiConfigApi.saveProvider(command);
       toast.success("API key saved successfully");
       return data;
-    } catch (err: any) {
-      throw err;
     } finally {
       setIsSaving(false);
     }
@@ -88,8 +105,8 @@ export function useActivateProvider() {
       const data = await aiConfigApi.activateProvider(uid);
       toast.success(`${providerDisplayName} is now active`);
       return data;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || err.message || "Failed to activate provider";
+    } catch (err) {
+      const errorMessage = apiErrorMessage(err, "Failed to activate provider");
       toast.error(errorMessage);
       throw err;
     } finally {
@@ -111,10 +128,10 @@ export function useTestProvider() {
       const result = await aiConfigApi.testProvider(uid);
       setTestResult(result);
       return result;
-    } catch (err: any) {
+    } catch (err) {
       const errorResult: AiConnectionTestResult = {
         success: false,
-        message: err.response?.data?.message || err.message || "Test connection failed",
+        message: apiErrorMessage(err, "Test connection failed"),
         provider: "ANTHROPIC",
         modelName: "",
         responseTimeMs: 0,
@@ -137,11 +154,11 @@ export function useDeleteProvider() {
     try {
       await aiConfigApi.deleteProvider(uid);
       toast.success("Provider configuration removed");
-    } catch (err: any) {
-      if (err.response?.status === 409) {
+    } catch (err) {
+      if (httpStatus(err) === 409) {
         toast.error("Cannot remove the active provider");
       } else {
-        toast.error(err.response?.data?.message || err.message || "Failed to remove provider configuration");
+        toast.error(apiErrorMessage(err, "Failed to remove provider configuration"));
       }
       throw err;
     } finally {

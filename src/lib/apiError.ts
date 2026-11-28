@@ -8,7 +8,7 @@ export type ApiError = {
 export function apiErrorMessage(err: unknown, fallback: string): string {
   if (typeof err === "object" && err !== null) {
     const e = err as ApiError;
-    return e.response?.data?.message ?? e.message ?? fallback;
+    return e.response?.data?.message || e.message || fallback;
   }
   return fallback;
 }

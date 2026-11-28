@@ -1,7 +1,7 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useEffect, useCallback } from "react";
 import * as api from "@/lib/api/modules/firm.api";
 import { currentFirmUid } from "@/lib/auth/currentFirm";
+import { apiErrorMessage } from "@/lib/apiError";
 import {
   Firm,
   PracticeArea,
@@ -46,8 +46,8 @@ export function useFirmDetails(explicitUid?: string) {
     try {
       const data = await api.getFirm(uid);
       setFirm(data);
-    } catch (err: any) {
-      setError(err.response?.data?.message || err.message || "Failed to load firm details");
+    } catch (err) {
+      setError(apiErrorMessage(err, "Failed to load firm details"));
     } finally {
       setIsLoading(false);
     }
@@ -64,8 +64,8 @@ export function useFirmDetails(explicitUid?: string) {
       const updated = await api.updateFirm(uid, data);
       setFirm(updated);
       return updated;
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to update firm details";
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Failed to update firm details");
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -97,8 +97,8 @@ export function usePracticeAreas() {
     try {
       const data = await api.getPracticeAreas();
       setAreas(data);
-    } catch (err: any) {
-      setError(err.response?.data?.message || err.message || "Failed to load practice areas");
+    } catch (err) {
+      setError(apiErrorMessage(err, "Failed to load practice areas"));
     } finally {
       setIsLoading(false);
     }
@@ -111,8 +111,8 @@ export function usePracticeAreas() {
       const created = await api.createPracticeArea(data);
       setAreas((prev) => [...prev, created]);
       return created;
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to create practice area";
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Failed to create practice area");
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -127,8 +127,8 @@ export function usePracticeAreas() {
       const updated = await api.deactivatePracticeArea(uid);
       setAreas((prev) => prev.map((a) => (a.uid === uid ? updated : a)));
       return updated;
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to deactivate practice area";
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Failed to deactivate practice area");
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -143,8 +143,8 @@ export function usePracticeAreas() {
       const updated = await api.updatePracticeArea(uid, data);
       setAreas((prev) => prev.map((a) => (a.uid === uid ? updated : a)));
       return updated;
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to update practice area";
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Failed to update practice area");
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -176,8 +176,8 @@ export function useFeeEarnerLevels() {
     try {
       const data = await api.getFeeEarnerLevels();
       setLevels(data);
-    } catch (err: any) {
-      setError(err.response?.data?.message || err.message || "Failed to load fee earner levels");
+    } catch (err) {
+      setError(apiErrorMessage(err, "Failed to load fee earner levels"));
     } finally {
       setIsLoading(false);
     }
@@ -190,8 +190,8 @@ export function useFeeEarnerLevels() {
       const created = await api.createFeeEarnerLevel(data);
       setLevels((prev) => [...prev, created].sort((a, b) => a.sortOrder - b.sortOrder));
       return created;
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to create fee earner level";
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Failed to create fee earner level");
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -204,8 +204,8 @@ export function useFeeEarnerLevels() {
       const updated = await api.updateFeeEarnerLevel(uid, data);
       await fetchLevels();
       return updated;
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to update fee earner level";
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Failed to update fee earner level");
       setError(msg);
       throw new Error(msg);
     }
@@ -238,8 +238,8 @@ export function useRateCards() {
       setCards(allCards);
       const active = allCards.find((c) => c.status === "ACTIVE") || null;
       setActiveCard(active);
-    } catch (err: any) {
-      setError(err.response?.data?.message || err.message || "Failed to load rate cards");
+    } catch (err) {
+      setError(apiErrorMessage(err, "Failed to load rate cards"));
     } finally {
       setIsLoading(false);
     }
@@ -252,8 +252,8 @@ export function useRateCards() {
       const created = await api.createRateCard(data);
       setCards((prev) => [...prev, created]);
       return created;
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to create rate card";
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Failed to create rate card");
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -268,8 +268,8 @@ export function useRateCards() {
       const activated = await api.activateRateCard(uid);
       await fetchCards();
       return activated;
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to activate rate card";
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Failed to activate rate card");
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -302,8 +302,8 @@ export function useRateCardEntries(rateCardUid: string) {
     try {
       const data = await api.getRateCardEntries(rateCardUid);
       setEntries(data);
-    } catch (err: any) {
-      setError(err.response?.data?.message || err.message || "Failed to load rate card entries");
+    } catch (err) {
+      setError(apiErrorMessage(err, "Failed to load rate card entries"));
     } finally {
       setIsLoading(false);
     }
@@ -325,8 +325,8 @@ export function useRateCardEntries(rateCardUid: string) {
         return [...filtered, created];
       });
       return created;
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to add rate entry";
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Failed to add rate entry");
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -340,8 +340,8 @@ export function useRateCardEntries(rateCardUid: string) {
     try {
       await api.deleteRateCardEntry(uid);
       setEntries((prev) => prev.filter((e) => e.uid !== uid));
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to delete rate entry";
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Failed to delete rate entry");
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -366,14 +366,15 @@ export function useClients(filters?: { query?: string }) {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
+  const query = filters?.query;
   const fetchClients = useCallback(async () => {
     await Promise.resolve();
     setIsLoading(true);
     setError(null);
     try {
       const data = await api.getClients();
-      if (filters?.query) {
-        const q = filters.query.toLowerCase();
+      if (query) {
+        const q = query.toLowerCase();
         setClients(
           data.filter(
             (c) =>
@@ -385,13 +386,12 @@ export function useClients(filters?: { query?: string }) {
       } else {
         setClients(data);
       }
-    } catch (err: any) {
-      setError(err.response?.data?.message || err.message || "Failed to load clients");
+    } catch (err) {
+      setError(apiErrorMessage(err, "Failed to load clients"));
     } finally {
       setIsLoading(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filters?.query]);
+  }, [query]);
 
   const createClient = useCallback(async (data: CreateClientProfileCommand) => {
     setIsLoading(true);
@@ -400,8 +400,8 @@ export function useClients(filters?: { query?: string }) {
       const created = await api.createClient(data);
       setClients((prev) => [...prev, created]);
       return created;
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to create client profile";
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Failed to create client profile");
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -416,8 +416,8 @@ export function useClients(filters?: { query?: string }) {
       const updated = await api.updateClient(uid, data);
       setClients((prev) => prev.map((c) => (c.uid === uid ? updated : c)));
       return updated;
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to update client profile";
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Failed to update client profile");
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -455,8 +455,8 @@ export function useClientDetail(uid: string) {
       ]);
       setClient(cData);
       setPortalUsers(uData);
-    } catch (err: any) {
-      setError(err.response?.data?.message || err.message || "Failed to load client details");
+    } catch (err) {
+      setError(apiErrorMessage(err, "Failed to load client details"));
     } finally {
       setIsLoading(false);
     }
@@ -470,8 +470,8 @@ export function useClientDetail(uid: string) {
       const updated = await api.updateClient(uid, data);
       setClient(updated);
       return updated;
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to update client profile";
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Failed to update client profile");
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -487,8 +487,8 @@ export function useClientDetail(uid: string) {
       const created = await api.invitePortalUser(uid, data);
       setPortalUsers((prev) => [...prev, created]);
       return created;
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to invite portal user";
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Failed to invite portal user");
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -520,8 +520,8 @@ export function useGuardrails() {
     try {
       const data = await api.getGuardrails();
       setGuardrails(data);
-    } catch (err: any) {
-      setError(err.response?.data?.message || err.message || "Failed to load firm guardrails");
+    } catch (err) {
+      setError(apiErrorMessage(err, "Failed to load firm guardrails"));
     } finally {
       setIsLoading(false);
     }
@@ -534,8 +534,8 @@ export function useGuardrails() {
       const updated = await api.updateGuardrails(data);
       setGuardrails(updated);
       return updated;
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to update guardrails";
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Failed to update guardrails");
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -567,8 +567,8 @@ export function useFxRates() {
     try {
       const data = await api.getFxRates();
       setRates(data);
-    } catch (err: any) {
-      setError(err.response?.data?.message || err.message || "Failed to load exchange rates");
+    } catch (err) {
+      setError(apiErrorMessage(err, "Failed to load exchange rates"));
     } finally {
       setIsLoading(false);
     }
@@ -581,8 +581,8 @@ export function useFxRates() {
       const created = await api.createFxRate(data);
       setRates((prev) => [created, ...prev]);
       return created;
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to create exchange rate";
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Failed to create exchange rate");
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -597,8 +597,8 @@ export function useFxRates() {
       const updated = await api.updateFxRate(uid, data);
       setRates((prev) => prev.map((r) => (r.uid === uid ? updated : r)));
       return updated;
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to update exchange rate";
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Failed to update exchange rate");
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -612,8 +612,8 @@ export function useFxRates() {
     try {
       await api.deleteFxRate(uid);
       setRates((prev) => prev.filter((r) => r.uid !== uid));
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to remove exchange rate";
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Failed to remove exchange rate");
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -645,8 +645,8 @@ export function useApprovalMatrix() {
     try {
       const data = await api.getApprovalMatrix();
       setStages(data.sort((a, b) => a.sequenceNo - b.sequenceNo));
-    } catch (err: any) {
-      setError(err.response?.data?.message || err.message || "Failed to load approval matrix");
+    } catch (err) {
+      setError(apiErrorMessage(err, "Failed to load approval matrix"));
     } finally {
       setIsLoading(false);
     }
@@ -659,8 +659,8 @@ export function useApprovalMatrix() {
       const saved = await api.saveApprovalMatrix(newStages);
       setStages(saved.sort((a, b) => a.sequenceNo - b.sequenceNo));
       return saved;
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to save approval matrix";
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Failed to save approval matrix");
       setError(msg);
       throw new Error(msg);
     } finally {

@@ -71,31 +71,38 @@ export function useFirmDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const fetchDashboard = useCallback(
+    () =>
+      apiClient
+        .get<FirmDashboard>("/api/v1/analytics/dashboard")
+        .then(
+          (res) => setData(res.data),
+          (e: unknown) => {
+            const status =
+              typeof e === "object" && e !== null && "response" in e
+                ? (e as { response?: { status?: number } }).response?.status
+                : undefined;
+            setError(
+              status === 403
+                ? "Your role does not include access to firm metrics."
+                : "Could not load the firm overview."
+            );
+            setData(null);
+          }
+        )
+        .finally(() => setLoading(false)),
+    []
+  );
+
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
-    try {
-      const res = await apiClient.get<FirmDashboard>("/api/v1/analytics/dashboard");
-      setData(res.data);
-    } catch (e: unknown) {
-      const status =
-        typeof e === "object" && e !== null && "response" in e
-          ? (e as { response?: { status?: number } }).response?.status
-          : undefined;
-      setError(
-        status === 403
-          ? "Your role does not include access to firm metrics."
-          : "Could not load the firm overview."
-      );
-      setData(null);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    await fetchDashboard();
+  }, [fetchDashboard]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    void fetchDashboard();
+  }, [fetchDashboard]);
 
   return { data, loading, error, reload: load };
 }

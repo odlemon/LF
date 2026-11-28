@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import type { ApiError } from "@/lib/apiError";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/Button";
 import { fieldClassName } from "@/components/ui/Input";
@@ -92,22 +93,28 @@ export function DetectorTuningPanel() {
   const [saving, setSaving] = useState(false);
   const [open, setOpen] = useState(false);
 
-  const load = React.useCallback(() => {
+  const fetchAll = React.useCallback(
+    () =>
+      Promise.all([
+        analyticsApi.getAnomalyEffectiveness().catch(() => null),
+        analyticsApi.getAnomalyThresholds().catch(() => null),
+      ])
+        .then(([e, t]) => {
+          setEffectiveness(e);
+          setThresholds(t);
+        })
+        .finally(() => setLoading(false)),
+    []
+  );
+
+  const load = () => {
     setLoading(true);
-    Promise.all([
-      analyticsApi.getAnomalyEffectiveness().catch(() => null),
-      analyticsApi.getAnomalyThresholds().catch(() => null),
-    ])
-      .then(([e, t]) => {
-        setEffectiveness(e);
-        setThresholds(t);
-      })
-      .finally(() => setLoading(false));
-  }, []);
+    void fetchAll();
+  };
 
   useEffect(() => {
-    load();
-  }, [load]);
+    void fetchAll();
+  }, [fetchAll]);
 
   const save = async () => {
     if (!thresholds) return;
@@ -116,8 +123,8 @@ export function DetectorTuningPanel() {
       setThresholds(await analyticsApi.saveAnomalyThresholds(thresholds));
       toast.success("Detector settings saved");
       load();
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || "Could not save the settings");
+    } catch (err) {
+      toast.error((err as ApiError | null)?.response?.data?.message || "Could not save the settings");
     } finally {
       setSaving(false);
     }
@@ -129,8 +136,8 @@ export function DetectorTuningPanel() {
       setThresholds(await analyticsApi.resetAnomalyThresholds());
       toast.success("Reset to the built-in defaults");
       load();
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || "Could not reset");
+    } catch (err) {
+      toast.error((err as ApiError | null)?.response?.data?.message || "Could not reset");
     } finally {
       setSaving(false);
     }

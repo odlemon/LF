@@ -70,21 +70,28 @@ export function IdentityProviderFormModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    setProviderName(existingConfig?.providerName || "");
-    setIssuerUri(existingConfig?.issuerUri || "");
-    setAuthorizationUri(existingConfig?.authorizationUri || "");
-    setTokenUri(existingConfig?.tokenUri || "");
-    setUserInfoUri(existingConfig?.userInfoUri || "");
-    setClientId(existingConfig?.clientId || "");
-    setClientSecret("");
-    setEmailDomain(existingConfig?.emailDomain || "");
-    setDefaultRoleName(existingConfig?.defaultRoleName || "CRM");
-    setManualEndpoints(!!existingConfig && !existingConfig.issuerUri);
-    setChecked(null);
-    setError(null);
-  }, [isOpen, existingConfig]);
+  // Re-seed the form whenever the modal opens or the config being edited changes.
+  const [syncedFor, setSyncedFor] = useState<{
+    isOpen: boolean;
+    existingConfig: typeof existingConfig;
+  } | null>(null);
+  if (syncedFor === null || syncedFor.isOpen !== isOpen || syncedFor.existingConfig !== existingConfig) {
+    setSyncedFor({ isOpen, existingConfig });
+    if (isOpen) {
+      setProviderName(existingConfig?.providerName || "");
+      setIssuerUri(existingConfig?.issuerUri || "");
+      setAuthorizationUri(existingConfig?.authorizationUri || "");
+      setTokenUri(existingConfig?.tokenUri || "");
+      setUserInfoUri(existingConfig?.userInfoUri || "");
+      setClientId(existingConfig?.clientId || "");
+      setClientSecret("");
+      setEmailDomain(existingConfig?.emailDomain || "");
+      setDefaultRoleName(existingConfig?.defaultRoleName || "CRM");
+      setManualEndpoints(!!existingConfig && !existingConfig.issuerUri);
+      setChecked(null);
+      setError(null);
+    }
+  }
 
   // The callback URL depends only on where this deployment is served from, so it can be shown
   // before anything else is filled in — it is the first thing the provider's side needs.

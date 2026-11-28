@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import type { ApiError } from "@/lib/apiError";
 import toast from "react-hot-toast";
 import { HiOutlineDocumentDownload, HiOutlineTable } from "react-icons/hi";
 import { Button } from "@/components/ui/Button";
@@ -41,8 +42,8 @@ export function AnalyticsExportButtons({ period }: { period: PeriodParams }) {
           `lysp-board-pack-${stamp}.pdf`
         );
       }
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || "Could not build the export");
+    } catch (err) {
+      toast.error((err as ApiError | null)?.response?.data?.message || "Could not build the export");
     } finally {
       setBusy(null);
     }

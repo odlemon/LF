@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { HiEye, HiEyeOff, HiOutlineShieldCheck } from "react-icons/hi";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
@@ -12,7 +12,6 @@ import type { AiProvider, AiProviderConfig } from "../types";
 import {
   deploymentKind,
   KIND_BLURB,
-  KIND_LABEL,
   PROVIDER_LABEL,
   type DeploymentKind,
 } from "../lib/deployment";
@@ -68,29 +67,36 @@ export function ConnectDeploymentDrawer({
   const [showKey, setShowKey] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    if (!isOpen) return;
-    if (existing) {
-      setKind(deploymentKind(existing));
-      setProvider(existing.provider);
-      setModelName(existing.modelName ?? "");
-      setBaseUrl(existing.baseUrl ?? "");
-      setApiVersion(existing.apiVersion ?? DEFAULT_API_VERSION);
-      setDeploymentName(existing.deploymentName ?? "");
-      setSelfHosted(Boolean(existing.selfHosted));
-    } else {
-      setKind("AZURE");
-      setProvider("OPENAI");
-      setModelName("");
-      setBaseUrl("");
-      setApiVersion(DEFAULT_API_VERSION);
-      setDeploymentName("");
-      setSelfHosted(false);
+  // Reset the form whenever the drawer opens or the record being edited changes.
+  const [syncedFor, setSyncedFor] = useState<{
+    isOpen: boolean;
+    existing: AiProviderConfig | null;
+  } | null>(null);
+  if (syncedFor === null || syncedFor.isOpen !== isOpen || syncedFor.existing !== existing) {
+    setSyncedFor({ isOpen, existing });
+    if (isOpen) {
+      if (existing) {
+        setKind(deploymentKind(existing));
+        setProvider(existing.provider);
+        setModelName(existing.modelName ?? "");
+        setBaseUrl(existing.baseUrl ?? "");
+        setApiVersion(existing.apiVersion ?? DEFAULT_API_VERSION);
+        setDeploymentName(existing.deploymentName ?? "");
+        setSelfHosted(Boolean(existing.selfHosted));
+      } else {
+        setKind("AZURE");
+        setProvider("OPENAI");
+        setModelName("");
+        setBaseUrl("");
+        setApiVersion(DEFAULT_API_VERSION);
+        setDeploymentName("");
+        setSelfHosted(false);
+      }
+      setApiKey("");
+      setShowKey(false);
+      setError("");
     }
-    setApiKey("");
-    setShowKey(false);
-    setError("");
-  }, [isOpen, existing]);
+  }
 
   const providerOptions = useMemo(
     () =>

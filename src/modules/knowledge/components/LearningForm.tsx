@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
@@ -43,13 +43,16 @@ export function LearningForm({
   const [clientType, setClientType] = useState("");
   const [matterRef, setMatterRef] = useState("");
 
-  useEffect(() => {
+  // Re-seed the form whenever the learning being edited changes (adjusting state during render).
+  const [seededFrom, setSeededFrom] = useState<MatterLearning | null | undefined>(undefined);
+  if (existing !== seededFrom) {
+    setSeededFrom(existing);
     setTitle(existing?.title ?? "");
     setText(existing?.learningText ?? "");
     setPracticeArea(existing?.practiceAreaCode ?? "");
     setClientType(existing?.clientType ?? "");
     setMatterRef(existing?.matterReference ?? "");
-  }, [existing]);
+  }
 
   const ready = title.trim().length > 0 && text.trim().length > 0;
 

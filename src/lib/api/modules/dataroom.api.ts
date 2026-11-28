@@ -22,6 +22,47 @@ import {
 } from "@/modules/data-room/types";
 import { PaginatedResponse } from "./audit.api";
 
+/**
+ * One row from the records browser endpoints. The five record types share this flattened
+ * shape; each type only populates its own columns.
+ */
+export interface DataRoomRecordRow {
+  uid: string;
+  matterReference: string;
+  title: string;
+  practiceAreaCode: string;
+  clientType: string;
+  pricingModel: string;
+  outcome: string;
+  matterEndDate: string;
+  complexity: string;
+  feeEarnerName: string;
+  feeEarnerLevelCode: string;
+  taskDescription: string;
+  entryDate: string;
+  clientName: string;
+  invoiceNumber: string;
+  invoiceDate: string;
+  status: string;
+  currency: string;
+  rateCardName: string;
+  jurisdiction: string;
+  source: string;
+  totalFee: number;
+  hours: number;
+  billedRate: number;
+  billedAmount: number;
+  totalAmount: number;
+  paidAmount: number;
+  outstandingAmount: number;
+  hourlyRate: number;
+  lowRate: number;
+  medianRate: number;
+  highRate: number;
+  effectiveYear: number;
+  surveyYear: number;
+}
+
 export const dataRoomApi = {
   getClioSettings: async (): Promise<ClioSettingsView> => {
     const response = await apiClient.get<ClioSettingsView>(ENDPOINTS.DATA_ROOM.CLIO_SETTINGS);
@@ -48,7 +89,7 @@ export const dataRoomApi = {
     size: number = 20,
     sort: string = "createdAt,desc"
   ): Promise<PaginatedResponse<Dataset>> => {
-    const params: Record<string, any> = { page, size, sort };
+    const params: Record<string, string | number> = { page, size, sort };
     if (filters.category && filters.category !== "ALL") {
       params.category = filters.category;
     }
@@ -108,7 +149,7 @@ export const dataRoomApi = {
     page: number,
     size: number = 20
   ): Promise<PaginatedResponse<DataRoomDocument>> => {
-    const params: Record<string, any> = { page, size };
+    const params: Record<string, string | number> = { page, size };
     if (filters.status) params.status = filters.status;
     if (filters.datasetUid) params.datasetUid = filters.datasetUid;
     
@@ -149,8 +190,7 @@ export const dataRoomApi = {
 
   uploadBatchDocuments: async (
     datasetUid: string,
-    files: File[],
-    onProgress?: (index: number, progress: number) => void
+    files: File[]
   ): Promise<DataRoomDocument[]> => {
     const formData = new FormData();
     files.forEach((file) => {
@@ -196,10 +236,10 @@ export const dataRoomApi = {
 
   getRecords: async (
     recordType: "past-matters" | "time-entries" | "billing-history" | "rate-card-history" | "market-benchmarks",
-    filters: Record<string, any>,
+    filters: Record<string, unknown>,
     page: number,
     size: number = 20
-  ): Promise<PaginatedResponse<any>> => {
+  ): Promise<PaginatedResponse<DataRoomRecordRow>> => {
     let endpoint = "";
     switch (recordType) {
       case "past-matters":
@@ -219,13 +259,13 @@ export const dataRoomApi = {
         break;
     }
 
-    const params: Record<string, any> = { page, size, ...filters };
+    const params: Record<string, unknown> = { page, size, ...filters };
     
     // Map dates to ISO format
     if (params.dateFrom) params.dateFrom = `${params.dateFrom}T00:00:00`;
     if (params.dateTo) params.dateTo = `${params.dateTo}T23:59:59`;
 
-    const response = await apiClient.get<PaginatedResponse<any>>(endpoint, { params });
+    const response = await apiClient.get<PaginatedResponse<DataRoomRecordRow>>(endpoint, { params });
     return response.data;
   },
 
@@ -233,7 +273,7 @@ export const dataRoomApi = {
     category: string;
     sourceSystem: string;
     mapping: Record<string, string>;
-  }): Promise<any> => {
+  }): Promise<unknown> => {
     const response = await apiClient.post(ENDPOINTS.DATA_ROOM.MAPPING_TEMPLATES, payload);
     return response.data;
   },

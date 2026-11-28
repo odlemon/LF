@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { fieldClassName } from "@/components/ui/Input";
 import { meteringApi } from "@/lib/api/modules/metering.api";
+import type { ApiError } from "@/lib/apiError";
 import toast from "react-hot-toast";
 import type { FirmContract } from "@/modules/billing/metering.types";
 import { Select } from "@/components/ui/Select";
@@ -49,23 +50,27 @@ export function ContractFormModal({ open, onClose, existing, onSaved }: Props) {
   });
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    if (!open) return;
-    const year = new Date().getFullYear();
-    setForm({
-      contractReference: existing?.contractReference ?? "",
-      contractType: (existing?.contractType as ContractType) ?? "COMMERCIAL",
-      billable: existing?.billable ?? true,
-      currency: existing?.currency ?? "USD",
-      periodStart: existing?.periodStart ?? `${year}-01-01`,
-      periodEnd: existing?.periodEnd ?? `${year}-12-31`,
-      renewalDate: existing?.renewalDate ?? "",
-      seatEntitlement: existing?.seatEntitlement?.toString() ?? "",
-      aiCreditEntitlement: existing?.aiCreditEntitlement?.toString() ?? "",
-      storageEntitlementGb: existing?.storageEntitlementGb?.toString() ?? "",
-      hardCeilingMultiplier: existing?.hardCeilingMultiplier?.toString() ?? "",
-    });
-  }, [open, existing]);
+  // Re-seed the form whenever the modal opens or the contract being edited changes.
+  const [syncedFor, setSyncedFor] = useState<{ open: boolean; existing: Props["existing"] } | null>(null);
+  if (syncedFor === null || syncedFor.open !== open || syncedFor.existing !== existing) {
+    setSyncedFor({ open, existing });
+    if (open) {
+      const year = new Date().getFullYear();
+      setForm({
+        contractReference: existing?.contractReference ?? "",
+        contractType: (existing?.contractType as ContractType) ?? "COMMERCIAL",
+        billable: existing?.billable ?? true,
+        currency: existing?.currency ?? "USD",
+        periodStart: existing?.periodStart ?? `${year}-01-01`,
+        periodEnd: existing?.periodEnd ?? `${year}-12-31`,
+        renewalDate: existing?.renewalDate ?? "",
+        seatEntitlement: existing?.seatEntitlement?.toString() ?? "",
+        aiCreditEntitlement: existing?.aiCreditEntitlement?.toString() ?? "",
+        storageEntitlementGb: existing?.storageEntitlementGb?.toString() ?? "",
+        hardCeilingMultiplier: existing?.hardCeilingMultiplier?.toString() ?? "",
+      });
+    }
+  }
 
   const num = (v: string) => (v.trim() === "" ? null : Number(v));
 
@@ -97,8 +102,8 @@ export function ContractFormModal({ open, onClose, existing, onSaved }: Props) {
       toast.success("Contract saved");
       onSaved(saved);
       onClose();
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || "Could not save the contract");
+    } catch (err) {
+      toast.error((err as ApiError).response?.data?.message || "Could not save the contract");
     } finally {
       setSaving(false);
     }

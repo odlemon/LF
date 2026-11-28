@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useCallback, useState, useEffect } from "react";
+import { apiErrorMessage } from "@/lib/apiError";
 import { billingApi } from "@/lib/api/modules/billing.api";
 import { TransactionTable } from "@/modules/billing/components/TransactionTable";
 import { Pagination } from "@/components/ui/Pagination";
@@ -20,27 +21,36 @@ export function RecentTransactions({
   const [transactions, setTransactions] = useState<CreditTransaction[]>([]);
   const [totalElements, setTotalElements] = useState(0);
   const [page, setPage] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  // The page whose first fetch has settled; any other key means it is still loading.
+  const requestKey = `${page}:${pageSize}`;
+  const [settledKey, setSettledKey] = useState<string | null>(null);
+  const [reloading, setReloading] = useState(false);
+  const loading = settledKey !== requestKey || reloading;
+  const [fetchError, setError] = useState<string | null>(null);
+  // Each fetch clears the previous error while it runs.
+  const error = loading ? null : fetchError;
 
-  const load = async (targetPage: number) => {
-    try {
-      setLoading(true);
-      setError(null);
-      const data = await billingApi.getTransactions(targetPage, pageSize);
-      setTransactions(data.content);
-      setTotalElements(data.totalElements);
-    } catch (err: any) {
-      setError(err.response?.data?.message || err.message || "Failed to load recent transactions");
-    } finally {
-      setLoading(false);
-    }
+  const fetchPage = useCallback(
+    (targetPage: number) =>
+      billingApi.getTransactions(targetPage, pageSize).then(
+        (data) => {
+          setTransactions(data.content);
+          setTotalElements(data.totalElements);
+          setError(null);
+        },
+        (err: unknown) => setError(apiErrorMessage(err, "Failed to load recent transactions"))
+      ),
+    [pageSize]
+  );
+
+  const load = (targetPage: number) => {
+    setReloading(true);
+    return fetchPage(targetPage).finally(() => setReloading(false));
   };
 
   useEffect(() => {
-    void load(page);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, pageSize]);
+    void fetchPage(page).finally(() => setSettledKey(requestKey));
+  }, [fetchPage, page, requestKey]);
 
   const totalPages = Math.max(1, Math.ceil(totalElements / pageSize));
 

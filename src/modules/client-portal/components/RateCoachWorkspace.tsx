@@ -47,7 +47,9 @@ export function RateCoachWorkspace({
   onNegotiationUpdated,
 }: RateCoachWorkspaceProps) {
   const onUpdatedRef = useRef(onNegotiationUpdated);
-  onUpdatedRef.current = onNegotiationUpdated;
+  useEffect(() => {
+    onUpdatedRef.current = onNegotiationUpdated;
+  });
 
   const {
     messages,

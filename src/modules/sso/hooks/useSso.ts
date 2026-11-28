@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { ssoApi } from "@/lib/api/modules/sso.api";
+import { apiErrorMessage } from "@/lib/apiError";
 import { IdentityProviderConfig, SaveIdentityProviderCommand } from "../types";
 
 export function useIdentityProviders() {
@@ -15,8 +16,8 @@ export function useIdentityProviders() {
     try {
       const data = await ssoApi.list();
       setProviders(data || []);
-    } catch (err: any) {
-      setError(err.response?.data?.message || err.message || "Failed to load identity providers");
+    } catch (err) {
+      setError(apiErrorMessage(err, "Failed to load identity providers"));
     } finally {
       setIsLoading(false);
     }
@@ -28,8 +29,8 @@ export function useIdentityProviders() {
       const created = await ssoApi.create(command);
       setProviders((prev) => [created, ...prev]);
       return created;
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to create identity provider";
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Failed to create identity provider");
       setError(msg);
       throw new Error(msg);
     }
@@ -41,8 +42,8 @@ export function useIdentityProviders() {
       const updated = await ssoApi.update(uid, command);
       setProviders((prev) => prev.map((p) => (p.uid === uid ? updated : p)));
       return updated;
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to update identity provider";
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Failed to update identity provider");
       setError(msg);
       throw new Error(msg);
     }

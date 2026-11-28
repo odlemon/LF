@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import { auditApi, PaginatedResponse } from "@/lib/api/modules/audit.api";
 import { AuditEvent, AuditTrailFilter } from "../types";
 import toast from "react-hot-toast";
+import { apiErrorMessage } from "@/lib/apiError";
 
 /**
  * Hook to retrieve all paginated audit trail events with dynamic filtering.
@@ -9,7 +10,6 @@ import toast from "react-hot-toast";
 export function useAuditTrail(filters: AuditTrailFilter, page: number) {
   const [events, setEvents] = useState<AuditEvent[]>([]);
   const [pagination, setPagination] = useState<Omit<PaginatedResponse<AuditEvent>, "content"> | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const memoizedFilters = useMemo(() => {
@@ -30,34 +30,46 @@ export function useAuditTrail(filters: AuditTrailFilter, page: number) {
     filters.dateTo,
   ]);
 
-  const fetchEvents = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const response = await auditApi.listEvents(memoizedFilters, page);
-      setEvents(response.content || []);
-      setPagination({
-        totalPages: response.totalPages,
-        totalElements: response.totalElements,
-        size: response.size,
-        number: response.number,
-      });
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to load audit events";
-      setError(msg);
-      toast.error(msg);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [memoizedFilters, page]);
+  // The request whose fetch last settled; any other key means the first fetch for it is in flight.
+  const requestKey = JSON.stringify({ ...memoizedFilters, page });
+  const [settledKey, setSettledKey] = useState<string | null>(null);
+  const [reloading, setReloading] = useState(false);
+  const isLoading = settledKey !== requestKey || reloading;
+
+  const runFetch = useCallback(
+    () =>
+      auditApi.listEvents(memoizedFilters, page).then(
+        (response) => {
+          setEvents(response.content || []);
+          setPagination({
+            totalPages: response.totalPages,
+            totalElements: response.totalElements,
+            size: response.size,
+            number: response.number,
+          });
+          setError(null);
+        },
+        (err: unknown) => {
+          const msg = apiErrorMessage(err, "Failed to load audit events");
+          setError(msg);
+          toast.error(msg);
+        }
+      ),
+    [memoizedFilters, page]
+  );
+
+  const fetchEvents = useCallback(() => {
+    setReloading(true);
+    return runFetch().finally(() => setReloading(false));
+  }, [runFetch]);
 
   useEffect(() => {
-    fetchEvents();
+    void runFetch().finally(() => setSettledKey(requestKey));
 
     if (typeof window !== "undefined") {
       const handleMutation = () => {
         setTimeout(() => {
-          fetchEvents();
+          void fetchEvents();
         }, 300);
       };
       window.addEventListener("audit:mutated", handleMutation);
@@ -65,9 +77,10 @@ export function useAuditTrail(filters: AuditTrailFilter, page: number) {
         window.removeEventListener("audit:mutated", handleMutation);
       };
     }
-  }, [fetchEvents]);
+  }, [runFetch, fetchEvents, requestKey]);
 
-  return { events, pagination, isLoading, error, refetch: fetchEvents };
+  // Each fetch clears the previous error while it runs.
+  return { events, pagination, isLoading, error: isLoading ? null : error, refetch: fetchEvents };
 }
 
 /**
@@ -75,30 +88,40 @@ export function useAuditTrail(filters: AuditTrailFilter, page: number) {
  */
 export function useAuditEvent(uid: string) {
   const [event, setEvent] = useState<AuditEvent | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const [settledUid, setSettledUid] = useState<string | null>(null);
+  const [reloading, setReloading] = useState(false);
+  const isLoading = settledUid !== uid || reloading;
+
+  const runFetch = useCallback(
+    () =>
+      auditApi.getEvent(uid).then(
+        (data) => {
+          setEvent(data);
+          setError(null);
+        },
+        (err: unknown) => {
+          const msg = apiErrorMessage(err, "Failed to load audit event details");
+          setError(msg);
+          toast.error(msg);
+        }
+      ),
+    [uid]
+  );
 
   const fetchEvent = useCallback(async () => {
     if (!uid) return;
-    setIsLoading(true);
-    setError(null);
-    try {
-      const data = await auditApi.getEvent(uid);
-      setEvent(data);
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to load audit event details";
-      setError(msg);
-      toast.error(msg);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [uid]);
+    setReloading(true);
+    await runFetch().finally(() => setReloading(false));
+  }, [uid, runFetch]);
 
   useEffect(() => {
-    fetchEvent();
-  }, [fetchEvent]);
+    if (!uid) return;
+    void runFetch().finally(() => setSettledUid(uid));
+  }, [uid, runFetch]);
 
-  return { event, isLoading, error, refetch: fetchEvent };
+  return { event, isLoading, error: isLoading ? null : error, refetch: fetchEvent };
 }
 
 /**
@@ -106,35 +129,39 @@ export function useAuditEvent(uid: string) {
  */
 export function useEntityAuditTrail(entityUid: string, maxRows: number = 10) {
   const [events, setEvents] = useState<AuditEvent[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const [settledUid, setSettledUid] = useState<string | null>(null);
+  const [reloading, setReloading] = useState(false);
+  // No entity means nothing to load: an empty, settled list.
+  const isLoading = entityUid ? settledUid !== entityUid || reloading : false;
+
+  const runFetch = useCallback(
+    () =>
+      auditApi.listEvents({ entityUid }, 0, maxRows).then(
+        (response) => {
+          setEvents(response.content || []);
+          setError(null);
+        },
+        (err: unknown) => setError(apiErrorMessage(err, "Failed to load activity history"))
+      ),
+    [entityUid, maxRows]
+  );
+
   const fetchEntityTrail = useCallback(async () => {
-    if (!entityUid) {
-      setEvents([]);
-      setIsLoading(false);
-      return;
-    }
-    setIsLoading(true);
-    setError(null);
-    try {
-      const response = await auditApi.listEvents({ entityUid }, 0, maxRows);
-      setEvents(response.content || []);
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to load activity history";
-      setError(msg);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [entityUid, maxRows]);
+    if (!entityUid) return;
+    setReloading(true);
+    await runFetch().finally(() => setReloading(false));
+  }, [entityUid, runFetch]);
 
   useEffect(() => {
-    fetchEntityTrail();
+    if (!entityUid) return;
+    void runFetch().finally(() => setSettledUid(entityUid));
 
     if (typeof window !== "undefined") {
       const handleMutation = () => {
         setTimeout(() => {
-          fetchEntityTrail();
+          void fetchEntityTrail();
         }, 300);
       };
       window.addEventListener("audit:mutated", handleMutation);
@@ -142,7 +169,12 @@ export function useEntityAuditTrail(entityUid: string, maxRows: number = 10) {
         window.removeEventListener("audit:mutated", handleMutation);
       };
     }
-  }, [fetchEntityTrail]);
+  }, [entityUid, runFetch, fetchEntityTrail]);
 
-  return { events, isLoading, error, refetch: fetchEntityTrail };
+  return {
+    events: entityUid ? events : [],
+    isLoading,
+    error: isLoading ? null : error,
+    refetch: fetchEntityTrail,
+  };
 }

@@ -87,12 +87,13 @@ function Metric({
  */
 export function ClientIntelligencePanel({ clientProfileUid }: Props) {
   const [data, setData] = useState<ClientIntelligence | null>(null);
-  const [loading, setLoading] = useState(true);
+  // The uid whose fetch last settled; anything else means a fetch is in flight.
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  const loading = loadedFor !== clientProfileUid;
   const [denied, setDenied] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
     analyticsApi
       .getClientIntelligence(clientProfileUid)
       .then((d) => {
@@ -106,7 +107,7 @@ export function ClientIntelligencePanel({ clientProfileUid }: Props) {
         }
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setLoadedFor(clientProfileUid);
       });
     return () => {
       cancelled = true;

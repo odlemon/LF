@@ -31,6 +31,13 @@ import type {
 /* BigDecimal -> number coercion                                       */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Wire shape of a DTO: numeric fields may arrive as BigDecimal strings, so every number is coerced through num()/numOrNull() below.
+ */
+type Wire<T> = {
+  [K in keyof T]: T[K] extends number | null | undefined ? number | string | null : T[K];
+};
+
 /** BigDecimal arrives as a JSON number (occasionally a string). */
 function num(value: unknown): number {
   if (value == null) return 0;
@@ -45,7 +52,7 @@ function numOrNull(value: unknown): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-function mapPartnerRow(p: any): PartnerConsistencyRow {
+function mapPartnerRow(p: Wire<PartnerConsistencyRow>): PartnerConsistencyRow {
   return {
     partnerKey: p.partnerKey,
     partnerName: p.partnerName || p.partnerKey,
@@ -418,7 +425,7 @@ export const analyticsApi = {
     const res = await apiClient.get(ENDPOINTS.ANALYTICS.PRACTICE_AREA_LEADERBOARD, {
       params: buildPeriodQuery(params),
     });
-    return (res.data as any[]).map((r) => ({
+    return (res.data as Wire<PracticeAreaLeaderboardRow>[]).map((r) => ({
       practiceAreaUid: r.practiceAreaUid,
       practiceAreaName: r.practiceAreaName,
       revenueBilled: num(r.revenueBilled),
@@ -439,7 +446,7 @@ export const analyticsApi = {
     const res = await apiClient.get(ENDPOINTS.ANALYTICS.CLIENT_LEADERBOARD, {
       params: { ...buildPeriodQuery(params), limit },
     });
-    return (res.data as any[]).map((r) => ({
+    return (res.data as Wire<ClientLeaderboardRow>[]).map((r) => ({
       clientProfileUid: r.clientProfileUid,
       clientName: r.clientName,
       clientType: r.clientType ?? null,
@@ -460,15 +467,17 @@ export const analyticsApi = {
     const res = await apiClient.get(
       ENDPOINTS.ANALYTICS.NEGOTIATION_RATE_INTELLIGENCE(negotiationUid)
     );
-    const d = res.data as any;
+    const d = res.data as Omit<Wire<NegotiationRateIntelligence>, "levels"> & {
+      levels?: Wire<NegotiationRateIntelligence["levels"][number]>[];
+    };
     return {
       negotiationUid: d.negotiationUid,
       practiceAreaUid: d.practiceAreaUid ?? null,
       currency: d.currency || "USD",
-      clientMatterCount: d.clientMatterCount ?? null,
-      practiceAreaMatterCount: d.practiceAreaMatterCount ?? null,
+      clientMatterCount: (d.clientMatterCount as number | null) ?? null,
+      practiceAreaMatterCount: (d.practiceAreaMatterCount as number | null) ?? null,
       note: d.note || "",
-      levels: (d.levels || []).map((l: any) => ({
+      levels: (d.levels || []).map((l) => ({
         feeEarnerLevelCode: l.feeEarnerLevelCode,
         feeEarnerLevelName: l.feeEarnerLevelName || l.feeEarnerLevelCode,
         rateCardRate: numOrNull(l.rateCardRate),
@@ -495,7 +504,7 @@ export const analyticsApi = {
     const res = await apiClient.get(ENDPOINTS.ANALYTICS.CLIENT_INTELLIGENCE(clientProfileUid), {
       params: buildPeriodQuery(params),
     });
-    const d = res.data as any;
+    const d = res.data as Wire<ClientIntelligence>;
     return {
       clientProfileUid: d.clientProfileUid,
       clientName: d.clientName,
@@ -557,7 +566,12 @@ export const analyticsApi = {
     const res = await apiClient.get(ENDPOINTS.ANALYTICS.PARTNER_CONSISTENCY, {
       params: buildPeriodQuery(params),
     });
-    return (res.data as any[]).map((a) => ({
+    return (
+      res.data as (Omit<Wire<PracticeAreaConsistency>, "partners" | "excludedPartners"> & {
+        partners?: Wire<PartnerConsistencyRow>[];
+        excludedPartners?: Wire<PartnerConsistencyRow>[];
+      })[]
+    ).map((a) => ({
       practiceAreaUid: a.practiceAreaUid,
       practiceAreaName: a.practiceAreaName,
       partners: (a.partners || []).map(mapPartnerRow),
@@ -572,9 +586,11 @@ export const analyticsApi = {
 
   getAnomalyEffectiveness: async (): Promise<AnomalyEffectiveness> => {
     const res = await apiClient.get(ENDPOINTS.ANALYTICS.ANOMALY_EFFECTIVENESS);
-    const d = res.data as any;
+    const d = res.data as Omit<Wire<AnomalyEffectiveness>, "detectors"> & {
+      detectors?: Wire<AnomalyEffectiveness["detectors"][number]>[];
+    };
     return {
-      detectors: (d.detectors || []).map((r: any) => ({
+      detectors: (d.detectors || []).map((r) => ({
         anomalyType: r.anomalyType,
         enabled: !!r.enabled,
         totalFlags: num(r.totalFlags),

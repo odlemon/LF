@@ -44,12 +44,14 @@ export function GuidelineRequestsPanel({ clients, canWrite, refreshKey, onDraftG
     .filter((gap) => !gap.activeRequestUid).map((gap) => gap.clientProfileUid));
   const requestableClients = clients.filter((client) => requestableClientUids.has(client.uid));
 
+  const reloadRequests = requests.reload;
+  const reloadCoverageGaps = coverageGaps.reload;
   useEffect(() => {
     if (refreshKey > 0) {
-      requests.reload();
-      coverageGaps.reload();
+      reloadRequests();
+      reloadCoverageGaps();
     }
-  }, [refreshKey, requests.reload, coverageGaps.reload]);
+  }, [refreshKey, reloadRequests, reloadCoverageGaps]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

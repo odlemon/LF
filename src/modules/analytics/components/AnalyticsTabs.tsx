@@ -69,9 +69,10 @@ export function AnalyticsTabs() {
   // A long-lived ResizeObserver below must never call back into a stale closure bound to
   // whatever route was active when it was created — see Tabs.tsx for the flicker that causes.
   const measureRef = useRef(measure);
-  measureRef.current = measure;
+  useEffect(() => {
+    measureRef.current = measure;
+  });
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(measure, [activeRoute, visible.length]);
 
   useEffect(() => {
