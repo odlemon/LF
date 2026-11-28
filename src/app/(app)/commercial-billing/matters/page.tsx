@@ -51,12 +51,8 @@ export default function MatterViewPage() {
   }, []);
 
   useEffect(() => {
-    setMatters(null);
-    setMatter("");
-    setView(null);
     if (!client) return;
     const controller = new AbortController();
-    setError(null);
     listMatters(client, controller.signal)
       .then(setMatters)
       .catch((e) => !controller.signal.aborted && setError(message(e, "Matters could not be loaded.")));
@@ -64,11 +60,8 @@ export default function MatterViewPage() {
   }, [client]);
 
   useEffect(() => {
-    setView(null);
     if (!client || !matter) return;
     const controller = new AbortController();
-    setLoading(true);
-    setError(null);
     getMatterView(client, matter, controller.signal)
       .then(setView)
       .catch((e) => !controller.signal.aborted && setError(message(e, "This matter could not be loaded.")))
@@ -82,14 +75,20 @@ export default function MatterViewPage() {
         <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-ink">
           <HiOutlineBriefcase className="h-6 w-6" /> Matter view
         </h1>
-        <p className="mt-1 text-sm text-ink/60">Agreements, approvals, bill checks and outcomes for one matter. Read-only.</p>
+        <p className="mt-1 text-sm text-ink/60">Price, negotiation, agreements, approvals, bill checks and outcomes for one matter. Read-only.</p>
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row">
         <select
           className="h-9 min-w-0 flex-1 rounded-full border border-border bg-field px-3 text-sm text-ink"
           value={client}
-          onChange={(e) => setClient(e.target.value)}
+          onChange={(e) => {
+            setMatters(null);
+            setMatter("");
+            setView(null);
+            setError(null);
+            setClient(e.target.value);
+          }}
           aria-label="Client"
         >
           <option value="">Choose a client</option>
@@ -98,7 +97,12 @@ export default function MatterViewPage() {
         <select
           className="h-9 min-w-0 flex-1 rounded-full border border-border bg-field px-3 text-sm text-ink"
           value={matter}
-          onChange={(e) => setMatter(e.target.value)}
+          onChange={(e) => {
+            setView(null);
+            setError(null);
+            setLoading(Boolean(e.target.value));
+            setMatter(e.target.value);
+          }}
           disabled={!matters || matters.length === 0}
           aria-label="Matter"
         >
@@ -116,6 +120,36 @@ export default function MatterViewPage() {
 
       {view && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <Card title="Price" count={view.pricing.length}>
+            <ul className="divide-y divide-border/60">
+              {view.pricing.length === 0 && (
+                <li className="py-2 text-xs text-ink/50">No pricing request is linked; the agreement was not made from a Lysp negotiation.</li>
+              )}
+              {view.pricing.map((p) => (
+                <Row
+                  key={p.pricingRequestUid}
+                  left={<a className="underline-offset-2 hover:underline" href={`/pricing-requests/${encodeURIComponent(p.pricingRequestUid)}`}>
+                    {p.title ?? "Pricing request"}
+                  </a>}
+                  right={<>{p.status ?? "—"}</>}
+                  sub={p.createdAt ? `Opened ${new Date(p.createdAt).toLocaleDateString()}` : undefined}
+                />
+              ))}
+            </ul>
+          </Card>
+          <Card title="Negotiation" count={view.negotiations.length}>
+            <ul className="divide-y divide-border/60">
+              {view.negotiations.length === 0 && <li className="py-2 text-xs text-ink/50">No negotiation is linked to this matter.</li>}
+              {view.negotiations.map((n) => (
+                <Row
+                  key={n.negotiationUid}
+                  left={<a className="underline-offset-2 hover:underline" href={`/negotiations/${encodeURIComponent(n.negotiationUid)}`}>{n.status ?? "—"} · round {n.currentRound ?? 0}</a>}
+                  right={<span className="tabular-nums">{n.latestGrossFees != null ? `${n.currency ?? ""} ${n.latestGrossFees.toLocaleString(undefined, { minimumFractionDigits: 2 })}` : "—"}</span>}
+                  sub={`Engagement pack ${n.engagementPackStatus ?? "not issued"}${n.packAcknowledgedAt ? ` · acknowledged ${new Date(n.packAcknowledgedAt).toLocaleDateString()}` : ""}`}
+                />
+              ))}
+            </ul>
+          </Card>
           <Card title="Agreements" count={view.agreements.length}>
             <ul className="divide-y divide-border/60">
               {view.agreements.length === 0 && <li className="py-2 text-xs text-ink/50">No agreement covers this matter.</li>}

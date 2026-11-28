@@ -157,6 +157,22 @@ export interface MatterView {
   clientProfileUid: string;
   clientName: string | null;
   matterReference: string;
+  /** REQ-128: the pricing request and negotiation behind the agreement for this matter. */
+  pricing: { pricingRequestUid: string; title: string | null; status: string | null; createdAt: string | null }[];
+  negotiations: {
+    negotiationUid: string;
+    pricingRequestUid: string | null;
+    status: string | null;
+    currentRound: number | null;
+    currency: string | null;
+    latestGrossFees: number | null;
+    sentAt: string | null;
+    closedAt: string | null;
+    engagementPackUid: string | null;
+    engagementPackStatus: string | null;
+    packAcknowledgedAt: string | null;
+    agreementUid: string;
+  }[];
   agreements: {
     agreementUid: string;
     status: string;

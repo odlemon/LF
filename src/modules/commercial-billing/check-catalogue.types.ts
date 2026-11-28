@@ -6,7 +6,7 @@ export type CatalogueCategory =
 
 export type CatalogueVerdict = "READY" | "HOLD" | "REVIEW";
 export type OwnerRole = "BILLING" | "PARTNER" | "RATES_TEAM" | "CLIENT_RELATIONS";
-export type CatalogueSourceType = "CSV" | "LEDES_1998B" | "LEDES_1998BI";
+export type CatalogueSourceType = "CSV" | "LEDES_1998B" | "LEDES_1998BI" | "DOCX";
 export type RuleBasis = "CATALOGUE" | "CLIENT_PACK" | "PLATFORM_PACK";
 
 export interface CheckDefinition {
@@ -124,6 +124,7 @@ export const SOURCE_TYPE_LABELS: Record<CatalogueSourceType, string> = {
   CSV: "CSV",
   LEDES_1998B: "LEDES 1998B",
   LEDES_1998BI: "LEDES 1998BI",
+  DOCX: "Word (.docx)",
 };
 
 export const RULE_BASIS_LABELS: Record<RuleBasis, string> = {

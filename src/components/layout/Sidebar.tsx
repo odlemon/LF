@@ -85,6 +85,7 @@ export function Sidebar({ isMobileOpen = false, onMobileClose }: SidebarProps = 
     { label: "Clients", route: "/clients", permission: PERMISSIONS.CLIENT_READ, icon: HiUserGroup },
     { label: "Commercial Billing", route: "/commercial-billing", permission: [PERMISSIONS.RATEBOOK_READ, PERMISSIONS.PREFLIGHT_READ], icon: HiReceiptRefund },
     { label: "Matter View", route: "/commercial-billing/matters", permission: PERMISSIONS.PREFLIGHT_READ, icon: HiFolder },
+    { label: "Billing Controls", route: "/commercial-billing/controls", permission: [PERMISSIONS.RATEBOOK_READ, PERMISSIONS.PREFLIGHT_READ], icon: HiReceiptRefund },
   ];
 
   const settingsNavGroups: { heading: string; items: NavItem[] }[] = [
