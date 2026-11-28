@@ -31,7 +31,8 @@ export default function PortalBillingQualityPage() {
             <section className={card}>
               <p className="break-words text-base leading-relaxed text-ink">{data.statement}</p>
             </section>
-            <section className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-3">
+            {/* With no submitted bills the statement says so; empty 0-of-0 cards would only add noise. */}
+            {data.submittedInvoices > 0 && <section className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-3">
               {[
                 { label: "Checked before submission", value: `${data.checkedBeforeSubmission} of ${data.submittedInvoices}`, sub: pct(data.checkedBeforeSubmission, data.submittedInvoices) },
                 { label: "Passed without exception", value: String(data.passedFirstTime), sub: `${data.resolvedByPartnerException} resolved by a partner` },
@@ -43,10 +44,10 @@ export default function PortalBillingQualityPage() {
                   <p className="mt-1 text-xs tabular-nums text-ink/60">{k.sub}</p>
                 </article>
               ))}
-            </section>
-            <p className="text-xs tabular-nums text-ink/55">
+            </section>}
+            {data.submittedInvoices > 0 && <p className="text-xs tabular-nums text-ink/55">
               Period {data.from} to {data.to}. With few bills, these figures can move a lot.
-            </p>
+            </p>}
           </>
         )}
       </div>

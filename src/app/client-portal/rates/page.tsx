@@ -64,7 +64,12 @@ export default function PortalRatesPage() {
                         {t.grade && <span className="text-ink/60"> · {t.grade}</span>}
                       </span>
                       <span className="tabular-nums text-ink/70">
-                        {formatMoney(t.agreedRate, a.currency)}{t.effectiveTo ? ` · until ${t.effectiveTo}` : ""}
+                        {t.agreedRate != null
+                          ? formatMoney(t.agreedRate, a.currency)
+                          : t.grade && a.gradeRates[t.grade] != null
+                            ? `${formatMoney(a.gradeRates[t.grade], a.currency)} grade rate`
+                            : "Grade rate"}
+                        {t.effectiveTo ? ` · until ${t.effectiveTo}` : ""}
                       </span>
                     </li>
                   ))}
