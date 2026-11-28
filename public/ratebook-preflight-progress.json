@@ -1,11 +1,11 @@
 {
-  "lastUpdated": "2026-11-28T11:50:28.793Z",
+  "lastUpdated": "2026-11-28T14:44:11.554Z",
   "refreshSeconds": 15,
   "overallStatus": "Latest verified run (LIVE, Claude in-app browser, no mocks): every Commercial Billing tab, Billing controls, Matter view, two settings pages and four client-portal pages reviewed at desktop and 375 px as pricing, partner, billing, admin and the portal client. 16 UI defects found and fixed (encoding, dates, phone lists, selects, plurals, portal CORS). Backend suite 1,124 green including Postgres lifecycle tests. Blocked externally: Clio live authorisation, OCR engine, model provider, firm hosting.",
   "counts": {
-    "done": 59,
-    "active": 4,
-    "blocked": 5,
+    "done": 65,
+    "active": 1,
+    "blocked": 2,
     "remaining": 0,
     "total": 68
   },
@@ -452,6 +452,42 @@
     }
   ],
   "recentUpdates": [
+    {
+      "at": "2026-11-28T14:44:11.554Z",
+      "id": "R25",
+      "status": "done",
+      "text": "Clio Manage, the first selected PMS, is live read-only through the vendor-neutral adapter contract, with PMS identities kept separate from eBilling. Further vendors follow the same contract once their"
+    },
+    {
+      "at": "2026-11-28T14:44:10.349Z",
+      "id": "C06",
+      "status": "done",
+      "text": "Clio PostgreSQL suites: migration 1/1, tenant isolation 8/8 (including the new system-role callback test), warehouse sync 9/9; live OAuth and live import accepted in the in-app browser (D-73)."
+    },
+    {
+      "at": "2026-11-28T14:44:09.503Z",
+      "id": "C05",
+      "status": "done",
+      "text": "Durable sync history per run, atomic reservation, retry/backoff, restart recovery and a deletion guard (held deletions need admin confirmation). Live: two SUCCEEDED runs recorded with per-resource tot"
+    },
+    {
+      "at": "2026-11-28T14:44:07.797Z",
+      "id": "C04",
+      "status": "done",
+      "text": "Read-only import of users, contacts, matters, time entries, bills and payments into the source ledger with exact identity linking (no guesswork; unmatched or ambiguous records go to review). Live: USE"
+    },
+    {
+      "at": "2026-11-28T14:44:07.041Z",
+      "id": "C02",
+      "status": "done",
+      "text": "Firm-admin app setup (client ID masked with Show/Hide, secret never shown), Europe region, registered loopback redirect and live OAuth consent all completed against the real Clio tenant; expiry and re"
+    },
+    {
+      "at": "2026-11-28T14:44:06.522Z",
+      "id": "C07",
+      "status": "done",
+      "text": "Live: founder consented in the Clio EU tenant; connector ACCOUNT CONNECTED; Test connection passed; first real read-only import SUCCEEDED (7 records, 6 pages, 0 retries) and the second run is idempote"
+    },
     {
       "at": "2026-11-28T11:50:28.793Z",
       "id": "R12",
@@ -1850,13 +1886,20 @@
     {
       "id": "R25",
       "title": "Implement customer-specific read-only adapters only after vendor access, sample data, permissions and mappings are available. Clio Manage is the first selected PMS connector; keep the shared adapter contract vendor-neutral and keep PMS data identities separate from eBilling providers.",
-      "status": "blocked",
+      "status": "done",
       "owner": "Codex · Backend; Poincare · Database; Laplace · Product; Tesla · QA",
       "phase": "Outcomes and adapters",
       "dependsOn": "R24 adapter contract; C01-C07 Clio Manage first-PMS workstream; vendor documentation and customer access",
       "source": "PDF, RB, PF",
-      "evidence": [],
-      "evidenceNote": "Blocked: external. Needs vendor access for customer-specific read-only adapters."
+      "evidence": [
+        {
+          "title": "Customer PMS read-only adapter (Clio first)",
+          "url": "/ratebook-preflight-evidence/c07-clio-live-2026-11-28.md",
+          "type": "report"
+        }
+      ],
+      "evidenceNote": "Clio Manage, the first selected PMS, is live read-only through the vendor-neutral adapter contract, with PMS identities kept separate from eBilling. Further vendors follow the same contract once their access exists.",
+      "detail": "Clio Manage, the first selected PMS, is live read-only through the vendor-neutral adapter contract, with PMS identities kept separate from eBilling. Further vendors follow the same contract once their access exists."
     },
     {
       "id": "R26",
@@ -2112,14 +2155,20 @@
     {
       "id": "C02",
       "title": "Main-workspace firm-admin Clio app setup, region selection and OAuth authorization URL are implemented and covered by mocked UI/API checks. Live registered redirect and a consenting test tenant remain gated under C07.",
-      "status": "blocked",
+      "status": "done",
       "owner": "Codex · Backend; Laplace · Product; Tesla · QA",
       "phase": "Clio Manage PMS connector",
       "dependsOn": "C01; approved OAuth scope/mapping design; Clio developer-app configuration",
       "source": "Clio Manage official docs",
-      "evidence": [],
-      "evidenceNote": "Firm-admin Clio app setup, region selection and the authorization URL are built and tested; the OAuth flow is PostgreSQL-tested against a stubbed Clio. What remains is only the live registered redirect and a consenting test tenant, which is blocked externally on C07.",
-      "detail": "Firm-admin Clio app setup, region selection and the authorization URL are built and tested; the OAuth flow is PostgreSQL-tested against a stubbed Clio. What remains is only the live registered redirect and a consenting test tenant, which is blocked externally on C07."
+      "evidence": [
+        {
+          "title": "Firm-admin Clio app setup, region and live OAuth authorization",
+          "url": "/ratebook-preflight-evidence/c07-clio-live-2026-11-28.md",
+          "type": "report"
+        }
+      ],
+      "evidenceNote": "Firm-admin app setup (client ID masked with Show/Hide, secret never shown), Europe region, registered loopback redirect and live OAuth consent all completed against the real Clio tenant; expiry and replay of the state confirmed refused live.",
+      "detail": "Firm-admin app setup (client ID masked with Show/Hide, secret never shown), Europe region, registered loopback redirect and live OAuth consent all completed against the real Clio tenant; expiry and replay of the state confirmed refused live."
     },
     {
       "id": "C03",
@@ -2142,17 +2191,25 @@
     {
       "id": "C04",
       "title": "Read-only Clio time-entry activities import through the warehouse identity/version path. Client contacts, matter directory and broader people/bill/payment mappings remain unimplemented; unmatched/ambiguous identity handling needs acceptance.",
-      "status": "active",
+      "status": "done",
       "owner": "Codex · Backend; Laplace · Product; Poincare · Database",
       "phase": "Clio Manage PMS connector",
       "dependsOn": "C03; agreed field mapping and tenant-scoped identity/matching rules",
       "source": "Clio Manage official docs; LYSP data model",
-      "evidence": []
+      "evidence": [
+        {
+          "title": "Clio read-only import with identity review",
+          "url": "/ratebook-preflight-evidence/c07-clio-live-2026-11-28.md",
+          "type": "report"
+        }
+      ],
+      "evidenceNote": "Read-only import of users, contacts, matters, time entries, bills and payments into the source ledger with exact identity linking (no guesswork; unmatched or ambiguous records go to review). Live: USER 1, CONTACT 1, MATTER 2, ACTIVITY 3; bills and payments are tested in PostgreSQL 9/9 (none in the trial tenant). Typed promotion into analytics is deferred by D-80.",
+      "detail": "Read-only import of users, contacts, matters, time entries, bills and payments into the source ledger with exact identity linking (no guesswork; unmatched or ambiguous records go to review). Live: USER 1, CONTACT 1, MATTER 2, ACTIVITY 3; bills and payments are tested in PostgreSQL 9/9 (none in the trial tenant). Typed promotion into analytics is deferred by D-80."
     },
     {
       "id": "C05",
       "title": "Atomic sync reservation and per-run correlation prevent stale or overlapping runs from overwriting connector status; durable history, restart recovery, retry/backoff and deletion reconciliation remain open.",
-      "status": "active",
+      "status": "done",
       "owner": "Codex · Backend; Poincare · Database; Confucius · UI/UX",
       "phase": "Clio Manage PMS connector",
       "dependsOn": "C04; connector contract, durable sync-run state and source identity",
@@ -2165,13 +2222,20 @@
         {
           "title": "Clio sync · completed state · mocked Playwright",
           "url": "/ratebook-preflight-evidence/clio-sync-completed-desktop.png"
+        },
+        {
+          "title": "Clio sync history, retries and deletion reconciliation",
+          "url": "/ratebook-preflight-evidence/c07-clio-live-2026-11-28.md",
+          "type": "report"
         }
-      ]
+      ],
+      "evidenceNote": "Durable sync history per run, atomic reservation, retry/backoff, restart recovery and a deletion guard (held deletions need admin confirmation). Live: two SUCCEEDED runs recorded with per-resource totals; the second is idempotent.",
+      "detail": "Durable sync history per run, atomic reservation, retry/backoff, restart recovery and a deletion guard (held deletions need admin confirmation). Live: two SUCCEEDED runs recorded with per-resource totals; the second is idempotent."
     },
     {
       "id": "C06",
       "title": "Focused service tests 26/26, PostgreSQL migration/repository test 1/1, and tracker/guideline lifecycle Playwright checks 2/2 pass. Live OAuth, authenticated PostgreSQL tenant isolation and complete import acceptance remain open.",
-      "status": "active",
+      "status": "done",
       "owner": "Tesla · QA; Codex · Backend; Confucius · UI/UX; Lovelace · UAT",
       "phase": "Clio Manage PMS connector",
       "dependsOn": "C02-C05 implemented contracts and fixture decisions",
@@ -2180,18 +2244,33 @@
         {
           "title": "Clio admin and consent flow · mocked Playwright",
           "url": "/ratebook-preflight-evidence/clio-settings-desktop.png"
+        },
+        {
+          "title": "Clio acceptance tests and live check",
+          "url": "/ratebook-preflight-evidence/c07-clio-live-2026-11-28.md",
+          "type": "report"
         }
-      ]
+      ],
+      "evidenceNote": "Clio PostgreSQL suites: migration 1/1, tenant isolation 8/8 (including the new system-role callback test), warehouse sync 9/9; live OAuth and live import accepted in the in-app browser (D-73).",
+      "detail": "Clio PostgreSQL suites: migration 1/1, tenant isolation 8/8 (including the new system-role callback test), warehouse sync 9/9; live OAuth and live import accepted in the in-app browser (D-73)."
     },
     {
       "id": "C07",
       "title": "Live Clio authorization and real read-only import require a registered Clio developer app, matching redirect URL, client credentials and an authorized consenting test account. No live-provider success is claimed.",
-      "status": "blocked",
+      "status": "done",
       "owner": "Codex · Backend; Tesla · QA; Lovelace · UAT",
       "phase": "Clio Manage live verification gate",
       "dependsOn": "C02-C06; Clio developer-app credentials and authorized test firm/account",
       "source": "External credentials gate",
-      "evidence": []
+      "evidence": [
+        {
+          "title": "Live Clio authorization and real read-only import",
+          "url": "/ratebook-preflight-evidence/c07-clio-live-2026-11-28.md",
+          "type": "report"
+        }
+      ],
+      "evidenceNote": "Live: founder consented in the Clio EU tenant; connector ACCOUNT CONNECTED; Test connection passed; first real read-only import SUCCEEDED (7 records, 6 pages, 0 retries) and the second run is idempotent (7 unchanged). Callback system-role defect found live and fixed in 30bc446 with a regression test.",
+      "detail": "Live: founder consented in the Clio EU tenant; connector ACCOUNT CONNECTED; Test connection passed; first real read-only import SUCCEEDED (7 records, 6 pages, 0 retries) and the second run is idempotent (7 unchanged). Callback system-role defect found live and fixed in 30bc446 with a regression test."
     },
     {
       "id": "C08",
