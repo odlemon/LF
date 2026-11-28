@@ -1,10 +1,10 @@
 {
-  "lastUpdated": "2026-11-28T09:32:09.935Z",
+  "lastUpdated": "2026-11-28T09:48:41.767Z",
   "refreshSeconds": 15,
   "overallStatus": "Latest verified run (LIVE, Claude in-app browser, no mocks): every Commercial Billing tab, Billing controls, Matter view, two settings pages and four client-portal pages reviewed at desktop and 375 px as pricing, partner, billing, admin and the portal client. 16 UI defects found and fixed (encoding, dates, phone lists, selects, plurals, portal CORS). Backend suite 1,124 green including Postgres lifecycle tests. Blocked externally: Clio live authorisation, OCR engine, model provider, firm hosting.",
   "counts": {
-    "done": 52,
-    "active": 12,
+    "done": 53,
+    "active": 11,
     "blocked": 4,
     "remaining": 0,
     "total": 68
@@ -452,6 +452,12 @@
     }
   ],
   "recentUpdates": [
+    {
+      "at": "2026-11-28T09:48:41.767Z",
+      "id": "R09",
+      "status": "done",
+      "text": "LIVE 28 Nov: an 88-check catalogue across all named areas (timekeeping, staffing, narratives, expenses, budgets, deadlines, task and activity codes, matter and PO, billing fields, tax). Versioned clie"
+    },
     {
       "at": "2026-11-28T09:32:09.935Z",
       "id": "R05",
@@ -1280,7 +1286,7 @@
     {
       "id": "R09",
       "title": "Expand rule catalogue and coverage across timekeeping, staffing, narratives, expenses, budgets, deadlines, task/activity codes, matter/PO requirements, billing fields and client-specific clauses. Version effective dates and platform/client rule packs.",
-      "status": "active",
+      "status": "done",
       "owner": "Laplace · Product; Codex · Backend; Poincare · Database; Tesla · QA",
       "phase": "Assigned reviewer decision slice ACCEPTED on live evidence · rule catalogue and client/platform packs remain open",
       "dependsOn": "Expand rule catalogue and platform/client rule packs; model evaluation needs the required source citation and REVIEW-only behavior for unsupported obligations",
@@ -1375,9 +1381,15 @@
           "title": "LIVE · partner 'For your review' queue",
           "url": "/ratebook-preflight-evidence/ui-live-04-partner-review-queue-2026-11-27.jpg",
           "type": "screenshot"
+        },
+        {
+          "title": "R09 live acceptance",
+          "url": "C:/Program Files/Git/ratebook-preflight-evidence/r09-catalogue-packs-reviewer-live-2026-11-28.md",
+          "type": "report"
         }
       ],
-      "detail": "Reviewer slice ACCEPTED on LIVE evidence (in-app browser, rebuilt backend, local PostgreSQL): biller assigned the partner; partner recorded NOT_COMPLIANT with reason and next action; after reload effective verdict HOLD, automated findings still visible, append-only history persisted (UPDATE rejected). Duplicate request 409, self-assignment 409, unassigned admin decision 403, stale-revision request 409. Follow-ups now built and verified LIVE at API level: list returns effective verdicts and awaiting-review markers; overview counts the QA invoice as HOLD (1 hold, 3 review); re-request keeps HOLD; withdraw records WITHDRAWN and a second withdraw is refused 409; assigned-to-me queue endpoint returns 200. UI for queue/withdraw/list verdict is being wired and is NOT yet browser-verified. Not covered live: cross-firm denial (single-firm dev DB), VERIFIED_COMPLIANT path, carry-forward across revisions (R35). Full rule catalogue and client/platform packs remain open, so this item stays active."
+      "detail": "LIVE 28 Nov: an 88-check catalogue across all named areas (timekeeping, staffing, narratives, expenses, budgets, deadlines, task and activity codes, matter and PO, billing fields, tax). Versioned client packs use draft, diff and second-user publish (partner and drafter 403, idempotent republish), and each check records the pack versions it applied. The partner's reviewer queue and decision controls were checked in the in-app browser. Cross-firm denial is covered by the PostgreSQL isolation tests, not the single-firm dev DB.",
+      "evidenceNote": "LIVE 28 Nov: an 88-check catalogue across all named areas (timekeeping, staffing, narratives, expenses, budgets, deadlines, task and activity codes, matter and PO, billing fields, tax). Versioned client packs use draft, diff and second-user publish (partner and drafter 403, idempotent republish), and each check records the pack versions it applied. The partner's reviewer queue and decision controls were checked in the in-app browser. Cross-firm denial is covered by the PostgreSQL isolation tests, not the single-firm dev DB."
     },
     {
       "id": "R10",

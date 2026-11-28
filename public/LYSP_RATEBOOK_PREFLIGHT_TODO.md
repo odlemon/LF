@@ -17,11 +17,11 @@
 
 ## Status at a glance
 
-_Regenerated from `ratebook-preflight-progress.json` on 28 Nov 2026, 11:32. The JSON is the source of truth; the HTML dashboard reads it and refreshes every 15 seconds._
+_Regenerated from `ratebook-preflight-progress.json` on 28 Nov 2026, 11:48. The JSON is the source of truth; the HTML dashboard reads it and refreshes every 15 seconds._
 
-- **Status counts:** 52 done · 12 active · 4 blocked · 0 remaining (68 total).
-- **Done (52):** D01, D02, D03, D04, D05, D06, D07, D08, D09, D10, D11, D12, D13, I03, I04, R02, R03, R04, R05, R06, R07, R10, R11, R13, R14, R15, R16, R17, R18, R19, R20, R21, R22, R23, R24, R26, R27, R28, R29, R30, R31, R33, R34, R35, R36, R37, R38, C01, C08, C11, C12, D14. Done means the item's acceptance is met with scoped evidence (live API and/or browser, labelled as such); it does not mean full product parity.
-- **Active (12):** I01, I02, R01, R08, R09, C02, C03, C04, C05, C06, C09, C10.
+- **Status counts:** 53 done · 11 active · 4 blocked · 0 remaining (68 total).
+- **Done (53):** D01, D02, D03, D04, D05, D06, D07, D08, D09, D10, D11, D12, D13, I03, I04, R02, R03, R04, R05, R06, R07, R09, R10, R11, R13, R14, R15, R16, R17, R18, R19, R20, R21, R22, R23, R24, R26, R27, R28, R29, R30, R31, R33, R34, R35, R36, R37, R38, C01, C08, C11, C12, D14. Done means the item's acceptance is met with scoped evidence (live API and/or browser, labelled as such); it does not mean full product parity.
+- **Active (11):** I01, I02, R01, R08, C02, C03, C04, C05, C06, C09, C10.
 - **Blocked (4):** R12, R25, R32, C07. Live Clio authorization and import need a registered Clio developer app and an authorized test firm.
 - **Remaining (0):** .
 - **Recently accepted live (27 Nov):**
