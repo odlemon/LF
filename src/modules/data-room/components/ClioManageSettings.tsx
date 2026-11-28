@@ -35,6 +35,7 @@ export function ClioManageSettings({ datasets, connectors, loading, refetch }: {
   const [region, setRegion] = useState<ClioManageRegion>("US");
   const [replaceSecret, setReplaceSecret] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [showClientId, setShowClientId] = useState(false);
   const [settingsLoading, setSettingsLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -111,7 +112,10 @@ export function ClioManageSettings({ datasets, connectors, loading, refetch }: {
             <div className="grid gap-5 md:grid-cols-2 md:items-start">
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="clio-client-id" className={labelClass}>Client ID</label>
-                <Input id="clio-client-id" value={clientId} onChange={(e) => setClientId(e.target.value)} autoComplete="off" required />
+                <div className="relative">
+                  <Input id="clio-client-id" type={showClientId ? "text" : "password"} value={clientId} onChange={(e) => setClientId(e.target.value)} autoComplete="off" spellCheck={false} required className="pr-20" />
+                  <button type="button" onClick={() => setShowClientId((shown) => !shown)} aria-controls="clio-client-id" aria-pressed={showClientId} className="absolute right-1 top-1 inline-flex h-7 items-center rounded-full border border-border bg-surface px-3 text-xs font-bold text-ink hover:bg-hover transition-colors cursor-pointer">{showClientId ? "Hide" : "Show"}</button>
+                </div>
               </div>
               {settings?.configured && !replaceSecret ? <div className="flex flex-col gap-1.5">
                 <span className={labelClass}>Client secret</span>
