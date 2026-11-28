@@ -1,18 +1,18 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, react-hooks/set-state-in-effect */
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { fieldClassName } from "@/components/ui/Input";
 import { HiX } from "react-icons/hi";
 import type { CreatePanelAgreementCommand } from "../types";
 import { FormError } from "@/components/ui/FormError";
+import { apiErrorMessage } from "@/lib/apiError";
 
 interface PanelAgreementFormModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (command: CreatePanelAgreementCommand) => Promise<any>;
+  onSave: (command: CreatePanelAgreementCommand) => Promise<unknown>;
 }
 
 export function PanelAgreementFormModal({ isOpen, onClose, onSave }: PanelAgreementFormModalProps) {
@@ -24,14 +24,18 @@ export function PanelAgreementFormModal({ isOpen, onClose, onSave }: PanelAgreem
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
 
-  useEffect(() => {
+  // Reset the form during render when the modal opens or its record changes.
+  const syncKey = [isOpen] as const;
+  const [syncedKey, setSyncedKey] = useState<readonly unknown[] | null>(null);
+  if (!syncedKey || syncKey.some((v, i) => v !== syncedKey[i])) {
+    setSyncedKey(syncKey);
     setAgreementPeriodStart("");
     setAgreementPeriodEnd("");
     setRenewalDate("");
     setMfnEnabled(false);
     setSecondmentCreditHours("0");
     setModalError(null);
-  }, [isOpen]);
+  }
 
   if (!isOpen) return null;
 
@@ -52,8 +56,8 @@ export function PanelAgreementFormModal({ isOpen, onClose, onSave }: PanelAgreem
         secondmentCreditHours: Number(secondmentCreditHours) || 0,
       });
       onClose();
-    } catch (err: any) {
-      setModalError(err.response?.data?.message || err.message || "Failed to create panel agreement.");
+    } catch (err) {
+      setModalError(apiErrorMessage(err, "Failed to create panel agreement."));
     } finally {
       setIsSubmitting(false);
     }

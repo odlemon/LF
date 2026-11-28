@@ -1,18 +1,18 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, react-hooks/set-state-in-effect */
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { HiX } from "react-icons/hi";
 
 import { Select } from "@/components/ui/Select";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { FormError } from "@/components/ui/FormError";
+import { ApiError } from "@/lib/apiError";
 
 interface RateCardFormModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (data: { name: string; currency: string; effectiveDate: string; expiryDate?: string; officeCode?: string }) => Promise<any>;
+  onSave: (data: { name: string; currency: string; effectiveDate: string; expiryDate?: string; officeCode?: string }) => Promise<unknown>;
 }
 
 export function RateCardFormModal({
@@ -28,14 +28,18 @@ export function RateCardFormModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
 
-  useEffect(() => {
+  // Reset the form during render when the modal opens or its record changes.
+  const syncKey = [isOpen] as const;
+  const [syncedKey, setSyncedKey] = useState<readonly unknown[] | null>(null);
+  if (!syncedKey || syncKey.some((v, i) => v !== syncedKey[i])) {
+    setSyncedKey(syncKey);
     setName("");
     setCurrency("USD");
     setEffectiveDate("");
     setExpiryDate("");
     setOfficeCode("");
     setModalError(null);
-  }, [isOpen]);
+  }
 
   if (!isOpen) return null;
 
@@ -56,8 +60,8 @@ export function RateCardFormModal({
         officeCode: officeCode.trim() || undefined,
       });
       onClose();
-    } catch (err: any) {
-      setModalError(err.message || "Failed to create rate card.");
+    } catch (err) {
+      setModalError((err as ApiError).message || "Failed to create rate card.");
     } finally {
       setIsSubmitting(false);
     }

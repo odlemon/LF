@@ -1,7 +1,6 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, react-hooks/set-state-in-effect */
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 import { DatePicker } from "@/components/ui/DatePicker";
@@ -10,11 +9,12 @@ import { HiX, HiPlus, HiTrash } from "react-icons/hi";
 import type { ClientProfile } from "@/modules/firm/types";
 import type { CreateVolumeDiscountProgramCommand, TierCommand } from "../types";
 import { FormError } from "@/components/ui/FormError";
+import { apiErrorMessage } from "@/lib/apiError";
 
 interface ProgramFormModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (command: CreateVolumeDiscountProgramCommand) => Promise<any>;
+  onSave: (command: CreateVolumeDiscountProgramCommand) => Promise<unknown>;
   clients: ClientProfile[];
 }
 
@@ -34,14 +34,18 @@ export function ProgramFormModal({ isOpen, onClose, onSave, clients }: ProgramFo
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
 
-  useEffect(() => {
+  // Reset the form during render when the modal opens or its record changes.
+  const syncKey = [isOpen] as const;
+  const [syncedKey, setSyncedKey] = useState<readonly unknown[] | null>(null);
+  if (!syncedKey || syncKey.some((v, i) => v !== syncedKey[i])) {
+    setSyncedKey(syncKey);
     setClientProfileUid("");
     setCurrency("USD");
     setPeriodStart("");
     setPeriodEnd("");
     setTiers([emptyTier(0)]);
     setModalError(null);
-  }, [isOpen]);
+  }
 
   if (!isOpen) return null;
 
@@ -81,8 +85,8 @@ export function ProgramFormModal({ isOpen, onClose, onSave, clients }: ProgramFo
         tiers: tiers.map((t, i) => ({ ...t, sortOrder: i })),
       });
       onClose();
-    } catch (err: any) {
-      setModalError(err.response?.data?.message || err.message || "Failed to create program.");
+    } catch (err) {
+      setModalError(apiErrorMessage(err, "Failed to create program."));
     } finally {
       setIsSubmitting(false);
     }

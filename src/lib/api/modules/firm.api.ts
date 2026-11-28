@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { apiClient } from "../client";
 import { ENDPOINTS } from "../endpoints";
 import { normalizeClient } from "../normalize";
@@ -94,11 +93,11 @@ export async function updateFeeEarnerLevel(
 }
 
 export async function getRateCards(): Promise<RateCard[]> {
-  const res = await apiClient.get<any>(ENDPOINTS.FIRM.RATE_CARDS);
+  const res = await apiClient.get<RateCard[] | { content?: RateCard[] }>(ENDPOINTS.FIRM.RATE_CARDS);
   if (res.data && Array.isArray(res.data)) {
     return res.data;
   }
-  if (res.data && res.data.content && Array.isArray(res.data.content)) {
+  if (res.data && !Array.isArray(res.data) && Array.isArray(res.data.content)) {
     return res.data.content;
   }
   return [];
@@ -134,24 +133,24 @@ export async function deleteRateCardEntry(uid: string): Promise<void> {
 }
 
 export async function getRateCardsByOffice(officeCode?: string): Promise<RateCard[]> {
-  const res = await apiClient.get<any>(ENDPOINTS.FIRM.RATE_CARDS, {
+  const res = await apiClient.get<RateCard[] | { content?: RateCard[] }>(ENDPOINTS.FIRM.RATE_CARDS, {
     params: officeCode ? { officeCode } : undefined,
   });
   if (res.data && Array.isArray(res.data)) {
     return res.data;
   }
-  if (res.data && res.data.content && Array.isArray(res.data.content)) {
+  if (res.data && !Array.isArray(res.data) && Array.isArray(res.data.content)) {
     return res.data.content;
   }
   return [];
 }
 
 export async function getFxRates(): Promise<ExchangeRate[]> {
-  const res = await apiClient.get<any>(ENDPOINTS.FIRM.FX_RATES);
+  const res = await apiClient.get<ExchangeRate[] | { content?: ExchangeRate[] }>(ENDPOINTS.FIRM.FX_RATES);
   if (res.data && Array.isArray(res.data)) {
     return res.data;
   }
-  if (res.data && res.data.content && Array.isArray(res.data.content)) {
+  if (res.data && !Array.isArray(res.data) && Array.isArray(res.data.content)) {
     return res.data.content;
   }
   return [];

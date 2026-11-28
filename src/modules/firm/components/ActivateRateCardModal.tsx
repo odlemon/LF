@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import React, { useState } from "react";
@@ -6,11 +5,12 @@ import { Button } from "@/components/ui/Button";
 import { HiX } from "react-icons/hi";
 import { RateCard } from "../types";
 import { FormError } from "@/components/ui/FormError";
+import { ApiError } from "@/lib/apiError";
 
 interface ActivateRateCardModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onConfirm: () => Promise<any>;
+  onConfirm: () => Promise<unknown>;
   rateCard: RateCard | null;
 }
 
@@ -31,8 +31,8 @@ export function ActivateRateCardModal({
     try {
       await onConfirm();
       onClose();
-    } catch (err: any) {
-      setModalError(err.message || "Failed to activate rate card.");
+    } catch (err) {
+      setModalError((err as ApiError).message || "Failed to activate rate card.");
     } finally {
       setIsSubmitting(false);
     }

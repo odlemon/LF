@@ -1,16 +1,16 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, react-hooks/set-state-in-effect */
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { FeeEarnerLevel } from "../types";
 import { HiX } from "react-icons/hi";
 import { FormError } from "@/components/ui/FormError";
+import { ApiError } from "@/lib/apiError";
 
 interface FeeEarnerLevelFormModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (data: { name: string; code: string; sortOrder: number; costRate: number | null }) => Promise<any>;
+  onSave: (data: { name: string; code: string; sortOrder: number; costRate: number | null }) => Promise<unknown>;
   feeEarnerLevel?: FeeEarnerLevel | null;
 }
 
@@ -27,7 +27,9 @@ export function FeeEarnerLevelFormModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const [syncedFor, setSyncedFor] = useState<{ level: FeeEarnerLevel | null | undefined; isOpen: boolean } | null>(null);
+  if (!syncedFor || syncedFor.level !== feeEarnerLevel || syncedFor.isOpen !== isOpen) {
+    setSyncedFor({ level: feeEarnerLevel, isOpen });
     if (feeEarnerLevel) {
       setName(feeEarnerLevel.name);
       setCode(feeEarnerLevel.code);
@@ -39,7 +41,7 @@ export function FeeEarnerLevelFormModal({
       setSortOrder(1);
     }
     setModalError(null);
-  }, [feeEarnerLevel, isOpen]);
+  }
 
   if (!isOpen) return null;
 
@@ -59,8 +61,8 @@ export function FeeEarnerLevelFormModal({
         costRate: costRate.trim() === "" ? null : Number(costRate),
       });
       onClose();
-    } catch (err: any) {
-      setModalError(err.message || "Failed to save fee earner level.");
+    } catch (err) {
+      setModalError((err as ApiError).message || "Failed to save fee earner level.");
     } finally {
       setIsSubmitting(false);
     }

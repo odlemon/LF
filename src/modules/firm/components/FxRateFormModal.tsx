@@ -1,13 +1,13 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, react-hooks/set-state-in-effect */
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { HiX } from "react-icons/hi";
 import { Select } from "@/components/ui/Select";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { ExchangeRate } from "@/modules/firm/types";
 import { FormError } from "@/components/ui/FormError";
+import { ApiError } from "@/lib/apiError";
 
 const CURRENCY_OPTIONS = [
   { value: "USD", label: "USD ($)" },
@@ -23,7 +23,7 @@ interface FxRateFormModalProps {
   isOpen: boolean;
   onClose: () => void;
   editingRate: ExchangeRate | null;
-  onSave: (data: { baseCurrency: string; quoteCurrency: string; rate: number; asOfDate: string }) => Promise<any>;
+  onSave: (data: { baseCurrency: string; quoteCurrency: string; rate: number; asOfDate: string }) => Promise<unknown>;
 }
 
 export function FxRateFormModal({ isOpen, onClose, editingRate, onSave }: FxRateFormModalProps) {
@@ -34,7 +34,11 @@ export function FxRateFormModal({ isOpen, onClose, editingRate, onSave }: FxRate
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
 
-  useEffect(() => {
+  // Reset the form during render when the modal opens or its record changes.
+  const syncKey = [isOpen, editingRate] as const;
+  const [syncedKey, setSyncedKey] = useState<readonly unknown[] | null>(null);
+  if (!syncedKey || syncKey.some((v, i) => v !== syncedKey[i])) {
+    setSyncedKey(syncKey);
     if (editingRate) {
       setBaseCurrency(editingRate.baseCurrency);
       setQuoteCurrency(editingRate.quoteCurrency);
@@ -47,7 +51,7 @@ export function FxRateFormModal({ isOpen, onClose, editingRate, onSave }: FxRate
       setAsOfDate("");
     }
     setModalError(null);
-  }, [isOpen, editingRate]);
+  }
 
   if (!isOpen) return null;
 
@@ -71,8 +75,8 @@ export function FxRateFormModal({ isOpen, onClose, editingRate, onSave }: FxRate
     try {
       await onSave({ baseCurrency, quoteCurrency, rate: rateValue, asOfDate });
       onClose();
-    } catch (err: any) {
-      setModalError(err.message || "Failed to save exchange rate.");
+    } catch (err) {
+      setModalError((err as ApiError).message || "Failed to save exchange rate.");
     } finally {
       setIsSubmitting(false);
     }

@@ -1,7 +1,6 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, react-hooks/set-state-in-effect */
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 import { DatePicker } from "@/components/ui/DatePicker";
@@ -9,11 +8,12 @@ import { fieldClassName } from "@/components/ui/Input";
 import { HiX } from "react-icons/hi";
 import type { AddSpendRecordCommand } from "../types";
 import { FormError } from "@/components/ui/FormError";
+import { apiErrorMessage } from "@/lib/apiError";
 
 interface AddSpendModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (command: AddSpendRecordCommand) => Promise<any>;
+  onSave: (command: AddSpendRecordCommand) => Promise<unknown>;
   defaultCurrency?: string;
 }
 
@@ -25,13 +25,17 @@ export function AddSpendModal({ isOpen, onClose, onSave, defaultCurrency = "USD"
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
 
-  useEffect(() => {
+  // Reset the form during render when the modal opens or its record changes.
+  const syncKey = [isOpen, defaultCurrency] as const;
+  const [syncedKey, setSyncedKey] = useState<readonly unknown[] | null>(null);
+  if (!syncedKey || syncKey.some((v, i) => v !== syncedKey[i])) {
+    setSyncedKey(syncKey);
     setInvoiceReference("");
     setAmount("");
     setCurrency(defaultCurrency);
     setSpendDate(new Date().toISOString().split("T")[0]);
     setModalError(null);
-  }, [isOpen, defaultCurrency]);
+  }
 
   if (!isOpen) return null;
 
@@ -57,8 +61,8 @@ export function AddSpendModal({ isOpen, onClose, onSave, defaultCurrency = "USD"
         source: "MANUAL",
       });
       onClose();
-    } catch (err: any) {
-      setModalError(err.response?.data?.message || err.message || "Failed to add spend record.");
+    } catch (err) {
+      setModalError(apiErrorMessage(err, "Failed to add spend record."));
     } finally {
       setIsSubmitting(false);
     }

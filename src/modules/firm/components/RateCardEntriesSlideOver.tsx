@@ -1,7 +1,6 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, react-hooks/set-state-in-effect */
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { useRateCardEntries, usePracticeAreas, useFeeEarnerLevels } from "../hooks/useFirm";
 import { RateCard } from "../types";
@@ -9,6 +8,7 @@ import { HiTrash, HiX, HiPlus } from "react-icons/hi";
 import { Select } from "@/components/ui/Select";
 import { AuditTrailPanel } from "@/components/shared/AuditTrailPanel";
 import { FormError } from "@/components/ui/FormError";
+import { ApiError } from "@/lib/apiError";
 
 interface RateCardEntriesSlideOverProps {
   isOpen: boolean;
@@ -31,7 +31,11 @@ export function RateCardEntriesSlideOver({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
-  useEffect(() => {
+  // Reset the form during render when the modal opens or its record changes.
+  const syncKey = [isOpen, levels] as const;
+  const [syncedKey, setSyncedKey] = useState<readonly unknown[] | null>(null);
+  if (!syncedKey || syncKey.some((v, i) => v !== syncedKey[i])) {
+    setSyncedKey(syncKey);
     if (levels.length > 0) {
       setFeeEarnerLevelUid(levels[0].uid);
     } else {
@@ -40,7 +44,7 @@ export function RateCardEntriesSlideOver({
     setPracticeAreaUid("");
     setHourlyRate("");
     setFormError(null);
-  }, [isOpen, levels]);
+  }
 
   if (!isOpen || !rateCard) return null;
 
@@ -60,8 +64,8 @@ export function RateCardEntriesSlideOver({
         currency: rateCard.currency,
       });
       setHourlyRate("");
-    } catch (err: any) {
-      setFormError(err.message || "Failed to add rate entry.");
+    } catch (err) {
+      setFormError((err as ApiError).message || "Failed to add rate entry.");
     } finally {
       setIsSubmitting(false);
     }
@@ -71,8 +75,8 @@ export function RateCardEntriesSlideOver({
     setFormError(null);
     try {
       await deleteEntry(entryUid);
-    } catch (err: any) {
-      setFormError(err.message || "Failed to remove rate entry.");
+    } catch (err) {
+      setFormError((err as ApiError).message || "Failed to remove rate entry.");
     }
   };
 

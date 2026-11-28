@@ -1,16 +1,16 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, react-hooks/set-state-in-effect */
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { fieldClassName } from "@/components/ui/Input";
 import { HiX } from "react-icons/hi";
 import { FormError } from "@/components/ui/FormError";
+import { apiErrorMessage } from "@/lib/apiError";
 
 interface SecondmentUsageModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (hours: number, matterUid?: string) => Promise<any>;
+  onSave: (hours: number, matterUid?: string) => Promise<unknown>;
   remainingHours: number;
 }
 
@@ -20,11 +20,15 @@ export function SecondmentUsageModal({ isOpen, onClose, onSave, remainingHours }
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
 
-  useEffect(() => {
+  // Reset the form during render when the modal opens or its record changes.
+  const syncKey = [isOpen] as const;
+  const [syncedKey, setSyncedKey] = useState<readonly unknown[] | null>(null);
+  if (!syncedKey || syncKey.some((v, i) => v !== syncedKey[i])) {
+    setSyncedKey(syncKey);
     setHours("");
     setMatterUid("");
     setModalError(null);
-  }, [isOpen]);
+  }
 
   if (!isOpen) return null;
 
@@ -40,8 +44,8 @@ export function SecondmentUsageModal({ isOpen, onClose, onSave, remainingHours }
     try {
       await onSave(parsed, matterUid.trim() || undefined);
       onClose();
-    } catch (err: any) {
-      setModalError(err.response?.data?.message || err.message || "Failed to record usage.");
+    } catch (err) {
+      setModalError(apiErrorMessage(err, "Failed to record usage."));
     } finally {
       setIsSubmitting(false);
     }

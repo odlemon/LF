@@ -1,17 +1,17 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, react-hooks/set-state-in-effect */
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { ClientProfile } from "../types";
+import { ClientProfile, CreateClientProfileCommand } from "../types";
 import { HiX } from "react-icons/hi";
 import { Select } from "@/components/ui/Select";
 import { FormError } from "@/components/ui/FormError";
+import { ApiError } from "@/lib/apiError";
 
 interface ClientFormModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (data: any) => Promise<any>;
+  onSave: (data: CreateClientProfileCommand) => Promise<unknown>;
   client?: ClientProfile | null;
 }
 
@@ -49,7 +49,9 @@ export function ClientFormModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const [syncedFor, setSyncedFor] = useState<{ client: ClientProfile | null | undefined; isOpen: boolean } | null>(null);
+  if (!syncedFor || syncedFor.client !== client || syncedFor.isOpen !== isOpen) {
+    setSyncedFor({ client, isOpen });
     if (client) {
       setName(client.name);
       setType(client.type);
@@ -70,7 +72,7 @@ export function ClientFormModal({
       setJurisdiction("");
     }
     setModalError(null);
-  }, [client, isOpen]);
+  }
 
   if (!isOpen) return null;
 
@@ -99,8 +101,8 @@ export function ClientFormModal({
         jurisdiction: jurisdiction.trim(),
       });
       onClose();
-    } catch (err: any) {
-      setModalError(err.message || "Failed to save client profile.");
+    } catch (err) {
+      setModalError((err as ApiError).message || "Failed to save client profile.");
     } finally {
       setIsSubmitting(false);
     }
@@ -148,7 +150,7 @@ export function ClientFormModal({
               </label>
               <Select
                 value={type}
-                onChange={(val) => setType(val as any)}
+                onChange={(val) => setType(val as CreateClientProfileCommand["type"])}
                 options={[
                   { value: "CORPORATE", label: "Corporate" },
                   { value: "INDIVIDUAL", label: "Individual" },
@@ -164,7 +166,7 @@ export function ClientFormModal({
               </label>
               <Select
                 value={tier}
-                onChange={(val) => setTier(val as any)}
+                onChange={(val) => setTier(val as CreateClientProfileCommand["tier"])}
                 options={[
                   { value: "STANDARD", label: "Standard" },
                   { value: "PREFERRED", label: "Preferred" },

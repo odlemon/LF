@@ -1,17 +1,17 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, react-hooks/set-state-in-effect */
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { PracticeArea } from "../types";
 import { HiX } from "react-icons/hi";
 import { FormError } from "@/components/ui/FormError";
+import { ApiError } from "@/lib/apiError";
 import { Textarea } from "@/components/ui/Input";
 
 interface PracticeAreaFormModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (data: { name: string; code: string; description?: string }) => Promise<any>;
+  onSave: (data: { name: string; code: string; description?: string }) => Promise<unknown>;
   practiceArea?: PracticeArea | null;
 }
 
@@ -27,7 +27,11 @@ export function PracticeAreaFormModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
 
-  useEffect(() => {
+  // Reset the form during render when the modal opens or its record changes.
+  const syncKey = [practiceArea, isOpen] as const;
+  const [syncedKey, setSyncedKey] = useState<readonly unknown[] | null>(null);
+  if (!syncedKey || syncKey.some((v, i) => v !== syncedKey[i])) {
+    setSyncedKey(syncKey);
     if (practiceArea) {
       setName(practiceArea.name);
       setCode(practiceArea.code);
@@ -38,7 +42,7 @@ export function PracticeAreaFormModal({
       setDescription("");
     }
     setModalError(null);
-  }, [practiceArea, isOpen]);
+  }
 
   if (!isOpen) return null;
 
@@ -53,8 +57,8 @@ export function PracticeAreaFormModal({
     try {
       await onSave({ name, code, description });
       onClose();
-    } catch (err: any) {
-      setModalError(err.message || "Failed to save practice area.");
+    } catch (err) {
+      setModalError((err as ApiError).message || "Failed to save practice area.");
     } finally {
       setIsSubmitting(false);
     }
