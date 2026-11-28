@@ -1,11 +1,11 @@
 {
-  "lastUpdated": "2026-11-28T11:20:46.275Z",
+  "lastUpdated": "2026-11-28T11:21:27.159Z",
   "refreshSeconds": 15,
   "overallStatus": "Latest verified run (LIVE, Claude in-app browser, no mocks): every Commercial Billing tab, Billing controls, Matter view, two settings pages and four client-portal pages reviewed at desktop and 375 px as pricing, partner, billing, admin and the portal client. 16 UI defects found and fixed (encoding, dates, phone lists, selects, plurals, portal CORS). Backend suite 1,124 green including Postgres lifecycle tests. Blocked externally: Clio live authorisation, OCR engine, model provider, firm hosting.",
   "counts": {
-    "done": 55,
-    "active": 9,
-    "blocked": 4,
+    "done": 58,
+    "active": 5,
+    "blocked": 5,
     "remaining": 0,
     "total": 68
   },
@@ -452,6 +452,30 @@
     }
   ],
   "recentUpdates": [
+    {
+      "at": "2026-11-28T11:21:27.159Z",
+      "id": "C02",
+      "status": "blocked",
+      "text": "Firm-admin Clio app setup, region selection and the authorization URL are built and tested; the OAuth flow is PostgreSQL-tested against a stubbed Clio. What remains is only the live registered redirec"
+    },
+    {
+      "at": "2026-11-28T11:21:26.308Z",
+      "id": "C10",
+      "status": "done",
+      "text": "PostgreSQL-tested (2691d81, 921e5bc): clearing is idempotent, an in-flight refresh cannot restore tokens, invalid_grant forces reauthorization and invalid_client shows a credential error (bug fixed: t"
+    },
+    {
+      "at": "2026-11-28T11:21:25.047Z",
+      "id": "C09",
+      "status": "done",
+      "text": "PostgreSQL-tested (2691d81): firm B cannot read, update, delete or authorize firm A's app settings, OAuth state or connection, at both the SQL and service level, and a firm user presenting another fir"
+    },
+    {
+      "at": "2026-11-28T11:21:22.859Z",
+      "id": "C03",
+      "status": "done",
+      "text": "Implemented and PostgreSQL-tested without live Clio (commits 2691d81, 921e5bc): OAuth state is one-time, hashed, expiring and bound to firm, user, dataset and credential version, with replay, expiry a"
+    },
     {
       "at": "2026-11-28T11:20:46.275Z",
       "id": "R08",
@@ -1976,22 +2000,26 @@
     {
       "id": "C02",
       "title": "Main-workspace firm-admin Clio app setup, region selection and OAuth authorization URL are implemented and covered by mocked UI/API checks. Live registered redirect and a consenting test tenant remain gated under C07.",
-      "status": "active",
+      "status": "blocked",
       "owner": "Codex · Backend; Laplace · Product; Tesla · QA",
       "phase": "Clio Manage PMS connector",
       "dependsOn": "C01; approved OAuth scope/mapping design; Clio developer-app configuration",
       "source": "Clio Manage official docs",
-      "evidence": []
+      "evidence": [],
+      "evidenceNote": "Firm-admin Clio app setup, region selection and the authorization URL are built and tested; the OAuth flow is PostgreSQL-tested against a stubbed Clio. What remains is only the live registered redirect and a consenting test tenant, which is blocked externally on C07.",
+      "detail": "Firm-admin Clio app setup, region selection and the authorization URL are built and tested; the OAuth flow is PostgreSQL-tested against a stubbed Clio. What remains is only the live registered redirect and a consenting test tenant, which is blocked externally on C07."
     },
     {
       "id": "C03",
       "title": "OAuth state is one-time, hashed, expiring and firm/user/dataset/credential-version bound; secrets and tokens are encrypted. Local clear now wipes token material; invalid refresh grants require reauthorization. Database-backed tenant, key-rotation and provider-revocation acceptance remain open.",
-      "status": "active",
+      "status": "done",
       "owner": "Codex · Backend; Poincare · Database; Tesla · QA",
       "phase": "Clio Manage PMS connector",
       "dependsOn": "C02; secure encryption-key/configuration and tenant identity",
       "source": "Clio Manage official docs; LYSP security model",
-      "evidence": []
+      "evidence": [],
+      "evidenceNote": "Implemented and PostgreSQL-tested without live Clio (commits 2691d81, 921e5bc): OAuth state is one-time, hashed, expiring and bound to firm, user, dataset and credential version, with replay, expiry and cross-firm use refused. Tokens and secrets are encrypted with a versioned keyring, admin re-encryption and fail-safe reauthorization on an unknown key (D-79). Live authorize, callback and token exchange per region is tracked under C07.",
+      "detail": "Implemented and PostgreSQL-tested without live Clio (commits 2691d81, 921e5bc): OAuth state is one-time, hashed, expiring and bound to firm, user, dataset and credential version, with replay, expiry and cross-firm use refused. Tokens and secrets are encrypted with a versioned keyring, admin re-encryption and fail-safe reauthorization on an unknown key (D-79). Live authorize, callback and token exchange per region is tracked under C07."
     },
     {
       "id": "C04",
@@ -2069,17 +2097,19 @@
     {
       "id": "C09",
       "title": "Firm-admin authorization and firm-bound SQL are implemented across app settings, OAuth state and connections. Add PostgreSQL-backed cross-firm access and credential-rotation tests before accepting the security boundary.",
-      "status": "active",
+      "status": "done",
       "owner": "Meitner · backend integration",
       "phase": "Clio Manage main-workspace integration",
       "dependsOn": "C03 and firm identity",
       "source": "User direction; Lysp security requirements",
-      "evidence": []
+      "evidence": [],
+      "evidenceNote": "PostgreSQL-tested (2691d81): firm B cannot read, update, delete or authorize firm A's app settings, OAuth state or connection, at both the SQL and service level, and a firm user presenting another firm's ID is refused. Credential rotation consumes pending state and forces reauthorization. Found and fixed: a real Clio login could never complete (email vs user ID).",
+      "detail": "PostgreSQL-tested (2691d81): firm B cannot read, update, delete or authorize firm A's app settings, OAuth state or connection, at both the SQL and service level, and a firm user presenting another firm's ID is refused. Credential rotation consumes pending state and forces reauthorization. Found and fixed: a real Clio login could never complete (email vs user ID)."
     },
     {
       "id": "C10",
       "title": "Locally stored tokens clear idempotently; in-flight refresh cannot restore them; invalid_grant triggers reauthorization; invalid_client shows an app credential error. Admin UI exposes OAuth state. Provider grant revoke, managed key rotation and PostgreSQL isolation tests remain open.",
-      "status": "active",
+      "status": "done",
       "owner": "Meitner · backend integration; QA",
       "phase": "Clio Manage main-workspace integration",
       "dependsOn": "C03 and secret management design",
@@ -2089,7 +2119,9 @@
           "title": "Clio app credentials and reauthorization state · mocked Playwright",
           "url": "/ratebook-preflight-evidence/clio-settings-desktop.png"
         }
-      ]
+      ],
+      "evidenceNote": "PostgreSQL-tested (2691d81, 921e5bc): clearing is idempotent, an in-flight refresh cannot restore tokens, invalid_grant forces reauthorization and invalid_client shows a credential error (bug fixed: the database check constraint rejected that status). Disconnect revokes at Clio (best-effort), and managed key rotation with re-encryption is built. The real Clio responses are confirmed under C07.",
+      "detail": "PostgreSQL-tested (2691d81, 921e5bc): clearing is idempotent, an in-flight refresh cannot restore tokens, invalid_grant forces reauthorization and invalid_client shows a credential error (bug fixed: the database check constraint rejected that status). Disconnect revokes at Clio (best-effort), and managed key rotation with re-encryption is built. The real Clio responses are confirmed under C07."
     },
     {
       "id": "C11",
