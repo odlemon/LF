@@ -280,6 +280,43 @@ export interface ClioSourceRecord {
 }
 export interface ClioConnectionRecords { connectionUid: string; records: ClioSourceRecord[] }
 
+/** Counts recorded by one Clio sync run, per resource and in total. */
+export interface ClioSyncCounts {
+  fetched: number;
+  created: number;
+  updated: number;
+  unchanged: number;
+  deleted: number;
+  restored: number;
+  unmatched: number;
+  ambiguous: number;
+}
+export type ClioSyncRunStatus = "QUEUED" | "RUNNING" | "SUCCEEDED" | "PARTIAL" | "FAILED" | "CANCELED";
+export interface ClioSyncRun {
+  uid: string;
+  connectorUid: string;
+  status: ClioSyncRunStatus;
+  startedAt: string;
+  finishedAt: string | null;
+  errorClass: string | null;
+  errorMessage: string | null;
+  httpRetries: number;
+  pagesFetched: number;
+  totals: ClioSyncCounts;
+  resources: Record<string, ClioSyncCounts>;
+}
+export type ClioIdentityStatus = "UNMATCHED" | "AMBIGUOUS";
+export interface ClioIdentityReviewItem {
+  uid: string;
+  resourceType: "USER" | "CONTACT" | "MATTER" | "ACTIVITY" | "BILL" | "PAYMENT";
+  externalId: string;
+  label: string | null;
+  identityStatus: ClioIdentityStatus;
+  detail: string | null;
+  recordVersion: number;
+  updatedAt: string;
+}
+
 export interface PmsConnectorConfig {
   uid: string;
   firmUid: string;

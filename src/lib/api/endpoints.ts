@@ -182,6 +182,8 @@ export const ENDPOINTS = {
     FILE_STORAGE_DOWNLOAD: (uid: string) => `/v1/file-storage/${uid}/download`,
     PMS_CONNECTORS: '/v1/data-room/pms-connectors',
     PMS_CONNECTOR_CLIO_AUTHORIZE: '/v1/data-room/pms-connectors/clio-manage/authorize',
+    PMS_CONNECTOR_CLIO_SYNC_RUNS: (uid: string) => `/v1/data-room/pms-connectors/clio-manage/${uid}/sync-runs`,
+    PMS_CONNECTOR_CLIO_IDENTITY_REVIEW: (uid: string) => `/v1/data-room/pms-connectors/clio-manage/${uid}/identity-review`,
     PMS_CONNECTOR_SYNC_NOW: (uid: string) => `/v1/data-room/pms-connectors/${uid}/sync-now`,
     PMS_CONNECTOR_TEST: (uid: string) => `/v1/data-room/pms-connectors/${uid}/test-connection`,
     CLIO_SETTINGS: '/v1/data-room/integrations/clio-manage/settings',

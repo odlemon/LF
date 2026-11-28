@@ -11,6 +11,8 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Select } from "@/components/ui/Select";
 import type { ClioSettingsView, Dataset, PmsConnectorConfig } from "../types";
 import { connectorCategoryLabel, connectorCategoryOf } from "../connectorCategories";
+import { ClioSyncHistory } from "./ClioSyncHistory";
+import { formatDateTime } from "@/lib/utils/format";
 
 type Props = { settings: ClioSettingsView | null; datasets: Dataset[]; connectors: PmsConnectorConfig[]; loading: boolean; refetch: () => Promise<void> };
 
@@ -19,6 +21,7 @@ export function ClioManageConnector({ settings, datasets, connectors, loading, r
   const [busy, setBusy] = useState<string | null>(null);
   const [syncMonitorUid, setSyncMonitorUid] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ text: string; error: boolean } | null>(null);
+  const [historyVersion, setHistoryVersion] = useState(0);
   const clio = connectors.filter((item) => item.systemType === "CLIO_MANAGE");
   const eligible = datasets.filter((item) => item.category === "TIME_ENTRIES" && (!item.sourceSystem || item.sourceSystem === "CLIO_MANAGE"));
 
@@ -58,6 +61,7 @@ export function ClioManageConnector({ settings, datasets, connectors, loading, r
             error: status === "FAILED",
           });
           setSyncMonitorUid(null);
+          setHistoryVersion((value) => value + 1);
           await refetch();
           return;
         }
@@ -117,6 +121,7 @@ export function ClioManageConnector({ settings, datasets, connectors, loading, r
               : `Sync status: ${status}. Check the Data Warehouse import status for the result.`;
         setNotice({ text, error: failed });
         if (submitted) setSyncMonitorUid(uid);
+        setHistoryVersion((value) => value + 1);
         await refetch();
       }
     } catch { setNotice({ text: operation === "sync" ? "Could not complete the sync." : "Could not test the connection.", error: true }); }
@@ -153,13 +158,13 @@ export function ClioManageConnector({ settings, datasets, connectors, loading, r
     <div className="mt-6">
       {loading ? <div aria-busy="true"><span className="sr-only">Loading connections…</span><div className="h-20 animate-pulse rounded-2xl bg-field" /></div>
         : clio.length === 0 ? <EmptyState title="No Clio connection yet" description="Authorize your Clio account to start syncing." icon={<HiOutlineLink className="h-5 w-5" />} />
-        : <div className="flex flex-col gap-3">{clio.map((item) => <article key={item.uid} className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-field/30 p-4 sm:p-5">
+        : <div className="flex flex-col gap-6">{clio.map((item) => <div key={item.uid}><article className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-field/30 p-4 sm:p-5">
           <div className="flex min-w-0 items-start gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-white"><Image src="/clio-gem-blue.png" alt="Clio" width={25} height={25} /></span>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2"><h3 className="text-sm font-bold text-ink">{item.displayName}</h3><Badge>{categoryLabel}</Badge></div>
               <p className="mt-1 text-xs text-ink/60">{datasets.find((dataset) => dataset.uid === item.datasetUid)?.name || "Time entries dataset"} · {item.active ? "Active" : "Inactive"}</p>
-              <p className="mt-1 text-xs text-ink/60">Last sync: {item.lastSyncStatus || "Not yet run"}{item.lastSyncedAt ? ` · ${new Date(item.lastSyncedAt).toLocaleString()}` : ""}</p>
+              <p className="mt-1 text-xs text-ink/60">Last sync: {item.lastSyncStatus || "Not yet run"}{item.lastSyncedAt ? ` · ${formatDateTime(item.lastSyncedAt)}` : ""}</p>
               {item.lastSyncMessage && <p className="mt-1 text-xs text-ink/60">{item.lastSyncMessage}</p>}
             </div>
           </div>
@@ -167,7 +172,9 @@ export function ClioManageConnector({ settings, datasets, connectors, loading, r
             <Button variant="secondary" disabled={busy !== null} onClick={() => void action(item.uid, "test")}>Test connection</Button>
             <Button disabled={busy !== null} onClick={() => void action(item.uid, "sync")}>Sync now</Button>
           </div>
-        </article>)}</div>}
+        </article>
+        <ClioSyncHistory connectorUid={item.uid} refreshKey={historyVersion} />
+        </div>)}</div>}
     </div>
   </section>;
 }

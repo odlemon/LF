@@ -16,6 +16,8 @@ import {
   ClioConnectionView,
   ClioRunView,
   ClioConnectionRecords,
+  ClioSyncRun,
+  ClioIdentityReviewItem,
   AuthorizeClioManageCommand,
   AuthorizeClioManageResponse,
   TimeEntryQualityAssessment,
@@ -325,6 +327,16 @@ export const dataRoomApi = {
 
   listPmsConnectors: async (): Promise<PmsConnectorConfig[]> => {
     const response = await apiClient.get<PmsConnectorConfig[]>(ENDPOINTS.DATA_ROOM.PMS_CONNECTORS);
+    return response.data;
+  },
+
+  listClioSyncRuns: async (connectorUid: string, limit = 20): Promise<ClioSyncRun[]> => {
+    const response = await apiClient.get<ClioSyncRun[]>(ENDPOINTS.DATA_ROOM.PMS_CONNECTOR_CLIO_SYNC_RUNS(connectorUid), { params: { limit } });
+    return response.data;
+  },
+
+  listClioIdentityReview: async (connectorUid: string): Promise<ClioIdentityReviewItem[]> => {
+    const response = await apiClient.get<ClioIdentityReviewItem[]>(ENDPOINTS.DATA_ROOM.PMS_CONNECTOR_CLIO_IDENTITY_REVIEW(connectorUid));
     return response.data;
   },
 
