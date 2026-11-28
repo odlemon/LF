@@ -5,6 +5,7 @@ import { reissueRequest } from "@/lib/api/modules/preflight.api";
 import { ActionError, Button, Timeline, TimelineItem, helpClassName, labelClassName, useBillingAction } from "./billing-ui";
 import { PersonName } from "./PersonName";
 import type { RequestLifecycle, RequestLifecycleEvent } from "./preflight.types";
+import { formatDateTime } from "@/lib/utils/format";
 
 /*
  * R35: how a partner review or exception request on this finding moved across corrected invoice revisions.
@@ -82,7 +83,7 @@ export function RequestRevisionNotes({ entries, checkUid, canWrite, onSaved }: {
       {stale.map((entry) => <div key={entry.requestUid} role="status" className="space-y-1">
         <p className="font-semibold text-ink">Request from revision {entry.revision} is stale and can no longer be decided.</p>
         {entry.invalidationMessage && <p className="text-ink/80">{entry.invalidationMessage}</p>}
-        <p className={helpClassName}>Invalidated automatically when <PersonName uid={entry.invalidatedBy} /> uploaded revision {entry.invalidatedInRevision}{entry.invalidatedAt ? ` · ${new Date(entry.invalidatedAt).toLocaleString()}` : ""}. Requested by <PersonName uid={entry.requestedBy} />, assigned to <PersonName uid={entry.reviewerUid} />.</p>
+        <p className={helpClassName}>Invalidated automatically when <PersonName uid={entry.invalidatedBy} /> uploaded revision {entry.invalidatedInRevision}{entry.invalidatedAt ? ` · ${formatDateTime(entry.invalidatedAt)}` : ""}. Requested by <PersonName uid={entry.requestedBy} />, assigned to <PersonName uid={entry.reviewerUid} />.</p>
         {entry.reissuedAs && <p className={helpClassName}>Reissued on revision {entry.reissuedAs.revision}.</p>}
         {!entry.reissuedAs && entry.reissuable && canWrite && <Button variant="secondary" disabled={action.busy} onClick={() => reissue(entry)}>
           {action.busy ? "Reissuing request…" : "Reissue on latest revision"}
@@ -94,7 +95,7 @@ export function RequestRevisionNotes({ entries, checkUid, canWrite, onSaved }: {
         <Timeline ariaLabel="Request history across revisions">
           {history.flatMap((entry) => entry.timeline.filter((event) => event.type !== "REQUESTED").map((event, index) => <TimelineItem
             key={`${entry.requestUid}-${index}`}
-            title={<>{eventTitle(event)} · {new Date(event.at).toLocaleString()}</>}
+            title={<>{eventTitle(event)} · {formatDateTime(event.at)}</>}
           >
             <p>{actorRole(event)} <PersonName uid={event.actorUid} /></p>
             {event.message && <p>{event.message}</p>}

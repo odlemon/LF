@@ -26,6 +26,7 @@ import {
 import { RULE_KINDS } from "./preflight.types";
 import type { GuidelineRequest, GuidelineRule, GuidelineSourceDocument, RuleKind } from "./preflight.types";
 import { saveGuidelinePdf } from "./preflight-download";
+import { formatDate } from "@/lib/utils/format";
 
 export function GuidelinesPanel({ clients, initialRunUid }: { clients: ReturnType<typeof useBillingClients>; initialRunUid?: string }) {
   const { user } = useAuth();
@@ -237,7 +238,7 @@ function GuidelineForm({ clients, onSaved, initialClientUid, initialSourceDocume
           {uploadedNotice && <p role="status" className="text-sm font-semibold text-ink/75">{uploadedNotice}</p>}
           {documents.length > 0 && <ul className="divide-y divide-border rounded-2xl border border-border bg-surface text-sm">
             {documents.map((document) => <li key={document.uid} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-              <span className="min-w-0"><strong className="break-all">{document.originalFileName}</strong><span className="block text-xs text-ink/60">{document.pageCount} pages · {formatBytes(document.sizeBytes)} · {new Date(document.uploadedAt).toLocaleDateString()}</span></span>
+              <span className="min-w-0"><strong className="break-all">{document.originalFileName}</strong><span className="block text-xs text-ink/60">{document.pageCount} pages · {formatBytes(document.sizeBytes)} · {formatDate(document.uploadedAt)}</span></span>
               <Button type="button" variant="secondary" disabled={sourceAction.busy} onClick={() => void sourceAction.run(async () => {
                 await saveGuidelinePdf(document.uid, document.clientProfileUid, document.originalFileName);
               })}>Download PDF</Button>

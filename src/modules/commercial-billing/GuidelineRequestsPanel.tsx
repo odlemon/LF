@@ -16,6 +16,7 @@ import {
   ActionError, Button, ClientField, EmptyNote, Field, PanelHeader, QueryFeedback, SelectField, StatusBadge, Timeline, TimelineItem, Uid,
   checkboxClassName, fieldText, focusRingClassName, gridClassName, helpClassName, humanLabel, insetClassName, useBillingAction, useBillingQuery,
 } from "./billing-ui";
+import { formatDateTime } from "@/lib/utils/format";
 
 const nextStatuses: Record<GuidelineRequestStatus, GuidelineRequestStatus[]> = {
   REQUESTED: ["SENT", "CANCELLED"],
@@ -142,10 +143,14 @@ function RequestCard({ request, clientName, canWrite, onSaved, onDraftGuideline 
   const action = useBillingAction();
   const [documents, setDocuments] = useState<GuidelineSourceDocument[]>([]);
   const [documentsError, setDocumentsError] = useState<string>();
-  const [history, setHistory] = useState<GuidelineRequestEvent[]>([]);
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [historyLoading, setHistoryLoading] = useState(false);
-  const [historyError, setHistoryError] = useState<string>();
+  // History is keyed by request version, so loading is derived rather than set inside the effect.
+  const historyKey = historyOpen ? `${request.uid}:${request.updatedAt}` : null;
+  const [loadedHistory, setLoadedHistory] = useState<{ key: string; events: GuidelineRequestEvent[]; error?: string }>();
+  const historyCurrent = loadedHistory && loadedHistory.key === historyKey ? loadedHistory : undefined;
+  const history = historyCurrent?.events ?? [];
+  const historyError = historyCurrent?.error;
+  const historyLoading = historyKey !== null && !historyCurrent;
   const delivery = useBillingAction();
   const [emailDraft, setEmailDraft] = useState<GuidelineRequestEmailDraft>();
   const [copied, setCopied] = useState(false);
@@ -159,15 +164,15 @@ function RequestCard({ request, clientName, canWrite, onSaved, onDraftGuideline 
   }, [request.clientProfileUid]);
 
   useEffect(() => {
-    if (!historyOpen) return;
+    if (!historyKey) return;
     const controller = new AbortController();
-    setHistoryLoading(true);
-    setHistoryError(undefined);
-    listGuidelineRequestEvents(request.uid, controller.signal).then(setHistory, (error: unknown) => {
-      if (!controller.signal.aborted) setHistoryError(error instanceof Error ? error.message : "Could not load request history.");
-    }).finally(() => { if (!controller.signal.aborted) setHistoryLoading(false); });
+    listGuidelineRequestEvents(request.uid, controller.signal).then(
+      (events) => { if (!controller.signal.aborted) setLoadedHistory({ key: historyKey, events }); },
+      (error: unknown) => {
+        if (!controller.signal.aborted) setLoadedHistory({ key: historyKey, events: [], error: error instanceof Error ? error.message : "Could not load request history." });
+      });
     return () => controller.abort();
-  }, [historyOpen, request.uid, request.updatedAt]);
+  }, [historyKey, request.uid]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -273,7 +278,7 @@ function RequestCard({ request, clientName, canWrite, onSaved, onDraftGuideline 
           {historyLoading && <p role="status" className="text-xs text-ink/60">Loading request history…</p>}
           {historyError && <div role="alert"><Alert variant="error" message={historyError} /></div>}
           {history.length > 0 && <Timeline>
-            {history.map((event) => <TimelineItem key={event.uid} title={humanLabel(event.toStatus)} meta={<>{new Date(event.changedAt).toLocaleString()} · {event.changedBy}</>}>
+            {history.map((event) => <TimelineItem key={event.uid} title={humanLabel(event.toStatus)} meta={<>{formatDateTime(event.changedAt)} · {event.changedBy}</>}>
               {event.note && <p>{event.note}</p>}
               {event.sourceDocumentUid && <p>Guideline source attached · coverage {event.coverageFrom ?? "not recorded"} to {event.coverageTo ?? "not recorded"}</p>}
               {event.coverageDatesUnavailableReason === noEndDateReason

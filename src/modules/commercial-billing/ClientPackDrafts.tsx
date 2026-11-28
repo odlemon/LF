@@ -15,6 +15,7 @@ import {
   useBillingAction, useBillingClients, useBillingQuery,
 } from "./billing-ui";
 import type { ClientPackDraft, ClientPackTerm, ClientPackTermType, VersionDiff } from "./check-catalogue.types";
+import { formatDateTime } from "@/lib/utils/format";
 
 /** Rule/term-level diff shown before publishing (client packs and guidelines). */
 export function VersionDiffView({ diff }: { diff: VersionDiff }) {
@@ -116,7 +117,7 @@ function DraftRow({ draft, canPublish, self, busy, onPublish }: { draft: ClientP
   return (
     <li className="space-y-2 rounded-2xl border border-border p-4 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-semibold text-ink">Draft on v{draft.baseVersion} · {new Date(draft.draftedAt).toLocaleString()} <StatusBadge status={draft.status} /></span>
+        <span className="font-semibold text-ink">Draft on v{draft.baseVersion} · {formatDateTime(draft.draftedAt)} <StatusBadge status={draft.status} /></span>
         {draft.status === "PENDING" && canPublish && (self
           ? <p className={helpClassName}>Another authorised user must publish this draft.</p>
           : <Button variant="secondary" disabled={busy} onClick={onPublish}>Publish as v{draft.baseVersion + 1}</Button>)}

@@ -7,6 +7,7 @@ import { reissueRequest } from "@/lib/api/modules/preflight.api";
 import { ActionError, Button, PanelHeader, Uid, panelClassName, useBillingAction, useBillingClients } from "./billing-ui";
 import { PersonName } from "./PersonName";
 import type { AssignedReview, NeedsReissue } from "./preflight.types";
+import { formatDate } from "@/lib/utils/format";
 
 type QueueTab = "assigned" | "reissue";
 
@@ -77,7 +78,7 @@ export function RequestQueue({ assigned, needsReissue, clients, canReview, canWr
                   {review.reissuedFromRevision != null && <Badge variant="info">Reissued from rev {review.reissuedFromRevision}</Badge>}
                 </div>
                 <p className="wrap-anywhere font-bold text-ink">{review.invoiceReference} · revision {review.revision} <span className="font-semibold text-ink/60">· {clientName(review.clientProfileUid)}</span></p>
-                <p className="mt-0.5 text-xs text-ink/60">Requested by <PersonName uid={review.requestedBy} /> · {new Date(review.requestedAt).toLocaleDateString()}</p>
+                <p className="mt-0.5 text-xs text-ink/60">Requested by <PersonName uid={review.requestedBy} /> · {formatDate(review.requestedAt)}</p>
                 <p className="mt-1 truncate text-ink/75" title={review.reason}>{review.reason}</p>
               </div>
               <Button variant="secondary" className="shrink-0 self-start sm:self-center" onClick={() => onOpenCheck(review.checkUid)}>Open</Button>

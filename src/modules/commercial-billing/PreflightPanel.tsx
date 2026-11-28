@@ -37,6 +37,7 @@ import type { BatchDetail, InvoiceCheckDetail, PreflightReviewer } from "./prefl
 import { PersonName } from "./PersonName";
 import { PairedPdfPanel } from "./PairedPdfPanel";
 import { InvoiceLedger } from "./preflight/InvoiceLedger";
+import { formatDateTime } from "@/lib/utils/format";
 
 const PAGE_SIZE = 25;
 
@@ -366,7 +367,7 @@ function CheckDetails({ uid, canWrite, canReview, currentUserUid, reviewers, cli
                     <StatusBadge status={outcome.type} />
                     <span className="font-semibold tabular-nums">{outcome.occurredOn}{outcome.reductionAmount != null ? ` · ${money(outcome.reductionAmount, outcome.currency)}` : outcome.paymentAmount != null ? ` · ${money(outcome.paymentAmount, outcome.currency)}` : ""}</span>
                   </div>
-                  <p className="mt-1 text-xs text-ink/60">Recorded by <PersonName uid={outcome.recordedBy} /> · {new Date(outcome.recordedAt).toLocaleString()}</p>
+                  <p className="mt-1 text-xs text-ink/60">Recorded by <PersonName uid={outcome.recordedBy} /> · {formatDateTime(outcome.recordedAt)}</p>
                 </div>
                 {outcome.checkUid !== check.uid && <button type="button" className={`${linkClassName} ${focusRingClassName} cursor-pointer text-xs`} onClick={() => onSelect(outcome.checkUid)}>Open related revision</button>}
               </li>

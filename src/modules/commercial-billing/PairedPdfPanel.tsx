@@ -8,6 +8,7 @@ import {
   ActionError, Button, CollapsibleSection, EmptyNote, Field, QueryFeedback, fileInputClassName, helpClassName, humanLabel,
   insetClassName, labelClassName, useBillingAction, useBillingQuery,
 } from "./billing-ui";
+import { formatDateTime } from "@/lib/utils/format";
 
 const STATUS_LABEL: Record<string, string> = {
   MATCHED: "Matches the checked file",
@@ -56,7 +57,7 @@ export function PairedPdfPanel({ checkUid, canWrite, isLatest, onChanged }: {
           <div className={`${insetClassName} space-y-3 text-sm`} role="status" aria-live="polite">
             <div className="flex flex-wrap items-center gap-2">
               <StatusPill status={shown.status} />
-              <span className="text-xs text-ink/60">compared {new Date(shown.comparedAt).toLocaleString()}</span>
+              <span className="text-xs text-ink/60">compared {formatDateTime(shown.comparedAt)}</span>
             </div>
             {shown.message && <p className="text-ink/80">{shown.message}</p>}
             {shown.differingFields.length > 0 && <p className="text-xs text-ink/70">Differs: {shown.differingFields.map(humanLabel).join(", ")}</p>}

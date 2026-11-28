@@ -19,6 +19,7 @@ import type { CsvCell } from "./report-csv";
 import type {
   AmountByCurrency, PreflightReport, ReportBasis, ReportDuration, ReportGroupBy, ReportRate,
 } from "./preflight-reports.types";
+import { formatDateTime } from "@/lib/utils/format";
 
 const GROUP_TABS: { id: ReportGroupBy; label: string }[] = [
   { id: "CLIENT", label: "By client" },
@@ -463,7 +464,7 @@ function ReportBody({ report, groupBy, onGroupBy }: { report: PreflightReport; g
         </Section>
 
         <p className={helpClassName}>
-          Scope: invoices whose first Preflight check falls in the period. Platform is the billing route on the latest check; biller is the user who ran the first check. Generated {new Date(report.generatedAt).toLocaleString()}.
+          Scope: invoices whose first Preflight check falls in the period. Platform is the billing route on the latest check; biller is the user who ran the first check. Generated {formatDateTime(report.generatedAt)}.
         </p>
       </div>
     </>

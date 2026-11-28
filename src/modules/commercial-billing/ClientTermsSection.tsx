@@ -23,6 +23,7 @@ import type {
   MissingTermScope,
 } from "./client-coverage.types";
 import { PersonName } from "./PersonName";
+import { formatDateTime } from "@/lib/utils/format";
 
 /* ---------- Shared labels (also used by the Ratebook coverage strip) ---------- */
 
@@ -193,7 +194,7 @@ function ApprovalDetails({ item }: { item: ClientApprovalRequirement }) {
     <div className="min-w-0"><dt className={labelClassName}>Effective · inclusive</dt><dd className="mt-1 tabular-nums">{period(item.effectiveFrom, item.effectiveTo)}</dd></div>
     <div className="min-w-0"><dt className={labelClassName}>Source</dt><dd className="mt-1 wrap-anywhere">{item.sourceReference || "Not supplied"}</dd></div>
     {item.changeReason && <div className="min-w-0 sm:col-span-2"><dt className={labelClassName}>Change reason</dt><dd className="mt-1 wrap-anywhere">{item.changeReason}</dd></div>}
-    <div className="min-w-0 sm:col-span-2"><dt className={labelClassName}>Recorded</dt><dd className="mt-1 wrap-anywhere text-xs text-ink/65"><PersonName uid={item.recordedBy} />{item.recordedAt ? ` · ${new Date(item.recordedAt).toLocaleString()}` : ""}</dd></div>
+    <div className="min-w-0 sm:col-span-2"><dt className={labelClassName}>Recorded</dt><dd className="mt-1 wrap-anywhere text-xs text-ink/65"><PersonName uid={item.recordedBy} />{item.recordedAt ? ` · ${formatDateTime(item.recordedAt)}` : ""}</dd></div>
   </dl>;
 }
 
@@ -245,7 +246,7 @@ function ApprovalHistory({ items }: { items: ClientApprovalRequirement[] }) {
     {items.map((item) => <HistoryItem key={item.uid} superseded={Boolean(item.supersededAt)} title={approvalRequirementText(item)}>
       <p className="wrap-anywhere">{period(item.effectiveFrom, item.effectiveTo)}{item.sourceReference ? ` · ${item.sourceReference}` : ""}</p>
       {item.changeReason && <p>Reason: {item.changeReason}</p>}
-      <p><PersonName uid={item.recordedBy} />{item.recordedAt ? ` · ${new Date(item.recordedAt).toLocaleString()}` : ""}{item.supersededAt ? ` · superseded ${new Date(item.supersededAt).toLocaleString()}` : ""}</p>
+      <p><PersonName uid={item.recordedBy} />{item.recordedAt ? ` · ${formatDateTime(item.recordedAt)}` : ""}{item.supersededAt ? ` · superseded ${formatDateTime(item.supersededAt)}` : ""}</p>
     </HistoryItem>)}
   </HistoryDisclosure>;
 }
@@ -255,7 +256,7 @@ function ReasonHistory({ items }: { items: ClientMissingTermReason[] }) {
     {items.map((item) => <HistoryItem key={item.uid} superseded={Boolean(item.supersededAt)} title={`${SCOPE_LABELS[item.termScope]} · ${MISSING_REASON_LABELS[item.reasonCode]}`}>
       <p>{period(item.effectiveFrom, item.effectiveTo)}</p>
       {item.note && <p className="wrap-anywhere">{item.note}</p>}
-      <p><PersonName uid={item.recordedBy} />{item.recordedAt ? ` · ${new Date(item.recordedAt).toLocaleString()}` : ""}{item.supersededAt ? ` · superseded ${new Date(item.supersededAt).toLocaleString()}` : ""}</p>
+      <p><PersonName uid={item.recordedBy} />{item.recordedAt ? ` · ${formatDateTime(item.recordedAt)}` : ""}{item.supersededAt ? ` · superseded ${formatDateTime(item.supersededAt)}` : ""}</p>
     </HistoryItem>)}
   </HistoryDisclosure>;
 }

@@ -19,6 +19,7 @@ import { PersonName } from "./PersonName";
 import { RiskRegisterPanel } from "./RiskRegisterPanel";
 import { RULE_KINDS } from "./preflight.types";
 import type { RuleKind } from "./preflight.types";
+import { formatDateTime } from "@/lib/utils/format";
 
 /*
  * R11/R12: staged extraction of a retained guideline PDF into rule SUGGESTIONS. Nothing here is authoritative:
@@ -95,7 +96,7 @@ export function GuidelineIngestionPanel({ clients, canWrite, onDraftCreated, ini
             onChange={setRunUid}
             options={runs.data.map((run) => ({
               value: run.uid,
-              label: `${new Date(run.startedAt).toLocaleString()} · ${run.suggestionCount} suggestions`,
+              label: `${formatDateTime(run.startedAt)} · ${run.suggestionCount} suggestions`,
               description: `${run.openCount} awaiting review · ${humanLabel(run.documentQuality)}`,
             }))}
           />}
@@ -233,7 +234,7 @@ function SuggestionCard({ suggestion, canWrite, onDecided }: { suggestion: Sugge
       {decided ? (
         <div className="flex flex-wrap items-center gap-2 text-xs text-ink/70">
           <Badge variant={decided.action === "REJECT" ? "neutral" : decided.action === "ACKNOWLEDGE" ? "info" : "success"}>{humanLabel(decided.action)}</Badge>
-          <span>by <PersonName uid={decided.decidedBy} /> · {new Date(decided.decidedAt).toLocaleString()}</span>
+          <span>by <PersonName uid={decided.decidedBy} /> · {formatDateTime(decided.decidedAt)}</span>
           {decided.reason && <span className="basis-full wrap-anywhere">Reason: {decided.reason}</span>}
           {decided.finalRule && <span className="basis-full wrap-anywhere">Draft rule: {humanLabel(decided.finalRule.ruleKind)} · {decided.finalRule.sourceClause}</span>}
           {suggestion.draftedGuidelineUid && <span className="basis-full">Included in a draft guideline.</span>}

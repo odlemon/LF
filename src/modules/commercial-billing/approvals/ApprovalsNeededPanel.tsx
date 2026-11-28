@@ -15,6 +15,7 @@ import {
   ActionError, Button, EmptyNote, PanelHeader, QueryFeedback, fileInputClassName, helpClassName, labelClassName,
   panelClassName, useBillingAction, useBillingQuery,
 } from "../billing-ui";
+import { formatDateTime } from "@/lib/utils/format";
 
 const STATUS_VARIANT: Record<ItemStatus, BadgeVariant> = {
   SENT: "info", APPROVED: "success", DECLINED: "error", EXPIRED: "warning",
@@ -78,7 +79,7 @@ export function ApprovalsNeededPanel() {
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-ink">{u.fileName ?? "Unbilled time"}</p>
                   <p className="text-xs tabular-nums text-ink/60">
-                    {new Date(u.uploadedAt).toLocaleString()} · {u.lineCount} lines · {u.needCount} needs
+                    {formatDateTime(u.uploadedAt)} · {u.lineCount} lines · {u.needCount} needs
                     {u.errorCount > 0 ? ` · ${u.errorCount} row errors` : ""}
                   </p>
                 </div>

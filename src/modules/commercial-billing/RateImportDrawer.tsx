@@ -156,7 +156,7 @@ function RateImportForm({ clients, onImported }: Pick<Parameters<typeof RateImpo
             </Field>
             <button type="button" onClick={downloadTemplate} className={`w-fit cursor-pointer rounded-sm pl-1 text-xs font-semibold text-ink/60 underline underline-offset-4 hover:text-ink ${focusRingClassName}`}>Download template</button>
           </div>
-          {columnsState.loading && <p className={helpClassName} role="status">Reading the file's columns…</p>}
+          {columnsState.loading && <p className={helpClassName} role="status">Reading the file’s columns…</p>}
           {columnsState.error && <Alert variant="error" message={columnsState.error} />}
           {columns && <ColumnMappingFields columns={columns} mapping={mapping} onChange={setMapping} />}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-5">

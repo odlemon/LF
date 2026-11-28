@@ -15,6 +15,7 @@ import {
   useBillingAction, useBillingQuery,
 } from "../billing-ui";
 import { PersonName } from "../PersonName";
+import { formatDate } from "@/lib/utils/format";
 
 /*
  * REQ-012: the firm-wide restricted-clients list. A restricted client is never sent to a model,
@@ -79,7 +80,7 @@ export function ClientRestrictionCard({ clientProfileUid }: { clientProfileUid: 
           {data.restricted && (
             <p className="text-sm text-ink">
               Restricted{data.restrictedBy ? <> by <PersonName uid={data.restrictedBy} /></> : null}
-              {data.restrictedAt ? ` on ${new Date(data.restrictedAt).toLocaleDateString()}` : ""}
+              {data.restrictedAt ? ` on ${formatDate(data.restrictedAt)}` : ""}
               {data.restrictionReason ? `: ${data.restrictionReason}` : "."}
             </p>
           )}
@@ -131,7 +132,7 @@ export function RestrictedClientsList() {
                   {row.restrictionReason && <p className={helpClassName}>{row.restrictionReason}</p>}
                 </div>
                 <p className="shrink-0 text-xs tabular-nums text-ink/60">
-                  {row.restrictedAt ? new Date(row.restrictedAt).toLocaleDateString() : ""}
+                  {row.restrictedAt ? formatDate(row.restrictedAt) : ""}
                 </p>
               </li>
             ))}

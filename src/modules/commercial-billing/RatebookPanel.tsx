@@ -27,6 +27,7 @@ import {
 } from "./billing-ui";
 import { RATE_TYPE_LABELS, type RateImportResult, type RatebookAgreement, type RatebookHistoryEvent } from "./ratebook.types";
 import { PersonName } from "./PersonName";
+import { formatDate, formatDateTime } from "@/lib/utils/format";
 
 const SOURCE_LABELS: Partial<Record<RatebookAgreement["source"], string>> = { RATE_IMPORT: "Rate schedule import" };
 const HISTORY_ACTION_LABELS: Partial<Record<RatebookHistoryEvent["action"], string>> = {
@@ -236,10 +237,10 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
         <p role="status" className={helpClassName}>Before this can be agreed: {agreement.missingForAgreement.join(", ")}. The client&apos;s PMS number must also be on record.</p>
       )}
       {agreement.status === "ACTIVE" && agreement.ratesStale && agreement.ratesLoadedAt && (
-        <p role="status" className="text-sm font-semibold text-ink">Rates were last confirmed loaded on {new Date(agreement.ratesLoadedAt).toLocaleDateString()}, more than 45 days ago. Confirm they are still current in the billing system.</p>
+        <p role="status" className="text-sm font-semibold text-ink">Rates were last confirmed loaded on {formatDate(agreement.ratesLoadedAt)}, more than 45 days ago. Confirm they are still current in the billing system.</p>
       )}
-      {agreement.status === "EXPIRED" && <p className={helpClassName}>Expired{agreement.expiredAt ? ` on ${new Date(agreement.expiredAt).toLocaleDateString()}` : ""}. It still governs work dated before {agreement.effectiveTo}.</p>}
-      {agreement.status === "WITHDRAWN" && <p className={helpClassName}>Withdrawn{agreement.withdrawnAt ? ` on ${new Date(agreement.withdrawnAt).toLocaleDateString()}` : ""}{agreement.withdrawalReason ? `: ${agreement.withdrawalReason}` : ""}.</p>}
+      {agreement.status === "EXPIRED" && <p className={helpClassName}>Expired{agreement.expiredAt ? ` on ${formatDate(agreement.expiredAt)}` : ""}. It still governs work dated before {agreement.effectiveTo}.</p>}
+      {agreement.status === "WITHDRAWN" && <p className={helpClassName}>Withdrawn{agreement.withdrawnAt ? ` on ${formatDate(agreement.withdrawnAt)}` : ""}{agreement.withdrawalReason ? `: ${agreement.withdrawalReason}` : ""}.</p>}
       {canWrite && agreement.status === "AGREED" && <p className={helpClassName}>Return to draft to correct this agreement. It must be agreed again before activation.</p>}
       {returnedToDraft && agreement.status === "PROPOSED" && <p role="status" className="text-sm text-ink/65">Agreement returned to draft. Update the terms as needed, then mark it agreed again before activation.</p>}
       <dl className={`${gridClassName} lg:grid-cols-4`}>
@@ -248,8 +249,8 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
         <Detail label="Currency and effective period">{agreement.currency} · {agreement.effectiveFrom ?? "Start date pending"}{agreement.effectiveTo ? ` to ${agreement.effectiveTo}` : ""}{agreement.supersededFrom ? ` · superseded from ${agreement.supersededFrom}` : ""}</Detail>
         <Detail label="Source">{agreement.negotiationUid ? <Link href={`/negotiations/${encodeURIComponent(agreement.negotiationUid)}/engagement-pack`} className={linkClassName}>Engagement pack</Link> : SOURCE_LABELS[agreement.source] ?? humanLabel(agreement.source)}</Detail>
         <Detail label="Rate type">{agreement.rateType ? RATE_TYPE_LABELS[agreement.rateType] : "Not chosen"}</Detail>
-        {agreement.agreedBy && <Detail label={agreement.agreedVia === "CLIENT_ACKNOWLEDGEMENT" ? "Agreed by client acknowledgement, imported by" : "Agreed by"}><PersonName uid={agreement.agreedBy} />{agreement.agreedAt ? ` · ${new Date(agreement.agreedAt).toLocaleString()}` : ""}</Detail>}
-        {agreement.activatedBy && <Detail label="Rates confirmed by"><PersonName uid={agreement.activatedBy} />{agreement.activatedAt ? ` · ${new Date(agreement.activatedAt).toLocaleString()}` : ""}</Detail>}
+        {agreement.agreedBy && <Detail label={agreement.agreedVia === "CLIENT_ACKNOWLEDGEMENT" ? "Agreed by client acknowledgement, imported by" : "Agreed by"}><PersonName uid={agreement.agreedBy} />{agreement.agreedAt ? ` · ${formatDateTime(agreement.agreedAt)}` : ""}</Detail>}
+        {agreement.activatedBy && <Detail label="Rates confirmed by"><PersonName uid={agreement.activatedBy} />{agreement.activatedAt ? ` · ${formatDateTime(agreement.activatedAt)}` : ""}</Detail>}
         {agreement.publishedGuidelineAtActivation === false && <Detail label="Guideline override">{agreement.activationReason}</Detail>}
       </dl>
       <ClientCoverageStrip clientProfileUid={agreement.clientProfileUid} />
@@ -291,7 +292,7 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
             <TimelineItem
               key={event.eventUid}
               title={<>{HISTORY_ACTION_LABELS[event.action] ?? humanLabel(event.action)}{event.previousStatus ? ` · ${humanLabel(event.previousStatus)} → ${humanLabel(event.newStatus)}` : ` · ${humanLabel(event.newStatus)}`}</>}
-              meta={<>{new Date(event.occurredAt).toLocaleString()} · <PersonName uid={event.actorUid} /></>}
+              meta={<>{formatDateTime(event.occurredAt)} · <PersonName uid={event.actorUid} /></>}
             >
               {event.sourceReference && <p className="wrap-anywhere text-ink/65">Source reference: {event.sourceReference}</p>}
               {event.decisionNote && <p>Reason: {event.decisionNote}</p>}

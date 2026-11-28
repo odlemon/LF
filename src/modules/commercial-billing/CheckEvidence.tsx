@@ -10,6 +10,7 @@ import {
 } from "./billing-ui";
 import type { BillingRoute, CheckLine, CoverageSnapshot, Finding, InvoiceIdentity } from "./preflight.types";
 import { PersonName } from "./PersonName";
+import { formatDateTime } from "@/lib/utils/format";
 
 type Clients = ReturnType<typeof useBillingClients>;
 
@@ -43,7 +44,7 @@ export function IdentityEvidence({ identity, clients }: { identity?: InvoiceIden
           <Detail label="Resolved client profile"><ClientRef uid={identity.resolvedClientProfileUid} clients={clients} fallback="Not resolved" /></Detail>
           <Detail label="Resolved entity profile"><ClientRef uid={identity.resolvedEntityProfileUid} clients={clients} fallback="Not resolved" /></Detail>
           {confirmed && <Detail label="Confirmed by"><PersonName uid={identity.confirmedBy} fallback="Not returned by backend" /></Detail>}
-          {confirmed && <Detail label="Confirmed at">{identity.confirmedAt ? new Date(identity.confirmedAt).toLocaleString() : "Not returned by backend"}</Detail>}
+          {confirmed && <Detail label="Confirmed at">{identity.confirmedAt ? formatDateTime(identity.confirmedAt) : "Not returned by backend"}</Detail>}
         </dl>
         {identity.dates.length > 0 && <div className="space-y-2">
           <h4 className={labelClassName}>Service-date resolution</h4>

@@ -20,6 +20,7 @@ import type {
   FindingCode, InvoiceCheck, PrebillApproval, PrebillApprovalEvent, PrebillApprovalQueueItem, PrebillApprovalType,
   PreflightReviewer,
 } from "./preflight.types";
+import { formatDateTime } from "@/lib/utils/format";
 
 /* ---------- Shared labels ---------- */
 
@@ -225,7 +226,7 @@ function ApprovalCard({ approval, check, canWrite, canReview, currentUserUid, on
       </div>
 
       {approval.note && <p className="text-ink/80">{approval.note}</p>}
-      <p className={helpClassName}>Requested by {approval.requestedByName ?? "a firm user"} · {new Date(approval.requestedAt).toLocaleString()}{approval.requestedOnRevision !== check.revision && ` · on revision ${approval.requestedOnRevision}`}</p>
+      <p className={helpClassName}>Requested by {approval.requestedByName ?? "a firm user"} · {formatDateTime(approval.requestedAt)}{approval.requestedOnRevision !== check.revision && ` · on revision ${approval.requestedOnRevision}`}</p>
 
       {approval.status === "APPROVED" && <div className="space-y-1 border-t border-border pt-3">
         {approval.reference && <p className="text-ink/80">{approval.type === "PO" ? "PO number" : "Approval reference"}: <span className="font-semibold text-ink">{approval.reference}</span></p>}
@@ -279,7 +280,7 @@ function ApprovalCard({ approval, check, canWrite, canReview, currentUserUid, on
         <summary className={`${labelClassName} cursor-pointer`}>Timeline</summary>
         <div className="mt-3">
           <Timeline ariaLabel={`${APPROVAL_TYPE_LABELS[approval.type]} timeline`}>
-            {approval.events.map((event) => <TimelineItem key={event.uid} title={<>{eventTitle(event)} · {new Date(event.recordedAt).toLocaleString()}</>}>
+            {approval.events.map((event) => <TimelineItem key={event.uid} title={<>{eventTitle(event)} · {formatDateTime(event.recordedAt)}</>}>
               {event.reference && <p>Reference: {event.reference}</p>}
               {event.evidenceNote && <p>{event.evidenceNote}</p>}
               {event.reason && <p>{event.reason}</p>}

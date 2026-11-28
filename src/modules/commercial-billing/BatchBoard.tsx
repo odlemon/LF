@@ -12,6 +12,7 @@ import {
   useBillingAction, useBillingClients, useLazyBillingQuery,
 } from "./billing-ui";
 import type { Batch, BatchDetail, BatchItem } from "./preflight.types";
+import { formatDate } from "@/lib/utils/format";
 
 type Clients = ReturnType<typeof useBillingClients>;
 type ItemFilter = "ALL" | "HOLD" | "REVIEW" | "READY" | "INCOMPLETE";
@@ -89,7 +90,7 @@ export function BatchBoard({ uid, initial, refreshKey, clients, onOpenCheck, onC
       <PanelHeader
         eyebrow="Batch check"
         title={batchTitle(batch)}
-        description={<>Created {new Date(batch.createdAt).toLocaleDateString()}{batch.createdByName ? ` by ${batch.createdByName}` : ""} · {batch.fileCount} {batch.fileCount === 1 ? "file" : "files"}. Verdicts are the current state of each check.</>}
+        description={<>Created {formatDate(batch.createdAt)}{batch.createdByName ? ` by ${batch.createdByName}` : ""} · {batch.fileCount} {batch.fileCount === 1 ? "file" : "files"}. Verdicts are the current state of each check.</>}
         actions={<>
           <Button variant="secondary" disabled={download.busy} onClick={() => void download.run(() => saveBatchResultsCsv(batch.uid))}>Download results (CSV)</Button>
           {closeButton}
@@ -251,7 +252,7 @@ export function RecentBatches({ refreshKey, activeUid, onOpen }: {
                 <div className="min-w-0 text-sm">
                   <p className="wrap-anywhere font-bold text-ink">{batchTitle(batch)}</p>
                   <p className="mt-0.5 text-xs tabular-nums text-ink/60">
-                    {new Date(batch.createdAt).toLocaleDateString()}{batch.createdByName ? ` · ${batch.createdByName}` : ""} · {batch.fileCount} {batch.fileCount === 1 ? "file" : "files"} · {checked} checked · {unchanged} unchanged · {notChecked} not checked
+                    {formatDate(batch.createdAt)}{batch.createdByName ? ` · ${batch.createdByName}` : ""} · {batch.fileCount} {batch.fileCount === 1 ? "file" : "files"} · {checked} checked · {unchanged} unchanged · {notChecked} not checked
                   </p>
                 </div>
                 <Button variant="secondary" className="shrink-0 self-start sm:self-center" aria-label={`Open batch ${batchTitle(batch)}`} onClick={() => onOpen(batch.uid)}>Open</Button>

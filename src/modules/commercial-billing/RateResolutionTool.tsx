@@ -14,6 +14,7 @@ import {
 import { PersonName } from "./PersonName";
 import { SOURCE_TYPE_LABELS } from "./RateTermsSection";
 import type { RateCandidate, RateLayer, RateResolutionPreview, RatebookAgreement, ResolutionStatus } from "./ratebook.types";
+import { formatDateTime } from "@/lib/utils/format";
 
 const LAYER_LABELS: Record<RateLayer, string> = {
   MATTER_OVERRIDE: "Matter override",
@@ -108,7 +109,7 @@ export function RateResolutionTool({ agreement }: { agreement: RatebookAgreement
               {resolution.expectedRate != null && <span className="text-lg font-bold tabular-nums text-ink">{rateText(resolution.expectedRate, resolution.currency)}</span>}
             </div>
             <p className="wrap-anywhere text-sm text-ink/80">{resolution.explanation}</p>
-            {resolution.applied?.recordedBy && <p className={helpClassName}>Recorded by <PersonName uid={resolution.applied.recordedBy} />{resolution.applied.recordedAt ? ` · ${new Date(resolution.applied.recordedAt).toLocaleString()}` : ""}</p>}
+            {resolution.applied?.recordedBy && <p className={helpClassName}>Recorded by <PersonName uid={resolution.applied.recordedBy} />{resolution.applied.recordedAt ? ` · ${formatDateTime(resolution.applied.recordedAt)}` : ""}</p>}
             {resolution.candidates.length > 0 && <CandidateTable title="Candidates considered" candidates={resolution.candidates} />}
             {resolution.proposed.length > 0 && <CandidateTable title="Proposed rates (context only, never used)" candidates={resolution.proposed} />}
             {result.agreements.length > 0 && (

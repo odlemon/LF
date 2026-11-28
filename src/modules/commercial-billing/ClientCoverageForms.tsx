@@ -24,6 +24,7 @@ import type {
   CreateClientMatterIdentifier,
 } from "./client-coverage.types";
 import { PersonName } from "./PersonName";
+import { formatDateTime } from "@/lib/utils/format";
 
 export type CoverageForm = "hierarchy" | "identifier" | "billing" | null;
 export const COVERAGE_FORM_LABELS = { hierarchy: "Add client hierarchy", identifier: "Add external identifier", billing: "Record billing coverage" };
@@ -132,8 +133,8 @@ function MatterIdentifierRecord({ item }: { item: ClientMatterIdentifier }) {
       <div className="min-w-0"><dt className={labelClassName}>Effective period · inclusive</dt><dd className="mt-1">{period(item.effectiveFrom, item.effectiveTo)}</dd></div>
       {item.sourceReference && <div className="min-w-0 sm:col-span-2"><dt className={labelClassName}>Source reference</dt><dd className="mt-1 wrap-anywhere">{item.sourceReference}</dd></div>}
       {item.correctionReason && <div className="min-w-0 sm:col-span-2"><dt className={labelClassName}>Correction reason recorded for this version</dt><dd className="mt-1 wrap-anywhere">{item.correctionReason}</dd></div>}
-      {(item.recordedBy || item.recordedAt) && <div className="min-w-0 sm:col-span-2"><dt className={labelClassName}>Recorded</dt><dd className="mt-1 wrap-anywhere text-xs text-ink/70"><PersonName uid={item.recordedBy} fallback="Actor not supplied" />{item.recordedAt ? ` · ${new Date(item.recordedAt).toLocaleString()}` : ""}</dd></div>}
-      {superseded && <div className="min-w-0 sm:col-span-2"><dt className={labelClassName}>Superseded</dt><dd className="mt-1 wrap-anywhere text-xs text-ink/70">{item.supersededBy ? "Superseded by a newer record" : "Successor not supplied"}{item.supersededAt ? ` · ${new Date(item.supersededAt).toLocaleString()}` : ""}</dd></div>}
+      {(item.recordedBy || item.recordedAt) && <div className="min-w-0 sm:col-span-2"><dt className={labelClassName}>Recorded</dt><dd className="mt-1 wrap-anywhere text-xs text-ink/70"><PersonName uid={item.recordedBy} fallback="Actor not supplied" />{item.recordedAt ? ` · ${formatDateTime(item.recordedAt)}` : ""}</dd></div>}
+      {superseded && <div className="min-w-0 sm:col-span-2"><dt className={labelClassName}>Superseded</dt><dd className="mt-1 wrap-anywhere text-xs text-ink/70">{item.supersededBy ? "Superseded by a newer record" : "Successor not supplied"}{item.supersededAt ? ` · ${formatDateTime(item.supersededAt)}` : ""}</dd></div>}
     </dl>
   </li>;
 }

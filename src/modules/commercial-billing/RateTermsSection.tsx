@@ -15,6 +15,7 @@ import {
 } from "./billing-ui";
 import { PersonName } from "./PersonName";
 import type { RateSourceType, RateSubjectType, RateTerm, RateTermType, RatebookAgreement } from "./ratebook.types";
+import { formatDateTime } from "@/lib/utils/format";
 
 /** Mirrors the backend RateResolver.PRECEDENCE ladder. */
 export const RATE_PRECEDENCE = [
@@ -178,7 +179,7 @@ function TermRow({ term, value, editable, busy, onRemove }: { term: RateTerm; va
       </td>
       <td className={`${tdClassName} text-ink/80`}>
         <PersonName uid={term.recordedBy} />
-        <span className={`block tabular-nums ${helpClassName}`}>{new Date(term.recordedAt).toLocaleString()}</span>
+        <span className={`block tabular-nums ${helpClassName}`}>{formatDateTime(term.recordedAt)}</span>
       </td>
       {editable && <td className={`${tdClassName} whitespace-nowrap text-right`}>
         <button type="button" disabled={busy} className={`cursor-pointer text-xs ${linkClassName}`} aria-label={`Remove ${subjectText(term)}`} onClick={() => onRemove(term)}>Remove</button>

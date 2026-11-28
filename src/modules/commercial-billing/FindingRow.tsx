@@ -16,6 +16,7 @@ import {
 } from "./billing-ui";
 import type { ExceptionEvent, Finding, FindingException, ManualReviewEvent, ManualReviewEventType, PreflightReviewer, RequestLifecycle } from "./preflight.types";
 import { OWNER_ROLE_LABELS, ownerRoleOf } from "./check-catalogue.types";
+import { formatDateTime } from "@/lib/utils/format";
 
 type Decision = Extract<ManualReviewEventType, "VERIFIED_COMPLIANT" | "NOT_COMPLIANT">;
 
@@ -145,7 +146,7 @@ export function FindingRow({ finding, currency, clientProfileUid, canReadRateboo
 
         {awaitingPartner && <div role="status" className="space-y-1">
           <p className="font-semibold text-ink">Partner review requested · assigned to {latestReview.reviewerName}</p>
-          <p className="text-xs text-ink/60">Requested by {latestReview.recordedByName} · {new Date(latestReview.recordedAt).toLocaleString()}</p>
+          <p className="text-xs text-ink/60">Requested by {latestReview.recordedByName} · {formatDateTime(latestReview.recordedAt)}</p>
           <p className="text-ink/80">{latestReview.reason}</p>
         </div>}
         {currentRuling?.type === "VERIFIED_COMPLIANT" && <p role="status" className="font-semibold text-ink">Verified compliant by {currentRuling.recordedByName} · this manual finding is resolved.</p>}
@@ -207,7 +208,7 @@ export function FindingRow({ finding, currency, clientProfileUid, canReadRateboo
           <Timeline ariaLabel="Manual review history">
             {reviewHistory.map((event) => <TimelineItem
               key={event.uid}
-              title={<>{reviewEventTitle(event)} · {new Date(event.recordedAt).toLocaleString()}</>}
+              title={<>{reviewEventTitle(event)} · {formatDateTime(event.recordedAt)}</>}
             >
               <p>{event.reason}</p>
               {event.nextAction && <p>Next action: {event.nextAction}</p>}

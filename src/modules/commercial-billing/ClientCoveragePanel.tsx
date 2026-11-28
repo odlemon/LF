@@ -31,6 +31,7 @@ import type {
 } from "./client-coverage.types";
 import { PersonName } from "./PersonName";
 import { ClientCoverageExportButton } from "./ExportButtons";
+import { formatDateTime } from "@/lib/utils/format";
 
 const PAGE_SIZE = 50;
 function unpackPage(payload: ClientCoveragePage | undefined) {
@@ -323,7 +324,7 @@ function BillingCoverageSection({ clientProfileUid, records, asOf, onChanged }: 
         {item.changeReason && <p className="leading-5">{item.changeReason}</p>}
         {item.sourceReference && <p className="wrap-anywhere text-xs text-ink/55">Source: {item.sourceReference}</p>}
         {item.status === "NOT_REQUIRED" && (item.confirmedBy
-          ? <p className="text-xs text-ink/65">Confirmed by <PersonName uid={item.confirmedBy} />{item.confirmedAt ? ` · ${new Date(item.confirmedAt).toLocaleString()}` : ""}</p>
+          ? <p className="text-xs text-ink/65">Confirmed by <PersonName uid={item.confirmedBy} />{item.confirmedAt ? ` · ${formatDateTime(item.confirmedAt)}` : ""}</p>
           : <div className="space-y-2">
             <p className={helpClassName}>A second authorised user must confirm this status.{sameUser ? " The person who recorded it cannot confirm it." : ""}{!canConfirm ? " Your account does not have confirmation permission." : ""}</p>
             {canConfirm && <Button variant="secondary" disabled={!eligible || action.busy} loading={action.busy} onClick={() => void action.run(async () => { await confirmClientBillingCoverage(clientProfileUid, item.coverageUid); onChanged(); })}>Confirm not required</Button>}

@@ -11,6 +11,7 @@ import {
 } from "./billing-ui";
 import { RequestRevisionBadges, RequestRevisionNotes } from "./RequestRevisionNotes";
 import type { ExceptionEvent, FindingException, PreflightReviewer, RequestLifecycle } from "./preflight.types";
+import { formatDate, formatDateTime } from "@/lib/utils/format";
 
 type Decision = "EXCEPTION_ACCEPTED" | "EXCEPTION_DECLINED";
 
@@ -153,12 +154,12 @@ export function FindingExceptionBlock({ findingKey, exception, events, currency,
 
       {pending && <div role="status" className="space-y-1">
         <p className="font-semibold text-ink">Partner exception requested · assigned to {pendingReviewerName}</p>
-        {pendingEvent && <p className="text-xs text-ink/60">Requested by {pendingEvent.recordedByName} · {new Date(pendingEvent.recordedAt).toLocaleString()}</p>}
+        {pendingEvent && <p className="text-xs text-ink/60">Requested by {pendingEvent.recordedByName} · {formatDateTime(pendingEvent.recordedAt)}</p>}
         <p className="text-ink/80">{pendingEvent?.reason ?? exception?.reason}</p>
       </div>}
 
       {accepted && exception && <div role="status" className="space-y-1">
-        <p className="font-semibold text-ink">Accepted as a firm exception{decidedBy ? ` by ${decidedBy}` : ""}{decidedOn ? ` · ${new Date(decidedOn).toLocaleDateString()}` : ""}</p>
+        <p className="font-semibold text-ink">Accepted as a firm exception{decidedBy ? ` by ${decidedBy}` : ""}{decidedOn ? ` · ${formatDate(decidedOn)}` : ""}</p>
         {exception.reason && <p className="text-ink/80">{exception.reason}</p>}
         {exception.conditions && <p className="text-ink/80">Conditions: {exception.conditions}</p>}
         {exception.expiresOn && <p className="text-ink/80">Expires on {exception.expiresOn}</p>}
@@ -242,7 +243,7 @@ export function FindingExceptionBlock({ findingKey, exception, events, currency,
       {events.length > 0 && <div className="space-y-3 border-t border-border pt-4">
         <h5 className={labelClassName}>Exception history</h5>
         <Timeline ariaLabel="Partner exception history">
-          {events.map((event) => <TimelineItem key={event.uid} title={<>{eventTitle(event)} · {new Date(event.recordedAt).toLocaleString()}</>}>
+          {events.map((event) => <TimelineItem key={event.uid} title={<>{eventTitle(event)} · {formatDateTime(event.recordedAt)}</>}>
             <p>{event.reason}</p>
             {event.conditions && <p>Conditions: {event.conditions}</p>}
             {event.expiresOn && <p>Expires on {event.expiresOn}</p>}
