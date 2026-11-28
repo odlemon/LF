@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { HiCheck, HiOutlineChatAlt, HiCheckCircle, HiArrowRight, HiOutlineDocumentReport, HiScale, HiTrendingUp, HiShieldCheck } from "react-icons/hi";
+import { HiCheck, HiOutlineChatAlt } from "react-icons/hi";
 
 type PricingTab = "fixed" | "hourly" | "contingency" | "cap";
 

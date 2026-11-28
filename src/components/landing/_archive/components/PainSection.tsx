@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { HiExclamation, HiClock, HiShieldCheck, HiArrowRight } from "react-icons/hi";
+import { HiExclamation, HiClock, HiShieldCheck } from "react-icons/hi";
 
 export function PainSection() {
   const cards = [

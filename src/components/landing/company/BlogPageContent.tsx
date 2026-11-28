@@ -1,10 +1,26 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { HiArrowRight } from "react-icons/hi";
 import { BLOG_POSTS } from "./blogPosts";
 import { MARKETING_SHELL, PageHeroHeader } from "@/components/landing/editorial";
+
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+function subscribeReducedMotion(onChange: () => void) {
+  const mq = window.matchMedia(REDUCED_MOTION_QUERY);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+
+function getReducedMotion() {
+  return window.matchMedia(REDUCED_MOTION_QUERY).matches;
+}
+
+function getServerReducedMotion() {
+  return false;
+}
 
 function formatDate(iso: string) {
   return new Intl.DateTimeFormat("en-US", {
@@ -18,15 +34,7 @@ const FEATURED_IMAGE = "/images/practices/realestate-glass.jpg";
 
 export function BlogPageContent() {
   const [featured, ...rest] = BLOG_POSTS;
-  const [reduceMotion, setReduceMotion] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduceMotion(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setReduceMotion(e.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
+  const reduceMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, getServerReducedMotion);
 
   const rise = reduceMotion ? "" : "animate-editorial-rise";
 

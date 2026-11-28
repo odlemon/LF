@@ -4,9 +4,8 @@ import React, {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
-  useState,
+  useSyncExternalStore,
 } from "react";
 
 export type ThemeMode = "light" | "dark";
@@ -33,35 +32,52 @@ function readStoredTheme(): ThemeMode {
   return "light";
 }
 
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<ThemeMode>("light");
-  const [ready, setReady] = useState(false);
+// In-memory copy of the theme, seeded from localStorage on first client read. Kept separately
+// so a failing localStorage write still switches the theme for this session.
+let currentTheme: ThemeMode | null = null;
+const themeListeners = new Set<() => void>();
 
-  useEffect(() => {
-    const initial = readStoredTheme();
-    setThemeState(initial);
-    setReady(true);
-  }, []);
+function subscribeTheme(listener: () => void) {
+  themeListeners.add(listener);
+  return () => {
+    themeListeners.delete(listener);
+  };
+}
+
+function getThemeSnapshot(): ThemeMode {
+  if (currentTheme === null) currentTheme = readStoredTheme();
+  return currentTheme;
+}
+
+function getServerThemeSnapshot(): ThemeMode {
+  return "light";
+}
+
+function writeTheme(mode: ThemeMode) {
+  currentTheme = mode;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, mode);
+  } catch {
+    /* ignore */
+  }
+  themeListeners.forEach((l) => l());
+}
+
+function subscribeNoop() {
+  return () => {};
+}
+
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const theme = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getServerThemeSnapshot);
+  // false during SSR and hydration, true once the client snapshot is in use.
+  const ready = useSyncExternalStore(subscribeNoop, () => true, () => false);
 
   const setTheme = useCallback((mode: ThemeMode) => {
-    setThemeState(mode);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, mode);
-    } catch {
-      /* ignore */
-    }
+    writeTheme(mode);
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setThemeState((prev) => {
-      const next: ThemeMode = prev === "dark" ? "light" : "dark";
-      try {
-        window.localStorage.setItem(STORAGE_KEY, next);
-      } catch {
-        /* ignore */
-      }
-      return next;
-    });
+    writeTheme(getThemeSnapshot() === "dark" ? "light" : "dark");
   }, []);
 
   const value = useMemo(

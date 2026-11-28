@@ -89,7 +89,18 @@ export function NotificationBell({
   );
 
   useEffect(() => {
-    void refresh({ silent: true });
+    Promise.all([listNotifications(false), getUnreadNotificationCount()])
+      .then(([list, count]) => {
+        setItems(list);
+        setUnread(count);
+        for (const n of list) {
+          knownIdsRef.current.add(n.id);
+        }
+        primedRef.current = true;
+      })
+      .catch(() => {
+        /* ignore while offline */
+      });
     const poll = setInterval(() => {
       void refresh({ silent: true });
     }, 20000);

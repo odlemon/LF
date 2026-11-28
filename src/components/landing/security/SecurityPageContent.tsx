@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import { HiArrowRight, HiCheck, HiChevronDown, HiLockClosed, HiShieldCheck } from "react-icons/hi";
 import { SECURITY_CERTIFICATIONS } from "@/components/landing/security/certifications";
 import { SecurityBadge } from "@/components/landing/security/SecurityBadge";

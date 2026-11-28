@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { HiCheck, HiOutlineReceiptTax, HiShieldCheck, HiArrowRight, HiCurrencyDollar } from "react-icons/hi";
+import { HiCheck, HiOutlineReceiptTax, HiShieldCheck } from "react-icons/hi";
 
 type ActiveView = "base" | "usage";
 type BillingCycle = "monthly" | "annual";
@@ -71,7 +71,7 @@ export function PricingSection() {
     return { rate, total };
   };
 
-  const { rate: baseRate, total: baseTotal } = handleSeatMath();
+  const { total: baseTotal } = handleSeatMath();
 
   return (
     <section id="pricing" className="bg-white py-24 sm:py-28 relative overflow-hidden">

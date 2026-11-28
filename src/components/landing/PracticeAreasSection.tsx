@@ -1,9 +1,25 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { HiArrowRight } from "react-icons/hi";
 import { MARKETING_SHELL, SectionHeader } from "@/components/landing/editorial";
+
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+function subscribeReducedMotion(onChange: () => void) {
+  const mq = window.matchMedia(REDUCED_MOTION_QUERY);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+
+function getReducedMotion() {
+  return window.matchMedia(REDUCED_MOTION_QUERY).matches;
+}
+
+function getServerReducedMotion() {
+  return false;
+}
 
 type PracticeId = "ma" | "banking" | "litigation" | "realestate" | "employment";
 
@@ -69,18 +85,10 @@ const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 export function PracticeAreasSection() {
   const [activeId, setActiveId] = useState<PracticeId>("ma");
-  const [reduceMotion, setReduceMotion] = useState(false);
+  const reduceMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, getServerReducedMotion);
 
   const activeIndex = PRACTICES.findIndex((p) => p.id === activeId);
   const active = PRACTICES[activeIndex];
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduceMotion(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setReduceMotion(e.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
 
   return (
     <section

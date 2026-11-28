@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import React, { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { HiArrowRight } from "react-icons/hi";
 import { MARKETING_SHELL, PageHeroHeader } from "@/components/landing/editorial";
 import {
@@ -14,6 +13,21 @@ import {
   type FirmProfile,
 } from "./roiMath";
 import { useBookDemo } from "@/components/landing/BookDemoModal";
+
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+// Read once on mount; this page does not react to later OS setting changes.
+function subscribeReducedMotion() {
+  return () => {};
+}
+
+function getReducedMotion() {
+  return window.matchMedia(REDUCED_MOTION_QUERY).matches;
+}
+
+function getServerReducedMotion() {
+  return false;
+}
 
 function useAnimatedNumber(target: number, duration = 520) {
   const [value, setValue] = useState(target);
@@ -57,12 +71,7 @@ export function RoiCalculatorPage() {
   const [matters, setMatters] = useState(40);
   const [avgFee, setAvgFee] = useState(2_400_000);
   const [profile, setProfile] = useState<FirmProfile>("balanced");
-  const [reduceMotion, setReduceMotion] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduceMotion(mq.matches);
-  }, []);
+  const reduceMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, getServerReducedMotion);
 
   const inputs = useMemo(
     () => inputsFromSimple({ matters, avgFee, profile }),

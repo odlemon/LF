@@ -1,9 +1,24 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { HiArrowLeft, HiArrowRight } from "react-icons/hi";
 import { BLOG_POSTS, type BlogPost } from "./blogPosts";
+
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+// Read once on mount; this page does not react to later OS setting changes.
+function subscribeReducedMotion() {
+  return () => {};
+}
+
+function getReducedMotion() {
+  return window.matchMedia(REDUCED_MOTION_QUERY).matches;
+}
+
+function getServerReducedMotion() {
+  return false;
+}
 
 const BODIES: Record<string, string[]> = {
   "from-rfp-to-accepted-fee": [
@@ -47,12 +62,7 @@ function formatDate(iso: string) {
 export function BlogArticleContent({ post }: { post: BlogPost }) {
   const paragraphs = BODIES[post.slug] ?? [post.excerpt];
   const hero = HERO_IMAGES[post.slug] ?? "/images/practices/ma-glass.jpg";
-  const [reduceMotion, setReduceMotion] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduceMotion(mq.matches);
-  }, []);
+  const reduceMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, getServerReducedMotion);
 
   const rise = reduceMotion ? "" : "animate-editorial-rise";
 

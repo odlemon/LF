@@ -41,12 +41,17 @@ export function FilterBar({ search, status, dateFrom, dateTo, extra, onClear, cl
   const [searchDraft, setSearchDraft] = useState(search?.value ?? "");
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchOnChangeRef = useRef(search?.onChange);
-  searchOnChangeRef.current = search?.onChange;
+  useEffect(() => {
+    searchOnChangeRef.current = search?.onChange;
+  }, [search?.onChange]);
 
   // Keep the draft in sync if the caller resets the underlying value (e.g. "Clear filters").
-  useEffect(() => {
-    setSearchDraft(search?.value ?? "");
-  }, [search?.value]);
+  const searchValue = search?.value ?? "";
+  const [syncedSearchValue, setSyncedSearchValue] = useState(searchValue);
+  if (syncedSearchValue !== searchValue) {
+    setSyncedSearchValue(searchValue);
+    setSearchDraft(searchValue);
+  }
 
   const handleSearchInput = (val: string) => {
     setSearchDraft(val);

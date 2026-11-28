@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import { HeroNavbar } from "./HeroNavbar";
 import { HeroVideo } from "./HeroVideo";
 import { useBookDemo } from "@/components/landing/BookDemoModal";
