@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -21,6 +21,24 @@ import { useClientAuth } from "@/hooks/useClientAuth";
 import { PlatformLogo } from "./PlatformLogo";
 
 const COLLAPSE_STORAGE_KEY = "lysp.clientSidebar.collapsed";
+const COLLAPSE_EVENT = "lysp:client-sidebar-collapse";
+
+function readCollapsed() {
+  try {
+    return window.localStorage.getItem(COLLAPSE_STORAGE_KEY) === "1";
+  } catch {
+    return false; // storage unavailable (private mode): stay expanded
+  }
+}
+
+function subscribeCollapsed(onChange: () => void) {
+  window.addEventListener(COLLAPSE_EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(COLLAPSE_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
 
 interface ClientNavItem {
   label: string;
@@ -36,29 +54,17 @@ interface ClientSidebarProps {
 export function ClientSidebar({ isMobileOpen = false, onMobileClose }: ClientSidebarProps = {}) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, logout } = useClientAuth();
-  // Read on mount rather than in the initial state so server and first client
-  // render agree; seeding from storage directly would hydrate-mismatch.
-  const [isCollapsed, setIsCollapsed] = useState(false);
-
-  useEffect(() => {
-    try {
-      setIsCollapsed(window.localStorage.getItem(COLLAPSE_STORAGE_KEY) === "1");
-    } catch {
-      /* storage unavailable (private mode) — stay expanded */
-    }
-  }, []);
+  const { logout } = useClientAuth();
+  // A store over localStorage: the server snapshot is "expanded", so server and first client render agree.
+  const isCollapsed = useSyncExternalStore(subscribeCollapsed, readCollapsed, () => false);
 
   const toggleCollapsed = () => {
-    setIsCollapsed((prev) => {
-      const next = !prev;
-      try {
-        window.localStorage.setItem(COLLAPSE_STORAGE_KEY, next ? "1" : "0");
-      } catch {
-        /* preference simply will not persist */
-      }
-      return next;
-    });
+    try {
+      window.localStorage.setItem(COLLAPSE_STORAGE_KEY, isCollapsed ? "0" : "1");
+    } catch {
+      /* preference simply will not persist */
+    }
+    window.dispatchEvent(new Event(COLLAPSE_EVENT));
   };
 
   const clientNavItems: ClientNavItem[] = [
@@ -73,13 +79,6 @@ export function ClientSidebar({ isMobileOpen = false, onMobileClose }: ClientSid
     { label: "Account", route: "/client-portal/account", icon: HiOutlineUser },
     { label: "Settings", route: "/client-portal/settings", icon: HiOutlineCog },
   ];
-
-  const initials = (user?.contactName || user?.email || "C")
-    .split(/[\s@]+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase())
-    .join("");
 
   const handleLogout = async () => {
     await logout();
@@ -120,29 +119,6 @@ export function ClientSidebar({ isMobileOpen = false, onMobileClose }: ClientSid
             )}
           </button>
         </div>
-
-        {user && (
-          <Link
-            href="/client-portal/account"
-            onClick={onMobileClose}
-            title={isCollapsed ? user.contactName : undefined}
-            className={`mb-3 flex items-center gap-3 rounded-2xl border border-border/60 bg-canvas/60 py-3 transition-colors hover:border-ink/20 hover:bg-hover/60 ${
-              isCollapsed ? "mx-2 justify-center px-2" : "mx-3 px-3.5"
-            }`}
-          >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-[12px] font-bold text-on-primary">
-              {initials || "C"}
-            </span>
-            {!isCollapsed && (
-              <div className="min-w-0">
-                <p className="truncate text-[13px] font-semibold text-ink leading-tight">
-                  {user.contactName}
-                </p>
-                <p className="truncate text-[11px] text-ink/60 leading-tight">{user.clientName}</p>
-              </div>
-            )}
-          </Link>
-        )}
 
         <nav
           className={`flex-1 flex flex-col gap-0.5 overflow-y-auto rates-scrollable ${
