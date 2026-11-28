@@ -41,11 +41,14 @@ export default function ApprovalMatrixPage() {
   const [draft, setDraft] = useState<ApprovalStageDefinition[]>([]);
   const [isSaving, setIsSaving] = useState(false);
 
-  useEffect(() => {
+  // Re-seed the editable draft whenever the server's stages change (adjusting state during render).
+  const [seededFrom, setSeededFrom] = useState<ApprovalStageDefinition[] | null>(null);
+  if (stages !== seededFrom) {
+    setSeededFrom(stages);
     if (stages.length > 0) {
       setDraft(stages.map((s) => ({ ...s })));
     }
-  }, [stages]);
+  }
 
   const updateStage = (index: number, patch: Partial<ApprovalStageDefinition>) => {
     setDraft((prev) => prev.map((s, i) => (i === index ? { ...s, ...patch } : s)));

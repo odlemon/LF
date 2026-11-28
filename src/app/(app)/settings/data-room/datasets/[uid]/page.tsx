@@ -1,5 +1,7 @@
 "use client";
 
+import type { ApiError } from "@/app/(app)/settings/_lib/apiError";
+
 import React, { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -76,7 +78,8 @@ export default function DatasetDetailPage() {
       toast.success("Ingestion re-queued successfully.");
       refetchDocs();
       refetchDetail();
-    } catch (err: any) {
+    } catch (caught) {
+      const err = caught as ApiError;
       toast.error(err.message || "Failed to retry document.");
     }
   };
@@ -88,7 +91,8 @@ export default function DatasetDetailPage() {
       setConfirmDeleteUid(null);
       refetchDocs();
       refetchDetail();
-    } catch (err: any) {
+    } catch (caught) {
+      const err = caught as ApiError;
       toast.error(err.message || "Failed to delete document.");
     }
   };

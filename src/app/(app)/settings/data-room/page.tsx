@@ -1,5 +1,7 @@
 "use client";
 
+import type { ApiError } from "@/app/(app)/settings/_lib/apiError";
+
 import React, { useState } from "react";
 import { ClioManageCallbackRedirect } from "@/modules/data-room/components/ClioManageCallbackRedirect";
 import {
@@ -49,7 +51,7 @@ export default function DataRoomOverviewPage() {
   const [isDatasetsOpen, setIsDatasetsOpen] = useState(false);
   const [activeDatasetUid, setActiveDatasetUid] = useState<string | null>(null);
 
-  const handleCreateDataset = async (cmd: any) => {
+  const handleCreateDataset = async (cmd: Parameters<typeof createDataset>[0]) => {
     await createDataset(cmd);
     toast.success("Dataset batch created successfully.");
     refetchSummary();
@@ -63,7 +65,8 @@ export default function DataRoomOverviewPage() {
       toast.success("Ingestion re-queued successfully.");
       refetchDocs();
       refetchSummary();
-    } catch (err: any) {
+    } catch (caught) {
+      const err = caught as ApiError;
       toast.error(err.message || "Failed to trigger retry.");
     }
   };

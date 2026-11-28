@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import type { ApiError } from "@/app/(app)/settings/_lib/apiError";
+
+import React, { useEffect, useState } from "react";
 import { meteringApi } from "@/lib/api/modules/metering.api";
 import { PERMISSIONS, hasPermission } from "@/lib/utils/permissions";
 import { useAuth } from "@/hooks/useAuth";
@@ -32,32 +34,37 @@ export default function CrossFirmUsagePage() {
   const [period, setPeriod] = useState(periods[0]);
   const [rows, setRows] = useState<FirmUsageRow[]>([]);
   const [selected, setSelected] = useState<Statement | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // The period whose rows have settled (loaded or failed); loading until it matches.
+  const [settledFor, setSettledFor] = useState<string | null>(null);
 
   const allowed = user?.permissions
     ? hasPermission(user.permissions, PERMISSIONS.USAGE_CROSS_FIRM_READ)
     : false;
-
-  const load = useCallback(async () => {
-    if (!allowed) {
-      setIsLoading(false);
-      return;
-    }
-    setIsLoading(true);
-    try {
-      setRows(await meteringApi.getAllFirms(period));
-      setError(null);
-    } catch (err: any) {
-      setError(err.response?.data?.message || err.message || "Failed to load firm usage");
-    } finally {
-      setIsLoading(false);
-    }
-  }, [period, allowed]);
+  const isLoading = allowed && settledFor !== period;
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (!allowed) return;
+    let active = true;
+    meteringApi
+      .getAllFirms(period)
+      .then((data) => {
+        if (!active) return;
+        setRows(data);
+        setError(null);
+      })
+      .catch((caught: unknown) => {
+        if (!active) return;
+        const err = caught as ApiError;
+        setError(err.response?.data?.message || err.message || "Failed to load firm usage");
+      })
+      .finally(() => {
+        if (active) setSettledFor(period);
+      });
+    return () => {
+      active = false;
+    };
+  }, [period, allowed]);
 
   const openStatement = async (firmUid: string) => {
     try {
@@ -76,7 +83,8 @@ export default function CrossFirmUsagePage() {
       a.download = `lysp-statement-${firmUid}-${period}.pdf`;
       a.click();
       URL.revokeObjectURL(url);
-    } catch (err: any) {
+    } catch (caught) {
+      const err = caught as ApiError;
       toast.error(err.response?.data?.message || "Could not render the statement");
     }
   };

@@ -1,5 +1,7 @@
 "use client";
 
+import type { ApiError } from "@/app/(app)/settings/_lib/apiError";
+
 import React, { useState, useEffect, useCallback } from "react";
 import { dataRoomApi } from "@/lib/api/modules/dataroom.api";
 import { FileMetadata, FileStorageStatus } from "@/modules/data-room/types";
@@ -36,16 +38,26 @@ export default function FileStoragePage() {
     try {
       const data = await dataRoomApi.listFiles();
       setFiles(data || []);
-    } catch (err: any) {
+    } catch (caught) {
+      const err = caught as ApiError;
       setError(err.response?.data?.message || err.message || "Failed to load files.");
     } finally {
       setIsLoading(false);
     }
   }, []);
 
+  // Initial load: state already starts as loading with no error, so only settle it here.
+  // fetchFiles stays for reloads after an upload and for the retry button.
   useEffect(() => {
-    fetchFiles();
-  }, [fetchFiles]);
+    dataRoomApi
+      .listFiles()
+      .then((data) => setFiles(data || []))
+      .catch((caught: unknown) => {
+        const err = caught as ApiError;
+        setError(err.response?.data?.message || err.message || "Failed to load files.");
+      })
+      .finally(() => setIsLoading(false));
+  }, []);
 
   const handleDelete = async (uid: string) => {
     setIsDeleting(true);
@@ -54,7 +66,8 @@ export default function FileStoragePage() {
       toast.success("File deleted successfully.");
       setFiles((prev) => prev.filter((f) => f.uid !== uid));
       setConfirmDeleteUid(null);
-    } catch (err: any) {
+    } catch (caught) {
+      const err = caught as ApiError;
       toast.error(err.message || "Failed to delete file.");
     } finally {
       setIsDeleting(false);
@@ -73,7 +86,8 @@ export default function FileStoragePage() {
       });
       toast.success(`"${file.name}" uploaded successfully.`);
       fetchFiles();
-    } catch (err: any) {
+    } catch (caught) {
+      const err = caught as ApiError;
       toast.error(err.message || "Failed to upload file.");
     } finally {
       setIsUploading(false);

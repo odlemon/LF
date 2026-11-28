@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import type { ApiError } from "@/app/(app)/settings/_lib/apiError";
+
+import React, { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { billingApi } from "@/lib/api/modules/billing.api";
 import { meteringApi } from "@/lib/api/modules/metering.api";
@@ -48,24 +50,22 @@ export default function BillingPage() {
     ? hasPermission(user.permissions, PERMISSIONS.USAGE_READ)
     : false;
 
-  const [activeTab, setActiveTab] = useState<Tab>(
+  const [selectedTab, setActiveTab] = useState<Tab>(
     searchParams.get("tab") === "contract" ? "contract" : "overview"
   );
 
-  // Once permissions resolve, if the current tab turns out not to be visible
+  // Once permissions resolve, if the selected tab turns out not to be visible
   // to this user but the other one is, land on the one they can actually see.
-  useEffect(() => {
-    if (activeTab === "overview" && !canSeeBillingTab && canSeeContractTab) {
-      setActiveTab("contract");
-    } else if (activeTab === "contract" && !canSeeContractTab && canSeeBillingTab) {
-      setActiveTab("overview");
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [canSeeBillingTab, canSeeContractTab]);
+  const activeTab: Tab =
+    selectedTab === "overview" && !canSeeBillingTab && canSeeContractTab
+      ? "contract"
+      : selectedTab === "contract" && !canSeeContractTab && canSeeBillingTab
+        ? "overview"
+        : selectedTab;
 
   // --- Overview (credit account) state ---
-  const [account, setAccount] = useState<any>(null);
-  const [chartUsageSummary, setChartUsageSummary] = useState<any[]>([]);
+  const [account, setAccount] = useState<Awaited<ReturnType<typeof billingApi.getAccount>> | null>(null);
+  const [chartUsageSummary, setChartUsageSummary] = useState<Awaited<ReturnType<typeof billingApi.getUsageSummary>>>([]);
   const [billingLoading, setBillingLoading] = useState(true);
   const [billingError, setBillingError] = useState<string | null>(null);
 
@@ -77,27 +77,21 @@ export default function BillingPage() {
     return { from: formatDate(from), to: formatDate(to) };
   };
 
-  const loadBilling = useCallback(async () => {
-    try {
-      const { from, to } = getDefaultDateRange();
-      const [accountData, usageData] = await Promise.all([
-        billingApi.getAccount(),
-        billingApi.getUsageSummary(from, to),
-      ]);
-      setAccount(accountData);
-      setChartUsageSummary(usageData);
-      setBillingError(null);
-    } catch (err: any) {
-      setBillingError(err.response?.data?.message || err.message || "Failed to load billing data");
-    } finally {
-      setBillingLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    if (canSeeBillingTab) void loadBilling();
-    else setBillingLoading(false);
-  }, [loadBilling, canSeeBillingTab]);
+    if (!canSeeBillingTab) return;
+    const { from, to } = getDefaultDateRange();
+    Promise.all([billingApi.getAccount(), billingApi.getUsageSummary(from, to)])
+      .then(([accountData, usageData]) => {
+        setAccount(accountData);
+        setChartUsageSummary(usageData);
+        setBillingError(null);
+      })
+      .catch((caught: unknown) => {
+        const err = caught as ApiError;
+        setBillingError(err.response?.data?.message || err.message || "Failed to load billing data");
+      })
+      .finally(() => setBillingLoading(false));
+  }, [canSeeBillingTab]);
 
   // --- Contract + current-period entitlement state ---
   const periods = recentPeriods();
@@ -105,32 +99,42 @@ export default function BillingPage() {
 
   const [snapshot, setSnapshot] = useState<ConsumptionSnapshot | null>(null);
   const [contract, setContract] = useState<FirmContract | null>(null);
-  const [contractLoading, setContractLoading] = useState(true);
   const [contractError, setContractError] = useState<string | null>(null);
-
-  const loadContract = useCallback(async () => {
-    setContractLoading(true);
-    try {
-      const snap = await meteringApi.getSummary(period);
-      setSnapshot(snap);
-      // An uncontracted firm is a normal state, not an error — the API answers 204.
-      try {
-        setContract(await meteringApi.getContract());
-      } catch {
-        setContract(null);
-      }
-      setContractError(null);
-    } catch (err: any) {
-      setContractError(err.response?.data?.message || err.message || "Failed to load contract data");
-    } finally {
-      setContractLoading(false);
-    }
-  }, [period]);
+  // The period whose contract data has settled (loaded or failed); loading until it matches.
+  const [contractSettledFor, setContractSettledFor] = useState<string | null>(null);
+  const contractLoading = contractSettledFor !== period;
 
   useEffect(() => {
-    if (canSeeContractTab) void loadContract();
-    else setContractLoading(false);
-  }, [loadContract, canSeeContractTab]);
+    if (!canSeeContractTab) return;
+    let active = true;
+    meteringApi
+      .getSummary(period)
+      .then(async (snap) => {
+        if (!active) return;
+        setSnapshot(snap);
+        // An uncontracted firm is a normal state, not an error — the API answers 204.
+        let nextContract: FirmContract | null;
+        try {
+          nextContract = await meteringApi.getContract();
+        } catch {
+          nextContract = null;
+        }
+        if (!active) return;
+        setContract(nextContract);
+        setContractError(null);
+      })
+      .catch((caught: unknown) => {
+        if (!active) return;
+        const err = caught as ApiError;
+        setContractError(err.response?.data?.message || err.message || "Failed to load contract data");
+      })
+      .finally(() => {
+        if (active) setContractSettledFor(period);
+      });
+    return () => {
+      active = false;
+    };
+  }, [period, canSeeContractTab]);
 
   const save = (blob: Blob, filename: string) => {
     const url = URL.createObjectURL(blob);
@@ -145,7 +149,8 @@ export default function BillingPage() {
     try {
       const csv = await meteringApi.getStatementCsv(period);
       save(new Blob([csv], { type: "text/csv;charset=utf-8" }), `lysp-usage-${period}.csv`);
-    } catch (err: any) {
+    } catch (caught) {
+      const err = caught as ApiError;
       toast.error(err.response?.data?.message || "Could not export the statement");
     }
   };
@@ -154,7 +159,8 @@ export default function BillingPage() {
     try {
       const pdf = await meteringApi.getStatementPdf(period);
       save(new Blob([pdf], { type: "application/pdf" }), `lysp-statement-${period}.pdf`);
-    } catch (err: any) {
+    } catch (caught) {
+      const err = caught as ApiError;
       toast.error(err.response?.data?.message || "Could not render the statement");
     }
   };

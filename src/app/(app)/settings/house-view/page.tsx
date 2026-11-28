@@ -69,9 +69,18 @@ export default function MatterLearningsPage() {
     }
   }, []);
 
+  // Initial load: state already starts as loading with no error, so only settle it here.
+  // load() stays for the retry button and for reloads after a save or delete.
   useEffect(() => {
-    void load();
-  }, [load]);
+    matterLearningApi
+      .list()
+      .then(setItems)
+      .catch(() => {
+        setError("Could not load the firm's house view.");
+        setItems([]);
+      })
+      .finally(() => setLoading(false));
+  }, []);
 
   const areaName = useCallback(
     (code?: string | null) => practiceAreas.find((p) => p.code === code)?.name ?? code ?? "",

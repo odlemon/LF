@@ -1,5 +1,7 @@
 "use client";
 
+import type { ApiError } from "@/app/(app)/settings/_lib/apiError";
+
 import React, { useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -72,7 +74,8 @@ export default function DocumentDetailPage() {
       await dataRoomApi.retryDocument(uid);
       toast.success("Document re-queued for processing.");
       refetch();
-    } catch (err: any) {
+    } catch (caught) {
+      const err = caught as ApiError;
       toast.error(err.message || "Failed to retry document.");
     } finally {
       setIsRetrying(false);
@@ -84,7 +87,8 @@ export default function DocumentDetailPage() {
       await dataRoomApi.deleteDocument(uid);
       toast.success("Document deleted.");
       router.push("/settings/data-room");
-    } catch (err: any) {
+    } catch (caught) {
+      const err = caught as ApiError;
       toast.error(err.message || "Failed to delete document.");
     }
   };

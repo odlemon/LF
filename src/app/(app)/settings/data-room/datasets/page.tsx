@@ -1,5 +1,7 @@
 "use client";
 
+import type { ApiError } from "@/app/(app)/settings/_lib/apiError";
+
 import React, { useState } from "react";
 import Link from "next/link";
 import { useDatasets } from "@/modules/data-room/hooks/useDataRoom";
@@ -30,7 +32,7 @@ export default function DatasetsIndexPage() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [confirmDeleteUid, setConfirmDeleteUid] = useState<string | null>(null);
 
-  const handleCreate = async (cmd: any) => {
+  const handleCreate = async (cmd: Parameters<typeof createDataset>[0]) => {
     await createDataset(cmd);
     toast.success("Dataset created successfully.");
     refetch();
@@ -41,7 +43,8 @@ export default function DatasetsIndexPage() {
       await deleteDataset(uid);
       toast.success("Dataset deleted successfully.");
       setConfirmDeleteUid(null);
-    } catch (err: any) {
+    } catch (caught) {
+      const err = caught as ApiError;
       toast.error(err.message || "Failed to delete dataset.");
     }
   };

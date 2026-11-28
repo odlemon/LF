@@ -1,5 +1,7 @@
 "use client";
 
+import type { ApiError } from "@/app/(app)/settings/_lib/apiError";
+
 import React, { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { volumeDiscountApi } from "@/lib/api/modules/volumeDiscount.api";
@@ -21,6 +23,31 @@ import { Alert } from "@/components/ui/Alert";
 
 const PAGE_SIZE = 10;
 
+type LoadedPrograms = {
+  programs: VolumeDiscountProgram[];
+  dashboards: Record<string, VolumeDiscountDashboard>;
+  clients: ClientProfile[];
+};
+
+async function fetchPrograms(): Promise<LoadedPrograms> {
+  const data = await volumeDiscountApi.listPrograms();
+
+  // Wait for the dashboards and client names together, and only then show the table -
+  // rows that render immediately with dashes and fill in a moment later read as a glitch,
+  // not as fast loading.
+  const [dashboardResults, clientData] = await Promise.all([
+    Promise.allSettled(data.map((p) => volumeDiscountApi.getDashboard(p.uid))),
+    listClients().catch(() => [] as ClientProfile[]),
+  ]);
+
+  const dashboardMap: Record<string, VolumeDiscountDashboard> = {};
+  dashboardResults.forEach((result, i) => {
+    // A dashboard can legitimately fail for a draft programme; the row still belongs here.
+    if (result.status === "fulfilled") dashboardMap[data[i].uid] = result.value;
+  });
+  return { programs: data, dashboards: dashboardMap, clients: clientData };
+}
+
 export default function VolumeDiscountsPage() {
   const router = useRouter();
   const [programs, setPrograms] = useState<VolumeDiscountProgram[]>([]);
@@ -32,39 +59,38 @@ export default function VolumeDiscountsPage() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [page, setPage] = useState(0);
 
+  const applyLoaded = useCallback((loaded: LoadedPrograms) => {
+    setPrograms(loaded.programs);
+    setError(null);
+    setDashboards(loaded.dashboards);
+    setClients(loaded.clients);
+    setClientsLoaded(true);
+  }, []);
+
+  const applyError = useCallback((caught: unknown) => {
+    const err = caught as ApiError;
+    setError(err.response?.data?.message || err.message || "Failed to load programs");
+  }, []);
+
+  // Reload after a programme is created.
   const load = useCallback(async () => {
     setIsLoading(true);
     try {
-      const data = await volumeDiscountApi.listPrograms();
-      setPrograms(data);
-      setError(null);
-
-      // Wait for the dashboards and client names together, and only then show the table -
-      // rows that render immediately with dashes and fill in a moment later read as a glitch,
-      // not as fast loading.
-      const [dashboardResults, clientData] = await Promise.all([
-        Promise.allSettled(data.map((p) => volumeDiscountApi.getDashboard(p.uid))),
-        listClients().catch(() => [] as ClientProfile[]),
-      ]);
-
-      const dashboardMap: Record<string, VolumeDiscountDashboard> = {};
-      dashboardResults.forEach((result, i) => {
-        // A dashboard can legitimately fail for a draft programme; the row still belongs here.
-        if (result.status === "fulfilled") dashboardMap[data[i].uid] = result.value;
-      });
-      setDashboards(dashboardMap);
-      setClients(clientData);
-      setClientsLoaded(true);
-    } catch (err: any) {
-      setError(err.response?.data?.message || err.message || "Failed to load programs");
+      applyLoaded(await fetchPrograms());
+    } catch (caught) {
+      applyError(caught);
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [applyLoaded, applyError]);
 
+  // Initial load: state already starts as loading with no error, so only settle it here.
   useEffect(() => {
-    void load();
-  }, [load]);
+    fetchPrograms()
+      .then(applyLoaded)
+      .catch(applyError)
+      .finally(() => setIsLoading(false));
+  }, [applyLoaded, applyError]);
 
   // The table renders before the client list has arrived. Until it does, show nothing rather
   // than the raw uid — an identifier on screen reads as a bug to the person using this.

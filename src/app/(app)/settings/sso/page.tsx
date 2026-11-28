@@ -14,7 +14,7 @@ export default function SsoAdminPage() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingProvider, setEditingProvider] = useState<IdentityProviderConfig | null>(null);
 
-  const handleSave = async (cmd: any) => {
+  const handleSave = async (cmd: Parameters<typeof createProvider>[0]) => {
     if (editingProvider) {
       await updateProvider(editingProvider.uid, cmd);
       toast.success("Identity provider updated.");

@@ -1,5 +1,7 @@
 "use client";
 
+import type { ApiError } from "@/app/(app)/settings/_lib/apiError";
+
 import React, { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { volumeDiscountApi } from "@/lib/api/modules/volumeDiscount.api";
@@ -65,7 +67,8 @@ export default function VolumeDiscountDetailPage() {
         } catch {
           // client name is best-effort for display
         }
-      } catch (err: any) {
+      } catch (caught) {
+        const err = caught as ApiError;
         if (isActive) {
           setError(err.response?.data?.message || err.message || "Failed to load program");
         }
@@ -92,7 +95,8 @@ export default function VolumeDiscountDetailPage() {
       setProgram(prog);
       setDashboard(dash);
       setSpendRecords(records);
-    } catch (err: any) {
+    } catch (caught) {
+      const err = caught as ApiError;
       toast.error(err.response?.data?.message || err.message || "Failed to reload program");
     }
   };
@@ -103,7 +107,8 @@ export default function VolumeDiscountDetailPage() {
       await volumeDiscountApi.activateProgram(uid);
       toast.success("Program activated.");
       await reload();
-    } catch (err: any) {
+    } catch (caught) {
+      const err = caught as ApiError;
       toast.error(err.response?.data?.message || err.message || "Failed to activate");
     } finally {
       setIsActivating(false);
