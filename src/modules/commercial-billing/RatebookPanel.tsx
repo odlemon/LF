@@ -61,8 +61,8 @@ export function RatebookPanel({ agreementUid, negotiationUid }: { agreementUid?:
   function onRatesImported(result: RateImportResult) {
     openAgreement(result.agreement);
     setNotice(result.created
-      ? `Draft created from ${result.fileName} Â· ${result.importedRows} ${result.importedRows === 1 ? "rate" : "rates"}`
-      : "This file was already imported â€” opened the existing draft");
+      ? `Draft created from ${result.fileName} · ${result.importedRows} ${result.importedRows === 1 ? "rate" : "rates"}`
+      : "This file was already imported — opened the existing draft");
   }
 
   return (
@@ -101,12 +101,12 @@ export function RatebookPanel({ agreementUid, negotiationUid }: { agreementUid?:
                   <tr key={agreement.agreementUid} className={`transition-colors ${agreementUid === agreement.agreementUid ? "bg-field" : "hover:bg-field/50"}`}>
                     <td className={tdClassName}>
                       <Link href={agreementHref(agreement.agreementUid)} scroll={false} className={linkClassName} aria-current={agreementUid === agreement.agreementUid ? "true" : undefined}>
-                        {clients.find((client) => client.uid === agreement.clientProfileUid)?.name ?? agreement.externalClientNumber ?? agreement.clientProfileUid} Â· {agreement.matterReference || "Matter pending"} Â· v{agreement.version}
+                        {clients.find((client) => client.uid === agreement.clientProfileUid)?.name ?? agreement.externalClientNumber ?? agreement.clientProfileUid} · {agreement.matterReference || "Matter pending"} · v{agreement.version}
                       </Link>
                     </td>
                     <td className={tdClassName}><StatusBadge status={agreement.status} /></td>
                     <td className={`${tdClassName} text-ink/80`}>{agreement.currency}</td>
-                    <td className={`${tdClassName} tabular-nums text-ink/80`}>{agreement.effectiveFrom ?? "â€”"}</td>
+                    <td className={`${tdClassName} tabular-nums text-ink/80`}>{agreement.effectiveFrom ?? "—"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -243,13 +243,13 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
       {canWrite && agreement.status === "AGREED" && <p className={helpClassName}>Return to draft to correct this agreement. It must be agreed again before activation.</p>}
       {returnedToDraft && agreement.status === "PROPOSED" && <p role="status" className="text-sm text-ink/65">Agreement returned to draft. Update the terms as needed, then mark it agreed again before activation.</p>}
       <dl className={`${gridClassName} lg:grid-cols-4`}>
-        <Detail label="Client">{clientName ?? <Uid>{agreement.clientProfileUid}</Uid>}{agreement.externalClientNumber ? ` Â· ${agreement.externalClientNumber}` : ""}{clientName && <Uid className="block">{agreement.clientProfileUid}</Uid>}</Detail>
+        <Detail label="Client">{clientName ?? <Uid>{agreement.clientProfileUid}</Uid>}{agreement.externalClientNumber ? ` · ${agreement.externalClientNumber}` : ""}{clientName && <Uid className="block">{agreement.clientProfileUid}</Uid>}</Detail>
         <Detail label="Matter reference">{agreement.matterReference ?? "Pending"}</Detail>
-        <Detail label="Currency and effective period">{agreement.currency} Â· {agreement.effectiveFrom ?? "Start date pending"}{agreement.effectiveTo ? ` to ${agreement.effectiveTo}` : ""}{agreement.supersededFrom ? ` Â· superseded from ${agreement.supersededFrom}` : ""}</Detail>
+        <Detail label="Currency and effective period">{agreement.currency} · {agreement.effectiveFrom ?? "Start date pending"}{agreement.effectiveTo ? ` to ${agreement.effectiveTo}` : ""}{agreement.supersededFrom ? ` · superseded from ${agreement.supersededFrom}` : ""}</Detail>
         <Detail label="Source">{agreement.negotiationUid ? <Link href={`/negotiations/${encodeURIComponent(agreement.negotiationUid)}/engagement-pack`} className={linkClassName}>Engagement pack</Link> : SOURCE_LABELS[agreement.source] ?? humanLabel(agreement.source)}</Detail>
         <Detail label="Rate type">{agreement.rateType ? RATE_TYPE_LABELS[agreement.rateType] : "Not chosen"}</Detail>
-        {agreement.agreedBy && <Detail label={agreement.agreedVia === "CLIENT_ACKNOWLEDGEMENT" ? "Agreed by client acknowledgement, imported by" : "Agreed by"}><PersonName uid={agreement.agreedBy} />{agreement.agreedAt ? ` Â· ${new Date(agreement.agreedAt).toLocaleString()}` : ""}</Detail>}
-        {agreement.activatedBy && <Detail label="Rates confirmed by"><PersonName uid={agreement.activatedBy} />{agreement.activatedAt ? ` Â· ${new Date(agreement.activatedAt).toLocaleString()}` : ""}</Detail>}
+        {agreement.agreedBy && <Detail label={agreement.agreedVia === "CLIENT_ACKNOWLEDGEMENT" ? "Agreed by client acknowledgement, imported by" : "Agreed by"}><PersonName uid={agreement.agreedBy} />{agreement.agreedAt ? ` · ${new Date(agreement.agreedAt).toLocaleString()}` : ""}</Detail>}
+        {agreement.activatedBy && <Detail label="Rates confirmed by"><PersonName uid={agreement.activatedBy} />{agreement.activatedAt ? ` · ${new Date(agreement.activatedAt).toLocaleString()}` : ""}</Detail>}
         {agreement.publishedGuidelineAtActivation === false && <Detail label="Guideline override">{agreement.activationReason}</Detail>}
       </dl>
       <ClientCoverageStrip clientProfileUid={agreement.clientProfileUid} />
@@ -264,7 +264,7 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
           <div><h3 className={labelClassName}>Approved timekeepers</h3><p className="mt-1.5 font-semibold">{agreement.approvedTimekeeperIds.join(", ") || "None recorded"}</p>{agreement.approvedTimekeeperCount > 0 && <p className={`mt-1 ${helpClassName}`}>Superseded by dated approvals below.</p>}</div>
           {!!Object.keys(agreement.gradeRateCandidates).length && <div>
             <h3 className={labelClassName}>Imported grade candidates</h3>
-            <ul className="mt-1.5 space-y-1">{Object.entries(agreement.gradeRateCandidates).map(([grade, values]) => <li key={grade}>{grade} Â· {values.join(", ")}</li>)}</ul>
+            <ul className="mt-1.5 space-y-1">{Object.entries(agreement.gradeRateCandidates).map(([grade, values]) => <li key={grade}>{grade} · {values.join(", ")}</li>)}</ul>
           </div>}
         </div>
       )}
@@ -277,7 +277,7 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
         <form onSubmit={submitActivation} className={`${insetClassName} space-y-4`}>
           <h3 className="text-sm font-bold text-ink">Confirm rates loaded</h3>
           <fieldset disabled={action.busy || detail.loading} className="space-y-4">
-            <label className="flex cursor-pointer items-start gap-3 text-sm font-semibold"><input type="checkbox" className={`mt-0.5 ${checkboxClassName}`} required />I confirm that these rates are loaded in the firmâ€™s billing system.</label>
+            <label className="flex cursor-pointer items-start gap-3 text-sm font-semibold"><input type="checkbox" className={`mt-0.5 ${checkboxClassName}`} required />I confirm that these rates are loaded in the firm’s billing system.</label>
             <Field label="Override reason if no guideline is published"><Textarea name="reason" rows={2} maxLength={2000} /></Field>
             <Button type="submit" loading={action.busy}>Activate agreement</Button>
           </fieldset>
@@ -290,19 +290,19 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
           {history.data.map((event) => (
             <TimelineItem
               key={event.eventUid}
-              title={<>{HISTORY_ACTION_LABELS[event.action] ?? humanLabel(event.action)}{event.previousStatus ? ` Â· ${humanLabel(event.previousStatus)} â†’ ${humanLabel(event.newStatus)}` : ` Â· ${humanLabel(event.newStatus)}`}</>}
-              meta={<>{new Date(event.occurredAt).toLocaleString()} Â· <PersonName uid={event.actorUid} /></>}
+              title={<>{HISTORY_ACTION_LABELS[event.action] ?? humanLabel(event.action)}{event.previousStatus ? ` · ${humanLabel(event.previousStatus)} → ${humanLabel(event.newStatus)}` : ` · ${humanLabel(event.newStatus)}`}</>}
+              meta={<>{new Date(event.occurredAt).toLocaleString()} · <PersonName uid={event.actorUid} /></>}
             >
               {event.sourceReference && <p className="wrap-anywhere text-ink/65">Source reference: {event.sourceReference}</p>}
               {event.decisionNote && <p>Reason: {event.decisionNote}</p>}
               {event.termsSnapshot && <details className="pt-1">
-                <summary className={`w-fit cursor-pointer rounded-md text-xs font-bold text-ink/70 hover:text-ink ${focusRingClassName}`}>Terms at this decision Â· {event.termsSnapshot.currency}</summary>
+                <summary className={`w-fit cursor-pointer rounded-md text-xs font-bold text-ink/70 hover:text-ink ${focusRingClassName}`}>Terms at this decision · {event.termsSnapshot.currency}</summary>
                 <div className="mt-2 space-y-1.5 text-xs text-ink/75">
-                  <p>{event.termsSnapshot.externalClientNumber || "No external client number"} Â· {event.termsSnapshot.matterReference || "No matter reference"} Â· {event.termsSnapshot.effectiveFrom || "No start date"}{event.termsSnapshot.effectiveTo ? ` to ${event.termsSnapshot.effectiveTo}` : " onward"}</p>
-                  {!!Object.keys(event.termsSnapshot.gradeRates ?? {}).length && <p>Grade rates: {Object.entries(event.termsSnapshot.gradeRates).map(([key, rate]) => `${key} ${rate}`).join(" Â· ")}</p>}
-                  {!!Object.keys(event.termsSnapshot.timekeeperRates ?? {}).length && <p>Named rates: {Object.entries(event.termsSnapshot.timekeeperRates).map(([key, rate]) => `${key} ${rate}`).join(" Â· ")}</p>}
+                  <p>{event.termsSnapshot.externalClientNumber || "No external client number"} · {event.termsSnapshot.matterReference || "No matter reference"} · {event.termsSnapshot.effectiveFrom || "No start date"}{event.termsSnapshot.effectiveTo ? ` to ${event.termsSnapshot.effectiveTo}` : " onward"}</p>
+                  {!!Object.keys(event.termsSnapshot.gradeRates ?? {}).length && <p>Grade rates: {Object.entries(event.termsSnapshot.gradeRates).map(([key, rate]) => `${key} ${rate}`).join(" · ")}</p>}
+                  {!!Object.keys(event.termsSnapshot.timekeeperRates ?? {}).length && <p>Named rates: {Object.entries(event.termsSnapshot.timekeeperRates).map(([key, rate]) => `${key} ${rate}`).join(" · ")}</p>}
                   <p>Approved timekeepers: {event.termsSnapshot.approvedTimekeeperIds?.join(", ") || "None"}</p>
-                  {!!event.termsSnapshot.rateTerms?.length && <p className="wrap-anywhere">Overrides and discounts: {event.termsSnapshot.rateTerms.map((term) => `${term.subjectType === "ALL" ? "All grades" : term.subject} ${term.termType === "OVERRIDE" ? term.rate : `${term.discountPercent}% off standard`} from ${term.effectiveFrom}`).join(" Â· ")}</p>}
+                  {!!event.termsSnapshot.rateTerms?.length && <p className="wrap-anywhere">Overrides and discounts: {event.termsSnapshot.rateTerms.map((term) => `${term.subjectType === "ALL" ? "All grades" : term.subject} ${term.termType === "OVERRIDE" ? term.rate : `${term.discountPercent}% off standard`} from ${term.effectiveFrom}`).join(" · ")}</p>}
                 </div>
               </details>}
             </TimelineItem>
@@ -316,5 +316,5 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
 
 function RateList({ title, rates }: { title: string; rates: Record<string, number> }) {
   const entries = Object.entries(rates);
-  return <div><h3 className={labelClassName}>{title}</h3>{entries.length === 0 ? <p className="mt-1.5 text-ink/60">None recorded</p> : <ul className="mt-1.5 space-y-1">{entries.map(([id, amount]) => <li key={id} className="font-semibold tabular-nums">{id} Â· {amount}</li>)}</ul>}</div>;
+  return <div><h3 className={labelClassName}>{title}</h3>{entries.length === 0 ? <p className="mt-1.5 text-ink/60">None recorded</p> : <ul className="mt-1.5 space-y-1">{entries.map(([id, amount]) => <li key={id} className="font-semibold tabular-nums">{id} · {amount}</li>)}</ul>}</div>;
 }

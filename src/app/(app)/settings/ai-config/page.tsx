@@ -19,7 +19,7 @@ import { RestrictedClientsList } from "@/modules/commercial-billing/coverage/Res
 /**
  * Model deployments.
  *
- * This screen used to be four cards â€” Anthropic, OpenAI, Gemini, DeepSeek â€” each asking for that
+ * This screen used to be four cards — Anthropic, OpenAI, Gemini, DeepSeek — each asking for that
  * vendor's consumer API key. No firm of this size buys inference that way. They hold capacity in
  * their own cloud tenant, in a region their clients have approved, under an agreement their
  * general counsel has read, and they expect software to point at it.
@@ -108,7 +108,7 @@ export default function AiConfigPage() {
         ) : ordered.length === 0 ? (
           <EmptyState
             title="No deployment connected"
-            description="Connect your Azure OpenAI resource, a gateway you operate, or â€” to get started quickly â€” Lysp's managed capacity."
+            description="Connect your Azure OpenAI resource, a gateway you operate, or — to get started quickly — Lysp's managed capacity."
           />
         ) : (
           <div className="flex flex-col gap-3">

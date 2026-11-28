@@ -45,7 +45,7 @@ export function ClientSidebar({ isMobileOpen = false, onMobileClose }: ClientSid
     try {
       setIsCollapsed(window.localStorage.getItem(COLLAPSE_STORAGE_KEY) === "1");
     } catch {
-      /* storage unavailable (private mode) â€” stay expanded */
+      /* storage unavailable (private mode) — stay expanded */
     }
   }, []);
 

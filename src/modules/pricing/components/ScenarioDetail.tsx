@@ -109,7 +109,7 @@ export function ScenarioDetail({
     },
     {
       label: "Effort",
-      value: `${Number(scenario.hoursMultiplier || 1).toFixed(2)}Ã—`,
+      value: `${Number(scenario.hoursMultiplier || 1).toFixed(2)}×`,
     },
   ];
 
@@ -254,7 +254,7 @@ export function ScenarioDetail({
                 </span>
                 . Adjustments are only available while drafting or correcting
                 {isAwaitingDecision(scenario.status)
-                  ? " â€” ask the reviewer to return it first"
+                  ? " — ask the reviewer to return it first"
                   : ""}
                 .
               </p>
@@ -301,14 +301,14 @@ export function ScenarioDetail({
                                     "Task"}
                                 </p>
                                 <p className="text-[11px] text-ink/60 mt-0.5 tabular-nums">
-                                  {Number(line.hours).toFixed(1)}h Â·{" "}
+                                  {Number(line.hours).toFixed(1)}h ·{" "}
                                   {formatMoney(
                                     Number(line.hourlyRate),
                                     scenario.currency
                                   )}
                                   /h
                                   {line.feeEarnerLevelCode
-                                    ? ` Â· ${line.feeEarnerLevelCode}`
+                                    ? ` · ${line.feeEarnerLevelCode}`
                                     : ""}
                                 </p>
                               </div>
