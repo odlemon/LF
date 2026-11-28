@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import React, { useMemo, useState } from "react";
@@ -10,6 +9,7 @@ import { TableSkeleton } from "@/components/ui/TableSkeleton";
 import { Pagination } from "@/components/ui/Pagination";
 import { ClientFormModal } from "@/modules/firm/components/ClientFormModal";
 import { ClientTierBadge } from "@/modules/firm/components/ClientTierBadge";
+import type { CreateClientProfileCommand } from "@/modules/firm/types";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { HiPlus, HiSearch, HiExternalLink } from "react-icons/hi";
@@ -28,14 +28,10 @@ export default function ClientsPage() {
     [clients, page]
   );
 
-  const handleSave = async (data: any) => {
-    try {
-      await createClient(data);
-      toast.success("Client registered successfully.");
-      setIsModalOpen(false);
-    } catch (err: any) {
-      throw err;
-    }
+  const handleSave = async (data: CreateClientProfileCommand) => {
+    await createClient(data);
+    toast.success("Client registered successfully.");
+    setIsModalOpen(false);
   };
 
   return (

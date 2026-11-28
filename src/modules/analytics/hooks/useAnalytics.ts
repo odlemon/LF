@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { apiErrorMessage } from "@/lib/apiError";
 import { analyticsApi } from "@/lib/api/modules/analytics.api";
 import { getPracticeAreas, listClients } from "@/lib/api/modules/firm.api";
 import type { PracticeArea, ClientProfile } from "@/modules/firm/types";
@@ -21,12 +22,6 @@ import type {
   MatterDetailDto,
 } from "@/modules/analytics/types";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
-function extractError(err: any, fallback: string): string {
-  return err?.response?.data?.message || err?.message || fallback;
-}
-
 interface AsyncState<T> {
   data: T | null;
   isLoading: boolean;
@@ -45,26 +40,32 @@ function useAsync<T>(
 
   const depsKey = JSON.stringify(deps);
 
+  // Latest fetcher, so the load below always calls the current closure.
+  const fetcherRef = useRef(fetcher);
+  useEffect(() => {
+    fetcherRef.current = fetcher;
+  });
+
   const load = useCallback(() => {
     setIsLoading(true);
     setError(null);
-    fetcher()
+    fetcherRef.current()
       .then((result) => {
         setData(result);
         setIsLoading(false);
       })
       .catch((err) => {
-        setError(extractError(err, "Failed to load analytics"));
+        setError(apiErrorMessage(err, "Failed to load analytics"));
         setData(null);
         setIsLoading(false);
       });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [depsKey, tick]);
+  }, []);
 
+  // Re-runs whenever the request inputs change or a refetch is requested.
   useEffect(() => {
     const timer = setTimeout(load, 0);
     return () => clearTimeout(timer);
-  }, [load]);
+  }, [load, depsKey, tick]);
 
   const refetch = useCallback(() => setTick((t) => t + 1), []);
 

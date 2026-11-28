@@ -3,8 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { analyticsApi } from "@/lib/api/modules/analytics.api";
 import { streamAdvisorMessage } from "@/lib/api/modules/analytics.stream";
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import { apiErrorMessage } from "@/lib/apiError";
 
 const SESSION_STORAGE_KEY = "lysp.analytics.advisorSessionId";
 
@@ -70,8 +69,9 @@ export function useAdvisorChat() {
   // Load persisted history for the stored session.
   useEffect(() => {
     let isActive = true;
+    // Mount-only load: the ref still holds the stored session id at this point.
     analyticsApi
-      .getAdvisorHistory(sessionId ?? undefined)
+      .getAdvisorHistory(sessionIdRef.current ?? undefined)
       .then((messages) => {
         if (!isActive) return;
         setBubbles(
@@ -91,7 +91,7 @@ export function useAdvisorChat() {
       })
       .catch((err) => {
         if (!isActive) return;
-        setError(err?.response?.data?.message || err?.message || "Failed to load advisor history");
+        setError(apiErrorMessage(err, "Failed to load advisor history"));
       })
       .finally(() => {
         if (isActive) setIsLoadingHistory(false);
@@ -99,8 +99,7 @@ export function useAdvisorChat() {
     return () => {
       isActive = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [nextId]);
 
   // Abort any in-flight stream on unmount.
   useEffect(() => {
@@ -221,9 +220,10 @@ export function useAdvisorChat() {
             content: "The advisor returned no response. Please try again.",
           });
         }
-      } catch (err: any) {
-        if (err?.name !== "AbortError") {
-          setError(err?.message || "Failed to reach the analytics advisor");
+      } catch (err) {
+        const e = err instanceof Error ? err : null;
+        if (e?.name !== "AbortError") {
+          setError(e?.message || "Failed to reach the analytics advisor");
         }
       } finally {
         setBubbles((prev) => prev.map((b) => (b.id === aiBubbleId ? { ...b, streaming: false } : b)));

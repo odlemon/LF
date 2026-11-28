@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import React, { useState, useSyncExternalStore } from "react";
@@ -203,7 +202,7 @@ export function Sidebar({ isMobileOpen = false, onMobileClose }: SidebarProps = 
         return true;
       }
     }
-    return user.permissions.includes(permission as any);
+    return (user.permissions as readonly string[]).includes(permission);
   };
 
   const isPartnerOnly =

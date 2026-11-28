@@ -1,7 +1,7 @@
 "use client";
 
 import { RawImg } from "@/components/ui/RawImg";
-import React, { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { HiArrowRight } from "react-icons/hi";
 import { MARKETING_SHELL, PageHeroHeader } from "@/components/landing/editorial";
 import {
@@ -32,10 +32,12 @@ function getServerReducedMotion() {
 
 function useAnimatedNumber(target: number, duration = 520) {
   const [value, setValue] = useState(target);
+  // Last value actually displayed, so a new target animates from wherever the number is now.
+  const lastValueRef = useRef(target);
 
   useEffect(() => {
     let frame = 0;
-    const start = value;
+    const start = lastValueRef.current;
     const delta = target - start;
     if (delta === 0) return;
     const t0 = performance.now();
@@ -43,13 +45,14 @@ function useAnimatedNumber(target: number, duration = 520) {
     const tick = (now: number) => {
       const t = Math.min(1, (now - t0) / duration);
       const eased = 1 - Math.pow(1 - t, 3);
-      setValue(Math.round(start + delta * eased));
+      const next = Math.round(start + delta * eased);
+      lastValueRef.current = next;
+      setValue(next);
       if (t < 1) frame = requestAnimationFrame(tick);
     };
 
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target, duration]);
 
   return value;

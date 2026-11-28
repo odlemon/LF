@@ -15,6 +15,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import type { TooltipPayloadEntry } from "recharts";
 import type { MonthlyPoint, ModelShare, WinRateRow } from "../types";
 import { formatMonth, formatPricingModel } from "../utils/format";
 
@@ -26,10 +27,9 @@ const FIELD = "#f7f7f5";
 
 type TipProps = {
   active?: boolean;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  payload?: any[];
+  payload?: readonly TooltipPayloadEntry[];
   label?: string | number;
-  formatter?: (entry: { name?: string; value?: number; dataKey?: string | number }) => string;
+  formatter?: (entry: TooltipPayloadEntry) => string;
 };
 
 function ChartTooltip({ active, payload, label, formatter }: TipProps) {

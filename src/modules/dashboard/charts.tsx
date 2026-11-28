@@ -15,6 +15,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import type { TooltipPayloadEntry } from "recharts";
 import { Tabs } from "@/components/ui/Tabs";
 import type { PracticePoint, StagePoint, TrendPoint } from "./demoData";
 
@@ -25,10 +26,9 @@ const FIELD = "#f7f7f5";
 
 type TipProps = {
   active?: boolean;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  payload?: readonly any[];
+  payload?: readonly TooltipPayloadEntry[];
   label?: string | number;
-  formatter?: (entry: { name?: string; value?: number; dataKey?: string | number }) => string;
+  formatter?: (entry: TooltipPayloadEntry) => string;
 };
 
 function ChartTooltip({ active, payload, label, formatter }: TipProps) {

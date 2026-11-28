@@ -68,7 +68,7 @@ export function Tabs<T extends string>({
   });
 
   useEffect(() => {
-    measure();
+    measureRef.current();
     // A tab bar mounted inside a modal or drawer that is still animating in (opacity/scale
     // transition) can report a stale layout on this first measurement, leaving the indicator
     // parked wherever it was first — and wrongly — measured, never catching up to the actual
@@ -80,7 +80,6 @@ export function Tabs<T extends string>({
       cancelAnimationFrame(raf);
       clearTimeout(timeout);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeId, tabs]);
 
   useEffect(() => {

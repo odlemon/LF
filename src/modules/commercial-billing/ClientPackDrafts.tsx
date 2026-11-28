@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { useAuth } from "@/hooks/useAuth";
@@ -69,10 +69,15 @@ export function ClientPackDrafts({ clients }: { clients: ReturnType<typeof useBi
   const [client, setClient] = useState("");
   const [refresh, setRefresh] = useState(0);
   const action = useBillingAction();
-  const loadDrafts = useCallback((signal: AbortSignal) => client ? listClientPackDrafts(client, signal) : Promise.resolve([]), [client, refresh]); // eslint-disable-line react-hooks/exhaustive-deps
-  const loadPacks = useCallback((signal: AbortSignal) => client ? listClientPacks(client, signal) : Promise.resolve([]), [client, refresh]); // eslint-disable-line react-hooks/exhaustive-deps
-  const drafts = useBillingQuery(loadDrafts);
-  const packs = useBillingQuery(loadPacks);
+  // One loader pair per (client, refresh) generation: bumping `refresh` hands useBillingQuery new
+  // loaders, which refetches both lists.
+  const loaders = useMemo(() => ({
+    generation: refresh,
+    drafts: (signal: AbortSignal) => client ? listClientPackDrafts(client, signal) : Promise.resolve([]),
+    packs: (signal: AbortSignal) => client ? listClientPacks(client, signal) : Promise.resolve([]),
+  }), [client, refresh]);
+  const drafts = useBillingQuery(loaders.drafts);
+  const packs = useBillingQuery(loaders.packs);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

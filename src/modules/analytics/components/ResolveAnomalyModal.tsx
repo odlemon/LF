@@ -7,10 +7,9 @@ import { Textarea } from "@/components/ui/Input";
 import { useResolveAnomaly } from "../hooks/useAnalytics";
 import { SeverityBadge } from "./badges";
 import { formatAnomalyType } from "../utils/format";
+import { apiErrorMessage } from "@/lib/apiError";
 import type { AnomalyFlagResponse, AnomalyOutcome } from "../types";
 import { FormError } from "@/components/ui/FormError";
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
 
 interface ResolveAnomalyModalProps {
   anomaly: AnomalyFlagResponse | null;
@@ -44,8 +43,8 @@ function ResolveAnomalyForm({
       await resolve(anomaly.uid, { note: note.trim(), outcome });
       onResolved();
       onClose();
-    } catch (err: any) {
-      setError(err?.response?.data?.message || err?.message || "Failed to resolve anomaly.");
+    } catch (err) {
+      setError(apiErrorMessage(err, "Failed to resolve anomaly."));
     } finally {
       setPendingOutcome(null);
     }
