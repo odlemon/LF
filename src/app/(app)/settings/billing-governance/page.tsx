@@ -16,6 +16,7 @@ import {
   type RetentionSettings,
   type UsageSummary,
 } from "@/lib/api/modules/client-access.api";
+import { formatDateTime } from "@/lib/utils/format";
 
 const USAGE_LABEL: Record<string, string> = {
   BILL_CHECKED: "Bills checked",
@@ -144,7 +145,7 @@ export default function BillingGovernancePage() {
                 <div key={type} className="rounded-2xl border border-border/60 bg-field p-4">
                   <div className="text-[11px] font-semibold uppercase tracking-wider text-ink/50">{USAGE_LABEL[type]}</div>
                   <div className="mt-1 text-2xl font-bold tabular-nums text-ink">{total?.events ?? 0}</div>
-                  <div className="text-[11px] text-ink/50 tabular-nums">{total?.activeUsers ?? 0} people</div>
+                  <div className="text-[11px] text-ink/50 tabular-nums">{total?.activeUsers ?? 0} {(total?.activeUsers ?? 0) === 1 ? "person" : "people"}</div>
                 </div>
               );
             })}
@@ -237,7 +238,7 @@ export default function BillingGovernancePage() {
                         ? ` · ${event.retentionDays == null ? "keep forever" : `${event.retentionDays} days`}`
                         : ""}
                     </span>
-                    <span className="text-xs text-ink/50 tabular-nums">{new Date(event.occurredAt).toLocaleString()}</span>
+                    <span className="text-xs text-ink/50 tabular-nums">{formatDateTime(event.occurredAt)}</span>
                   </li>
                 ))}
               </ul>

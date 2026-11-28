@@ -17,6 +17,7 @@ import {
   type WallMemberKind,
   type WallOptions,
 } from "@/lib/api/modules/client-access.api";
+import { formatDateTime } from "@/lib/utils/format";
 
 type Draft = {
   clientProfileUid: string;
@@ -172,7 +173,7 @@ export default function ClientAccessPage() {
                     {wall.members.map((m) => memberLabel(m.kind, m.ref)).join(", ") || "nobody"}
                   </p>
                   <p className="mt-1 text-[11px] text-ink/40 tabular-nums">
-                    Updated {new Date(wall.updatedAt).toLocaleString()}
+                    Updated {formatDateTime(wall.updatedAt)}
                   </p>
                 </div>
                 <div className="flex shrink-0 gap-2">
@@ -285,7 +286,7 @@ export default function ClientAccessPage() {
                   {event.memberKind && event.memberRef ? ` · ${memberLabel(event.memberKind, event.memberRef)}` : ""}
                 </span>
                 <span className="text-xs text-ink/50 tabular-nums">
-                  {userLabel.get(event.actorUid) ?? "Firm user"} · {new Date(event.occurredAt).toLocaleString()}
+                  {userLabel.get(event.actorUid) ?? "Firm user"} · {formatDateTime(event.occurredAt)}
                 </span>
               </li>
             ))}
