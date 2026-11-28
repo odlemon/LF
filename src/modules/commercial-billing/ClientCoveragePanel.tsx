@@ -119,9 +119,9 @@ export function ClientCoveragePanel({ initialClientUid }: { initialClientUid?: s
           </div>
         </div>
         <div className="grid grid-cols-1 divide-y divide-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          <SummaryMetric label="Clients on this page" value={String(pageData.items.length).padStart(2, "0")} />
-          <SummaryMetric label="Covered on this page" value={String(covered).padStart(2, "0")} detail="At the selected date" />
-          <SummaryMetric label="Clients with coverage gaps" value={String(withTermGaps).padStart(2, "0")} detail={`${unknown} e-billing unknown · ${pending} pending · ${knownGaps} not covered`} />
+          <SummaryMetric label="Clients on this page" value={pageData.items.length.toLocaleString()} />
+          <SummaryMetric label="Covered on this page" value={covered.toLocaleString()} detail="At the selected date" />
+          <SummaryMetric label="Clients with coverage gaps" value={withTermGaps.toLocaleString()} detail={`${unknown} e-billing unknown · ${pending} pending · ${knownGaps} not covered`} />
         </div>
       </section>
 

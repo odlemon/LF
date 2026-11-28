@@ -58,7 +58,7 @@ export function CommercialBillingWorkspace({ view, agreementUid, negotiationUid,
         <p className="mt-1 text-sm text-ink/60">Manage agreed rates and review draft invoices before submission.</p>
       </div>
       {(canReadRatebook || canReadPreflight) && (
-        <nav ref={navRef} aria-label="Commercial Billing views" className="scrollbar-none flex w-fit max-w-full flex-nowrap gap-1 overflow-x-auto overscroll-x-contain scroll-smooth rounded-full border border-border bg-field p-1">
+        <nav ref={navRef} aria-label="Commercial Billing views" className="scrollbar-none relative flex w-fit max-w-full flex-nowrap gap-1 overflow-x-auto overscroll-x-contain scroll-smooth rounded-full border border-border bg-field p-1">
           {views.filter(({ visible }) => visible).map(({ id, label }) => (
             <Link
               key={id}

@@ -21,8 +21,8 @@ export function DraftBillDisparities({ clientProfileUid, refreshKey }: { clientP
   return (
     <div className="min-w-0 space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <p className={labelClassName}>Second source</p>
-        <Badge variant="neutral" className="whitespace-nowrap">From Preflight draft bill — not confirmed in PMS</Badge>
+        <p className={labelClassName}>Second source · Preflight draft bill</p>
+        <Badge variant="neutral" className="whitespace-nowrap">Not confirmed in PMS</Badge>
       </div>
       {!data ? <QueryFeedback loading={query.loading} error={query.error} reload={query.reload} /> : data.items.length === 0 ? (
         <EmptyNote>No open agreed-rate findings on latest draft-bill revisions{data.deduplicatedAgainstPms > 0 ? ` (${data.deduplicatedAgainstPms} already in the PMS queue)` : ""}.</EmptyNote>
