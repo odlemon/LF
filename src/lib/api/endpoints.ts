@@ -183,6 +183,7 @@ export const ENDPOINTS = {
     PMS_CONNECTORS: '/v1/data-room/pms-connectors',
     PMS_CONNECTOR_CLIO_AUTHORIZE: '/v1/data-room/pms-connectors/clio-manage/authorize',
     PMS_CONNECTOR_CLIO_SYNC_RUNS: (uid: string) => `/v1/data-room/pms-connectors/clio-manage/${uid}/sync-runs`,
+    PMS_CONNECTOR_CLIO_CONFIRM_DELETIONS: (uid: string, runUid: string) => `/v1/data-room/pms-connectors/clio-manage/${uid}/sync-runs/${runUid}/confirm-deletions`,
     PMS_CONNECTOR_CLIO_IDENTITY_REVIEW: (uid: string) => `/v1/data-room/pms-connectors/clio-manage/${uid}/identity-review`,
     PMS_CONNECTOR_SYNC_NOW: (uid: string) => `/v1/data-room/pms-connectors/${uid}/sync-now`,
     PMS_CONNECTOR_TEST: (uid: string) => `/v1/data-room/pms-connectors/${uid}/test-connection`,

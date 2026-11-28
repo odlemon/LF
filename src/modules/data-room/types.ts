@@ -304,6 +304,16 @@ export interface ClioSyncRun {
   pagesFetched: number;
   totals: ClioSyncCounts;
   resources: Record<string, ClioSyncCounts>;
+  held: ClioHeldDeletions | null;
+}
+/** Deletions a run held back because they exceeded the mass-deletion guard. */
+export interface ClioHeldDeletions {
+  resource: string;
+  deletions: number;
+  activeRecords: number;
+  confirmedBy: string | null;
+  confirmedAt: string | null;
+  appliedByRunUid: string | null;
 }
 export type ClioIdentityStatus = "UNMATCHED" | "AMBIGUOUS";
 export interface ClioIdentityReviewItem {

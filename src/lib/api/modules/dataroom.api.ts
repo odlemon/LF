@@ -335,6 +335,11 @@ export const dataRoomApi = {
     return response.data;
   },
 
+  confirmClioHeldDeletions: async (connectorUid: string, runUid: string): Promise<ClioSyncRun> => {
+    const response = await apiClient.post<ClioSyncRun>(ENDPOINTS.DATA_ROOM.PMS_CONNECTOR_CLIO_CONFIRM_DELETIONS(connectorUid, runUid));
+    return response.data;
+  },
+
   listClioIdentityReview: async (connectorUid: string): Promise<ClioIdentityReviewItem[]> => {
     const response = await apiClient.get<ClioIdentityReviewItem[]>(ENDPOINTS.DATA_ROOM.PMS_CONNECTOR_CLIO_IDENTITY_REVIEW(connectorUid));
     return response.data;

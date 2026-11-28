@@ -47,6 +47,8 @@ export function ClioSyncHistory({ connectorUid, refreshKey }: Props) {
   const [failed, setFailed] = useState(false);
   const [expandedRun, setExpandedRun] = useState<string | null>(null);
   const [resourceFilter, setResourceFilter] = useState("ALL");
+  const [confirming, setConfirming] = useState<string | null>(null);
+  const [confirmError, setConfirmError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -66,6 +68,19 @@ export function ClioSyncHistory({ connectorUid, refreshKey }: Props) {
     // Fetch on mount and whenever a sync on this connector finishes.
     queueMicrotask(() => void load());
   }, [load, refreshKey]);
+
+  async function confirmDeletions(runUid: string) {
+    setConfirming(runUid);
+    setConfirmError(null);
+    try {
+      await dataRoomApi.confirmClioHeldDeletions(connectorUid, runUid);
+      await load();
+    } catch {
+      setConfirmError("Could not confirm these deletions. Only the latest held run can be confirmed; sync again to refresh.");
+    } finally {
+      setConfirming(null);
+    }
+  }
 
   const filteredReview = useMemo(
     () => (review ?? []).filter((item) => resourceFilter === "ALL" || item.resourceType === resourceFilter),
@@ -89,9 +104,10 @@ export function ClioSyncHistory({ connectorUid, refreshKey }: Props) {
         <h4 className="text-sm font-bold text-ink">Sync history</h4>
         <Button variant="secondary" className="h-9" onClick={() => void load()}>Refresh</Button>
       </div>
+      {confirmError && <div className="mt-3"><Alert variant="error" message={confirmError} /></div>}
       {runs.length === 0
         ? <p className="mt-3 text-xs text-ink/60">No syncs have run yet.</p>
-        : <ol className="mt-3 flex flex-col gap-2">{runs.map((run) => {
+        : <ol className="mt-3 flex flex-col gap-2">{runs.map((run, index) => {
           const expanded = expandedRun === run.uid;
           return <li key={run.uid} className="rounded-2xl border border-border/70 bg-field/30 p-3 sm:p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -113,6 +129,21 @@ export function ClioSyncHistory({ connectorUid, refreshKey }: Props) {
             {(run.totals.unmatched > 0 || run.totals.ambiguous > 0) && <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">
               <span className="tabular-nums">{run.totals.unmatched}</span> unmatched and <span className="tabular-nums">{run.totals.ambiguous}</span> ambiguous identities need review.
             </p>}
+            {run.held && <div className="mt-3 rounded-[2rem] border border-amber-200 bg-amber-50/60 p-4 dark:border-amber-800/40 dark:bg-amber-950/20">
+              <p className="text-xs font-semibold text-ink">
+                Held deletions: <span className="tabular-nums">{run.held.deletions.toLocaleString()}</span> of <span className="tabular-nums">{run.held.activeRecords.toLocaleString()}</span> {resourceLabel(run.held.resource).toLowerCase()}
+              </p>
+              {run.held.appliedByRunUid
+                ? <p className="mt-1 text-xs text-ink/60">Confirmed and applied by a later sync.</p>
+                : run.held.confirmedAt
+                  ? <p className="mt-1 text-xs text-ink/60">Confirmed {formatDateTime(run.held.confirmedAt)}{run.held.confirmedBy ? ` by ${run.held.confirmedBy}` : ""}. Run Sync now to apply them as soft deletes.</p>
+                  : <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <p className="min-w-0 flex-1 text-xs text-ink/60">Clio stopped returning these records. If they were really deleted in Clio, confirm, then sync again. If access changed, reconnect Clio instead.</p>
+                    {index === 0 && <Button className="h-9" disabled={confirming !== null} onClick={() => void confirmDeletions(run.uid)}>
+                      {confirming === run.uid ? "Confirming…" : "Confirm deletions"}
+                    </Button>}
+                  </div>}
+            </div>}
             {run.errorMessage && <p className="mt-2 break-words text-xs text-red-700 dark:text-red-300">
               {run.errorClass ? `${humanLabel(run.errorClass)}: ` : ""}{run.errorMessage}
             </p>}
