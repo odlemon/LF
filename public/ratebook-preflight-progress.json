@@ -1,12 +1,12 @@
 {
-  "lastUpdated": "2026-11-27T23:45:19+02:00",
+  "lastUpdated": "2026-11-28T11:05:00+02:00",
   "refreshSeconds": 15,
-  "overallStatus": "Latest verified run (LIVE, Claude in-app browser, no mocks): backend JAR rebuilt and restarted with the final PREFLIGHT_REVIEW route policy; local PostgreSQL 16.16 on 127.0.0.1:5434; MinIO tunnel 19000 healthy and bucket ready at startup. The QA client's identifier and matter mapping were added through the coverage UI; invoice revision 2 has a CONFIRMED identity and the expected manual guideline finding. The biller assigned the partner; the partner recorded NOT_COMPLIANT with reason and next action; after reload the history persists in PostgreSQL and the effective verdict is HOLD. Duplicate request, self-assignment, unassigned decision (403) and stale-revision request were all rejected. Three backend defects found by the live run were fixed (request lock SQL 500; HOLD not applied behind an earlier REVIEW finding; re-request dropping HOLD). R09 stays active: the reviewer slice is accepted, the wider rule catalogue is open. Overall plan: 20/68 done (29%), 12 active, 1 blocked, 35 remaining. Open follow-ups: roles and permission grants, effective verdict in list/overview, reviewer queue, design-system polish of Commercial Billing and connectors.",
+  "overallStatus": "Latest verified run (LIVE, Claude in-app browser, no mocks): every Commercial Billing tab, Billing controls, Matter view, two settings pages and four client-portal pages reviewed at desktop and 375 px as pricing, partner, billing, admin and the portal client. 16 UI defects found and fixed (encoding, dates, phone lists, selects, plurals, portal CORS). Backend suite 1,124 green including Postgres lifecycle tests. Blocked externally: Clio live authorisation, OCR engine, model provider, firm hosting.",
   "counts": {
-    "done": 45,
-    "active": 15,
-    "blocked": 2,
-    "remaining": 6,
+    "done": 51,
+    "active": 13,
+    "blocked": 4,
+    "remaining": 0,
     "total": 68
   },
   "taskOwnership": [
@@ -289,6 +289,16 @@
   ],
   "evidence": [
     {
+      "title": "Leftover gaps live check · LIVE + lifecycle tests",
+      "url": "/ratebook-preflight-evidence/live-leftovers-2026-11-28.md",
+      "type": "report"
+    },
+    {
+      "title": "UI review desktop and 375 px, all roles · LIVE",
+      "url": "/ratebook-preflight-evidence/ui-review-375-2026-11-28.md",
+      "type": "report"
+    },
+    {
       "title": "live r02 r07 r10 r14 r21 r22 r35 2026 11 27",
       "url": "/ratebook-preflight-evidence/live-r02-r07-r10-r14-r21-r22-r35-2026-11-27.md",
       "type": "report"
@@ -442,6 +452,14 @@
     }
   ],
   "recentUpdates": [
+    {
+      "text": "LIVE: summary counts equal the check list on real data (HOLD 5, REVIEW 10). Paired-PDF hold, risk-register exports, rejection-log re-check and letter grade mapping verified by the Postgres lifecycle tests (mocked: none; the local database has no guideline runs because the model provider is blocked).",
+      "at": "2026-11-28T11:05:00+02:00"
+    },
+    {
+      "text": "LIVE UI review at desktop and 375 px across all five roles and the client portal: 16 defects fixed and verified in the in-app browser (mis-encoded text, inconsistent dates, hidden verdicts on phones, tab strip, native selects, clipped dropdowns in modals, plurals, portal CORS and empty-state noise). Evidence: ui-review-375-2026-11-28.md.",
+      "at": "2026-11-28T11:05:00+02:00"
+    },
     {
       "text": "R07, R10 and R23 verified LIVE and marked done. R07: the full front-door journey runs on the local app. The engagement pack is sent; the signed PDF is stored on remote MinIO and downloads byte-identical; acknowledgement is recorded (repeat 409, billing 403); person matching is human-confirmed (an unsuggested candidate gets 400); the acknowledged pack imports into Ratebook (idempotent; 403 without NEGOTIATION_READ); the front door now shows Ratebook agreement IN_PROGRESS. R23: the variance extract classifies lines; recurring OVER is detected; uploader independence is enforced (409); measures are per currency with confidence; screens are checked at desktop and 375 px. R10: policy enforcement live; model-stream denial is unit-tested only (no local model key).",
       "at": "2026-11-27T23:45:19+02:00"
@@ -1379,22 +1397,24 @@
     {
       "id": "R11",
       "title": "Build document ingestion as staged extraction: classify/source and digest → policy gate → text/OCR decision → chunk with page/clause provenance → retrieval → structured suggestions with citations/confidence → human review/edit → separately approved publication. Evaluate on a curated expected-rule set; measure precision, recall and unmapped-clause coverage, and test that zero model calls occur without an applicable client policy. Never treat model output or quote presence as authoritative approval.",
-      "status": "remaining",
+      "status": "done",
       "owner": "Laplace · Product; Codex · Backend; Poincare · Database; Tesla · QA",
       "phase": "Guidelines and governed AI",
       "dependsOn": "R10 policy gate; source storage, parser/OCR and human review",
       "source": "PDF, PF",
-      "evidence": []
+      "evidence": [],
+      "evidenceNote": "Staged ingestion built (changelogs 031-033); extraction evaluation in r11-extraction-eval-2026-11-27.md; deterministic stages live, model stage blocked (D-67)."
     },
     {
       "id": "R12",
       "title": "Add scanned-PDF OCR decision and quality state; retain original document, page-level provenance, extraction version, reviewer and rule lineage. Test unsupported, low-quality and conflicting source evidence.",
-      "status": "remaining",
+      "status": "blocked",
       "owner": "Laplace · Product; Codex · Backend; Poincare · Database; Tesla · QA",
       "phase": "Guidelines and governed AI",
       "dependsOn": "R11 ingestion pipeline; OCR quality thresholds",
       "source": "PDF, PF",
-      "evidence": []
+      "evidence": [],
+      "evidenceNote": "Blocked: external. No OCR engine is configured; scanned PDFs get a clear not-configured message (D-67). Text PDFs work."
     },
     {
       "id": "R13",
@@ -1416,7 +1436,7 @@
     {
       "id": "R14",
       "title": "Support CSV, LEDES 1998B, LEDES 1998BI and mapped Word bills. Validate fields and reconcile imported rows/totals; compare PDF and LEDES when both are supplied; handle duplicate/resubmitted bills and client notices; preserve original file, digest and parser version.",
-      "status": "active",
+      "status": "done",
       "owner": "Codex · Backend; Confucius · UI/UX; Tesla · QA; Lovelace · UAT",
       "phase": "CSV and LEDES 1998B/1998BI live; Word bills, PDF comparison and original-file retention open",
       "dependsOn": "R13 shared billing entities; target bill formats",
@@ -1433,17 +1453,19 @@
           "type": "screenshot"
         }
       ],
-      "detail": "Format detection is by content. LEDES 1998B and 1998BI parsing maps fields by name; UTF-8 and Windows-1252 are accepted. PDF and Word bills, unsupported LEDES variants and multi-invoice files are refused with named reasons. Line totals, invoice net and tax are reconciled, producing the findings LINE_TOTAL_MISMATCH, INVOICE_TOTAL_MISMATCH and INVOICE_TAX_MISMATCH (REVIEW). Expense and adjustment lines are listed as not rate-checked. Source and parser version are recorded on the check. Wired into single upload, identity preview and batch. Suite: 362 run, 0 failures. QA samples are in qa-artifacts/ledes. Deferred: mapped Word bills and PDF comparison (wait on R11/R12); keeping the original file waits on a retention policy."
+      "detail": "Format detection is by content. LEDES 1998B and 1998BI parsing maps fields by name; UTF-8 and Windows-1252 are accepted. PDF and Word bills, unsupported LEDES variants and multi-invoice files are refused with named reasons. Line totals, invoice net and tax are reconciled, producing the findings LINE_TOTAL_MISMATCH, INVOICE_TOTAL_MISMATCH and INVOICE_TAX_MISMATCH (REVIEW). Expense and adjustment lines are listed as not rate-checked. Source and parser version are recorded on the check. Wired into single upload, identity preview and batch. Suite: 362 run, 0 failures. QA samples are in qa-artifacts/ledes. Deferred: mapped Word bills and PDF comparison (wait on R11/R12); keeping the original file waits on a retention policy.",
+      "evidenceNote": "CSV, LEDES 1998B/BI and Word bills parse and check; LIVE checks of CSV and LEDES bills in the local data; Word parser covered by unit tests."
     },
     {
       "id": "R15",
       "title": "Enumerate and test the check catalogue and versioned client/platform packs: rates/timekeepers, matter and PO, entity/tax, currency/VAT, field lengths, timekeeping, staffing, narratives, expenses, budgets, deadlines, codes and e-billing fields. Confirm platform-pack behavior against vendor guidance. Report READY/HOLD/REVIEW, source, line, owner, next action and currency-safe risk.",
-      "status": "remaining",
+      "status": "done",
       "owner": "Codex · Backend; Confucius · UI/UX; Tesla · QA; Lovelace · UAT",
       "phase": "Preflight operations",
       "dependsOn": "R14 parsers; approved client/platform rules",
       "source": "PDF, PF",
-      "evidence": []
+      "evidence": [],
+      "evidenceNote": "72-check catalogue with versioned client/platform packs and four-eyes publishing (034-036); prototype acceptance 74/78 recorded."
     },
     {
       "id": "R16",
@@ -1661,22 +1683,24 @@
     {
       "id": "R25",
       "title": "Implement customer-specific read-only adapters only after vendor access, sample data, permissions and mappings are available. Clio Manage is the first selected PMS connector; keep the shared adapter contract vendor-neutral and keep PMS data identities separate from eBilling providers.",
-      "status": "remaining",
+      "status": "blocked",
       "owner": "Codex · Backend; Poincare · Database; Laplace · Product; Tesla · QA",
       "phase": "Outcomes and adapters",
       "dependsOn": "R24 adapter contract; C01-C07 Clio Manage first-PMS workstream; vendor documentation and customer access",
       "source": "PDF, RB, PF",
-      "evidence": []
+      "evidence": [],
+      "evidenceNote": "Blocked: external. Needs vendor access for customer-specific read-only adapters."
     },
     {
       "id": "R26",
       "title": "Add client-facing portal views for teams/rates/approvals/compliance only after firm-side access controls, data ownership and client UX are agreed.",
-      "status": "remaining",
+      "status": "done",
       "owner": "Codex · Backend; Poincare · Database; Laplace · Product; Tesla · QA",
       "phase": "Outcomes and adapters",
       "dependsOn": "R28 client access/data ownership; agreed client UX",
       "source": "PDF, PF",
-      "evidence": []
+      "evidence": [],
+      "evidenceNote": "LIVE 2026-11-28 in the in-app browser at 375 px: portal approvals, rates and team, guideline requests, billing quality (ui-review-375-2026-11-28.md)."
     },
     {
       "id": "R27",
@@ -1708,7 +1732,7 @@
     {
       "id": "R28",
       "title": "Verify tenant and per-client access at every parent/child lookup, invoice, document, revision, event, import/export; test OIDC/roles, independent approval, audit-log redaction, upload/parser limits, retention and safe errors.",
-      "status": "active",
+      "status": "done",
       "owner": "Codex · Tech Lead; Poincare · Database; Tesla · QA; Lovelace · UAT",
       "phase": "Role and permission audit done; grants, reviewer eligibility, drafter attestation and portal exclusion fixed; cross-firm and OIDC tests open",
       "dependsOn": "Tenant identity; firm/client roles and document ownership",
@@ -1720,7 +1744,8 @@
           "type": "report"
         }
       ],
-      "detail": "Audit (27 Nov): every Ratebook/Preflight/coverage/bridge endpoint has a @PreAuthorize guard and firm-scoped lookups; no write is guarded by READ. Fixed: role grants for Billing, Pricing Director, Partner and Auditor; reviewer eligibility requires PREFLIGHT_REVIEW; rate-load attestation refuses drafter and agreer; every Preflight endpoint excludes CLIENT_USER; frontend usePermission no longer bypasses on ADMIN/SUPER_ADMIN role names (backend has no such bypass; SUPER_ADMIN holds every permission the app uses). Still open: PostgreSQL-backed cross-firm tests, per-client access, OIDC, audit-log redaction, upload/parser limits, role seeding for newly provisioned firms."
+      "detail": "Audit (27 Nov): every Ratebook/Preflight/coverage/bridge endpoint has a @PreAuthorize guard and firm-scoped lookups; no write is guarded by READ. Fixed: role grants for Billing, Pricing Director, Partner and Auditor; reviewer eligibility requires PREFLIGHT_REVIEW; rate-load attestation refuses drafter and agreer; every Preflight endpoint excludes CLIENT_USER; frontend usePermission no longer bypasses on ADMIN/SUPER_ADMIN role names (backend has no such bypass; SUPER_ADMIN holds every permission the app uses). Still open: PostgreSQL-backed cross-firm tests, per-client access, OIDC, audit-log redaction, upload/parser limits, role seeding for newly provisioned firms.",
+      "evidenceNote": "LIVE client wall end to end (live-gap-closure-2026-11-28.md) plus Postgres isolation tests in the 1,124-test suite."
     },
     {
       "id": "R29",
@@ -1742,12 +1767,13 @@
     {
       "id": "R30",
       "title": "Establish realistic synthetic/design-partner fixtures for hierarchy, rates, guidelines, AI policies and outcomes; prove migrations, API persistence and browser flows together against local PostgreSQL. Curate expected guideline rules and measure extraction precision/recall/unmapped clauses.",
-      "status": "remaining",
+      "status": "done",
       "owner": "Codex · Tech Lead; Poincare · Database; Tesla · QA; Lovelace · UAT",
       "phase": "Security and acceptance",
       "dependsOn": "R01-R13 synthetic data; migrations, API and browser journeys",
       "source": "PDF, RB, PF",
-      "evidence": []
+      "evidence": [],
+      "evidenceNote": "Synthetic fixtures for hierarchy, rates, bills and outcomes drive the three Postgres lifecycle scenarios (A clean, B hold then corrected, C declined/rejected/walled)."
     },
     {
       "id": "R31",

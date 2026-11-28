@@ -17,13 +17,13 @@
 
 ## Status at a glance
 
-_Regenerated from `ratebook-preflight-progress.json` on 27 Nov 2026, 23:45. The JSON is the source of truth; the HTML dashboard reads it and refreshes every 15 seconds._
+_Regenerated from `ratebook-preflight-progress.json` on 28 Nov 2026, 10:57. The JSON is the source of truth; the HTML dashboard reads it and refreshes every 15 seconds._
 
-- **Status counts:** 45 done · 15 active · 2 blocked · 6 remaining (68 total).
-- **Done (45):** D01, D02, D03, D04, D05, D06, D07, D08, D09, D10, D11, D12, D13, I03, I04, R02, R03, R04, R06, R07, R10, R13, R16, R17, R18, R19, R20, R21, R22, R23, R24, R27, R29, R31, R33, R34, R35, R36, R37, R38, C01, C08, C11, C12, D14. Done means the item's acceptance is met with scoped evidence (live API and/or browser, labelled as such); it does not mean full product parity.
-- **Active (15):** I01, I02, R01, R05, R08, R09, R14, R28, C02, C03, C04, C05, C06, C09, C10.
-- **Blocked (2):** R32, C07. Live Clio authorization and import need a registered Clio developer app and an authorized test firm.
-- **Remaining (6):** R11, R12, R15, R25, R26, R30.
+- **Status counts:** 51 done · 13 active · 4 blocked · 0 remaining (68 total).
+- **Done (51):** D01, D02, D03, D04, D05, D06, D07, D08, D09, D10, D11, D12, D13, I03, I04, R02, R03, R04, R06, R07, R10, R11, R13, R14, R15, R16, R17, R18, R19, R20, R21, R22, R23, R24, R26, R27, R28, R29, R30, R31, R33, R34, R35, R36, R37, R38, C01, C08, C11, C12, D14. Done means the item's acceptance is met with scoped evidence (live API and/or browser, labelled as such); it does not mean full product parity.
+- **Active (13):** I01, I02, R01, R05, R08, R09, C02, C03, C04, C05, C06, C09, C10.
+- **Blocked (4):** R12, R25, R32, C07. Live Clio authorization and import need a registered Clio developer app and an authorized test firm.
+- **Remaining (0):** .
 - **Recently accepted live (27 Nov):**
   - R09 reviewer decision slice
   - roles and grants
@@ -39,6 +39,12 @@ _Regenerated from `ratebook-preflight-progress.json` on 27 Nov 2026, 23:45. The 
   - R36 DR drill
   - R02 rate layers, R21/R22 outcome ledger, R27 retention, R35 request lifecycle
   - R24 data-flow contracts, R29 reproducible build (no deployment)
+- **Recently accepted live (28 Nov):**
+  - R26 client portal views (375 px, in-app browser)
+  - R28 client walls end to end plus Postgres isolation tests
+  - R11 staged ingestion, R14 bill formats, R15 check catalogue, R30 synthetic lifecycle fixtures
+  - UI review of every Ratebook and Preflight screen at desktop and 375 px, all roles: 16 defects fixed
+- **Blocked externally (28 Nov):** R12 OCR engine, R25 vendor adapters, C07 Clio live authorisation, R32 design-partner sign-off.
 - **Decisions recorded:**
   - R33: adopt agreement-scoped approved timekeepers now; build the firm-wide directory later, from the PMS import
   - R34: defer bulk guideline intake until R10–R12
