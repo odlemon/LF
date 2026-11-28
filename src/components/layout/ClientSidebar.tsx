@@ -106,14 +106,6 @@ export function ClientSidebar({ isMobileOpen = false, onMobileClose }: ClientSid
           }`}
         >
           <PlatformLogo size={30} />
-          {!isCollapsed && (
-            <div className="min-w-0">
-              <p className="text-[15px] font-semibold text-ink tracking-tight leading-none">Lysp</p>
-              <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/60 leading-none">
-                Client Portal
-              </p>
-            </div>
-          )}
           <button
             type="button"
             onClick={toggleCollapsed}
