@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import toast from "react-hot-toast";
 import { HiLockClosed, HiLockOpen, HiShieldCheck, HiXCircle, HiExclamation, HiCheckCircle } from "react-icons/hi";
 import { Alert } from "@/components/ui/Alert";
-import type { ApiError } from "@/app/(app)/settings/_lib/apiError";
+import type { ApiError } from "@/lib/apiError";
 
 export default function GuardrailsPage() {
   const { guardrails, isLoading, error, updateGuardrails } = useGuardrails();

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ApiError } from "@/app/(app)/settings/_lib/apiError";
+import type { ApiError } from "@/lib/apiError";
 
 import React, { useState, useEffect } from "react";
 import { useParams } from "next/navigation";

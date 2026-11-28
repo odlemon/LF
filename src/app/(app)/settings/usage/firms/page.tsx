@@ -1,6 +1,6 @@
 "use client";
 
-import type { ApiError } from "@/app/(app)/settings/_lib/apiError";
+import type { ApiError } from "@/lib/apiError";
 
 import React, { useEffect, useState } from "react";
 import { meteringApi } from "@/lib/api/modules/metering.api";

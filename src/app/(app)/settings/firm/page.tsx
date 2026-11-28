@@ -7,7 +7,7 @@ import toast from "react-hot-toast";
 import { Select } from "@/components/ui/Select";
 import { HiLockClosed, HiLockOpen } from "react-icons/hi";
 import { Alert } from "@/components/ui/Alert";
-import type { ApiError } from "@/app/(app)/settings/_lib/apiError";
+import type { ApiError } from "@/lib/apiError";
 
 const COUNTRIES = [
   { code: "GB", name: "United Kingdom" },

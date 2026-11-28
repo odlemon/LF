@@ -1,6 +1,6 @@
 "use client";
 
-import type { ApiError } from "@/app/(app)/settings/_lib/apiError";
+import type { ApiError } from "@/lib/apiError";
 
 import React, { useState, useEffect, useCallback } from "react";
 import { dataRoomApi } from "@/lib/api/modules/dataroom.api";

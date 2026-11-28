@@ -1,6 +1,6 @@
 "use client";
 
-import type { ApiError } from "@/app/(app)/settings/_lib/apiError";
+import type { ApiError } from "@/lib/apiError";
 
 import React, { useState } from "react";
 import { ClioManageCallbackRedirect } from "@/modules/data-room/components/ClioManageCallbackRedirect";

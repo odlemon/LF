@@ -15,7 +15,7 @@ import {
   HiOutlineShieldCheck,
 } from "react-icons/hi";
 import { Alert } from "@/components/ui/Alert";
-import type { ApiError } from "@/app/(app)/settings/_lib/apiError";
+import type { ApiError } from "@/lib/apiError";
 
 // The only two permissions the backend actually gates a pricing-scenario approval stage on
 // (see PricingPermissionRegistrar) — approverPermission is stored as this raw string.

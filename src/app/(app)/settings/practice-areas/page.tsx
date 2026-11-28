@@ -12,7 +12,7 @@ import { PracticeArea } from "@/modules/firm/types";
 import toast from "react-hot-toast";
 import { HiPlus, HiPencil, HiCheck, HiX, HiLockClosed, HiOutlineBriefcase } from "react-icons/hi";
 import { Alert } from "@/components/ui/Alert";
-import type { ApiError } from "@/app/(app)/settings/_lib/apiError";
+import type { ApiError } from "@/lib/apiError";
 
 const PAGE_SIZE = 10;
 
