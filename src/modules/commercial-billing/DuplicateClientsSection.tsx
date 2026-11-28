@@ -148,7 +148,7 @@ function DecisionModal({ candidate, onClose, onDecided }: { candidate: Duplicate
         </Field>
         <p className={helpClassName}>
           {decision === "DUPLICATE"
-            ? `${merged.name || merged.uid} will resolve to ${survivor.name || survivor.uid}. Its history stays readable, and new agreements, checks, identifiers and coverage must use the survivor. This decision is final.`
+            ? `${merged.name || merged.uid} will resolve to ${sentenceEnd(survivor.name || survivor.uid)} Its history stays readable, and new agreements, checks, identifiers and coverage must use the survivor. This decision is final.`
             : "The pair will no longer be suggested. This decision is final."}
         </p>
         <ActionError message={action.error} />
@@ -159,4 +159,9 @@ function DecisionModal({ candidate, onClose, onDecided }: { candidate: Duplicate
       </form>
     </Modal>
   );
+}
+
+/** Ends a sentence after a name without doubling a full stop the name already has ("Helix Inc."). */
+function sentenceEnd(name: string) {
+  return name.endsWith(".") ? name : `${name}.`;
 }
