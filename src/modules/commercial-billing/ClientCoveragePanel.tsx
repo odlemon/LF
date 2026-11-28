@@ -31,6 +31,7 @@ import type {
 } from "./client-coverage.types";
 import { PersonName } from "./PersonName";
 import { ClientCoverageExportButton } from "./ExportButtons";
+import { DuplicateClientsSection } from "./DuplicateClientsSection";
 import { formatDateTime } from "@/lib/utils/format";
 
 const PAGE_SIZE = 50;
@@ -212,6 +213,7 @@ export function ClientCoveragePanel({ initialClientUid }: { initialClientUid?: s
         </div>
       </section>
 
+      <DuplicateClientsSection onDecided={onChanged} />
       {notice && <div role="status"><Alert variant="success" message={notice} /></div>}
       {activeClientUid && <SelectedClient key={`${activeClientUid}:${asOf}:${refreshKey}`} clientProfileUid={activeClientUid} asOf={asOf} canWrite={canWrite} onChanged={onChanged} />}
     </div>

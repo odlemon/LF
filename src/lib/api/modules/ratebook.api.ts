@@ -136,3 +136,41 @@ export async function commitRateImport(input: RateImportInput, file: File, expec
   body.set("expectedDigest", expectedDigest);
   return (await apiClient.postForm<RateImportResult>(RATE_IMPORTS, body)).data;
 }
+
+/* ---------- R01 duplicate clients (D-77) ---------- */
+
+export type DuplicateReasonCode = "SAME_NAME" | "SHARED_IDENTIFIER";
+export type DuplicateDecisionType = "NOT_DUPLICATE" | "DUPLICATE";
+export interface DuplicateClientRef { uid: string; name: string }
+export interface DuplicateReason { code: DuplicateReasonCode; detail: string }
+export interface DuplicateCandidate { clientA: DuplicateClientRef; clientB: DuplicateClientRef; reasons: DuplicateReason[] }
+export interface DuplicateDecisionInput {
+  clientA: string;
+  clientB: string;
+  decision: DuplicateDecisionType;
+  survivorUid?: string;
+  reason: string;
+}
+export interface DuplicateDecision {
+  uid: string;
+  clientA: string;
+  clientB: string;
+  decision: DuplicateDecisionType;
+  survivorUid: string | null;
+  mergedUid: string | null;
+  reason: string;
+  decidedBy: string;
+  decidedAt: string;
+}
+
+const CLIENT_DUPLICATES = "/api/v1/ratebook/client-coverage/duplicates";
+
+/** Pairs of firm clients that may be the same organisation; decided and merged clients are left out. */
+export async function listDuplicateClients(signal?: AbortSignal) {
+  return (await apiClient.get<DuplicateCandidate[]>(CLIENT_DUPLICATES, { signal })).data;
+}
+
+/** Records a final, append-only decision on a pair. DUPLICATE needs the surviving client. */
+export async function decideDuplicateClients(input: DuplicateDecisionInput) {
+  return (await apiClient.post<DuplicateDecision>(`${CLIENT_DUPLICATES}/decisions`, input)).data;
+}
