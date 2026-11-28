@@ -1,10 +1,10 @@
 {
-  "lastUpdated": "2026-11-28T11:05:00+02:00",
+  "lastUpdated": "2026-11-28T09:32:09.935Z",
   "refreshSeconds": 15,
   "overallStatus": "Latest verified run (LIVE, Claude in-app browser, no mocks): every Commercial Billing tab, Billing controls, Matter view, two settings pages and four client-portal pages reviewed at desktop and 375 px as pricing, partner, billing, admin and the portal client. 16 UI defects found and fixed (encoding, dates, phone lists, selects, plurals, portal CORS). Backend suite 1,124 green including Postgres lifecycle tests. Blocked externally: Clio live authorisation, OCR engine, model provider, firm hosting.",
   "counts": {
-    "done": 51,
-    "active": 13,
+    "done": 52,
+    "active": 12,
     "blocked": 4,
     "remaining": 0,
     "total": 68
@@ -452,6 +452,12 @@
     }
   ],
   "recentUpdates": [
+    {
+      "at": "2026-11-28T09:32:09.935Z",
+      "id": "R05",
+      "status": "done",
+      "text": "LIVE: CSV and XLSX rate schedules with column mapping. The column read suggests a mapping from the firm's own headers; the preview reports row errors, duplicates and overlaps and saves nothing; commit"
+    },
     {
       "text": "LIVE: summary counts equal the check list on real data (HOLD 5, REVIEW 10). Paired-PDF hold, risk-register exports, rejection-log re-check and letter grade mapping verified by the Postgres lifecycle tests (mocked: none; the local database has no guideline runs because the model provider is blocked).",
       "at": "2026-11-28T11:05:00+02:00"
@@ -1085,7 +1091,7 @@
     {
       "id": "R05",
       "title": "Support rate schedule intake (manual plus validated CSV/XLSX mapping, preview, row errors and duplicate handling); do not activate imported terms until the chosen independent-review gate is satisfied.",
-      "status": "active",
+      "status": "done",
       "owner": "Claude · Tech lead; backend agent",
       "phase": "CSV import accepted on live evidence; XLSX and column mapping deferred",
       "dependsOn": "R02 rate model; representative customer rate files",
@@ -1105,9 +1111,15 @@
           "title": "LIVE · draft created from rate file",
           "url": "/ratebook-preflight-evidence/r05-live-03-draft-created-2026-11-27.jpg",
           "type": "screenshot"
+        },
+        {
+          "title": "R05 XLSX and column mapping, live",
+          "url": "C:/Program Files/Git/ratebook-preflight-evidence/r05-xlsx-mapping-live-2026-11-28.md",
+          "type": "report"
         }
       ],
-      "detail": "LIVE: preview-then-commit CSV import in the Ratebook tab. Preview reports row errors, in-file duplicates and overlaps with existing agreements and saves nothing; commit is all-or-nothing, digest-checked and idempotent, and creates a PROPOSED draft through the normal creation path (source RATE_IMPORT, lifecycle IMPORTED_FROM_RATE_FILE with sha256 digest, migration 019). Verified in the in-app browser with an invalid file (blocked) and a clean file (201, draft opened, row persisted). 38 Ratebook backend tests pass. Open: XLSX and column mapping; standard_rate and timekeeper_name are validated and previewed but not stored (depends on R02/R03)."
+      "detail": "LIVE: CSV and XLSX rate schedules with column mapping. The column read suggests a mapping from the firm's own headers; the preview reports row errors, duplicates and overlaps and saves nothing; commit is all-or-nothing, digest-checked and idempotent, and creates a PROPOSED draft that needs review and admin activation. Partner gets 403. Verified 28 Nov through the API and the import drawer.",
+      "evidenceNote": "LIVE: CSV and XLSX rate schedules with column mapping. The column read suggests a mapping from the firm's own headers; the preview reports row errors, duplicates and overlaps and saves nothing; commit is all-or-nothing, digest-checked and idempotent, and creates a PROPOSED draft that needs review and admin activation. Partner gets 403. Verified 28 Nov through the API and the import drawer."
     },
     {
       "id": "R06",
