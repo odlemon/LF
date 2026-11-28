@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Input, Textarea } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import {
-  createGuidelineRequest, getGuidelineRequestEmailDraft, listGuidelineCoverageGaps, listGuidelineRequestEvents, listGuidelineRequests,
+  createGuidelineRequest, getGuidelineRequestEmailDraft, listGuidelineCoverageGaps, listGuidelineRequestReminders, listGuidelineRequestEvents, listGuidelineRequests,
   listGuidelineSourceDocuments, sendGuidelineRequestToClientPortal, updateGuidelineRequest,
 } from "@/lib/api/modules/preflight.api";
 import type { GuidelineRequestEmailDraft } from "@/lib/api/modules/preflight.api";
@@ -16,7 +16,7 @@ import {
   ActionError, Button, ClientField, EmptyNote, Field, PanelHeader, QueryFeedback, SelectField, StatusBadge, Timeline, TimelineItem, Uid,
   checkboxClassName, fieldText, focusRingClassName, gridClassName, helpClassName, humanLabel, insetClassName, useBillingAction, useBillingQuery,
 } from "./billing-ui";
-import { formatDateTime } from "@/lib/utils/format";
+import { formatDate, formatDateTime } from "@/lib/utils/format";
 
 const nextStatuses: Record<GuidelineRequestStatus, GuidelineRequestStatus[]> = {
   REQUESTED: ["SENT", "CANCELLED"],
@@ -36,6 +36,7 @@ export function GuidelineRequestsPanel({ clients, canWrite, refreshKey, onDraftG
 }) {
   const requests = useBillingQuery(listGuidelineRequests);
   const coverageGaps = useBillingQuery(listGuidelineCoverageGaps);
+  const reminders = useBillingQuery(listGuidelineRequestReminders);
   const [showForm, setShowForm] = useState(false);
   const [draftClientUid, setDraftClientUid] = useState("");
   const action = useBillingAction();
@@ -46,12 +47,14 @@ export function GuidelineRequestsPanel({ clients, canWrite, refreshKey, onDraftG
 
   const reloadRequests = requests.reload;
   const reloadCoverageGaps = coverageGaps.reload;
+  const reloadReminders = reminders.reload;
   useEffect(() => {
     if (refreshKey > 0) {
       reloadRequests();
       reloadCoverageGaps();
+      reloadReminders();
     }
-  }, [refreshKey, reloadRequests, reloadCoverageGaps]);
+  }, [refreshKey, reloadRequests, reloadCoverageGaps, reloadReminders]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -68,6 +71,7 @@ export function GuidelineRequestsPanel({ clients, canWrite, refreshKey, onDraftG
       setDraftClientUid("");
       requests.reload();
       coverageGaps.reload();
+      reminders.reload();
     });
   }
 
@@ -81,6 +85,25 @@ export function GuidelineRequestsPanel({ clients, canWrite, refreshKey, onDraftG
           onClick={() => { setDraftClientUid(""); setShowForm(true); }}>New request</Button>}
       />
       {!showForm && <ActionError message={action.error} />}
+      {!!reminders.data?.length && (
+        <div className={`${insetClassName} space-y-3`} aria-label="Guideline requests due soon or overdue">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h4 className="text-sm font-bold text-ink">Due soon or overdue</h4>
+            <span className="text-xs text-ink/60">Dates in your firm’s timezone</span>
+          </div>
+          <ul className="divide-y divide-border">
+            {reminders.data.map((reminder) => (
+              <li key={reminder.requestUid} className="flex min-w-0 flex-wrap items-baseline justify-between gap-2 py-2 text-sm">
+                <span className="min-w-0 truncate font-semibold text-ink">{clientName(reminder.clientProfileUid)}</span>
+                <span className="flex items-center gap-2 text-xs tabular-nums text-ink/70">
+                  {humanLabel(reminder.status)} · due {formatDate(reminder.dueOn)}
+                  <Badge variant={reminder.overdue ? "error" : "warning"}>{reminderLabel(reminder.daysOverdue)}</Badge>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <div className={`${insetClassName} space-y-3`}>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h4 className="text-sm font-bold text-ink">Missing or expired coverage</h4>
@@ -113,7 +136,7 @@ export function GuidelineRequestsPanel({ clients, canWrite, refreshKey, onDraftG
       {!requests.loading && requests.data?.length === 0 && <EmptyNote>No guideline requests are being tracked.</EmptyNote>}
       {!!requests.data?.length && <ul className="space-y-3">
         {requests.data.map((request) => <RequestCard key={request.uid} request={request}
-          clientName={clientName(request.clientProfileUid)} canWrite={canWrite} onSaved={requests.reload}
+          clientName={clientName(request.clientProfileUid)} canWrite={canWrite} onSaved={() => { requests.reload(); reminders.reload(); }}
           onDraftGuideline={() => onDraftGuideline(request)} />)}
       </ul>}
     </div>
@@ -294,4 +317,11 @@ function RequestCard({ request, clientName, canWrite, onSaved, onDraftGuideline 
       </details>
     </li>
   );
+}
+
+function reminderLabel(daysOverdue: number) {
+  if (daysOverdue > 0) return `${daysOverdue} ${daysOverdue === 1 ? "day" : "days"} overdue`;
+  if (daysOverdue === 0) return "Due today";
+  const days = -daysOverdue;
+  return `Due in ${days} ${days === 1 ? "day" : "days"}`;
 }

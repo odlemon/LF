@@ -2,7 +2,7 @@ import { apiClient } from "@/lib/api/client";
 import type {
   ActionList, BatchDetail, BatchPage, DataHealth, RevisionDiff,
   AssignedReview, CheckPage, CreateExceptionDecision, CreateExceptionRequest, CheckSummary, CreateGuideline, CreateGuidelineRequest, CreateManualReviewRequest, CreateManualReviewDecision, CreateOutcome, Guideline, GuidelineRequest,
-  GuidelineCoverageGap, GuidelineRequestEvent, GuidelineSourceDocument, UpdateGuidelineRequest,
+  GuidelineCoverageGap, GuidelineRequestReminder, GuidelineRequestEvent, GuidelineSourceDocument, UpdateGuidelineRequest,
   IdentityNamespace, InvoiceCheckDetail, InvoiceIdentityPreview, InvoiceUploadInput, Outcome, PreflightReviewer,
   ApprovePrebillApproval, CreatePrebillApproval, PrebillApprovalQueueItem, PrebillApprovalScope,
   InvoiceRequestLifecycle, NeedsReissue,
@@ -29,6 +29,10 @@ export async function publishGuideline(uid: string) {
 
 export async function listGuidelineRequests(signal?: AbortSignal) {
   return (await apiClient.get<GuidelineRequest[]>(GUIDELINE_REQUESTS, { signal })).data;
+}
+
+export async function listGuidelineRequestReminders(signal?: AbortSignal) {
+  return (await apiClient.get<GuidelineRequestReminder[]>(`${GUIDELINE_REQUESTS}/reminders`, { signal })).data;
 }
 
 export async function listGuidelineCoverageGaps(signal?: AbortSignal) {

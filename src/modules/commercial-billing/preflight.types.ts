@@ -196,6 +196,18 @@ export interface GuidelineRequestEvent {
   changedAt: string;
 }
 
+/** An open guideline request that is overdue or due within three days, in the firm's timezone (D-78). */
+export interface GuidelineRequestReminder {
+  requestUid: string;
+  clientProfileUid: string;
+  ownerUid: string;
+  status: GuidelineRequestStatus;
+  dueOn: string;
+  overdue: boolean;
+  /** Days past the due date; negative while the request is not yet due. */
+  daysOverdue: number;
+}
+
 export interface GuidelineCoverageGap {
   clientProfileUid: string;
   clientName: string;
