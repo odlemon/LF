@@ -1625,7 +1625,8 @@
           "type": "document"
         }
       ],
-      "evidenceNote": "Staged ingestion built (changelogs 031-033); extraction evaluation in r11-extraction-eval-2026-11-27.md; deterministic stages live, model stage blocked (D-67)."
+      "evidenceNote": "Model-assisted extraction is live through the firm Anthropic deployment, gated by the client AI policy; every kept quote is verified verbatim. Evidence: r11-model-extraction-live-2026-11-28.md.",
+      "detail": "Model-assisted extraction is live through the firm Anthropic deployment, gated by the client AI policy; every kept quote is verified verbatim. Evidence: r11-model-extraction-live-2026-11-28.md."
     },
     {
       "id": "R12",
