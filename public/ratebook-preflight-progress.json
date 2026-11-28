@@ -1,10 +1,10 @@
 {
-  "lastUpdated": "2026-11-28T11:21:27.159Z",
+  "lastUpdated": "2026-11-28T11:22:09.436Z",
   "refreshSeconds": 15,
   "overallStatus": "Latest verified run (LIVE, Claude in-app browser, no mocks): every Commercial Billing tab, Billing controls, Matter view, two settings pages and four client-portal pages reviewed at desktop and 375 px as pricing, partner, billing, admin and the portal client. 16 UI defects found and fixed (encoding, dates, phone lists, selects, plurals, portal CORS). Backend suite 1,124 green including Postgres lifecycle tests. Blocked externally: Clio live authorisation, OCR engine, model provider, firm hosting.",
   "counts": {
-    "done": 58,
-    "active": 5,
+    "done": 59,
+    "active": 4,
     "blocked": 5,
     "remaining": 0,
     "total": 68
@@ -453,6 +453,12 @@
   ],
   "recentUpdates": [
     {
+      "at": "2026-11-28T11:22:09.436Z",
+      "id": "I01",
+      "status": "done",
+      "text": "LIVE 28 Nov: a date-effective client hierarchy (group and subsidiary; cycles and self-parenting refused; no parent before the effective date), e-billing identifiers and coverage, duplicate and merge r"
+    },
+    {
       "at": "2026-11-28T11:21:27.159Z",
       "id": "C02",
       "status": "blocked",
@@ -872,7 +878,7 @@
     {
       "id": "I01",
       "title": "Client hierarchy and broad coverage remain active. Effective dates, firm isolation, invoice identity snapshot, and the authenticated three-revision invoice round trip now pass; broader client-coverage acceptance remains open.",
-      "status": "active",
+      "status": "done",
       "owner": "Codex · Backend; Poincare · Database; Confucius · UI/UX; Tesla · QA; Laplace · Product",
       "phase": "Live invoice identity accepted · broader coverage active",
       "dependsOn": "Firm-scoped hierarchy and broader client coverage; live invoice identity revision flow is verified",
@@ -927,8 +933,15 @@
           "title": "Local PostgreSQL runtime report",
           "url": "/ratebook-preflight-evidence/local-postgres-runtime-2026-11-27.md",
           "type": "document"
+        },
+        {
+          "title": "I01 hierarchy and coverage, live",
+          "url": "C:/Program Files/Git/ratebook-preflight-evidence/i01-client-hierarchy-coverage-live-2026-11-28.md",
+          "type": "report"
         }
-      ]
+      ],
+      "evidenceNote": "LIVE 28 Nov: a date-effective client hierarchy (group and subsidiary; cycles and self-parenting refused; no parent before the effective date), e-billing identifiers and coverage, duplicate and merge rules (R01), the invoice identity snapshot and three-revision round trip (D14), and firm isolation in PostgreSQL tests.",
+      "detail": "LIVE 28 Nov: a date-effective client hierarchy (group and subsidiary; cycles and self-parenting refused; no parent before the effective date), e-billing identifiers and coverage, duplicate and merge rules (R01), the invoice identity snapshot and three-revision round trip (D14), and firm isolation in PostgreSQL tests."
     },
     {
       "id": "I02",
