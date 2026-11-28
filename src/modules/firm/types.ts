@@ -86,6 +86,9 @@ export interface ClientProfile {
   contactEmail: string;
   contactName: string;
   country: string;
+  /** REQ-022/024: required on save; absent on clients saved before the rule. */
+  sector?: string;
+  jurisdiction?: string;
 }
 
 export interface ClientPortalUser {
@@ -142,6 +145,8 @@ export interface CreateClientProfileCommand {
   contactEmail: string;
   contactName: string;
   country: string;
+  sector: string;
+  jurisdiction: string;
 }
 
 export interface UpdateGuardrailsCommand {

@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
-import { getCheckCatalogue, getCheckPacks } from "@/lib/api/modules/check-catalogue.api";
+import { getCheckCatalogue, getCheckPacks, getCheckRatesFreshness } from "@/lib/api/modules/check-catalogue.api";
 import { Button, EmptyNote, PanelHeader, QueryFeedback, StatusBadge, Uid, focusRingClassName, humanLabel, panelClassName, useBillingQuery } from "./billing-ui";
 import {
   CATEGORY_LABELS, OWNER_ROLE_LABELS, RULE_BASIS_LABELS, SOURCE_TYPE_LABELS,
@@ -148,6 +148,24 @@ export function CheckPacksApplied({ checkUid }: { checkUid: string }) {
     <div className="flex flex-wrap items-center gap-2 text-xs text-ink/70">
       <span className="font-semibold text-ink">Rules applied</span>
       {packs.data.map((pack) => <Badge key={`${pack.kind}-${pack.packId}`}>{pack.label}</Badge>)}
+    </div>
+  );
+}
+
+/** REQ-054 (D-50): the 45-day stale-rates note on a bill check; nothing shows while the rates are fresh. */
+export function CheckRatesFreshnessNote({ checkUid }: { checkUid: string }) {
+  const load = useCallback((signal: AbortSignal) => getCheckRatesFreshness(checkUid, signal), [checkUid]);
+  const freshness = useBillingQuery(load);
+  if (freshness.error || !freshness.data || !freshness.data.anyStale) return null;
+  const stale = freshness.data.agreements.filter((agreement) => agreement.stale);
+  return (
+    <div role="note" aria-label="Rates may be out of date" className="rounded-[2rem] border border-ink/20 bg-field px-5 py-4 text-sm text-ink">
+      <p className="font-semibold">Rates may be out of date</p>
+      {stale.map((agreement) => (
+        <p key={agreement.agreementUid} className="mt-1 text-ink/70">
+          Agreement v<span className="tabular-nums">{agreement.version}</span>: {agreement.note}
+        </p>
+      ))}
     </div>
   );
 }

@@ -18,3 +18,8 @@ export function downloadCheckExport(checkUid: string, kind: CheckExportKind) {
 export function downloadRateCardExport(agreementUid: string, kind: RateCardExportKind) {
   return download(`/api/v1/ratebook/agreements/${encodeURIComponent(agreementUid)}/exports/${kind}`);
 }
+
+/** REQ-130: the client coverage register at a date as Excel. */
+export function downloadClientCoverageExport(asOf: string) {
+  return download(`/api/v1/ratebook/client-coverage/export.xlsx?asOf=${encodeURIComponent(asOf)}`);
+}

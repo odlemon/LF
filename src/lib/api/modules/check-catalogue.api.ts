@@ -37,3 +37,24 @@ export async function publishClientPackDraft(draftUid: string) {
 export async function getGuidelineDiff(guidelineUid: string, signal?: AbortSignal) {
   return (await apiClient.get<VersionDiff>(`${PREFLIGHT}/guidelines/${encodeURIComponent(guidelineUid)}/diff`, { signal })).data;
 }
+
+export interface AgreementRatesFreshness {
+  agreementUid: string;
+  version: number;
+  ratesLoadedAt: string | null;
+  daysSinceLoad: number | null;
+  stale: boolean;
+  note: string | null;
+}
+
+export interface CheckRatesFreshness {
+  checkUid: string;
+  checkedOn: string;
+  anyStale: boolean;
+  agreements: AgreementRatesFreshness[];
+}
+
+/** REQ-054 (D-50): whether the rates a check priced against were loaded more than 45 days before it. */
+export async function getCheckRatesFreshness(checkUid: string, signal?: AbortSignal) {
+  return (await apiClient.get<CheckRatesFreshness>(`${PREFLIGHT}/checks/${encodeURIComponent(checkUid)}/rates-freshness`, { signal })).data;
+}

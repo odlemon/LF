@@ -30,6 +30,7 @@ import type {
   ClientCoverageSummary,
 } from "./client-coverage.types";
 import { PersonName } from "./PersonName";
+import { ClientCoverageExportButton } from "./ExportButtons";
 
 const PAGE_SIZE = 50;
 function unpackPage(payload: ClientCoveragePage | undefined) {
@@ -113,6 +114,7 @@ export function ClientCoveragePanel({ initialClientUid }: { initialClientUid?: s
               <Input aria-label="View as of" type="date" value={asOf} onChange={(event) => { setAsOf(event.target.value || today()); setPage(0); }} className="min-w-[160px]" />
             </Field>
             <Button variant="secondary" onClick={result.reload} disabled={result.loading}>Refresh records</Button>
+            <ClientCoverageExportButton asOf={asOf} />
           </div>
         </div>
         <div className="grid grid-cols-1 divide-y divide-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">

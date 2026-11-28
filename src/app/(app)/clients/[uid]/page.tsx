@@ -138,6 +138,16 @@ export default function ClientDetailPage({ params }: ClientDetailPageProps) {
               <span className="font-semibold text-ink">{client.country}</span>
             </div>
 
+            <div className="flex flex-col gap-0.5">
+              <span className="text-xs font-bold text-ink/60 uppercase tracking-wider">Sector</span>
+              <span className="font-semibold text-ink">{client.sector || "Not recorded"}</span>
+            </div>
+
+            <div className="flex flex-col gap-0.5">
+              <span className="text-xs font-bold text-ink/60 uppercase tracking-wider">Jurisdiction</span>
+              <span className="font-semibold text-ink">{client.jurisdiction || "Not recorded"}</span>
+            </div>
+
             <div className="flex flex-col gap-0.5 col-span-2">
               <span className="text-xs font-bold text-ink/60 uppercase tracking-wider">Contact Email</span>
               <span className="font-medium text-ink/80 flex items-center gap-1.5">

@@ -1,6 +1,6 @@
 "use client";
 
-import { downloadCheckExport, downloadRateCardExport, type CheckExportKind, type RateCardExportKind } from "@/lib/api/modules/exports.api";
+import { downloadCheckExport, downloadClientCoverageExport, downloadRateCardExport, type CheckExportKind, type RateCardExportKind } from "@/lib/api/modules/exports.api";
 import { ActionError, Button, helpClassName, useBillingAction } from "./billing-ui";
 
 function saveBlob(blob: Blob, fileName: string) {
@@ -60,5 +60,20 @@ export function RateCardExportButtons({ agreementUid, version }: { agreementUid:
       ))}
       {action.error && <div className="basis-full"><ActionError message={action.error} /></div>}
     </>
+  );
+}
+
+/** REQ-130: the client coverage register (every visible client at the selected date) as Excel. */
+export function ClientCoverageExportButton({ asOf }: { asOf: string }) {
+  const action = useBillingAction();
+  return (
+    <div className="flex min-w-0 flex-col gap-1">
+      <Button variant="secondary" className="h-9 max-w-full" disabled={action.busy}
+        onClick={() => void action.run(async () => {
+          const { blob, fileName } = await downloadClientCoverageExport(asOf);
+          saveBlob(blob, fileName ?? `client-coverage-${safe(asOf)}.xlsx`);
+        })}>{action.busy ? "Preparing Excel" : "Export to Excel"}</Button>
+      <ActionError message={action.error} />
+    </div>
   );
 }

@@ -13,6 +13,7 @@ import { PeriodFilter, defaultPeriod } from "@/modules/analytics/components/Peri
 import { ComplianceDonut } from "@/modules/analytics/components/charts";
 import { formatNumber, formatPct, formatMoney, formatDelta } from "@/modules/analytics/utils/format";
 import type { PeriodParams } from "@/modules/analytics/types";
+import { BilledRateCompliance } from "@/modules/analytics/components/BilledRateCompliance";
 
 function formatLineDate(iso: string | null): string {
   if (!iso) return "—";
@@ -23,6 +24,7 @@ function formatLineDate(iso: string | null): string {
 
 export default function RateCompliancePage() {
   const financeView = usePermission(PERMISSIONS.ANALYTICS_FINANCE_VIEW);
+  const ratebookView = usePermission(PERMISSIONS.RATEBOOK_READ);
   const [period, setPeriod] = useState<PeriodParams>(() => defaultPeriod());
 
   const { data: compliance, isLoading, error } = useRateCompliance(period);
@@ -58,6 +60,8 @@ export default function RateCompliancePage() {
           <PeriodFilter period={period} onChange={setPeriod} />
         </div>
       </div>
+
+      {ratebookView && <BilledRateCompliance period={period} />}
 
       {error && <Alert variant="error" message={error} />}
 

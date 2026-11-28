@@ -22,6 +22,8 @@ export function normalizeClient(raw: Record<string, unknown>): ClientProfile {
     contactEmail: String(raw.contactEmail ?? ""),
     contactName: String(raw.contactName ?? ""),
     country: String(raw.country ?? ""),
+    sector: raw.sector == null ? undefined : String(raw.sector),
+    jurisdiction: raw.jurisdiction == null ? undefined : String(raw.jurisdiction),
   };
 }
 

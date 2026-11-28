@@ -14,7 +14,7 @@ import { ActionListSection } from "./ActionListSection";
 import { CheckExportButtons } from "./ExportButtons";
 import { BatchBoard, RecentBatches } from "./BatchBoard";
 import { BatchUploadDrawer } from "./BatchUploadDrawer";
-import { CheckCataloguePanel, CheckPacksApplied } from "./CheckCataloguePanel";
+import { CheckCataloguePanel, CheckPacksApplied, CheckRatesFreshnessNote } from "./CheckCataloguePanel";
 import { ClientPackDrafts } from "./ClientPackDrafts";
 import { IdentityBadge, IdentityEvidence, InvoiceLines, RouteCoverageEvidence } from "./CheckEvidence";
 import { IntakeBadge, IntakeEvidence } from "./IntakeEvidence";
@@ -285,6 +285,7 @@ function CheckDetails({ uid, canWrite, canReview, currentUserUid, reviewers, cli
             </ul>}
           </div>
           <CheckPacksApplied checkUid={check.uid} />
+          <CheckRatesFreshnessNote checkUid={check.uid} />
           {detail.data.findings.length === 0 && <EmptyNote>No findings were recorded for this revision.</EmptyNote>}
           <ul className="space-y-3">
             {detail.data.findings.map((finding, index) => <FindingRow key={`${index}-${finding.lineNumber}-${finding.code}-${finding.ruleUid ?? finding.message}`} finding={finding} currency={check.currency} clientProfileUid={check.clientProfileUid} canReadRatebook={canReadRatebook} canWrite={canWrite} canReview={canReview} checkIsLatest={check.latest} currentUserUid={currentUserUid} reviewers={reviewers} checkUid={check.uid} reviewHistory={detail.data?.manualReviewEvents?.filter((event) => event.ruleUid === finding.ruleUid) ?? []} exception={finding.findingKey ? detail.data?.findingExceptions?.find((entry) => entry.findingKey === finding.findingKey) : undefined} exceptionEvents={finding.findingKey ? detail.data?.exceptionEvents?.filter((event) => event.findingKey === finding.findingKey) : undefined} requestLifecycle={requestLifecycle.data?.requests} onDispositionSaved={() => { detail.reload(); requestLifecycle.reload(); setReviewRefresh((value) => value + 1); onReviewChanged(); }} />)}

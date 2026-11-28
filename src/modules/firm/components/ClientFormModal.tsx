@@ -44,6 +44,8 @@ export function ClientFormModal({
   const [contactName, setContactName] = useState("");
   const [contactEmail, setContactEmail] = useState("");
   const [country, setCountry] = useState("US");
+  const [sector, setSector] = useState("");
+  const [jurisdiction, setJurisdiction] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
 
@@ -55,6 +57,8 @@ export function ClientFormModal({
       setContactName(client.contactName);
       setContactEmail(client.contactEmail);
       setCountry(toIsoCountry(client.country));
+      setSector(client.sector ?? "");
+      setJurisdiction(client.jurisdiction ?? "");
     } else {
       setName("");
       setType("CORPORATE");
@@ -62,6 +66,8 @@ export function ClientFormModal({
       setContactName("");
       setContactEmail("");
       setCountry("US");
+      setSector("");
+      setJurisdiction("");
     }
     setModalError(null);
   }, [client, isOpen]);
@@ -74,6 +80,11 @@ export function ClientFormModal({
       setModalError("Name, contact name, email, and country are required.");
       return;
     }
+    const missing = [!sector.trim() && "sector", !jurisdiction.trim() && "jurisdiction"].filter(Boolean);
+    if (missing.length > 0) {
+      setModalError(`Client ${missing.join(" and ")} ${missing.length === 1 ? "is" : "are"} required.`);
+      return;
+    }
     setIsSubmitting(true);
     setModalError(null);
     try {
@@ -84,6 +95,8 @@ export function ClientFormModal({
         contactName,
         contactEmail,
         country,
+        sector: sector.trim(),
+        jurisdiction: jurisdiction.trim(),
       });
       onClose();
     } catch (err: any) {
@@ -191,6 +204,37 @@ export function ClientFormModal({
                   { value: "ZA", label: "South Africa (ZA)" },
                   { value: "AU", label: "Australia (AU)" },
                 ]}
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="client-sector" className="text-xs font-semibold text-ink/80 uppercase tracking-wider">
+                Sector
+              </label>
+              <input id="client-sector"
+                type="text"
+                value={sector}
+                maxLength={100}
+                onChange={(e) => setSector(e.target.value)}
+                placeholder="Financial services"
+                className="h-9 px-5 bg-field border border-border rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:bg-surface transition-all text-ink"
+                required
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="client-jurisdiction" className="text-xs font-semibold text-ink/80 uppercase tracking-wider">
+                Jurisdiction
+              </label>
+              <input id="client-jurisdiction"
+                type="text"
+                value={jurisdiction}
+                maxLength={100}
+                onChange={(e) => setJurisdiction(e.target.value)}
+                placeholder="New York"
+                className="h-9 px-5 bg-field border border-border rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:bg-surface transition-all text-ink"
+                required
               />
             </div>
           </div>
