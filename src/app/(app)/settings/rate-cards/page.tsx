@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import React, { useMemo, useState } from "react";
@@ -71,7 +70,7 @@ export default function RateCardsPage() {
       await createCard(data);
       toast.success("Rate card draft created.");
       setIsFormModalOpen(false);
-    } catch (err: any) {
+    } catch (err) {
       throw err;
     }
   };
@@ -92,7 +91,7 @@ export default function RateCardsPage() {
       await activateCard(selectedCard.uid);
       toast.success("Rate card activated successfully.");
       setIsActivateOpen(false);
-    } catch (err: any) {
+    } catch (err) {
       throw err;
     }
   };

@@ -1,13 +1,13 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, react-hooks/set-state-in-effect */
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useFirmDetails } from "@/modules/firm/hooks/useFirm";
 import { Button } from "@/components/ui/Button";
 import toast from "react-hot-toast";
 import { Select } from "@/components/ui/Select";
 import { HiLockClosed, HiLockOpen } from "react-icons/hi";
 import { Alert } from "@/components/ui/Alert";
+import type { ApiError } from "@/app/(app)/settings/_lib/apiError";
 
 const COUNTRIES = [
   { code: "GB", name: "United Kingdom" },
@@ -54,7 +54,10 @@ export default function FirmDetailsPage() {
   const [email, setEmail] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
-  useEffect(() => {
+  // Re-seed the form whenever the server's firm record changes (adjusting state during render).
+  const [seededFrom, setSeededFrom] = useState<typeof firm>(null);
+  if (firm !== seededFrom) {
+    setSeededFrom(firm);
     if (firm) {
       setName(firm.name);
       setCountry(toIsoCountry(firm.country));
@@ -65,7 +68,7 @@ export default function FirmDetailsPage() {
       setPhoneNumber(firm.phoneNumber || "");
       setEmail(firm.email || "");
     }
-  }, [firm]);
+  }
 
   if (isLoading && !firm) {
     return (
@@ -115,15 +118,11 @@ export default function FirmDetailsPage() {
       });
       toast.success("Firm details updated successfully.");
       setIsEditing(false);
-    } catch (err: any) {
-      toast.error(err.message || "Failed to update firm details.");
+    } catch (err) {
+      toast.error((err as ApiError).message || "Failed to update firm details.");
     } finally {
       setIsSaving(false);
     }
-  };
-
-  const getCountryName = (code: string) => {
-    return COUNTRIES.find((c) => c.code === code)?.name || code;
   };
 
   const inputStyles = (active: boolean) =>

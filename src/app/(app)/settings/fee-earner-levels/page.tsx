@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import React, { useMemo, useState } from "react";
@@ -39,7 +38,7 @@ export default function FeeEarnerLevelsPage() {
       }
       setIsModalOpen(false);
       setEditing(null);
-    } catch (err: any) {
+    } catch (err) {
       throw err;
     }
   };

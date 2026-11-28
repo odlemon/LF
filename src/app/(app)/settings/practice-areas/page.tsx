@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import React, { useMemo, useState } from "react";
@@ -13,6 +12,7 @@ import { PracticeArea } from "@/modules/firm/types";
 import toast from "react-hot-toast";
 import { HiPlus, HiPencil, HiCheck, HiX, HiLockClosed, HiOutlineBriefcase } from "react-icons/hi";
 import { Alert } from "@/components/ui/Alert";
+import type { ApiError } from "@/app/(app)/settings/_lib/apiError";
 
 const PAGE_SIZE = 10;
 
@@ -50,7 +50,7 @@ export default function PracticeAreasPage() {
         toast.success("Practice area created successfully.");
       }
       setIsModalOpen(false);
-    } catch (err: any) {
+    } catch (err) {
       throw err;
     }
   };
@@ -60,8 +60,8 @@ export default function PracticeAreasPage() {
       await deactivateArea(uid);
       toast.success("Practice area deactivated.");
       setConfirmDeactivateUid(null);
-    } catch (err: any) {
-      toast.error(err.message || "Failed to deactivate practice area.");
+    } catch (err) {
+      toast.error((err as ApiError).message || "Failed to deactivate practice area.");
     }
   };
 

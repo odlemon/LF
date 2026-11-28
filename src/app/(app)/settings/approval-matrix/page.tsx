@@ -1,7 +1,6 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useApprovalMatrix } from "@/modules/firm/hooks/useFirm";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
@@ -16,6 +15,7 @@ import {
   HiOutlineShieldCheck,
 } from "react-icons/hi";
 import { Alert } from "@/components/ui/Alert";
+import type { ApiError } from "@/app/(app)/settings/_lib/apiError";
 
 // The only two permissions the backend actually gates a pricing-scenario approval stage on
 // (see PricingPermissionRegistrar) — approverPermission is stored as this raw string.
@@ -95,8 +95,8 @@ export default function ApprovalMatrixPage() {
       const reordered = draft.map((s, i) => ({ ...s, sequenceNo: i + 1 }));
       await saveStages(reordered);
       toast.success("Approval matrix saved.");
-    } catch (err: any) {
-      toast.error(err.message || "Failed to save approval matrix.");
+    } catch (err) {
+      toast.error((err as ApiError).message || "Failed to save approval matrix.");
     } finally {
       setIsSaving(false);
     }

@@ -1,12 +1,12 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, react-hooks/set-state-in-effect */
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useGuardrails } from "@/modules/firm/hooks/useFirm";
 import { Button } from "@/components/ui/Button";
 import toast from "react-hot-toast";
 import { HiLockClosed, HiLockOpen, HiShieldCheck, HiXCircle, HiExclamation, HiCheckCircle } from "react-icons/hi";
 import { Alert } from "@/components/ui/Alert";
+import type { ApiError } from "@/app/(app)/settings/_lib/apiError";
 
 export default function GuardrailsPage() {
   const { guardrails, isLoading, error, updateGuardrails } = useGuardrails();
@@ -17,13 +17,16 @@ export default function GuardrailsPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
 
-  useEffect(() => {
+  // Re-seed the form whenever the server's guardrails change (adjusting state during render).
+  const [seededFrom, setSeededFrom] = useState<typeof guardrails>(null);
+  if (guardrails !== seededFrom) {
+    setSeededFrom(guardrails);
     if (guardrails) {
       setMinMarginPct(guardrails.minMarginPct);
       setDiscountAutoMaxPct(guardrails.discountAutoMaxPct);
       setDiscountPartnerMaxPct(guardrails.discountPartnerMaxPct);
     }
-  }, [guardrails]);
+  }
 
   if (isLoading && !guardrails) {
     return (
@@ -62,8 +65,8 @@ export default function GuardrailsPage() {
       });
       toast.success("Firm pricing guardrails saved.");
       setIsEditing(false);
-    } catch (err: any) {
-      toast.error(err.message || "Failed to update guardrails.");
+    } catch (err) {
+      toast.error((err as ApiError).message || "Failed to update guardrails.");
     } finally {
       setIsSaving(false);
     }
