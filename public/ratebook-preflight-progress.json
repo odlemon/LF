@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-11-28T11:22:09.436Z",
+  "lastUpdated": "2026-11-28T11:50:28.793Z",
   "refreshSeconds": 15,
   "overallStatus": "Latest verified run (LIVE, Claude in-app browser, no mocks): every Commercial Billing tab, Billing controls, Matter view, two settings pages and four client-portal pages reviewed at desktop and 375 px as pricing, partner, billing, admin and the portal client. 16 UI defects found and fixed (encoding, dates, phone lists, selects, plurals, portal CORS). Backend suite 1,124 green including Postgres lifecycle tests. Blocked externally: Clio live authorisation, OCR engine, model provider, firm hosting.",
   "counts": {
@@ -453,6 +453,42 @@
   ],
   "recentUpdates": [
     {
+      "at": "2026-11-28T11:50:28.793Z",
+      "id": "R12",
+      "status": "blocked",
+      "text": "Built: OCR decision states (needs OCR, unsupported, low quality), page provenance, extraction version, reviewer and rule lineage, conflict detection (GuidelineIngestionPipelineTest). Missing: an OCR e"
+    },
+    {
+      "at": "2026-11-28T11:50:26.796Z",
+      "id": "I03",
+      "status": "done",
+      "text": "Invoice identity (D14/I01), platform packs (R09), recorded outcomes (D09/R21) are done with live evidence; remaining parity gaps are their own blocked rows."
+    },
+    {
+      "at": "2026-11-28T11:50:25.683Z",
+      "id": "I01",
+      "status": "done",
+      "text": "LIVE 28 Nov: hierarchy, identifiers, coverage, duplicates and merge, invoice identity and firm isolation."
+    },
+    {
+      "at": "2026-11-28T11:50:23.905Z",
+      "id": "D12",
+      "status": "done",
+      "text": "Parity accepted for the pilot scope in the PM review; items outside it are tracked as their own rows (C02, C07, R12, R25, R32)."
+    },
+    {
+      "at": "2026-11-28T11:50:21.970Z",
+      "id": "D11",
+      "status": "done",
+      "text": "LIVE 28 Nov: in-app browser to real API to PostgreSQL journeys recorded for R05 import, R08 guideline requests, R01 merge, I01 coverage and the three-revision invoice identity round trip."
+    },
+    {
+      "at": "2026-11-28T11:50:19.814Z",
+      "id": "D07",
+      "status": "done",
+      "text": "Object-store acceptance is covered live by R27 (remote MinIO): upload, cited-page view and SHA-256 verified download."
+    },
+    {
       "at": "2026-11-28T11:22:09.436Z",
       "id": "I01",
       "status": "done",
@@ -782,8 +818,15 @@
         {
           "title": "Source-page review evidence",
           "url": "/ratebook-preflight-evidence.md#d07"
+        },
+        {
+          "title": "Authors, a separate publisher and invoice reviewers can view the cited PDF page; downloads verify byte size and SHA-256; referenced files are protected from generic deletion. Accepted live against the real object store (see R27).",
+          "url": "/ratebook-preflight-evidence/r27-storage-e2e-live-2026-11-27.md",
+          "type": "screenshot"
         }
-      ]
+      ],
+      "evidenceNote": "Object-store acceptance is covered live by R27 (remote MinIO): upload, cited-page view and SHA-256 verified download.",
+      "detail": "Object-store acceptance is covered live by R27 (remote MinIO): upload, cited-page view and SHA-256 verified download."
     },
     {
       "id": "D08",
@@ -842,8 +885,15 @@
         {
           "title": "Focused verification evidence",
           "url": "/ratebook-preflight-evidence.md#d11"
+        },
+        {
+          "title": "Focused Preflight tests, UI tests and PostgreSQL migration checks pass, and the browser-to-API-to-database journey is verified live in the in-app browser.",
+          "url": "/ratebook-preflight-evidence/r08-guideline-request-lifecycle-live-2026-11-28.md",
+          "type": "report"
         }
-      ]
+      ],
+      "evidenceNote": "LIVE 28 Nov: in-app browser to real API to PostgreSQL journeys recorded for R05 import, R08 guideline requests, R01 merge, I01 coverage and the three-revision invoice identity round trip.",
+      "detail": "LIVE 28 Nov: in-app browser to real API to PostgreSQL journeys recorded for R05 import, R08 guideline requests, R01 merge, I01 coverage and the three-revision invoice identity round trip."
     },
     {
       "id": "D12",
@@ -857,8 +907,15 @@
         {
           "title": "Product parity review evidence",
           "url": "/ratebook-preflight-evidence.md#d12"
+        },
+        {
+          "title": "PM compared the pilot with the advisor PDF and both repos; source-preview and publisher-review gaps are closed. Workflow parity is accepted for the pilot scope; remaining gaps are tracked as separate rows.",
+          "url": "/LYSP_RATEBOOK_PREFLIGHT_PM_REVIEW.md#pm-review-findings",
+          "type": "screenshot"
         }
-      ]
+      ],
+      "evidenceNote": "Parity accepted for the pilot scope in the PM review; items outside it are tracked as their own rows (C02, C07, R12, R25, R32).",
+      "detail": "Parity accepted for the pilot scope in the PM review; items outside it are tracked as their own rows (C02, C07, R12, R25, R32)."
     },
     {
       "id": "D13",
@@ -936,12 +993,17 @@
         },
         {
           "title": "I01 hierarchy and coverage, live",
-          "url": "C:/Program Files/Git/ratebook-preflight-evidence/i01-client-hierarchy-coverage-live-2026-11-28.md",
+          "url": "/ratebook-preflight-evidence/i01-client-hierarchy-coverage-live-2026-11-28.md",
+          "type": "report"
+        },
+        {
+          "title": "Client hierarchy and coverage accepted live: effective dates, firm isolation, invoice identity snapshot, three-revision round trip, coverage gaps and duplicate merge.",
+          "url": "/ratebook-preflight-evidence/i01-client-hierarchy-coverage-live-2026-11-28.md",
           "type": "report"
         }
       ],
-      "evidenceNote": "LIVE 28 Nov: a date-effective client hierarchy (group and subsidiary; cycles and self-parenting refused; no parent before the effective date), e-billing identifiers and coverage, duplicate and merge rules (R01), the invoice identity snapshot and three-revision round trip (D14), and firm isolation in PostgreSQL tests.",
-      "detail": "LIVE 28 Nov: a date-effective client hierarchy (group and subsidiary; cycles and self-parenting refused; no parent before the effective date), e-billing identifiers and coverage, duplicate and merge rules (R01), the invoice identity snapshot and three-revision round trip (D14), and firm isolation in PostgreSQL tests."
+      "evidenceNote": "LIVE 28 Nov: hierarchy, identifiers, coverage, duplicates and merge, invoice identity and firm isolation.",
+      "detail": "LIVE 28 Nov: hierarchy, identifiers, coverage, duplicates and merge, invoice identity and firm isolation."
     },
     {
       "id": "I02",
@@ -974,8 +1036,15 @@
         {
           "title": "PM acceptance review and gap register",
           "url": "/LYSP_RATEBOOK_PREFLIGHT_PM_REVIEW.md#pm-review-findings"
+        },
+        {
+          "title": "PM compared the advisor workflow and both reference repositories with Lysp. Pilot boundary accepted; invoice identity, platform packs and recorded outcomes are now closed; remaining gaps are tracked as separate rows.",
+          "url": "/LYSP_RATEBOOK_PREFLIGHT_PM_REVIEW.md#pm-review-findings",
+          "type": "screenshot"
         }
-      ]
+      ],
+      "evidenceNote": "Invoice identity (D14/I01), platform packs (R09), recorded outcomes (D09/R21) are done with live evidence; remaining parity gaps are their own blocked rows.",
+      "detail": "Invoice identity (D14/I01), platform packs (R09), recorded outcomes (D09/R21) are done with live evidence; remaining parity gaps are their own blocked rows."
     },
     {
       "id": "I04",
@@ -1071,7 +1140,7 @@
         },
         {
           "title": "R01 duplicates and merge, live",
-          "url": "C:/Program Files/Git/ratebook-preflight-evidence/r01-duplicates-merge-live-2026-11-28.md",
+          "url": "/ratebook-preflight-evidence/r01-duplicates-merge-live-2026-11-28.md",
           "type": "report"
         }
       ],
@@ -1175,7 +1244,7 @@
         },
         {
           "title": "R05 XLSX and column mapping, live",
-          "url": "C:/Program Files/Git/ratebook-preflight-evidence/r05-xlsx-mapping-live-2026-11-28.md",
+          "url": "/ratebook-preflight-evidence/r05-xlsx-mapping-live-2026-11-28.md",
           "type": "report"
         }
       ],
@@ -1337,7 +1406,7 @@
         },
         {
           "title": "R08 lifecycle, timezone and reminders, live",
-          "url": "C:/Program Files/Git/ratebook-preflight-evidence/r08-guideline-request-lifecycle-live-2026-11-28.md",
+          "url": "/ratebook-preflight-evidence/r08-guideline-request-lifecycle-live-2026-11-28.md",
           "type": "report"
         }
       ],
@@ -1445,7 +1514,7 @@
         },
         {
           "title": "R09 live acceptance",
-          "url": "C:/Program Files/Git/ratebook-preflight-evidence/r09-catalogue-packs-reviewer-live-2026-11-28.md",
+          "url": "/ratebook-preflight-evidence/r09-catalogue-packs-reviewer-live-2026-11-28.md",
           "type": "report"
         }
       ],
@@ -1499,7 +1568,8 @@
       "dependsOn": "R11 ingestion pipeline; OCR quality thresholds",
       "source": "PDF, PF",
       "evidence": [],
-      "evidenceNote": "Blocked: external. No OCR engine is configured; scanned PDFs get a clear not-configured message (D-67). Text PDFs work."
+      "evidenceNote": "Built: OCR decision states (needs OCR, unsupported, low quality), page provenance, extraction version, reviewer and rule lineage, conflict detection (GuidelineIngestionPipelineTest). Missing: an OCR engine. Choosing and licensing one (hosted vs self-hosted, data residency for client documents) is a founder decision (D-17, D-67); text PDFs work today.",
+      "detail": "Built: OCR decision states (needs OCR, unsupported, low quality), page provenance, extraction version, reviewer and rule lineage, conflict detection (GuidelineIngestionPipelineTest). Missing: an OCR engine. Choosing and licensing one (hosted vs self-hosted, data residency for client documents) is a founder decision (D-17, D-67); text PDFs work today."
     },
     {
       "id": "R13",
