@@ -2230,8 +2230,8 @@
           "type": "report"
         }
       ],
-      "evidenceNote": "Read-only import of users, contacts, matters, time entries, bills and payments into the source ledger with exact identity linking (no guesswork; unmatched or ambiguous records go to review). Live: USER 1, CONTACT 1, MATTER 2, ACTIVITY 3; bills and payments are tested in PostgreSQL 9/9 (none in the trial tenant). Typed promotion into analytics is deferred by D-80.",
-      "detail": "Read-only import of users, contacts, matters, time entries, bills and payments into the source ledger with exact identity linking (no guesswork; unmatched or ambiguous records go to review). Live: USER 1, CONTACT 1, MATTER 2, ACTIVITY 3; bills and payments are tested in PostgreSQL 9/9 (none in the trial tenant). Typed promotion into analytics is deferred by D-80."
+      "evidenceNote": "Typed promotion is built (D-87): Clio matters and issued bills promote into Past Matters and Billing History after each sync; live check verified two syncs leave counts unchanged. Evidence: clio-typed-promotion-live-2026-11-28.md. Currency is blank because Clio returned no currency code for these records.",
+      "detail": "Typed promotion is built (D-87): Clio matters and issued bills promote into Past Matters and Billing History after each sync; live check verified two syncs leave counts unchanged. Evidence: clio-typed-promotion-live-2026-11-28.md. Currency is blank because Clio returned no currency code for these records."
     },
     {
       "id": "C05",
