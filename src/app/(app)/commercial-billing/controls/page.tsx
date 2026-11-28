@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { HiOutlineAdjustments } from "react-icons/hi";
+import { Select } from "@/components/ui/Select";
+import { humanLabel } from "@/modules/commercial-billing/billing-ui";
 import { listClientCoverage } from "@/lib/api/modules/client-coverage.api";
 import {
   completeRenewal,
@@ -79,7 +80,7 @@ function FileInput({ id, label, accept, onFile }: { id: string; label: string; a
 }
 
 const money = (n: number) => n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const words = (s: string) => s.replaceAll("_", " ").toLowerCase();
+const words = humanLabel;
 
 /* ------------------------------------------------------------------ Ratebook lookup, renewals, letter reading */
 
@@ -174,14 +175,13 @@ function Renewals() {
 
   return (
     <Card title="Renewals" note="Raised six and three months before an agreement ends.">
-      <label className="flex items-center gap-2 text-xs text-ink/60">
-        Show
-        <select className={field} value={status} onChange={(e) => { setTasks(null); setError(null); setStatus(e.target.value as "OPEN" | "DONE" | "ALL"); }}>
-          <option value="OPEN">Open</option>
-          <option value="DONE">Done</option>
-          <option value="ALL">All</option>
-        </select>
-      </label>
+      <Select
+        className="sm:max-w-[12rem]"
+        ariaLabel="Show renewal tasks"
+        value={status}
+        onChange={(value) => { setTasks(null); setError(null); setStatus(value as "OPEN" | "DONE" | "ALL"); }}
+        options={[{ value: "OPEN", label: "Open" }, { value: "DONE", label: "Done" }, { value: "ALL", label: "All" }]}
+      />
       <Problem text={error} />
       {tasks === null && !error && <State text="Loading renewal tasks…" />}
       {tasks?.length === 0 && <State text="No renewal tasks." />}
@@ -280,20 +280,22 @@ function LetterReader({ client }: { client: string }) {
                 const suggestion = reading.gradeMapping?.find((s) => s.letterGrade === g);
                 const isDuplicate = Boolean(mapping[g]) && duplicated.includes(mapping[g]);
                 return (
-                  <label key={g} className="grid grid-cols-1 gap-1 text-xs text-ink/60 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-center sm:gap-3">
+                  <div key={g} className="grid grid-cols-1 gap-1 text-xs text-ink/60 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-center sm:gap-3">
                     <span className="min-w-0 truncate text-sm text-ink">{words(g)} <span className="tabular-nums text-ink/60">{money(reading.gradeRates[g])}</span></span>
                     <span className="flex min-w-0 flex-col gap-0.5">
-                      <select className={field} value={mapping[g] ?? ""} aria-invalid={isDuplicate || !mapping[g]}
-                        onChange={(e) => setMapping({ ...mapping, [g]: e.target.value })}>
-                        <option value="">Choose a firm grade</option>
-                        {reading.firmGrades.map((fg) => <option key={fg.code} value={fg.code}>{fg.name} ({fg.code})</option>)}
-                      </select>
+                      <Select
+                        ariaLabel={`Firm grade for ${words(g)}`}
+                        placeholder="Choose a firm grade"
+                        value={mapping[g] ?? ""}
+                        onChange={(value) => setMapping({ ...mapping, [g]: value })}
+                        options={reading.firmGrades.map((fg) => ({ value: fg.code, label: `${fg.name} (${fg.code})` }))}
+                      />
                       <span className={isDuplicate ? "text-ink" : "text-ink/50"}>
                         {isDuplicate ? "Already used for another letter grade" : suggestion?.basis === "REMEMBERED" ? "Suggested: your last choice"
                           : suggestion?.basis ? "Suggested from the grade name" : "No suggestion; choose one"}
                       </span>
                     </span>
-                  </label>
+                  </div>
                 );
               })}
             </fieldset>
@@ -369,11 +371,11 @@ function Notices({ client }: { client: string }) {
       ) : (
         <>
           <form onSubmit={submit} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <label className="flex flex-col gap-1 text-xs text-ink/60">Type
-              <select className={field} value={form.noticeType} onChange={(e) => setForm({ ...form, noticeType: e.target.value })}>
-                {NOTICE_TYPES.map((t) => <option key={t} value={t}>{words(t)}</option>)}
-              </select>
-            </label>
+            <div className="flex flex-col gap-1 text-xs text-ink/60">
+              <span>Type</span>
+              <Select ariaLabel="Notice type" value={form.noticeType} onChange={(value) => setForm({ ...form, noticeType: value })}
+                options={NOTICE_TYPES.map((t) => ({ value: t, label: words(t) }))} />
+            </div>
             <label className="flex flex-col gap-1 text-xs text-ink/60">Matter (optional)
               <input className={field} value={form.matterReference} onChange={(e) => setForm({ ...form, matterReference: e.target.value })} />
             </label>
@@ -725,18 +727,14 @@ export default function BillingControlsPage() {
   return (
     <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-6 px-4 py-8 text-ink/90 sm:px-8">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-ink">
-          <HiOutlineAdjustments className="h-6 w-6" /> Billing controls
-        </h1>
+        <h1 className="text-2xl font-bold tracking-tight text-ink">Billing controls</h1>
         <p className="mt-1 text-sm text-ink/60">Rate lookups, renewals, client notices, rejection history and how well the checks are doing.</p>
       </div>
-      <label className="flex flex-col gap-1 text-xs text-ink/60 sm:max-w-sm">
-        Client
-        <select className={field} value={client} onChange={(e) => setClient(e.target.value)}>
-          <option value="">All clients</option>
-          {clients.map((c) => <option key={c.uid} value={c.uid}>{c.name}</option>)}
-        </select>
-      </label>
+      <div className="flex flex-col gap-1 text-xs text-ink/60 sm:max-w-sm">
+        <span>Client</span>
+        <Select ariaLabel="Client" value={client} onChange={setClient}
+          options={[{ value: "", label: "All clients" }, ...clients.map((c) => ({ value: c.uid, label: c.name }))]} />
+      </div>
       <Problem text={error} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <RateLookup key={`rates-${client}`} client={client} />
