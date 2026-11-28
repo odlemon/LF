@@ -57,3 +57,6 @@ next-env.d.ts
 # are not just noise — they are the kind of file that leaks a bearer token.
 *.log
 frontend_dev*.log
+
+# Local one-off SQL helpers (may hold credential hashes)
+_*.sql

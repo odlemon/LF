@@ -1,3 +1,23 @@
+## Lysp local setup
+
+Node 20+, Next.js 16. Requires the backend running on `http://localhost:8080/api` (see
+`../lysp-backend/README.md`).
+
+```bash
+npm ci
+cp .env.example .env.local   # set NEXT_PUBLIC_API_URL, BACKEND_API_URL, APP_MODE, NEXT_PUBLIC_*_URL
+npm run dev:app      # firm workspace  (APP_MODE=firm)   http://localhost:3001
+npm run dev:portal   # client portal   (APP_MODE=portal) http://localhost:3002
+npm run dev          # marketing site  (APP_MODE=landing) http://localhost:3000
+```
+
+Checks: `npx tsc --noEmit -p .`, `npx eslint <files>`, `npm audit --omit=dev`.
+Signed-in areas are guarded client-side by `FirmAuthGuard` (`src/app/(app)/layout.tsx`) and
+`ClientAuthGuard` (`src/app/client-portal/layout.tsx`); the backend enforces every permission
+server-side regardless. Seeded logins are listed in the backend README (emails only).
+
+---
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
