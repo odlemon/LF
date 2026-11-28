@@ -1556,7 +1556,13 @@
       "phase": "Guidelines and governed AI",
       "dependsOn": "R10 policy gate; source storage, parser/OCR and human review",
       "source": "PDF, PF",
-      "evidence": [],
+      "evidence": [
+        {
+          "title": "R11 extraction evaluation",
+          "url": "/ratebook-preflight-evidence/r11-extraction-eval-2026-11-27.md",
+          "type": "document"
+        }
+      ],
       "evidenceNote": "Staged ingestion built (changelogs 031-033); extraction evaluation in r11-extraction-eval-2026-11-27.md; deterministic stages live, model stage blocked (D-67)."
     },
     {
@@ -1619,7 +1625,13 @@
       "phase": "Preflight operations",
       "dependsOn": "R14 parsers; approved client/platform rules",
       "source": "PDF, PF",
-      "evidence": [],
+      "evidence": [
+        {
+          "title": "R15 check catalogue",
+          "url": "/ratebook-preflight-evidence/r15-check-catalogue-2026-11-27.md",
+          "type": "document"
+        }
+      ],
       "evidenceNote": "72-check catalogue with versioned client/platform packs and four-eyes publishing (034-036); prototype acceptance 74/78 recorded."
     },
     {
@@ -1854,7 +1866,18 @@
       "phase": "Outcomes and adapters",
       "dependsOn": "R28 client access/data ownership; agreed client UX",
       "source": "PDF, PF",
-      "evidence": [],
+      "evidence": [
+        {
+          "title": "Portal approvals, live",
+          "url": "/ratebook-preflight-evidence/live-approvals-portal-2026-11-28.md",
+          "type": "document"
+        },
+        {
+          "title": "UI review incl. portal at 375px",
+          "url": "/ratebook-preflight-evidence/ui-review-375-2026-11-28.md",
+          "type": "document"
+        }
+      ],
       "evidenceNote": "LIVE 2026-11-28 in the in-app browser at 375 px: portal approvals, rates and team, guideline requests, billing quality (ui-review-375-2026-11-28.md)."
     },
     {
@@ -1927,7 +1950,13 @@
       "phase": "Security and acceptance",
       "dependsOn": "R01-R13 synthetic data; migrations, API and browser journeys",
       "source": "PDF, RB, PF",
-      "evidence": [],
+      "evidence": [
+        {
+          "title": "R30 synthetic fixtures",
+          "url": "/ratebook-preflight-evidence/r30-synthetic-fixtures-2026-11-28.md",
+          "type": "document"
+        }
+      ],
       "evidenceNote": "Synthetic fixtures for hierarchy, rates, bills and outcomes drive the three Postgres lifecycle scenarios (A clean, B hold then corrected, C declined/rejected/walled)."
     },
     {
@@ -2100,7 +2129,13 @@
       "phase": "Clio Manage PMS connector",
       "dependsOn": "C02; secure encryption-key/configuration and tenant identity",
       "source": "Clio Manage official docs; LYSP security model",
-      "evidence": [],
+      "evidence": [
+        {
+          "title": "Clio Manage follow-up verification",
+          "url": "/ratebook-preflight-evidence.md#clio-manage-follow-up-verification--27-november-2026",
+          "type": "document"
+        }
+      ],
       "evidenceNote": "Implemented and PostgreSQL-tested without live Clio (commits 2691d81, 921e5bc): OAuth state is one-time, hashed, expiring and bound to firm, user, dataset and credential version, with replay, expiry and cross-firm use refused. Tokens and secrets are encrypted with a versioned keyring, admin re-encryption and fail-safe reauthorization on an unknown key (D-79). Live authorize, callback and token exchange per region is tracked under C07.",
       "detail": "Implemented and PostgreSQL-tested without live Clio (commits 2691d81, 921e5bc): OAuth state is one-time, hashed, expiring and bound to firm, user, dataset and credential version, with replay, expiry and cross-firm use refused. Tokens and secrets are encrypted with a versioned keyring, admin re-encryption and fail-safe reauthorization on an unknown key (D-79). Live authorize, callback and token exchange per region is tracked under C07."
     },
@@ -2185,7 +2220,13 @@
       "phase": "Clio Manage main-workspace integration",
       "dependsOn": "C03 and firm identity",
       "source": "User direction; Lysp security requirements",
-      "evidence": [],
+      "evidence": [
+        {
+          "title": "Clio Manage follow-up verification",
+          "url": "/ratebook-preflight-evidence.md#clio-manage-follow-up-verification--27-november-2026",
+          "type": "document"
+        }
+      ],
       "evidenceNote": "PostgreSQL-tested (2691d81): firm B cannot read, update, delete or authorize firm A's app settings, OAuth state or connection, at both the SQL and service level, and a firm user presenting another firm's ID is refused. Credential rotation consumes pending state and forces reauthorization. Found and fixed: a real Clio login could never complete (email vs user ID).",
       "detail": "PostgreSQL-tested (2691d81): firm B cannot read, update, delete or authorize firm A's app settings, OAuth state or connection, at both the SQL and service level, and a firm user presenting another firm's ID is refused. Credential rotation consumes pending state and forces reauthorization. Found and fixed: a real Clio login could never complete (email vs user ID)."
     },
