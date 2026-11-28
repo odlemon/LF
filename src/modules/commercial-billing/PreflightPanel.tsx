@@ -147,7 +147,33 @@ export function PreflightPanel({ agreementUid, initialCheckUid, initialRunUid }:
           icon={<HiOutlineDocumentSearch className="h-5 w-5" />}
         />}
         {!!checks.data?.items.length && (
-          <TableCard>
+          <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border sm:hidden" aria-label="Invoice checks">
+            {checks.data.items.map((check) => {
+              const clientName = clients.find((client) => client.uid === check.clientProfileUid)?.name;
+              const effectiveVerdict = checks.data?.effectiveVerdicts?.[check.uid] ?? check.verdict;
+              return (
+                <li key={check.uid} className={selectedUid === check.uid ? "bg-field" : undefined}>
+                  <button type="button" className="block w-full cursor-pointer space-y-2 px-5 py-4 text-left" onClick={() => setSelectedUid(check.uid)} aria-pressed={selectedUid === check.uid}>
+                    <span className="flex items-baseline justify-between gap-3">
+                      <span className="min-w-0 truncate font-semibold text-ink" title={check.invoiceReference}>{check.invoiceReference}</span>
+                      <span className="shrink-0 font-semibold tabular-nums text-ink">{money(check.exposure.total, check.exposure.currency)}</span>
+                    </span>
+                    <span className="block truncate text-xs text-ink/70">{clientName ?? check.clientProfileUid} · revision {check.revision}</span>
+                    <span className="flex flex-wrap items-center gap-1.5">
+                      <StatusBadge status={effectiveVerdict} />
+                      {checks.data?.awaitingReview?.includes(check.uid) && <Badge>Awaiting partner</Badge>}
+                      {checks.data?.awaitingApproval?.includes(check.uid) && <Badge>Awaiting approval</Badge>}
+                      {check.fullyChecked === false && <IncompleteCoverageChip gaps={check.coverageGaps} />}
+                    </span>
+                    {check.outcomeTypes.length > 0 && <span className="block text-xs text-ink/70">Outcomes: {check.outcomeTypes.map(humanLabel).join(", ")}</span>}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {!!checks.data?.items.length && (
+          <TableCard className="hidden sm:block">
             <table className="w-full min-w-[960px] border-collapse text-left text-sm">
               <thead>
                 <tr className={tableHeadRowClassName}><th scope="col" className={thClassName}>Invoice</th><th scope="col" className={thClassName}>Client</th><th scope="col" className={thClassName}>Billing route</th><th scope="col" className={thClassName}>Verdict</th><th scope="col" className={`${thClassName} text-right`}>Potential exposure</th><th scope="col" className={thClassName}>Recorded outcomes</th></tr>
