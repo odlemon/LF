@@ -33,3 +33,9 @@ The event history is append-only: REQUESTED → SENT → DOCUMENT_RECEIVED → D
 ## Still open under R08
 - Request dates use the server clock, not the firm's timezone.
 - There are no reminders for overdue requests.
+
+## Update: firm timezone and reminders (D-78, commits `c936b30`, `2396b34`, `ed17721`)
+- "Today" for due dates, coverage gaps and closure is now the firm's calendar date (`firms.timezone`, with UTC as the fallback). This is unit-tested for Singapore and New York at 23:30 UTC.
+- `GET /v1/preflight/guideline-requests/reminders` returns open requests that are overdue or due within 3 days. The reminder query is covered by a PostgreSQL test.
+- Live: a request due tomorrow appears in the "Due soon or overdue" list with the label "Due in 1 day" (screenshot `r08-live-reminders-2026-11-28.jpg`).
+- Both items that were open for R08 are now closed.
