@@ -1,10 +1,10 @@
 {
-  "lastUpdated": "2026-11-28T09:48:41.767Z",
+  "lastUpdated": "2026-11-28T11:20:46.275Z",
   "refreshSeconds": 15,
   "overallStatus": "Latest verified run (LIVE, Claude in-app browser, no mocks): every Commercial Billing tab, Billing controls, Matter view, two settings pages and four client-portal pages reviewed at desktop and 375 px as pricing, partner, billing, admin and the portal client. 16 UI defects found and fixed (encoding, dates, phone lists, selects, plurals, portal CORS). Backend suite 1,124 green including Postgres lifecycle tests. Blocked externally: Clio live authorisation, OCR engine, model provider, firm hosting.",
   "counts": {
-    "done": 53,
-    "active": 11,
+    "done": 55,
+    "active": 9,
     "blocked": 4,
     "remaining": 0,
     "total": 68
@@ -452,6 +452,18 @@
     }
   ],
   "recentUpdates": [
+    {
+      "at": "2026-11-28T11:20:46.275Z",
+      "id": "R08",
+      "status": "done",
+      "text": "LIVE 28 Nov: the full guideline request lifecycle, from coverage gap to publication-only closure. Past due dates are refused (bug fixed). Dates follow the firm's timezone (D-78), and in-app reminders "
+    },
+    {
+      "at": "2026-11-28T11:20:45.357Z",
+      "id": "R01",
+      "status": "done",
+      "text": "LIVE 28 Nov: the existing hierarchy, PMS and e-billing identifiers and matter aliases, plus duplicate detection (same normalised name or a shared identifier) and final human merge decisions with a rea"
+    },
     {
       "at": "2026-11-28T09:48:41.767Z",
       "id": "R09",
@@ -952,7 +964,7 @@
     {
       "id": "R01",
       "title": "Model client groups, entities, source IDs, matter IDs, aliases, matching and source-of-truth rules.",
-      "status": "active",
+      "status": "done",
       "owner": "Codex · Backend; Poincare · Database; Confucius · UI/UX; Tesla · QA; Laplace · Product",
       "phase": "Client and rate foundation",
       "dependsOn": "I01 client-coverage foundation; design-partner identity model",
@@ -1019,9 +1031,15 @@
           "type": "document",
           "url": "/ratebook-preflight-evidence/matter-identity-live-pm-acceptance-2026-11-27.md",
           "caption": "PM accepted the tested matter-mapping/invoice-identity slice; broader R01 master-data scope remains open."
+        },
+        {
+          "title": "R01 duplicates and merge, live",
+          "url": "C:/Program Files/Git/ratebook-preflight-evidence/r01-duplicates-merge-live-2026-11-28.md",
+          "type": "report"
         }
       ],
-      "detail": "The narrow exact matter mapping and invoice identity slice is independently PM-accepted: migration 013 write fence and legacy recheck, authenticated live UI/API/PostgreSQL resolution by service date, persisted reload of all three revisions, and fresh biller attestation after correction. Invoice detail now displays the submitted reference separately from the resolved canonical Ratebook target. Broader client/entity source-of-truth, duplicate/merge, alias and design-partner rules remain open; this is not full R01 completion."
+      "detail": "LIVE 28 Nov: the existing hierarchy, PMS and e-billing identifiers and matter aliases, plus duplicate detection (same normalised name or a shared identifier) and final human merge decisions with a reason (D-77). Identifiers resolve to the survivor; new agreements, checks, identifiers, coverage and guideline requests on a merged client get 409; history stays readable. Decided in the in-app browser; covered by PostgreSQL tests, including a concurrent-decision race.",
+      "evidenceNote": "LIVE 28 Nov: the existing hierarchy, PMS and e-billing identifiers and matter aliases, plus duplicate detection (same normalised name or a shared identifier) and final human merge decisions with a reason (D-77). Identifiers resolve to the survivor; new agreements, checks, identifiers, coverage and guideline requests on a merged client get 409; history stays readable. Decided in the in-app browser; covered by PostgreSQL tests, including a concurrent-decision race."
     },
     {
       "id": "R02",
@@ -1194,7 +1212,7 @@
     {
       "id": "R08",
       "title": "ACTIVE · Current e-billing gaps, client-level duplicate-safe requests, immutable linked evidence, exact dates, publication-only closure and reasoned cancellation. Migration 016 is live; the legacy duplicate guard and new client-wide index passed PostgreSQL verification.",
-      "status": "active",
+      "status": "done",
       "owner": "Codex · Backend/UI; Kepler · PM review; Tesla · QA",
       "phase": "Client-level scope decided · isolated DB migration and browser acceptance underway",
       "dependsOn": "Authenticated API/browser acceptance; firm timezone policy; canonical matter IDs; rate-exception linkage; reminder policy",
@@ -1279,9 +1297,15 @@
           "title": "tracker done filter storage verified",
           "url": "/lysp-frontend/public/ratebook-preflight-evidence/tracker-done-filter-storage-verified-2026-11-27.png",
           "type": "screenshot"
+        },
+        {
+          "title": "R08 lifecycle, timezone and reminders, live",
+          "url": "C:/Program Files/Git/ratebook-preflight-evidence/r08-guideline-request-lifecycle-live-2026-11-28.md",
+          "type": "report"
         }
       ],
-      "detail": "R08 is client-level for v1; entity-specific guideline requests are rejected until coverage and guideline scope support them. The API gates creation on current e-billing and guideline gaps; the UI lists eligible clients without open requests. Date lifecycle safeguards, source alignment, immutable evidence, publication closure and reason-required cancellation pass 26/26 service tests; TypeScript and mocked lifecycle Playwright pass. Isolated development database migration and authenticated API/browser verification remain underway; firm timezone policy, canonical matter IDs, exception linkage, reminders and final PM acceptance remain open."
+      "detail": "LIVE 28 Nov: the full guideline request lifecycle, from coverage gap to publication-only closure. Past due dates are refused (bug fixed). Dates follow the firm's timezone (D-78), and in-app reminders flag requests overdue or due within 3 days. Merged clients are excluded.",
+      "evidenceNote": "LIVE 28 Nov: the full guideline request lifecycle, from coverage gap to publication-only closure. Past due dates are refused (bug fixed). Dates follow the firm's timezone (D-78), and in-app reminders flag requests overdue or due within 3 days. Merged clients are excluded."
     },
     {
       "id": "R09",
