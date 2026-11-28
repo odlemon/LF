@@ -1,10 +1,10 @@
 {
-  "lastUpdated": "2026-11-28T16:31:24.301Z",
+  "lastUpdated": "2026-11-28T16:39:44.794Z",
   "refreshSeconds": 15,
   "overallStatus": "Latest verified run (LIVE, Claude in-app browser, no mocks): every Commercial Billing tab, Billing controls, Matter view, two settings pages and four client-portal pages reviewed at desktop and 375 px as pricing, partner, billing, admin and the portal client. 16 UI defects found and fixed (encoding, dates, phone lists, selects, plurals, portal CORS). Backend suite 1,124 green including Postgres lifecycle tests. Blocked externally: Clio live authorisation, OCR engine, model provider, firm hosting.",
   "counts": {
-    "done": 66,
-    "active": 1,
+    "done": 67,
+    "active": 0,
     "blocked": 0,
     "remaining": 0,
     "total": 67
@@ -452,6 +452,12 @@
     }
   ],
   "recentUpdates": [
+    {
+      "at": "2026-11-28T16:39:44.794Z",
+      "id": "I02",
+      "status": "done",
+      "text": "Tracker kept live; final full suite on the current code: 1207 tests, 0 failures, 0 errors, 1 skipped (the MinIO smoke test, which passes when run with its property). Commits 000d48f and 9dbbc28."
+    },
     {
       "at": "2026-11-28T16:31:24.301Z",
       "id": "I02",
@@ -1062,7 +1068,7 @@
     {
       "id": "I02",
       "title": "Live requirement ledger and visual tracker. Keep this Markdown list and HTML page synchronized; each acceptance item has status, evidence or a clear blocker.",
-      "status": "active",
+      "status": "done",
       "owner": "Project manager",
       "phase": "Live delivery tracking",
       "dependsOn": "Full ledger, current owners, evidence and 15-second JSON polling",
@@ -1077,8 +1083,8 @@
           "url": "/ratebook-preflight-evidence/tracker-done-filter-current-2026-11-27.png"
         }
       ],
-      "evidenceNote": "Tracker kept live through the final suite run; I02 closes after the final report.",
-      "detail": "Tracker kept live through the final suite run; I02 closes after the final report."
+      "evidenceNote": "Tracker kept live; final full suite on the current code: 1207 tests, 0 failures, 0 errors, 1 skipped (the MinIO smoke test, which passes when run with its property). Commits 000d48f and 9dbbc28.",
+      "detail": "Tracker kept live; final full suite on the current code: 1207 tests, 0 failures, 0 errors, 1 skipped (the MinIO smoke test, which passes when run with its property). Commits 000d48f and 9dbbc28."
     },
     {
       "id": "I03",
