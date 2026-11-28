@@ -23,11 +23,9 @@ import { Button } from "@/components/ui/Button";
 import { Pagination } from "@/components/ui/Pagination";
 import toast from "react-hot-toast";
 import {
-  HiDatabase,
   HiArrowSmLeft,
   HiClipboardCopy,
   HiTrash,
-  HiExclamationCircle,
   HiCog,
   HiLightningBolt,
   HiRefresh,
@@ -245,7 +243,6 @@ export default function DatasetDetailPage() {
                   ) : (
                     documents.map((doc) => {
                       const isFailed = doc.status === "PROCESSING_FAILED";
-                      const needsMapping = doc.columnMappingStatus === "UNMAPPED" || doc.columnMappingStatus === "PARTIAL";
 
                       return (
                         <tr key={doc.uid} className="hover:bg-field/30 transition-colors">

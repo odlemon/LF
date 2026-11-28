@@ -19,7 +19,6 @@ import {
   HiTable,
   HiPresentationChartBar,
   HiExclamation,
-  HiCheckCircle,
   HiCloudUpload,
 } from "react-icons/hi";
 

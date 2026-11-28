@@ -10,7 +10,7 @@ import {
   useAllDocuments,
 } from "@/modules/data-room/hooks/useDataRoom";
 import { DataRoomHero } from "@/modules/data-room/components/DataRoomHero";
-import { DocumentStatusBadge, DatasetStatusBadge } from "@/modules/data-room/components/DocumentStatusBadge";
+import { DatasetStatusBadge } from "@/modules/data-room/components/DocumentStatusBadge";
 import { Badge } from "@/components/ui/Badge";
 import { DatasetFormModal } from "@/modules/data-room/components/DatasetFormModal";
 import { FixMappingModal } from "@/modules/data-room/components/FixMappingModal";
@@ -25,7 +25,6 @@ import toast from "react-hot-toast";
 import {
   HiPlus,
   HiChevronRight,
-  HiDatabase,
   HiExclamationCircle,
   HiClipboardList,
   HiLightningBolt,
