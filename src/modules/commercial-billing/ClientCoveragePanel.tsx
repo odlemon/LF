@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useMemo, useState } from "react";
 import type { ReactNode } from "react";
@@ -16,6 +16,7 @@ import { COVERAGE_FORM_LABELS, CoverageEditor, MatterIdentifierManagement, perio
 import type { CoverageForm } from "./ClientCoverageForms";
 import { ClientGapBadges, ClientTermsSection, MISSING_REASON_LABELS, approvalSummaryText } from "./ClientTermsSection";
 import { ClientAiPolicyCard } from "./coverage/ClientAiPolicyCard";
+import { ClientRestrictionCard } from "./coverage/RestrictedClients";
 import {
   ActionError, Button, EmptyNote, Field, Pager, QueryFeedback, TableCard, Uid, eyebrowClassName, focusRingClassName, helpClassName,
   coverageGapLabel, humanLabel, labelClassName, panelClassName, tableHeadRowClassName, tdClassName, thClassName, useBillingAction,
@@ -42,9 +43,9 @@ function unpackPage(payload: ClientCoveragePage | undefined) {
 }
 
 function statusLabel(status?: BillingCoverageStatus | null, pendingConfirmation = false) {
-  if (!status || status === "UNKNOWN") return "Unknown · no verified record";
-  if (status === "PENDING") return "Pending · verification required";
-  if (status === "NOT_REQUIRED" && pendingConfirmation) return "Not required · awaiting second user";
+  if (!status || status === "UNKNOWN") return "Unknown Â· no verified record";
+  if (status === "PENDING") return "Pending Â· verification required";
+  if (status === "NOT_REQUIRED" && pendingConfirmation) return "Not required Â· awaiting second user";
   return humanLabel(status);
 }
 
@@ -103,7 +104,7 @@ export function ClientCoveragePanel({ initialClientUid }: { initialClientUid?: s
       <section aria-labelledby="coverage-title" className="overflow-hidden rounded-[2rem] border border-border/60 bg-surface shadow-sm">
         <div className="flex flex-col gap-5 border-b border-border px-5 py-5 sm:px-6 sm:py-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0">
-            <p className={eyebrowClassName}>Ratebook · client data</p>
+            <p className={eyebrowClassName}>Ratebook Â· client data</p>
             <h2 id="coverage-title" className="mt-1 text-xl font-bold tracking-tight text-ink">Clients &amp; coverage</h2>
             <p className="mt-1 max-w-2xl text-sm text-ink/60">Client links, external system identifiers and recorded billing coverage at a point in time.</p>
           </div>
@@ -117,7 +118,7 @@ export function ClientCoveragePanel({ initialClientUid }: { initialClientUid?: s
         <div className="grid grid-cols-1 divide-y divide-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           <SummaryMetric label="Clients on this page" value={String(pageData.items.length).padStart(2, "0")} />
           <SummaryMetric label="Covered on this page" value={String(covered).padStart(2, "0")} detail="At the selected date" />
-          <SummaryMetric label="Clients with coverage gaps" value={String(withTermGaps).padStart(2, "0")} detail={`${unknown} e-billing unknown · ${pending} pending · ${knownGaps} not covered`} />
+          <SummaryMetric label="Clients with coverage gaps" value={String(withTermGaps).padStart(2, "0")} detail={`${unknown} e-billing unknown Â· ${pending} pending Â· ${knownGaps} not covered`} />
         </div>
       </section>
 
@@ -125,7 +126,7 @@ export function ClientCoveragePanel({ initialClientUid }: { initialClientUid?: s
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h3 className="text-lg font-bold tracking-tight text-ink">Firm clients</h3>
-            <p className="mt-1 text-sm text-ink/60">{pageData.totalElements} records · page {page + 1}{pageData.totalPages > 1 ? ` of ${pageData.totalPages}` : ""}</p>
+            <p className="mt-1 text-sm text-ink/60">{pageData.totalElements} records Â· page {page + 1}{pageData.totalPages > 1 ? ` of ${pageData.totalPages}` : ""}</p>
           </div>
           <div className="w-full sm:max-w-xs">
             <Field label="Find a client">
@@ -139,7 +140,7 @@ export function ClientCoveragePanel({ initialClientUid }: { initialClientUid?: s
           <EmptyState title="No client coverage records yet" description="Client profiles will appear here when the coverage service returns them. No parent or billing status is inferred." icon={<HiOutlineOfficeBuilding className="h-5 w-5" />} />
         )}
         {!result.loading && !result.error && pageData.items.length > 0 && visibleClients.length === 0 && (
-          <p role="status" className="rounded-2xl border border-dashed border-border px-4 py-6 text-center text-sm text-ink/60">No clients on this page match “{search}”.</p>
+          <p role="status" className="rounded-2xl border border-dashed border-border px-4 py-6 text-center text-sm text-ink/60">No clients on this page match â€œ{search}â€.</p>
         )}
         {visibleClients.length > 0 && (
           <>
@@ -217,13 +218,13 @@ export function ClientCoveragePanel({ initialClientUid }: { initialClientUid?: s
 function guidelineSummary(client: ClientCoverageSummary) {
   if (client.guidelineCoverageStatus === "PUBLISHED") return "Published";
   const status = humanLabel(client.guidelineCoverageStatus);
-  return client.guidelineMissingReason ? `${status} · ${MISSING_REASON_LABELS[client.guidelineMissingReason]}` : `${status} · no reason recorded`;
+  return client.guidelineMissingReason ? `${status} Â· ${MISSING_REASON_LABELS[client.guidelineMissingReason]}` : `${status} Â· no reason recorded`;
 }
 
 function GapCount({ gaps }: { gaps: string[] }) {
   if (gaps.length === 0) return <span className="text-ink/50">None</span>;
   const labels = gaps.map(coverageGapLabel);
-  return <span title={labels.join(" · ")} className="font-bold text-ink">{gaps.length}<span className="sr-only">: {labels.join(", ")}</span></span>;
+  return <span title={labels.join(" Â· ")} className="font-bold text-ink">{gaps.length}<span className="sr-only">: {labels.join(", ")}</span></span>;
 }
 
 function SummaryMetric({ label, value, detail }: { label: string; value: string; detail?: string }) {
@@ -244,7 +245,7 @@ function SelectedClient({ clientProfileUid, asOf, canWrite, onChanged }: { clien
         <div className="min-w-0">
           <p className={eyebrowClassName}>Client record</p>
           <h3 className="mt-1 wrap-anywhere text-xl font-bold tracking-tight text-ink">{record.clientName || clientProfileUid}</h3>
-          <p className="mt-1"><Uid>{record.clientProfileUid} · as of {record.asOf || asOf}</Uid></p>
+          <p className="mt-1"><Uid>{record.clientProfileUid} Â· as of {record.asOf || asOf}</Uid></p>
           <div className="mt-3"><ClientGapBadges gaps={record.coverageGaps} /></div>
         </div>
         {canWrite && <div className="flex flex-wrap gap-2">
@@ -266,6 +267,7 @@ function SelectedClient({ clientProfileUid, asOf, canWrite, onChanged }: { clien
       </div>
       <ClientTermsSection clientProfileUid={clientProfileUid} record={record} asOf={asOf} canWrite={canWrite} onChanged={onChanged} />
       <ClientAiPolicyCard clientProfileUid={clientProfileUid} />
+      <ClientRestrictionCard clientProfileUid={clientProfileUid} />
       <MatterIdentifierManagement clientProfileUid={clientProfileUid} canWrite={canWrite} formOpen={matterFormOpen} onCloseForm={() => setMatterFormOpen(false)} onChanged={onChanged} />
     </section>
   );
@@ -293,7 +295,7 @@ function IdentifierSection({ records }: { records: ClientCoverageDetail["externa
   return <DataSection title="External identifiers" count={records.length}>
     {records.length === 0 ? <EmptyNote>No external identifiers recorded.</EmptyNote> : records.map((item, index) => <article key={`${item.systemNamespace}:${item.identifierType}:${item.identifierValue}:${item.effectiveFrom}:${index}`} className="rounded-2xl border border-border bg-surface p-3 text-sm">
       <p className="break-all font-mono font-semibold text-ink">{item.identifierValue}</p>
-      <p className="mt-1 wrap-anywhere text-xs text-ink/65">{item.systemNamespace} · {item.sourceSystem} · {item.identifierType}</p>
+      <p className="mt-1 wrap-anywhere text-xs text-ink/65">{item.systemNamespace} Â· {item.sourceSystem} Â· {item.identifierType}</p>
       <p className="mt-2 text-xs text-ink/55">{period(item.effectiveFrom, item.effectiveTo)}</p>
       {item.sourceReference && <p className="mt-1 wrap-anywhere text-xs text-ink/55">Source: {item.sourceReference}</p>}
     </article>)}
@@ -319,7 +321,7 @@ function BillingCoverageSection({ clientProfileUid, records, asOf, onChanged }: 
         {item.changeReason && <p className="leading-5">{item.changeReason}</p>}
         {item.sourceReference && <p className="wrap-anywhere text-xs text-ink/55">Source: {item.sourceReference}</p>}
         {item.status === "NOT_REQUIRED" && (item.confirmedBy
-          ? <p className="text-xs text-ink/65">Confirmed by <PersonName uid={item.confirmedBy} />{item.confirmedAt ? ` · ${new Date(item.confirmedAt).toLocaleString()}` : ""}</p>
+          ? <p className="text-xs text-ink/65">Confirmed by <PersonName uid={item.confirmedBy} />{item.confirmedAt ? ` Â· ${new Date(item.confirmedAt).toLocaleString()}` : ""}</p>
           : <div className="space-y-2">
             <p className={helpClassName}>A second authorised user must confirm this status.{sameUser ? " The person who recorded it cannot confirm it." : ""}{!canConfirm ? " Your account does not have confirmation permission." : ""}</p>
             {canConfirm && <Button variant="secondary" disabled={!eligible || action.busy} loading={action.busy} onClick={() => void action.run(async () => { await confirmClientBillingCoverage(clientProfileUid, item.coverageUid); onChanged(); })}>Confirm not required</Button>}

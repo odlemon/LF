@@ -8,6 +8,7 @@ export const INVOICE_FORMAT_LABELS: Record<string, string> = {
   CSV: "CSV",
   LEDES_1998B: "LEDES 1998B",
   LEDES_1998BI: "LEDES 1998BI",
+  DOCX: "Word (.docx)",
 };
 
 const LINE_TYPE_LABELS: Record<IntakeLineType, string> = {

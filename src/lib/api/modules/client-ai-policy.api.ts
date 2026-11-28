@@ -1,4 +1,4 @@
-import { apiClient } from "@/lib/api/client";
+﻿import { apiClient } from "@/lib/api/client";
 
 /** R10: a client's position on AI processing of its data. UNKNOWN is enforced as NOT_PERMITTED. */
 export type ClientAiPolicyLevel = "PERMITTED" | "LOCAL_ONLY" | "NOT_PERMITTED" | "UNKNOWN";
@@ -33,7 +33,7 @@ export interface RecordClientAiPolicy {
 export interface AiPolicyDeniedError {
   code: "AI_POLICY_DENIED";
   message: string;
-  reason: "POLICY_UNKNOWN" | "POLICY_NOT_PERMITTED" | "PROVIDER_NOT_LOCAL";
+  reason: "POLICY_UNKNOWN" | "POLICY_NOT_PERMITTED" | "PROVIDER_NOT_LOCAL" | "CLIENT_RESTRICTED";
   policy: ClientAiPolicyLevel | null;
   fallback: "DETERMINISTIC" | "MANUAL";
   clientProfileUid: string | null;

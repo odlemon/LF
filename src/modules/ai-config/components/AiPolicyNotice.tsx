@@ -26,6 +26,10 @@ const REASON_COPY: Record<AiPolicyDeniedError["reason"], { title: string; body: 
     title: "This client allows self-hosted AI only",
     body: "The active AI provider is not marked self-hosted, so it cannot be used for this client.",
   },
+  CLIENT_RESTRICTED: {
+    title: "This client is on the firm's restricted list",
+    body: "The firm has restricted this client from all AI use, whatever its recorded policy says.",
+  },
 };
 
 export function AiPolicyNotice({

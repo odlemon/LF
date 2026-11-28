@@ -49,6 +49,11 @@ export async function amend(uid: string) {
   return (await apiClient.post<RatebookAgreement>(`${agreementPath(uid)}/amend`)).data;
 }
 
+/** REQ-030: withdraws a proposed or agreed agreement; a reason is required. */
+export async function withdraw(uid: string, reason: string) {
+  return (await apiClient.post<RatebookAgreement>(`${agreementPath(uid)}/withdraw`, { reason })).data;
+}
+
 const timekeepersPath = (agreementUid: string) => `${agreementPath(agreementUid)}/timekeepers`;
 const timekeeperPath = (agreementUid: string, uid: string) => `${timekeepersPath(agreementUid)}/${encodeURIComponent(uid)}`;
 

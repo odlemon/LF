@@ -1,10 +1,16 @@
 "use client";
 
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Input, Textarea } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
 import { saveAgreement } from "@/lib/api/modules/ratebook.api";
 import { ActionError, Button, ClientField, Field, fieldText, gridClassName, helpClassName, insetClassName, useBillingAction, useBillingClients } from "./billing-ui";
-import type { RatebookAgreement } from "./ratebook.types";
+import { RATE_TYPE_LABELS, type RatebookAgreement, type RatebookRateType } from "./ratebook.types";
+
+const RATE_TYPE_OPTIONS = [
+  { value: "", label: "Not chosen yet" },
+  ...(Object.entries(RATE_TYPE_LABELS) as [RatebookRateType, string][]).map(([value, label]) => ({ value, label })),
+];
 
 function readRates(value: string, label: string) {
   const rates = new Map<string, number>();
@@ -34,6 +40,7 @@ export function AgreementForm({ agreement, clients, onSaved }: {
   const action = useBillingAction();
   const candidates = Object.entries(agreement?.gradeRateCandidates ?? {}).filter(([, values]) => values.length > 1);
   const fixedScope = !!agreement?.previousAgreementUid;
+  const [rateType, setRateType] = useState<string>(agreement?.rateType ?? "");
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -49,6 +56,7 @@ export function AgreementForm({ agreement, clients, onSaved }: {
         timekeeperRates: readRates(fieldText(form, "timekeeperRates"), "Named rates"),
         gradeRates: readRates(fieldText(form, "gradeRates"), "Grade rates"),
         approvedTimekeeperIds: fieldText(form, "approvedTimekeepers").split(/\r?\n/).map((id) => id.trim()).filter(Boolean),
+        rateType: (rateType || null) as RatebookRateType | null,
       }, agreement?.agreementUid);
       onSaved(result);
     });
@@ -66,8 +74,9 @@ export function AgreementForm({ agreement, clients, onSaved }: {
           <Field label="Currency"><Input name="currency" pattern="[A-Za-z]{3}" maxLength={3} defaultValue={agreement?.currency} readOnly={fixedScope || agreement?.source === "ENGAGEMENT_PACK"} placeholder="GBP" required /></Field>
           <Field label="Effective from"><Input name="effectiveFrom" type="date" defaultValue={agreement?.effectiveFrom ?? ""} /></Field>
           <Field label="Effective to"><Input name="effectiveTo" type="date" defaultValue={agreement?.effectiveTo ?? ""} /></Field>
+          <Select label="Rate type" ariaLabel="Rate type" options={RATE_TYPE_OPTIONS} value={rateType} onChange={setRateType} />
         </div>
-        <p className={helpClassName}>Before marking agreed: enter the external client number, matter reference, start date and at least one rate, and add every named timekeeper with a rate to the approved list.</p>
+        <p className={helpClassName}>Before marking agreed: record the client's PMS number on its coverage, and enter the rate type, matter reference, start date and at least one rate, and add every named timekeeper with a rate to the approved list.</p>
         <p className={helpClassName}>These are the base rates for the whole agreement period. Dated matter overrides and agreed discounts on the firm standard rate are added under “Matter overrides and discounts” on the agreement and follow the same agree and activate steps.</p>
         {candidates.length > 0 && <div className={`${insetClassName} text-sm`}>
           <p className="font-bold text-ink">Imported grades with multiple rates</p>

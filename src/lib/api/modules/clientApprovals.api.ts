@@ -1,25 +1,34 @@
 import { apiClient } from "@/lib/api/client";
 
-export type NeedType = "TIMEKEEPER_NOT_APPROVED" | "RATE_ABOVE_AGREED" | "NO_AGREED_RATE";
+export type NeedType =
+  | "TIMEKEEPER_NOT_APPROVED" | "NOT_ON_MATTER" | "APPROVAL_EXPIRES" | "GRADE_NOT_PAID" | "RATE_ABOVE_AGREED"
+  | "RATE_CHANGED" | "NO_AGREED_RATE";
 export type ItemStatus = "SENT" | "APPROVED" | "DECLINED" | "EXPIRED";
 export type FollowupStatus = "NOT_NEEDED" | "OPEN" | "CONFIRMED" | "DISMISSED";
 
 export const NEED_LABELS: Record<NeedType, string> = {
   TIMEKEEPER_NOT_APPROVED: "Timekeeper not approved",
+  NOT_ON_MATTER: "Not approved on this matter",
+  APPROVAL_EXPIRES: "Approval ends before bill date",
+  GRADE_NOT_PAID: "Level the client does not pay for",
   RATE_ABOVE_AGREED: "Rate above agreed",
+  RATE_CHANGED: "Rate changed from last approved",
   NO_AGREED_RATE: "No agreed rate",
 };
 
+/** The rule a need rests on: client pack term and clause, or the Ratebook agreement. */
+export interface Citation { source: string | null; clause: string | null }
 export interface RowError { rowNumber: number; message: string }
 export interface UploadSummary {
   uid: string; fileName: string | null; format: string; lineCount: number; errorCount: number; needCount: number;
-  valueAtRiskByCurrency: Record<string, number>; uploadedBy: string; uploadedAt: string;
+  valueAtRiskByCurrency: Record<string, number>; uploadedBy: string; uploadedAt: string; billDate: string | null;
 }
 export interface ApprovalNeed {
   key: string; clientProfileUid: string; clientName: string | null; matterReference: string; needType: NeedType;
   timekeeperId: string; timekeeperName: string | null; grade: string | null; proposedRate: number;
   agreedRate: number | null; currency: string; hours: number; valueAtRisk: number; workFrom: string; workTo: string;
   agreementUid: string | null; lineCount: number; sentItemUid: string | null; sentStatus: ItemStatus | null;
+  citation: Citation | null;
 }
 export interface UnresolvedLine { rowNumber: number; matterReference: string; timekeeperId: string; reason: string }
 export interface UploadDetail { upload: UploadSummary; needs: ApprovalNeed[]; unresolved: UnresolvedLine[]; errors: RowError[] }
@@ -27,7 +36,7 @@ export interface RequestItem {
   uid: string; needType: NeedType; timekeeperId: string; timekeeperName: string | null; grade: string | null;
   proposedRate: number; agreedRate: number | null; currency: string; hours: number; valueAtRisk: number;
   workFrom: string; workTo: string; status: ItemStatus; clientComment: string | null; decidedAt: string | null;
-  followup: FollowupStatus; followupNote: string | null;
+  followup: FollowupStatus; followupNote: string | null; citation: Citation | null;
 }
 export interface ClientRequest {
   uid: string; clientProfileUid: string; clientName: string | null; matterReference: string; dueOn: string;
@@ -64,9 +73,10 @@ export interface BillingQuality {
 const FIRM = "/api/v1/preflight/approvals-needed";
 const PORTAL = "/api/v1/portal/commercial";
 
-export async function uploadWip(file: File, clientProfileUid?: string) {
+export async function uploadWip(file: File, clientProfileUid?: string, billDate?: string) {
   const body = new FormData();
   body.set("file", file);
+  if (billDate) body.set("billDate", billDate);
   if (clientProfileUid) body.set("clientProfileUid", clientProfileUid);
   return (await apiClient.postForm<UploadDetail>(`${FIRM}/uploads`, body)).data;
 }
@@ -80,6 +90,15 @@ export async function sendClientRequest(uploadUid: string, body: {
   clientProfileUid: string; matterReference: string; dueOn: string; messageToClient?: string; needKeys?: string[];
 }) {
   return (await apiClient.post<ClientRequest>(`${FIRM}/uploads/${encodeURIComponent(uploadUid)}/requests`, body)).data;
+}
+export interface ApprovalReportRow {
+  month: string | null; clientProfileUid: string | null; clientName: string | null; raised: number;
+  approvedBeforeBilling: number; approvedAfterBilling: number; open: number; declined: number; expired: number;
+  laterRejectedSameReason: number;
+}
+export interface ApprovalReport { from: string; to: string; rows: ApprovalReportRow[]; totals: ApprovalReportRow }
+export async function getApprovalReport(from: string, to: string, signal?: AbortSignal) {
+  return (await apiClient.get<ApprovalReport>(`${FIRM}/report`, { params: { from, to }, signal })).data;
 }
 export async function listClientRequests(signal?: AbortSignal) {
   return (await apiClient.get<ClientRequest[]>(`${FIRM}/requests`, { signal })).data;
@@ -113,4 +132,35 @@ export function formatMoney(amount: number | null | undefined, currency: string)
   } catch {
     return `${currency} ${amount.toFixed(2)}`;
   }
+}
+
+/** REQ-038: a guideline request the firm delivered to this client's portal. */
+export interface PortalGuidelineRequest {
+  uid: string;
+  status: "SENT" | "RESPONSE_RECEIVED" | "DOCUMENT_RECEIVED" | "CLOSED";
+  dueOn: string | null;
+  requestedAt: string;
+  clientResponse: string | null;
+  clientResponseAt: string | null;
+  documentReceived: boolean;
+  coverageFrom: string | null;
+  coverageTo: string | null;
+  awaitingClient: boolean;
+}
+
+export async function listPortalGuidelineRequests() {
+  return (await apiClient.get<PortalGuidelineRequest[]>(`${PORTAL}/guideline-requests`)).data;
+}
+
+export async function answerPortalGuidelineRequest(uid: string, response: string) {
+  return (await apiClient.post<PortalGuidelineRequest>(`${PORTAL}/guideline-requests/${encodeURIComponent(uid)}/response`, { response })).data;
+}
+
+export async function uploadPortalGuidelineDocument(uid: string, file: File, coverageFrom?: string, coverageTo?: string, openEnded = false) {
+  const body = new FormData();
+  body.append("file", file);
+  if (coverageFrom) body.append("coverageFrom", coverageFrom);
+  if (coverageTo) body.append("coverageTo", coverageTo);
+  body.append("openEnded", String(openEnded));
+  return (await apiClient.postForm<PortalGuidelineRequest>(`${PORTAL}/guideline-requests/${encodeURIComponent(uid)}/document`, body)).data;
 }

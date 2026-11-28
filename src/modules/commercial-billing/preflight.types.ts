@@ -271,7 +271,7 @@ export interface InvoiceCheck extends InvoiceInput {
   previousCheckUid: string | null;
   revision: number;
   latest: boolean;
-  verdict: "PASS" | "HOLD" | "REVIEW";
+  verdict: "READY" | "HOLD" | "REVIEW";
   receivedAt: string;
   lineCount: number;
   findingCount: number;
@@ -319,7 +319,9 @@ export interface InvoiceCheckDetail {
   coverageSnapshots?: CoverageSnapshot[] | null;
   coverageFindings?: Finding[];
   manualReviewEvents?: ManualReviewEvent[];
-  effectiveVerdict?: "PASS" | "HOLD" | "REVIEW";
+  effectiveVerdict?: "READY" | "HOLD" | "REVIEW";
+  /** REQ-068: invoice value at risk per currency (largest per line plus invoice-level, capped at the total). Never summed across currencies. */
+  valueAtRisk?: CurrencyRisk[];
   /** Sum of exposure over findings with a standing accepted exception, in the check currency. */
   acceptedExposure?: number;
   exceptionEvents?: ExceptionEvent[];
@@ -342,7 +344,7 @@ export interface InvoiceCheckDetail {
 /* ---------- Invoice file intake (R14) ---------- */
 
 /** Detected from file content, never from the extension. Also returned as `InvoiceCheck.source`. */
-export type InvoiceFormat = "CSV" | "LEDES_1998B" | "LEDES_1998BI";
+export type InvoiceFormat = "CSV" | "LEDES_1998B" | "LEDES_1998BI" | "DOCX";
 export type IntakeLineType = "FEE" | "EXPENSE" | "FEE_ADJUSTMENT" | "EXPENSE_ADJUSTMENT";
 
 export interface ReconciliationIssue {
@@ -734,7 +736,7 @@ export interface CheckSummary {
   checksRun: number;
   currentHolds: number;
   currentReviews: number;
-  currentPasses: number;
+  currentReady: number;
   invoicesAccepted: number;
   invoicesRejected: number;
   invoicesWithPayments: number;
@@ -776,6 +778,12 @@ export interface Outcome {
 /* ---------- Batch checking and data health ---------- */
 
 /** A finding code as stored by the server; the set grows with server versions. */
+export interface CurrencyRisk {
+  currency: string;
+  amount: number;
+  findingCount: number;
+}
+
 export type FindingCode = string;
 
 export type BatchItemStatus = "CHECKED" | "UNCHANGED" | "NOT_CHECKED";
@@ -819,7 +827,7 @@ export interface BatchItem {
   latest: boolean | null;
   latestCheckUid: string | null;
   automatedVerdict: InvoiceCheck["verdict"] | null;
-  /** Never PASS unless fullyChecked is true (batch guard). */
+  /** Never READY unless fullyChecked is true (batch guard). */
   effectiveVerdict: InvoiceCheck["verdict"] | null;
   findingCount: number | null;
   exposure: number | null;
@@ -849,7 +857,7 @@ export interface BatchTotals {
   notChecked: number;
   hold: number;
   review: number;
-  pass: number;
+  ready: number;
   awaitingReview: number;
   superseded: number;
   incompleteCoverageCount: number;

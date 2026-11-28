@@ -5,7 +5,7 @@ import { PreflightSummary } from "../../../src/modules/commercial-billing/Prefli
 import type { CheckSummary } from "../../../src/modules/commercial-billing/preflight.types";
 
 const summary: CheckSummary = { invoicesChecked: 4, checksRun: 7, currentHolds: 1, currentReviews: 1,
-  currentPasses: 2, invoicesAccepted: 2, invoicesRejected: 1, invoicesWithPayments: 1 };
+  currentReady: 2, invoicesAccepted: 2, invoicesRejected: 1, invoicesWithPayments: 1 };
 
 test("labels all-time, current verdicts and potentially overlapping recorded outcomes", () => {
   const html = renderToStaticMarkup(createElement(PreflightSummary, { summary }));

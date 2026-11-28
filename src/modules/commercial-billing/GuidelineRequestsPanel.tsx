@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
@@ -7,9 +7,10 @@ import { Badge } from "@/components/ui/Badge";
 import { Input, Textarea } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import {
-  createGuidelineRequest, listGuidelineCoverageGaps, listGuidelineRequestEvents, listGuidelineRequests,
-  listGuidelineSourceDocuments, updateGuidelineRequest,
+  createGuidelineRequest, getGuidelineRequestEmailDraft, listGuidelineCoverageGaps, listGuidelineRequestEvents, listGuidelineRequests,
+  listGuidelineSourceDocuments, sendGuidelineRequestToClientPortal, updateGuidelineRequest,
 } from "@/lib/api/modules/preflight.api";
+import type { GuidelineRequestEmailDraft } from "@/lib/api/modules/preflight.api";
 import type { GuidelineCoverageGap, GuidelineRequest, GuidelineRequestEvent, GuidelineRequestStatus, GuidelineSourceDocument } from "./preflight.types";
 import {
   ActionError, Button, ClientField, EmptyNote, Field, PanelHeader, QueryFeedback, SelectField, StatusBadge, Timeline, TimelineItem, Uid,
@@ -129,7 +130,7 @@ function CoverageGapRow({ gap, canWrite, onRequest }: {
     <div className="flex flex-wrap items-center gap-2">
       <StatusBadge status={gap.coverageStatus} />
       {gap.activeRequestUid
-        ? <span className="text-xs text-ink/65">Request {humanLabel(gap.activeRequestStatus ?? "REQUESTED")}{gap.activeRequestDueOn ? ` · due ${gap.activeRequestDueOn}` : ""}</span>
+        ? <span className="text-xs text-ink/65">Request {humanLabel(gap.activeRequestStatus ?? "REQUESTED")}{gap.activeRequestDueOn ? ` Â· due ${gap.activeRequestDueOn}` : ""}</span>
         : canWrite && <Button variant="secondary" onClick={onRequest}>Start guideline request</Button>}
     </div>
   </li>;
@@ -145,6 +146,9 @@ function RequestCard({ request, clientName, canWrite, onSaved, onDraftGuideline 
   const [historyOpen, setHistoryOpen] = useState(false);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState<string>();
+  const delivery = useBillingAction();
+  const [emailDraft, setEmailDraft] = useState<GuidelineRequestEmailDraft>();
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -193,13 +197,13 @@ function RequestCard({ request, clientName, canWrite, onSaved, onDraftGuideline 
     <li className="space-y-3 rounded-2xl border border-border bg-surface p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-bold text-ink">{clientName}{request.entityProfileUid ? ` · entity ${request.entityProfileUid}` : ""}{request.matterReference ? ` · matter ${request.matterReference}` : ""}</p>
+          <p className="text-sm font-bold text-ink">{clientName}{request.entityProfileUid ? ` Â· entity ${request.entityProfileUid}` : ""}{request.matterReference ? ` Â· matter ${request.matterReference}` : ""}</p>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink/60">
-            <span>Owner {request.ownerUid}{request.dueOn ? ` · Due ${request.dueOn}` : " · No due date"}</span>
+            <span>Owner {request.ownerUid}{request.dueOn ? ` Â· Due ${request.dueOn}` : " Â· No due date"}</span>
             {request.dueOn && request.dueOn < new Date().toISOString().slice(0, 10)
               && !["CLOSED", "CANCELLED"].includes(request.status) && <Badge variant="warning">Overdue</Badge>}
           </div>
-          {request.linkedGuidelineUid && <p className="mt-1 text-xs text-ink/60">Linked guideline · <Uid>{request.linkedGuidelineUid}</Uid></p>}
+          {request.linkedGuidelineUid && <p className="mt-1 text-xs text-ink/60">Linked guideline Â· <Uid>{request.linkedGuidelineUid}</Uid></p>}
           {canWrite && request.status === "DOCUMENT_RECEIVED" && request.linkedGuidelineUid
             && <p role="status" className={`mt-1 ${helpClassName}`}>Awaiting publication and its effective date; the linked request will close automatically when the guideline is current.</p>}
           {canWrite && request.status === "DOCUMENT_RECEIVED"
@@ -211,6 +215,23 @@ function RequestCard({ request, clientName, canWrite, onSaved, onDraftGuideline 
           {humanLabel(request.status)}
         </Badge>
       </div>
+      {canWrite && request.status === "REQUESTED" && <div className="space-y-3">
+        <ActionError message={delivery.error} />
+        <div className="flex flex-wrap gap-2">
+          <Button loading={delivery.busy} onClick={() => void delivery.run(async () => { await sendGuidelineRequestToClientPortal(request.uid); onSaved(); })}>Send to client portal</Button>
+          <Button variant="secondary" disabled={delivery.busy} onClick={() => void delivery.run(async () => { setCopied(false); setEmailDraft(await getGuidelineRequestEmailDraft(request.uid)); })}>Draft email instead</Button>
+        </div>
+        <p className={helpClassName}>The portal needs an active client portal user. Without one, send the drafted email yourself and mark the request sent.</p>
+        {emailDraft && <div className={`${insetClassName} space-y-2 text-sm`}>
+          <p><span className="font-bold text-ink">To</span> {emailDraft.to ?? "No client contact email on record"}</p>
+          <p><span className="font-bold text-ink">Subject</span> {emailDraft.subject}</p>
+          <pre className="max-w-full whitespace-pre-wrap break-words font-sans text-ink/80">{emailDraft.body}</pre>
+          <Button variant="secondary" onClick={() => {
+            void navigator.clipboard.writeText(`Subject: ${emailDraft.subject}\n\n${emailDraft.body}`).then(() => setCopied(true));
+          }}>{copied ? "Copied" : "Copy email"}</Button>
+        </div>}
+      </div>}
+      {request.status === "SENT" && <p className={helpClassName}>Waiting for the client to answer or upload its guidelines.</p>}
       {canWrite && request.status === "DOCUMENT_RECEIVED" && request.sourceDocumentUid && !request.linkedGuidelineUid
         && <Button variant="secondary" onClick={onDraftGuideline}>Draft guideline from received PDF</Button>}
       {canWrite && options.length > 1 && <details>
@@ -249,12 +270,12 @@ function RequestCard({ request, clientName, canWrite, onSaved, onDraftGuideline 
       <details open={historyOpen} onToggle={(event) => setHistoryOpen(event.currentTarget.open)}>
         <summary className={summaryClassName}>Audit history</summary>
         <div className="mt-3 space-y-2">
-          {historyLoading && <p role="status" className="text-xs text-ink/60">Loading request history…</p>}
+          {historyLoading && <p role="status" className="text-xs text-ink/60">Loading request historyâ€¦</p>}
           {historyError && <div role="alert"><Alert variant="error" message={historyError} /></div>}
           {history.length > 0 && <Timeline>
-            {history.map((event) => <TimelineItem key={event.uid} title={humanLabel(event.toStatus)} meta={<>{new Date(event.changedAt).toLocaleString()} · {event.changedBy}</>}>
+            {history.map((event) => <TimelineItem key={event.uid} title={humanLabel(event.toStatus)} meta={<>{new Date(event.changedAt).toLocaleString()} Â· {event.changedBy}</>}>
               {event.note && <p>{event.note}</p>}
-              {event.sourceDocumentUid && <p>Guideline source attached · coverage {event.coverageFrom ?? "not recorded"} to {event.coverageTo ?? "not recorded"}</p>}
+              {event.sourceDocumentUid && <p>Guideline source attached Â· coverage {event.coverageFrom ?? "not recorded"} to {event.coverageTo ?? "not recorded"}</p>}
               {event.coverageDatesUnavailableReason === noEndDateReason
                 ? <p>The source explicitly states no end date.</p>
                 : event.coverageDatesUnavailableReason && <p>Coverage dates unavailable: {event.coverageDatesUnavailableReason}</p>}

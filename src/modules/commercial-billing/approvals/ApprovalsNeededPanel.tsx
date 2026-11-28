@@ -7,10 +7,10 @@ import type { BadgeVariant } from "@/components/ui/Badge";
 import { usePermission } from "@/hooks/usePermission";
 import { PERMISSIONS } from "@/lib/utils/permissions";
 import {
-  NEED_LABELS, confirmFollowup, dismissFollowup, formatMoney, getWipUpload, listClientRequests, listWipUploads,
-  sendClientRequest, uploadWip,
+  NEED_LABELS, confirmFollowup, dismissFollowup, formatMoney, getApprovalReport, getWipUpload, listClientRequests,
+  listWipUploads, sendClientRequest, uploadWip,
 } from "@/lib/api/modules/clientApprovals.api";
-import type { ApprovalNeed, ItemStatus, UploadDetail } from "@/lib/api/modules/clientApprovals.api";
+import type { ApprovalNeed, ApprovalReportRow, ItemStatus, UploadDetail } from "@/lib/api/modules/clientApprovals.api";
 import {
   ActionError, Button, EmptyNote, PanelHeader, QueryFeedback, fileInputClassName, helpClassName, labelClassName,
   panelClassName, useBillingAction, useBillingQuery,
@@ -34,6 +34,7 @@ export function ApprovalsNeededPanel() {
   const canWriteRatebook = usePermission(PERMISSIONS.RATEBOOK_WRITE);
   const [detail, setDetail] = useState<UploadDetail>();
   const [file, setFile] = useState<File | null>(null);
+  const [billDate, setBillDate] = useState(inDays(0));
   const upload = useBillingAction();
   const loadUploads = useCallback((signal: AbortSignal) => listWipUploads(signal), []);
   const uploads = useBillingQuery(loadUploads);
@@ -44,7 +45,7 @@ export function ApprovalsNeededPanel() {
     event.preventDefault();
     if (!file) return;
     void upload.run(async () => {
-      setDetail(await uploadWip(file));
+      setDetail(await uploadWip(file, undefined, billDate || undefined));
       uploads.reload();
     });
   }
@@ -53,9 +54,12 @@ export function ApprovalsNeededPanel() {
     <div className="flex min-w-0 flex-col gap-6">
       <section className={panelClassName}>
         <PanelHeader eyebrow="Before bills are drafted" title="Approvals needed"
-          description="Upload unbilled time. Lysp compares each entry with the client's active agreement and approved team, and lists what needs the client's approval. Narratives are ignored and never stored." />
+          description="Upload unbilled time and the planned bill date. Lysp compares each entry with the client's active agreement, approved team and guidelines in force, and lists what needs the client's approval, citing the rule each one rests on. Narratives are ignored and never stored." />
         {canWrite && (
           <form onSubmit={submitUpload} className="mt-5 flex min-w-0 flex-wrap items-center gap-3">
+            <label className="flex min-w-0 items-center gap-2 text-xs text-ink/70">Planned bill date
+              <input type="date" aria-label="Planned bill date" value={billDate} onChange={(e) => setBillDate(e.target.value)} className={controlClassName} />
+            </label>
             <input type="file" aria-label="Unbilled time file" accept=".csv,.xlsx"
               className={`${controlClassName} ${fileInputClassName} w-full sm:w-auto`}
               onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
@@ -93,6 +97,8 @@ export function ApprovalsNeededPanel() {
 
       {detail && <UploadNeeds detail={detail} canWrite={canWrite}
         onSent={async () => { setDetail(await getWipUpload(detail.upload.uid)); requests.reload(); }} />}
+
+      <ApprovalsReport />
 
       <section className={panelClassName}>
         <PanelHeader eyebrow="Client portal" title="Sent requests"
@@ -222,7 +228,7 @@ function NeedGroup({ uploadUid, needs, canWrite, onSent }: { uploadUid: string; 
             {needs.map((n) => (
               <tr key={n.key} className="border-t border-border">
                 <td className="py-2 pr-3"><span className="font-semibold">{n.timekeeperName ?? n.timekeeperId}</span>{n.grade && <span className="text-ink/60"> · {n.grade}</span>}</td>
-                <td className="py-2 pr-3">{NEED_LABELS[n.needType]}</td>
+                <td className="py-2 pr-3">{NEED_LABELS[n.needType]}{n.citation && <span className="mt-0.5 block max-w-[16rem] break-words text-[11px] text-ink/55" title={n.citation.clause ?? undefined}>{n.citation.source}{n.citation.clause ? ` · ${n.citation.clause}` : ""}</span>}</td>
                 <td className="py-2 pr-3 text-right tabular-nums">{n.hours}</td>
                 <td className="py-2 pr-3 text-right tabular-nums">{formatMoney(n.proposedRate, n.currency)}</td>
                 <td className="py-2 pr-3 text-right tabular-nums">{formatMoney(n.agreedRate, n.currency)}</td>
@@ -247,5 +253,60 @@ function NeedGroup({ uploadUid, needs, canWrite, onSent }: { uploadUid: string; 
       )}
       <ActionError message={action.error} />
     </div>
+  );
+}
+
+function monthStart(monthsBack: number) {
+  const date = new Date();
+  date.setDate(1);
+  date.setMonth(date.getMonth() - monthsBack);
+  return date.toISOString().slice(0, 10);
+}
+
+/** REQ-061: approvals raised and what became of them, by month and client. Counts only. */
+function ApprovalsReport() {
+  const [from, setFrom] = useState(monthStart(5));
+  const [to, setTo] = useState(inDays(0));
+  const load = useCallback((signal: AbortSignal) => getApprovalReport(from, to, signal), [from, to]);
+  const report = useBillingQuery(load);
+  const columns: [string, (row: ApprovalReportRow) => number][] = [
+    ["Raised", (r) => r.raised], ["Approved before billing", (r) => r.approvedBeforeBilling],
+    ["Approved after", (r) => r.approvedAfterBilling], ["Open", (r) => r.open], ["Declined", (r) => r.declined],
+    ["Expired", (r) => r.expired], ["Later rejected, same reason", (r) => r.laterRejectedSameReason],
+  ];
+  return (
+    <section className={panelClassName}>
+      <PanelHeader eyebrow="Reporting" title="Approvals report"
+        description="Requests sent to clients by month and client: approved before the planned bill date, still open, declined or expired, and how many were later rejected on an invoice for the same reason." />
+      <div className="mt-4 flex min-w-0 flex-wrap items-center gap-2">
+        <input type="date" aria-label="From" value={from} onChange={(e) => setFrom(e.target.value)} className={controlClassName} />
+        <input type="date" aria-label="To" value={to} onChange={(e) => setTo(e.target.value)} className={controlClassName} />
+      </div>
+      <QueryFeedback loading={report.loading} error={report.error} reload={report.reload} />
+      {report.data && report.data.rows.length === 0 && <EmptyNote>No approval requests were sent in these dates.</EmptyNote>}
+      {report.data && report.data.rows.length > 0 && (
+        <div className="mt-4 min-w-0 overflow-x-auto">
+          <table className="w-full min-w-[720px] text-left text-sm">
+            <thead className="text-[11px] font-bold uppercase tracking-wider text-ink/55">
+              <tr><th className="py-2 pr-3">Month</th><th className="py-2 pr-3">Client</th>
+                {columns.map(([label]) => <th key={label} className="py-2 pr-3 text-right">{label}</th>)}</tr>
+            </thead>
+            <tbody>
+              {report.data.rows.map((row) => (
+                <tr key={`${row.month}|${row.clientProfileUid}`} className="border-t border-border">
+                  <td className="py-2 pr-3 tabular-nums">{row.month}</td>
+                  <td className="max-w-[12rem] truncate py-2 pr-3">{row.clientName ?? row.clientProfileUid}</td>
+                  {columns.map(([label, value]) => <td key={label} className="py-2 pr-3 text-right tabular-nums">{value(row)}</td>)}
+                </tr>
+              ))}
+              <tr className="border-t-2 border-ink/20 font-semibold">
+                <td className="py-2 pr-3" colSpan={2}>Total</td>
+                {columns.map(([label, value]) => <td key={label} className="py-2 pr-3 text-right tabular-nums">{value(report.data!.totals)}</td>)}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
   );
 }

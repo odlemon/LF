@@ -1,4 +1,4 @@
-export interface AgreementInput {
+﻿export interface AgreementInput {
   clientProfileUid: string;
   externalClientNumber: string | null;
   matterReference: string | null;
@@ -8,12 +8,26 @@ export interface AgreementInput {
   timekeeperRates: Record<string, number>;
   gradeRates: Record<string, number>;
   approvedTimekeeperIds: string[];
+  /** RB ADR 0004 rate type; optional while drafting, required to agree. */
+  rateType?: RatebookRateType | null;
 }
+
+export type RatebookRateType = "STANDARD" | "DISCOUNTED" | "AGREED_CARD" | "BLENDED" | "CAPPED" | "PANEL";
+
+export const RATE_TYPE_LABELS: Record<RatebookRateType, string> = {
+  STANDARD: "Standard",
+  DISCOUNTED: "Discounted",
+  AGREED_CARD: "Agreed card",
+  BLENDED: "Blended",
+  CAPPED: "Capped",
+  PANEL: "Panel",
+};
 
 export interface RatebookAgreement extends AgreementInput {
   agreementUid: string;
   version: number;
-  status: "PROPOSED" | "AGREED" | "ACTIVE";
+  /** PROPOSED -> AGREED -> ACTIVE (live) -> EXPIRED; PROPOSED and AGREED can be WITHDRAWN. */
+  status: "PROPOSED" | "AGREED" | "ACTIVE" | "EXPIRED" | "WITHDRAWN";
   source: "MANUAL" | "ENGAGEMENT_PACK" | "RATE_IMPORT";
   negotiationUid: string | null;
   engagementPackUid: string | null;
@@ -30,6 +44,18 @@ export interface RatebookAgreement extends AgreementInput {
   publishedGuidelineAtActivation: boolean | null;
   /** Number of dated approved-timekeeper records; 0 means the flat `approvedTimekeeperIds` list applies. */
   approvedTimekeeperCount: number;
+  /** Whether a firm user agreed the terms or the client acknowledged the engagement pack (D-06). */
+  agreedVia?: "FIRM_USER" | "CLIENT_ACKNOWLEDGEMENT" | null;
+  withdrawnBy?: string | null;
+  withdrawnAt?: string | null;
+  withdrawalReason?: string | null;
+  expiredAt?: string | null;
+  /** The draft's own fields still missing before it can be agreed. */
+  missingForAgreement?: string[];
+  /** When the rates were confirmed loaded (activation). */
+  ratesLoadedAt?: string | null;
+  /** Live rates confirmed loaded more than 45 days ago. */
+  ratesStale?: boolean;
 }
 
 export type EndReason = "LEFT_FIRM" | "ROLE_CHANGED" | "REPLACED" | "OTHER";
@@ -90,7 +116,7 @@ export interface RatebookHistoryEvent {
   eventUid: string;
   agreementUid: string;
   agreementVersion: number;
-  action: "CREATED" | "IMPORTED_FROM_ENGAGEMENT" | "IMPORTED_FROM_RATE_FILE" | "TERMS_UPDATED" | "AGREED" | "RETURNED_TO_DRAFT" | "ACTIVATED" | "AMENDMENT_CREATED" | "SUPERSEDED" | "RATE_TERM_ADDED" | "RATE_TERM_REMOVED";
+  action: "CREATED" | "IMPORTED_FROM_ENGAGEMENT" | "IMPORTED_FROM_RATE_FILE" | "TERMS_UPDATED" | "AGREED" | "RETURNED_TO_DRAFT" | "ACTIVATED" | "AMENDMENT_CREATED" | "SUPERSEDED" | "RATE_TERM_ADDED" | "RATE_TERM_REMOVED" | "WITHDRAWN" | "EXPIRED";
   previousStatus: RatebookAgreement["status"] | null;
   newStatus: RatebookAgreement["status"];
   actorUid: string;

@@ -249,7 +249,7 @@ export function InvoiceUpload({ clients, previous, previousIdentity, onChecked }
         </FormSection>
 
         <FormSection step="4" title="Invoice file" help={<>CSV, LEDES 1998B or LEDES 1998BI; the format is detected from the content. CSV requires <code className="break-all">line_reference, service_date, timekeeper_id, grade, hours, unit_rate, task_code</code> and may add <code className="break-all">invoice_reference, matter_reference, matter_identifier, currency, client_identifier, entity_identifier</code>. LEDES: one invoice per file; only fee lines are rate-checked and totals are reconciled. LEDES 1998B states no currency, so enter it above. Matter IDs are matched exactly, leading zeroes preserved. PDF and Word bills are not supported yet.</>}>
-          <Field label="Invoice file" error={fieldErrors.file}><Input error={Boolean(fieldErrors.file)} type="file" name="file" accept=".csv,.txt,.ledes,text/csv,text/plain" onChange={previewFile} required className={fileInputClassName} /></Field>
+          <Field label="Invoice file" error={fieldErrors.file}><Input error={Boolean(fieldErrors.file)} type="file" name="file" accept=".csv,.txt,.ledes,.docx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={previewFile} required className={fileInputClassName} /></Field>
           {previewAction.busy && <p role="status" className="text-sm text-ink/60">Reading invoice values and checking firm identifier mappings…</p>}
           {identityPreview && <InvoiceIdentityPreviewCard preview={identityPreview} />}
         </FormSection>

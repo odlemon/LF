@@ -254,3 +254,15 @@ export async function getDataHealth(clientProfileUid?: string, signal?: AbortSig
     params: clientProfileUid ? { clientProfileUid } : undefined, signal,
   })).data;
 }
+
+/** A drafted email for a person to send when the client has no portal access. Lysp sends nothing. */
+export interface GuidelineRequestEmailDraft { to: string | null; subject: string; body: string; clientHasPortalAccess: boolean }
+
+/** REQ-038: delivers a REQUESTED guideline request to the client's portal (needs an active portal user). */
+export async function sendGuidelineRequestToClientPortal(uid: string) {
+  return (await apiClient.post<GuidelineRequest>(`${GUIDELINE_REQUESTS}/${encodeURIComponent(uid)}/send-to-client`)).data;
+}
+
+export async function getGuidelineRequestEmailDraft(uid: string) {
+  return (await apiClient.get<GuidelineRequestEmailDraft>(`${GUIDELINE_REQUESTS}/${encodeURIComponent(uid)}/email-draft`)).data;
+}

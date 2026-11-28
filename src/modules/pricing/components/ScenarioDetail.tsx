@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { HiOutlineExclamation } from "react-icons/hi";
@@ -22,7 +22,7 @@ import type { AiPolicyDeniedError } from "@/lib/api/modules/client-ai-policy.api
 
 /** R10: AI_POLICY_FALLBACK scenarios carry the refusal as "REASON: message" in generationNote. */
 function policyDenialFromNote(note: string | null | undefined): AiPolicyDeniedError {
-  const match = /^(POLICY_UNKNOWN|POLICY_NOT_PERMITTED|PROVIDER_NOT_LOCAL):\s*([\s\S]*)$/.exec(note ?? "");
+  const match = /^(POLICY_UNKNOWN|POLICY_NOT_PERMITTED|PROVIDER_NOT_LOCAL|CLIENT_RESTRICTED):\s*([\s\S]*)$/.exec(note ?? "");
   return {
     code: "AI_POLICY_DENIED",
     reason: (match?.[1] as AiPolicyDeniedError["reason"]) ?? "POLICY_NOT_PERMITTED",
@@ -109,7 +109,7 @@ export function ScenarioDetail({
     },
     {
       label: "Effort",
-      value: `${Number(scenario.hoursMultiplier || 1).toFixed(2)}×`,
+      value: `${Number(scenario.hoursMultiplier || 1).toFixed(2)}Ã—`,
     },
   ];
 
@@ -254,7 +254,7 @@ export function ScenarioDetail({
                 </span>
                 . Adjustments are only available while drafting or correcting
                 {isAwaitingDecision(scenario.status)
-                  ? " — ask the reviewer to return it first"
+                  ? " â€” ask the reviewer to return it first"
                   : ""}
                 .
               </p>
@@ -301,14 +301,14 @@ export function ScenarioDetail({
                                     "Task"}
                                 </p>
                                 <p className="text-[11px] text-ink/60 mt-0.5 tabular-nums">
-                                  {Number(line.hours).toFixed(1)}h ·{" "}
+                                  {Number(line.hours).toFixed(1)}h Â·{" "}
                                   {formatMoney(
                                     Number(line.hourlyRate),
                                     scenario.currency
                                   )}
                                   /h
                                   {line.feeEarnerLevelCode
-                                    ? ` · ${line.feeEarnerLevelCode}`
+                                    ? ` Â· ${line.feeEarnerLevelCode}`
                                     : ""}
                                 </p>
                               </div>

@@ -51,7 +51,7 @@ test("mock identity UI requires biller attestation and repeats it for a correcte
   };
   const confirmedDetail = {
     ...reviewDetail,
-    check: { ...reviewDetail.check, uid: "check-identity-3", previousCheckUid: "check-identity-2", revision: 3, verdict: "PASS", findingCount: 0 },
+    check: { ...reviewDetail.check, uid: "check-identity-3", previousCheckUid: "check-identity-2", revision: 3, verdict: "READY", findingCount: 0 },
     identity: confirmedIdentity, findings: [],
   };
   const sourceInvoiceCsv = "line_reference,service_date,timekeeper_id,grade,hours,unit_rate,task_code,invoice_reference,matter_reference,currency,client_identifier,entity_identifier\nLINE-001,2026-11-10,TK-1042,Senior Associate,2.5,500,L120,INV-IDENTITY-1,MAT-1,GBP,00042,ENTITY-9\n";

@@ -219,7 +219,7 @@ export function EmptyNote({ children }: { children: ReactNode }) {
 /* ---------- Status badges: one mapping for the whole workspace ---------- */
 
 const STATUS_VARIANTS: Record<string, BadgeVariant> = {
-  PASS: "success", READY: "success", CONFIRMED: "success", MATCHED: "success", COVERED: "success", ACTIVE: "success", PUBLISHED: "success",
+  READY: "success", CONFIRMED: "success", MATCHED: "success", COVERED: "success", ACTIVE: "success", PUBLISHED: "success",
   CLOSED: "success", VERIFIED_COMPLIANT: "success", QUOTE_FOUND_IN_PDF_TEXT: "success",
   REVIEW: "warning", PENDING: "warning", AMBIGUOUS: "warning", CLIENT_UNRESOLVED: "warning", EXPIRED: "warning", OVERDUE: "warning",
   HOLD: "error", CLIENT_MISMATCH: "error", NOT_COMPLIANT: "error",

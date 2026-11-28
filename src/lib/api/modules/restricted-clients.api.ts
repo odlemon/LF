@@ -1,0 +1,34 @@
+import { apiClient } from "@/lib/api/client";
+import type { ClientAiPolicyLevel } from "./client-ai-policy.api";
+
+/** REQ-012: the firm-wide list of clients for whom AI is never used. */
+export interface ClientAiStanding {
+  clientProfileUid: string;
+  clientName: string;
+  aiUse: "ALLOWED" | "LOCAL_ONLY" | "BLOCKED";
+  blockedBy: "RESTRICTED" | "NOT_PERMITTED" | "UNKNOWN" | null;
+  policy: ClientAiPolicyLevel;
+  policyVersion: number;
+  restricted: boolean;
+  restrictionReason: string | null;
+  restrictedBy: string | null;
+  restrictedAt: string | null;
+}
+
+const BASE = "/api/v1/ai-config/restricted-clients";
+
+export async function listRestrictedClients(includeAll = false, signal?: AbortSignal) {
+  return (await apiClient.get<ClientAiStanding[]>(BASE, { params: { includeAll }, signal })).data;
+}
+
+export async function getClientAiStanding(clientProfileUid: string, signal?: AbortSignal) {
+  return (await apiClient.get<ClientAiStanding>(`${BASE}/${encodeURIComponent(clientProfileUid)}`, { signal })).data;
+}
+
+export async function restrictClient(clientProfileUid: string, reason: string) {
+  return (await apiClient.post<ClientAiStanding>(BASE, { clientProfileUid, reason })).data;
+}
+
+export async function liftClientRestriction(clientProfileUid: string, reason: string) {
+  return (await apiClient.post<ClientAiStanding>(`${BASE}/${encodeURIComponent(clientProfileUid)}/lift`, { reason })).data;
+}

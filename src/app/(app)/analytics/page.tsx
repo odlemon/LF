@@ -58,7 +58,8 @@ export default function AnalyticsFirmHealthPage() {
           <div>
             <h1 className="text-2xl font-bold text-ink tracking-tight">Analytics</h1>
             <p className="text-sm text-ink/60 mt-1">
-              Pricing intelligence across the firm: revenue, margin, win rate and cycle time.
+              Pricing-time projections across the firm: revenue won, margin, win rate and cycle time. Billed
+              amounts and realisation are measured in Ratebook.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -78,9 +79,9 @@ export default function AnalyticsFirmHealthPage() {
           {/* KPI row with YoY deltas */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <KpiCard
-              label="Revenue billed"
+              label="Revenue won"
               value={formatMoney(summary.revenueBilled, true)}
-              caption="Won work, gross fees"
+              caption="Won work at quoted gross fees, not billed"
               delta={prior ? formatDelta(prior.revenueDeltaPct, "pct") : undefined}
               deltaValue={prior?.revenueDeltaPct}
             />
@@ -164,7 +165,7 @@ export default function AnalyticsFirmHealthPage() {
                             {formatPct(row.avgMarginPct)}
                           </p>
                           <p className="text-[11px] text-ink/60 mt-0.5">
-                            {formatMoney(row.revenueBilled, true)} billed
+                            {formatMoney(row.revenueBilled, true)} won
                           </p>
                         </div>
                         {belowTarget ? (
@@ -194,7 +195,7 @@ export default function AnalyticsFirmHealthPage() {
                   Client concentration
                 </p>
                 <h3 className="mt-1 text-base font-semibold text-ink tracking-tight">
-                  Top clients by revenue
+                  Top clients by revenue won
                 </h3>
               </div>
 

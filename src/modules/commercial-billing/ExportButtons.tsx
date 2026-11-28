@@ -1,0 +1,64 @@
+"use client";
+
+import { downloadCheckExport, downloadRateCardExport, type CheckExportKind, type RateCardExportKind } from "@/lib/api/modules/exports.api";
+import { ActionError, Button, helpClassName, useBillingAction } from "./billing-ui";
+
+function saveBlob(blob: Blob, fileName: string) {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = fileName;
+  anchor.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+const safe = (value: string) => value.replace(/[^A-Za-z0-9._-]/g, "_").replace(/^[._]+/, "").slice(0, 60) || "export";
+
+const CHECK_EXPORTS: { kind: CheckExportKind; label: string; suffix: string }[] = [
+  { kind: "report.pdf", label: "Report (PDF)", suffix: "preflight-report.pdf" },
+  { kind: "report.xlsx", label: "Report (Excel)", suffix: "preflight-report.xlsx" },
+  { kind: "fix-pack.docx", label: "Fix pack (Word)", suffix: "fix-pack-not-for-submission.docx" },
+  { kind: "fix-pack.xlsx", label: "Corrected lines (Excel)", suffix: "corrected-lines-not-for-submission.xlsx" },
+];
+
+/** REQ-082/085: report and fix pack downloads for one stored check revision. */
+export function CheckExportButtons({ checkUid, invoiceReference, revision }: { checkUid: string; invoiceReference: string; revision: number }) {
+  const action = useBillingAction();
+  return (
+    <section aria-label="Exports" className="space-y-2">
+      <div className="flex flex-wrap gap-2">
+        {CHECK_EXPORTS.map(({ kind, label, suffix }) => (
+          <Button key={kind} variant="secondary" className="h-9 max-w-full" disabled={action.busy}
+            onClick={() => void action.run(async () => {
+              const { blob, fileName } = await downloadCheckExport(checkUid, kind);
+              saveBlob(blob, fileName ?? `${safe(invoiceReference)}-rev${revision}-${suffix}`);
+            })}>{label}</Button>
+        ))}
+      </div>
+      <p className={helpClassName}>The fix pack is a briefing marked &ldquo;Not for submission&rdquo;. Make the changes in the billing system; the bill itself is never altered.</p>
+      <ActionError message={action.error} />
+    </section>
+  );
+}
+
+const RATE_CARD_EXPORTS: { kind: RateCardExportKind; label: string }[] = [
+  { kind: "rate-card.xlsx", label: "Rate card (Excel)" },
+  { kind: "rate-card.pdf", label: "Rate card (PDF)" },
+];
+
+/** REQ-130: rate card downloads for one stored agreement version. */
+export function RateCardExportButtons({ agreementUid, version }: { agreementUid: string; version: number }) {
+  const action = useBillingAction();
+  return (
+    <>
+      {RATE_CARD_EXPORTS.map(({ kind, label }) => (
+        <Button key={kind} variant="secondary" className="h-9 max-w-full" disabled={action.busy}
+          onClick={() => void action.run(async () => {
+            const { blob, fileName } = await downloadRateCardExport(agreementUid, kind);
+            saveBlob(blob, fileName ?? `rate-card-${safe(agreementUid)}-v${version}.${kind.split(".")[1]}`);
+          })}>{label}</Button>
+      ))}
+      {action.error && <div className="basis-full"><ActionError message={action.error} /></div>}
+    </>
+  );
+}

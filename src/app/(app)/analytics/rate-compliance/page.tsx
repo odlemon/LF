@@ -111,7 +111,9 @@ export default function RateCompliancePage() {
                 </div>
               </div>
               <p className="mt-4 text-[11px] text-ink/60 leading-relaxed">
-                Compliance covers scenario and negotiation rate lines, not time-entry billing.
+                This is a pricing-time view: it compares the rates quoted in scenarios and negotiations with the rate
+                card. It does not measure billed time. Rates actually billed against agreed rates are measured in
+                Commercial billing under rate variance.
               </p>
             </div>
           </div>

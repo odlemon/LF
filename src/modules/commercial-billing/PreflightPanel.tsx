@@ -11,6 +11,7 @@ import { usePermission } from "@/hooks/usePermission";
 import { getCheck, getCheckSummary, getRequestLifecycle, listChecks, listPreflightReviewers, listRequestsNeedingReissue, listReviewsAssignedToMe } from "@/lib/api/modules/preflight.api";
 import { PERMISSIONS } from "@/lib/utils/permissions";
 import { ActionListSection } from "./ActionListSection";
+import { CheckExportButtons } from "./ExportButtons";
 import { BatchBoard, RecentBatches } from "./BatchBoard";
 import { BatchUploadDrawer } from "./BatchUploadDrawer";
 import { CheckCataloguePanel, CheckPacksApplied } from "./CheckCataloguePanel";
@@ -263,6 +264,9 @@ function CheckDetails({ uid, canWrite, canReview, currentUserUid, reviewers, cli
           <p className={helpClassName}>Automated result: {humanLabel(check.verdict)} · Verified partner decisions resolve only their matching manual finding.</p>
           {detail.data.approvalRejected && <p className={helpClassName}>On hold: a pre-bill approval was rejected</p>}
           {!detail.data.approvalRejected && detail.data.awaitingApproval && <p className={helpClassName}>Awaiting pre-bill approval</p>}
+          {(detail.data.valueAtRisk ?? []).length > 0 && <p className={helpClassName}>Value at risk{" "}
+            {(detail.data.valueAtRisk ?? []).map((risk, index) => <span key={risk.currency} className="font-semibold tabular-nums text-ink/80">{index > 0 ? " · " : ""}{money(risk.amount, risk.currency)}</span>)}
+            {" "}· largest risk per line plus invoice-level, never added across currencies</p>}
           {acceptedExposure > 0 && <p className={helpClassName}>Expected write-down <span className="font-semibold tabular-nums text-ink/80">{money(acceptedExposure, check.currency)}</span> · accepted by partner exception</p>}
         </div>
 
@@ -303,6 +307,7 @@ function CheckDetails({ uid, canWrite, canReview, currentUserUid, reviewers, cli
         onSaved={() => { detail.reload(); setReviewRefresh((value) => value + 1); onReviewChanged(); }}
       />
 
+      <CheckExportButtons checkUid={check.uid} invoiceReference={check.invoiceReference} revision={check.revision} />
       <ActionListSection checkUid={check.uid} invoiceReference={check.invoiceReference} revision={check.revision} refreshKey={reviewRefresh} />
       {previousCheckUid && <RevisionDiffSection checkUid={check.uid} previousRevision={check.revision - 1} refreshKey={reviewRefresh} />}
 

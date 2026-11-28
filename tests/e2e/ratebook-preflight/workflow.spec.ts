@@ -380,12 +380,12 @@ const activated = await test.step("Complete Ratebook terms, agree, and independe
       await invoiceDetail.getByLabel("Invoice CSV", { exact: true }).setInputFiles(csvPath("revised"));
       const corrected = await browserPost<CheckDetail>(page, `${publicBackend}${preflight}/checks`,
         () => invoiceDetail.getByRole("button", { name: "Run revision check" }).click(), 201);
-      expect(corrected.check).toMatchObject({ verdict: "PASS", revision: 2, latest: true,
+      expect(corrected.check).toMatchObject({ verdict: "READY", revision: 2, latest: true,
         invoiceUid: initial.check.invoiceUid, previousCheckUid: initial.check.uid });
       verifyAmounts(corrected, "revised");
       expect(corrected.findings).toEqual([]);
       expect(corrected.outcomes).toEqual([]);
-      await expect(invoiceDetail.getByText("Pass", { exact: true })).toBeVisible();
+      await expect(invoiceDetail.getByText("Ready", { exact: true })).toBeVisible();
       const retry = await upload("revised", initial.check.uid, invoiceReference, 200);
       expect(retry.check.uid).toBe(corrected.check.uid);
       await upload("draft", initial.check.uid, invoiceReference, 409);
@@ -416,7 +416,7 @@ const activated = await test.step("Complete Ratebook terms, agree, and independe
       const replay = await api<Outcome>("POST", `${detailPath}/outcomes`, { data: accepted });
       expect(replay.uid).toBe(acceptance.uid);
       const persisted = await api<CheckDetail>("GET", detailPath);
-      expect(persisted.check).toMatchObject({ verdict: "PASS", exposure: revised.check.exposure });
+      expect(persisted.check).toMatchObject({ verdict: "READY", exposure: revised.check.exposure });
       expect(persisted.outcomes.map(({ uid }) => uid).sort()).toEqual([submission.uid, acceptance.uid].sort());
       await expect(invoiceDetail.getByText("Accepted", { exact: true })).toBeVisible();
       await invoiceDetail.screenshot({ path: testInfo.outputPath("preflight-accepted.png") });

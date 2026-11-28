@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
@@ -45,7 +45,7 @@ export function ClientSidebar({ isMobileOpen = false, onMobileClose }: ClientSid
     try {
       setIsCollapsed(window.localStorage.getItem(COLLAPSE_STORAGE_KEY) === "1");
     } catch {
-      /* storage unavailable (private mode) — stay expanded */
+      /* storage unavailable (private mode) â€” stay expanded */
     }
   }, []);
 
@@ -67,6 +67,7 @@ export function ClientSidebar({ isMobileOpen = false, onMobileClose }: ClientSid
     { label: "Discount Status", route: "/client-portal/discount", icon: HiOutlineTrendingDown },
     { label: "Rates & team", route: "/client-portal/rates", icon: HiOutlineUserGroup },
     { label: "Approvals", route: "/client-portal/approvals", icon: HiOutlineClipboardCheck },
+    { label: "Guidelines", route: "/client-portal/guideline-requests", icon: HiOutlineDocumentText },
     { label: "Billing quality", route: "/client-portal/billing-quality", icon: HiOutlineBadgeCheck },
     { label: "Matter History", route: "/client-portal/matters", icon: HiOutlineArchive },
     { label: "Account", route: "/client-portal/account", icon: HiOutlineUser },

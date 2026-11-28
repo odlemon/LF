@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, type ReactNode } from "react";
 import { HiCheck, HiLockClosed } from "react-icons/hi";
 import { Badge, type BadgeVariant } from "@/components/ui/Badge";
+import { ClientAiBadge } from "@/modules/commercial-billing/coverage/RestrictedClients";
 import { EmptyState } from "@/components/ui/EmptyState";
 import {
   getFrontDoor,
@@ -147,6 +148,7 @@ export function PricingFrontDoor({ requestUid }: { requestUid: string }) {
 
   return (
     <div className="space-y-5">
+      {data.clientProfileUid && <div className="flex flex-wrap items-center gap-2"><span className="text-xs font-bold text-ink/60">Client AI use</span><ClientAiBadge clientProfileUid={data.clientProfileUid} /></div>}
       <StageTracker view={data} />
       <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <PolicyFlags view={data} />

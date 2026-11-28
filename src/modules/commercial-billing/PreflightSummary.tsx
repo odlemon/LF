@@ -4,7 +4,7 @@ import type { CheckSummary } from "./preflight.types";
 export function PreflightSummary({ summary }: { summary: CheckSummary }) {
   const groups = [
     { label: "Activity", items: [["Invoices checked", summary.invoicesChecked], ["Checks run, including revisions", summary.checksRun]] },
-    { label: "Current check verdicts", items: [["Hold", summary.currentHolds], ["Review", summary.currentReviews], ["Pass", summary.currentPasses]] },
+    { label: "Current check verdicts", items: [["Hold", summary.currentHolds], ["Review", summary.currentReviews], ["Ready", summary.currentReady]] },
     { label: "Recorded invoice outcomes", items: [["Invoices accepted", summary.invoicesAccepted], ["Invoices rejected", summary.invoicesRejected], ["Invoices with payments recorded", summary.invoicesWithPayments]] },
   ] as const;
 

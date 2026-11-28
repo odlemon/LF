@@ -84,6 +84,7 @@ export function Sidebar({ isMobileOpen = false, onMobileClose }: SidebarProps = 
     { label: "Analytics", route: "/analytics", permission: PERMISSIONS.ANALYTICS_READ, icon: HiChartBar },
     { label: "Clients", route: "/clients", permission: PERMISSIONS.CLIENT_READ, icon: HiUserGroup },
     { label: "Commercial Billing", route: "/commercial-billing", permission: [PERMISSIONS.RATEBOOK_READ, PERMISSIONS.PREFLIGHT_READ], icon: HiReceiptRefund },
+    { label: "Matter View", route: "/commercial-billing/matters", permission: PERMISSIONS.PREFLIGHT_READ, icon: HiFolder },
   ];
 
   const settingsNavGroups: { heading: string; items: NavItem[] }[] = [
@@ -120,6 +121,8 @@ export function Sidebar({ isMobileOpen = false, onMobileClose }: SidebarProps = 
         { label: "Users", route: "/settings/users", permission: PERMISSIONS.USER_READ, icon: HiUsers },
         { label: "Roles", route: "/settings/roles", permission: PERMISSIONS.ROLE_READ, icon: HiLockClosed },
         { label: "SSO Admin", route: "/settings/sso", permission: PERMISSIONS.FIRM_READ, icon: HiOutlineKey },
+        { label: "Client Access Lists", route: "/settings/client-access", permission: "CLIENT_WALL_MANAGE", icon: HiLockClosed },
+        { label: "Billing Usage & Retention", route: "/settings/billing-governance", permission: ["COMMERCIAL_USAGE_READ", "COMMERCIAL_RETENTION_MANAGE"], icon: HiDatabase },
       ],
     },
   ];

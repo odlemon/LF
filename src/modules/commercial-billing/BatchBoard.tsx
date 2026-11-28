@@ -14,7 +14,7 @@ import {
 import type { Batch, BatchDetail, BatchItem } from "./preflight.types";
 
 type Clients = ReturnType<typeof useBillingClients>;
-type ItemFilter = "ALL" | "HOLD" | "REVIEW" | "PASS" | "INCOMPLETE";
+type ItemFilter = "ALL" | "HOLD" | "REVIEW" | "READY" | "INCOMPLETE";
 
 const RECENT_PAGE_SIZE = 10;
 
@@ -73,11 +73,11 @@ export function BatchBoard({ uid, initial, refreshKey, clients, onOpenCheck, onC
     { value: "ALL", label: "All", count: checked.length },
     { value: "HOLD", label: "Hold", count: checked.filter((item) => item.effectiveVerdict === "HOLD").length },
     { value: "REVIEW", label: "Review", count: checked.filter((item) => item.effectiveVerdict === "REVIEW").length },
-    { value: "PASS", label: "Pass", count: checked.filter((item) => item.effectiveVerdict === "PASS").length },
+    { value: "READY", label: "Ready", count: checked.filter((item) => item.effectiveVerdict === "READY").length },
     { value: "INCOMPLETE", label: "Incomplete coverage", count: checked.filter((item) => !item.fullyChecked).length },
   ];
   const stats: [string, number][] = [
-    ["Hold", totals.hold], ["Review", totals.review], ["Pass", totals.pass],
+    ["Hold", totals.hold], ["Review", totals.review], ["Ready", totals.ready],
     ["Not checked", totals.notChecked], ["Awaiting partner", totals.awaitingReview], ["Incomplete coverage", totals.incompleteCoverageCount],
   ];
   const reasonLabel = (item: BatchItem) => totals.notCheckedByReason.find((reason) => reason.reasonCode === item.reasonCode)?.label
