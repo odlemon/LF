@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 
 interface DecisionModalProps {
@@ -27,11 +27,14 @@ export function DecisionModal({
   // The component stays mounted between decisions, so without this the note from the previous
   // one is still in the box when the modal reopens. On a two-stage matrix that means the
   // partner's comment is what gets submitted as the finance sign-off.
-  useEffect(() => {
+  // (Adjusting state during render when `open` flips.)
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
     if (open) {
       setComment("");
     }
-  }, [open]);
+  }
 
   if (!open) return null;
 

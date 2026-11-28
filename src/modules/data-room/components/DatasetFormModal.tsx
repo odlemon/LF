@@ -10,7 +10,7 @@ import { DataCategory, CreateDatasetCommand } from "../types";
 interface DatasetFormModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (command: CreateDatasetCommand) => Promise<any>;
+  onSave: (command: CreateDatasetCommand) => Promise<unknown>;
 }
 
 const CATEGORIES: { value: DataCategory; label: string }[] = [
@@ -61,8 +61,8 @@ export function DatasetFormModal({ isOpen, onClose, onSave }: DatasetFormModalPr
       setPeriodStart("");
       setPeriodEnd("");
       onClose();
-    } catch (err: any) {
-      setError(err.message || "Failed to create dataset.");
+    } catch (err) {
+      setError((err as Error).message || "Failed to create dataset.");
     } finally {
       setIsSubmitting(false);
     }

@@ -50,15 +50,16 @@ export function ThinkingProcess({ steps, live = false }: ThinkingProcessProps) {
   const [expanded, setExpanded] = useState(true);
   const [userToggled, setUserToggled] = useState(false);
 
+  // Auto-expand while running unless the user took control (adjusting state during render).
+  if (!userToggled && running && !expanded) {
+    setExpanded(true);
+  }
+
   useEffect(() => {
-    if (userToggled) return;
-    if (running) {
-      setExpanded(true);
-    } else if (allSettled) {
-      // Brief beat so the user sees the finished trail, then collapse
-      const t = window.setTimeout(() => setExpanded(false), 900);
-      return () => window.clearTimeout(t);
-    }
+    if (userToggled || running || !allSettled) return;
+    // Brief beat so the user sees the finished trail, then collapse
+    const t = window.setTimeout(() => setExpanded(false), 900);
+    return () => window.clearTimeout(t);
   }, [running, allSettled, userToggled]);
 
   const successCount = steps.filter((s) => s.toolStatus === "success").length;

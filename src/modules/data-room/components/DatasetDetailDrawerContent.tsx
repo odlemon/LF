@@ -72,8 +72,8 @@ export function DatasetDetailDrawerContent({ datasetUid }: DatasetDetailDrawerCo
       toast.success("Ingestion re-queued successfully.");
       refetchDocs();
       refetchDetail();
-    } catch (err: any) {
-      toast.error(err.message || "Failed to retry document.");
+    } catch (err) {
+      toast.error((err as Error).message || "Failed to retry document.");
     }
   };
 
@@ -84,8 +84,8 @@ export function DatasetDetailDrawerContent({ datasetUid }: DatasetDetailDrawerCo
       setConfirmDeleteUid(null);
       refetchDocs();
       refetchDetail();
-    } catch (err: any) {
-      toast.error(err.message || "Failed to delete document.");
+    } catch (err) {
+      toast.error((err as Error).message || "Failed to delete document.");
     }
   };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { HiMinus, HiPlus, HiTrash } from "react-icons/hi";
 import { Button } from "@/components/ui/Button";
 import type { FeeEarnerLevel } from "@/modules/firm/types";
@@ -8,7 +8,6 @@ import type {
   PricingModel,
   PricingScenario,
   PricingScenarioLine,
-  ScenarioLineEdit,
   UpdateScenarioCommand,
 } from "../types";
 import { PRICING_MODEL_LABELS } from "../types";
@@ -131,7 +130,19 @@ export function WhatIfPanel({
   const [draftLines, setDraftLines] = useState<DraftLine[]>([]);
   const [showBreakdown, setShowBreakdown] = useState(true);
 
-  useEffect(() => {
+  // Re-seed the editor whenever the scenario's saved values change (adjusting state during render).
+  const scenarioDeps = [
+    scenario.id,
+    scenario.name,
+    scenario.pricingModel,
+    scenario.hoursMultiplier,
+    scenario.discountPct,
+    scenario.capAmount,
+    scenario.lines,
+  ];
+  const [syncedDeps, setSyncedDeps] = useState<unknown[] | null>(null);
+  if (!syncedDeps || syncedDeps.some((dep, i) => !Object.is(dep, scenarioDeps[i]))) {
+    setSyncedDeps(scenarioDeps);
     setName(scenario.name);
     setPricingModel(scenario.pricingModel);
     setEffortX(Number(scenario.hoursMultiplier || 1));
@@ -142,15 +153,7 @@ export function WhatIfPanel({
         : ""
     );
     setDraftLines(linesToDraft(scenario.lines ?? []));
-  }, [
-    scenario.id,
-    scenario.name,
-    scenario.pricingModel,
-    scenario.hoursMultiplier,
-    scenario.discountPct,
-    scenario.capAmount,
-    scenario.lines,
-  ]);
+  }
 
   const showCap =
     pricingModel === "HOURLY_WITH_CAP" || pricingModel === "HYBRID";

@@ -17,6 +17,22 @@ export type ChatBubble = {
   toolName?: string;
 };
 
+async function fetchHistory(uid: string, side: NegotiationChatSide): Promise<ChatBubble[]> {
+  try {
+    const rows =
+      side === "CLIENT"
+        ? await negotiationApi.listPortalAiMessages(uid)
+        : await negotiationApi.listFirmAiMessages(uid);
+    return rows.map((m: NegotiationChatMessageDto) => ({
+      id: m.id,
+      role: m.role?.toUpperCase() === "USER" ? "user" : "assistant",
+      content: m.content || "",
+    }));
+  } catch {
+    return [];
+  }
+}
+
 export function useNegotiationChat(
   uid: string,
   side: NegotiationChatSide,
@@ -34,36 +50,36 @@ export function useNegotiationChat(
   const abortRef = useRef<AbortController | null>(null);
   const aiTempIdRef = useRef<string | null>(null);
   const onUpdatedRef = useRef(options?.onNegotiationUpdated);
-  onUpdatedRef.current = options?.onNegotiationUpdated;
+  useEffect(() => {
+    onUpdatedRef.current = options?.onNegotiationUpdated;
+  });
   const mutationNotifiedRef = useRef(false);
+
+  // Show the history loading state again when the thread changes (adjusting state during render).
+  const historyKey = `${uid}|${side}`;
+  const [loadedHistoryKey, setLoadedHistoryKey] = useState(historyKey);
+  if (loadedHistoryKey !== historyKey) {
+    setLoadedHistoryKey(historyKey);
+    setLoadingHistory(true);
+  }
 
   const refresh = useCallback(async () => {
     setLoadingHistory(true);
     try {
-      const rows =
-        side === "CLIENT"
-          ? await negotiationApi.listPortalAiMessages(uid)
-          : await negotiationApi.listFirmAiMessages(uid);
-      setMessages(
-        rows.map((m: NegotiationChatMessageDto) => ({
-          id: m.id,
-          role: m.role?.toUpperCase() === "USER" ? "user" : "assistant",
-          content: m.content || "",
-        }))
-      );
-    } catch {
-      setMessages([]);
+      setMessages(await fetchHistory(uid, side));
     } finally {
       setLoadingHistory(false);
     }
   }, [uid, side]);
 
   useEffect(() => {
-    void refresh();
+    fetchHistory(uid, side)
+      .then(setMessages)
+      .finally(() => setLoadingHistory(false));
     return () => {
       abortRef.current?.abort();
     };
-  }, [refresh]);
+  }, [uid, side]);
 
   const stop = useCallback(() => {
     abortRef.current?.abort();

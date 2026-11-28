@@ -1,8 +1,8 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { dataRoomApi } from "@/lib/api/modules/dataroom.api";
+import { apiErrorMessage, type ApiError } from "@/lib/apiError";
 import {
   DataRoomSummary,
   Dataset,
@@ -16,6 +16,10 @@ import {
   TimeEntryQualityAssessment,
 } from "../types";
 
+type RecordType = "past-matters" | "time-entries" | "billing-history" | "rate-card-history" | "market-benchmarks";
+type RecordFilters = Parameters<typeof dataRoomApi.getRecords>[1];
+type RecordRow = Awaited<ReturnType<typeof dataRoomApi.getRecords>>["content"][number];
+
 export function useDataRoomSummary() {
   const [summary, setSummary] = useState<DataRoomSummary | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -27,16 +31,20 @@ export function useDataRoomSummary() {
     try {
       const data = await dataRoomApi.getSummary();
       setSummary(data);
-    } catch (err: any) {
-      setError(err.response?.data?.message || err.message || "Failed to load summary stats");
+    } catch (err) {
+      setError(apiErrorMessage(err, "Failed to load summary stats"));
     } finally {
       setIsLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchSummary();
-  }, [fetchSummary]);
+    dataRoomApi
+      .getSummary()
+      .then(setSummary)
+      .catch((err) => setError(apiErrorMessage(err, "Failed to load summary stats")))
+      .finally(() => setIsLoading(false));
+  }, []);
 
   return { summary, isLoading, error, refetch: fetchSummary };
 }
@@ -48,23 +56,36 @@ export function useDatasets(filters: { category?: string; status?: string } = {}
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Memoize filters to avoid unnecessary hook cycles
+  // Key filters by value to avoid unnecessary hook cycles
   const filterKey = JSON.stringify(filters);
+  const stableFilters = useMemo(
+    () => JSON.parse(filterKey) as { category?: string; status?: string },
+    [filterKey]
+  );
+
+  // Show the loading state again whenever the query changes (adjusting state during render).
+  const queryKey = `${filterKey}|${page}`;
+  const [loadedKey, setLoadedKey] = useState(queryKey);
+  if (loadedKey !== queryKey) {
+    setLoadedKey(queryKey);
+    setIsLoading(true);
+    setError(null);
+  }
 
   const fetchDatasets = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const data = await dataRoomApi.listDatasets(filters, page);
+      const data = await dataRoomApi.listDatasets(stableFilters, page);
       setDatasets(data.content || []);
       setTotalPages(data.totalPages || 0);
       setTotalElements(data.totalElements || 0);
-    } catch (err: any) {
-      setError(err.response?.data?.message || err.message || "Failed to load datasets");
+    } catch (err) {
+      setError(apiErrorMessage(err, "Failed to load datasets"));
     } finally {
       setIsLoading(false);
     }
-  }, [filterKey, page]);
+  }, [stableFilters, page]);
 
   const createDataset = useCallback(async (command: CreateDatasetCommand) => {
     setIsLoading(true);
@@ -73,8 +94,8 @@ export function useDatasets(filters: { category?: string; status?: string } = {}
       const created = await dataRoomApi.createDataset(command);
       setDatasets((prev) => [created, ...prev]);
       return created;
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to create dataset";
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Failed to create dataset");
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -88,8 +109,8 @@ export function useDatasets(filters: { category?: string; status?: string } = {}
     try {
       await dataRoomApi.deleteDataset(uid);
       setDatasets((prev) => prev.filter((d) => d.uid !== uid));
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to delete dataset";
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Failed to delete dataset");
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -98,8 +119,16 @@ export function useDatasets(filters: { category?: string; status?: string } = {}
   }, []);
 
   useEffect(() => {
-    fetchDatasets();
-  }, [fetchDatasets]);
+    dataRoomApi
+      .listDatasets(stableFilters, page)
+      .then((data) => {
+        setDatasets(data.content || []);
+        setTotalPages(data.totalPages || 0);
+        setTotalElements(data.totalElements || 0);
+      })
+      .catch((err) => setError(apiErrorMessage(err, "Failed to load datasets")))
+      .finally(() => setIsLoading(false));
+  }, [stableFilters, page]);
 
   return {
     datasets,
@@ -124,8 +153,8 @@ export function usePmsConnectors() {
     try {
       const data = await dataRoomApi.listPmsConnectors();
       setConnectors(data || []);
-    } catch (err: any) {
-      setError(err.response?.data?.message || err.message || "Failed to load PMS connectors");
+    } catch (err) {
+      setError(apiErrorMessage(err, "Failed to load PMS connectors"));
     } finally {
       setIsLoading(false);
     }
@@ -137,8 +166,8 @@ export function usePmsConnectors() {
       const created = await dataRoomApi.createPmsConnector(command);
       setConnectors((prev) => [created, ...prev]);
       return created;
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to create PMS connector";
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Failed to create PMS connector");
       setError(msg);
       throw new Error(msg);
     }
@@ -150,8 +179,8 @@ export function usePmsConnectors() {
       const updated = await dataRoomApi.syncPmsConnectorNow(uid);
       setConnectors((prev) => prev.map((c) => (c.uid === uid ? updated : c)));
       return updated;
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Sync failed";
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Sync failed");
       setError(msg);
       throw new Error(msg);
     }
@@ -165,16 +194,20 @@ export function usePmsConnectors() {
     setError(null);
     try {
       return await dataRoomApi.authorizeClioManage(command);
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Could not start Clio Manage authorization";
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Could not start Clio Manage authorization");
       setError(msg);
       throw new Error(msg);
     }
   }, []);
 
   useEffect(() => {
-    fetchConnectors();
-  }, [fetchConnectors]);
+    dataRoomApi
+      .listPmsConnectors()
+      .then((data) => setConnectors(data || []))
+      .catch((err) => setError(apiErrorMessage(err, "Failed to load PMS connectors")))
+      .finally(() => setIsLoading(false));
+  }, []);
 
   return {
     connectors,
@@ -193,6 +226,16 @@ export function useDatasetDetail(uid: string) {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Show the loading state again when the uid changes (adjusting state during render).
+  const [loadedUid, setLoadedUid] = useState(uid);
+  if (loadedUid !== uid) {
+    setLoadedUid(uid);
+    if (uid) {
+      setIsLoading(true);
+      setError(null);
+    }
+  }
+
   const fetchDetail = useCallback(async () => {
     if (!uid) return;
     setIsLoading(true);
@@ -200,16 +243,21 @@ export function useDatasetDetail(uid: string) {
     try {
       const data = await dataRoomApi.getDatasetDetail(uid);
       setDataset(data);
-    } catch (err: any) {
-      setError(err.response?.data?.message || err.message || "Failed to load dataset details");
+    } catch (err) {
+      setError(apiErrorMessage(err, "Failed to load dataset details"));
     } finally {
       setIsLoading(false);
     }
   }, [uid]);
 
   useEffect(() => {
-    fetchDetail();
-  }, [fetchDetail]);
+    if (!uid) return;
+    dataRoomApi
+      .getDatasetDetail(uid)
+      .then(setDataset)
+      .catch((err) => setError(apiErrorMessage(err, "Failed to load dataset details")))
+      .finally(() => setIsLoading(false));
+  }, [uid]);
 
   return { dataset, isLoading, error, refetch: fetchDetail };
 }
@@ -219,10 +267,17 @@ export function useDocuments(datasetUid: string, page: number = 0) {
   const [totalPages, setTotalPages] = useState<number>(0);
   const [totalElements, setTotalElements] = useState<number>(0);
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [isPolling, setIsPolling] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-  
-  const pollingTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const queryKey = `${datasetUid}|${page}`;
+  const [loadedKey, setLoadedKey] = useState(queryKey);
+  if (loadedKey !== queryKey) {
+    setLoadedKey(queryKey);
+    if (datasetUid) {
+      setIsLoading(true);
+      setError(null);
+    }
+  }
 
   const fetchDocuments = useCallback(async (silent: boolean = false) => {
     if (!datasetUid) return;
@@ -233,8 +288,8 @@ export function useDocuments(datasetUid: string, page: number = 0) {
       setDocuments(data.content || []);
       setTotalPages(data.totalPages || 0);
       setTotalElements(data.totalElements || 0);
-    } catch (err: any) {
-      setError(err.response?.data?.message || err.message || "Failed to load documents");
+    } catch (err) {
+      setError(apiErrorMessage(err, "Failed to load documents"));
     } finally {
       if (!silent) setIsLoading(false);
     }
@@ -245,9 +300,8 @@ export function useDocuments(datasetUid: string, page: number = 0) {
       await dataRoomApi.retryDocument(documentUid);
       // Trigger silent refresh
       fetchDocuments(true);
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to retry document processing";
-      throw new Error(msg);
+    } catch (err) {
+      throw new Error(apiErrorMessage(err, "Failed to retry document processing"));
     }
   }, [fetchDocuments]);
 
@@ -255,9 +309,8 @@ export function useDocuments(datasetUid: string, page: number = 0) {
     try {
       await dataRoomApi.deleteDocument(documentUid);
       setDocuments((prev) => prev.filter((d) => d.uid !== documentUid));
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to delete document";
-      throw new Error(msg);
+    } catch (err) {
+      throw new Error(apiErrorMessage(err, "Failed to delete document"));
     }
   }, []);
 
@@ -268,38 +321,37 @@ export function useDocuments(datasetUid: string, page: number = 0) {
     try {
       await dataRoomApi.updateColumnMapping(documentUid, command);
       fetchDocuments(true);
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to update column mapping";
-      throw new Error(msg);
+    } catch (err) {
+      throw new Error(apiErrorMessage(err, "Failed to update column mapping"));
     }
   }, [fetchDocuments]);
 
-  // Handle active status polling (every 3 seconds when queued or processing)
+  // Poll while any document is queued or processing (every 3 seconds)
+  const isPolling = documents.some(
+    (doc) => doc.status === "PROCESSING" || doc.status === "QUEUED" || doc.status === "UPLOADED"
+  );
+
   useEffect(() => {
-    const hasTransientDocuments = documents.some(
-      (doc) => doc.status === "PROCESSING" || doc.status === "QUEUED" || doc.status === "UPLOADED"
-    );
-
-    if (hasTransientDocuments) {
-      setIsPolling(true);
-      pollingTimerRef.current = setTimeout(() => {
-        fetchDocuments(true);
-      }, 3000);
-    } else {
-      setIsPolling(false);
-    }
-
-    return () => {
-      if (pollingTimerRef.current) {
-        clearTimeout(pollingTimerRef.current);
-      }
-    };
-  }, [documents, fetchDocuments]);
+    if (!isPolling) return;
+    const timer = setTimeout(() => {
+      fetchDocuments(true);
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [documents, isPolling, fetchDocuments]);
 
   // Initial fetch on mount or page changes
   useEffect(() => {
-    fetchDocuments();
-  }, [fetchDocuments]);
+    if (!datasetUid) return;
+    dataRoomApi
+      .getDocuments(datasetUid, page)
+      .then((data) => {
+        setDocuments(data.content || []);
+        setTotalPages(data.totalPages || 0);
+        setTotalElements(data.totalElements || 0);
+      })
+      .catch((err) => setError(apiErrorMessage(err, "Failed to load documents")))
+      .finally(() => setIsLoading(false));
+  }, [datasetUid, page]);
 
   return {
     documents,
@@ -323,25 +375,45 @@ export function useAllDocuments(filters: { status?: string; datasetUid?: string 
   const [error, setError] = useState<string | null>(null);
 
   const filterKey = JSON.stringify(filters);
+  const stableFilters = useMemo(
+    () => JSON.parse(filterKey) as { status?: string; datasetUid?: string },
+    [filterKey]
+  );
+
+  const queryKey = `${filterKey}|${page}`;
+  const [loadedKey, setLoadedKey] = useState(queryKey);
+  if (loadedKey !== queryKey) {
+    setLoadedKey(queryKey);
+    setIsLoading(true);
+    setError(null);
+  }
 
   const fetchAllDocuments = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const data = await dataRoomApi.getAllDocuments(filters, page);
+      const data = await dataRoomApi.getAllDocuments(stableFilters, page);
       setDocuments(data.content || []);
       setTotalPages(data.totalPages || 0);
       setTotalElements(data.totalElements || 0);
-    } catch (err: any) {
-      setError(err.response?.data?.message || err.message || "Failed to load documents list");
+    } catch (err) {
+      setError(apiErrorMessage(err, "Failed to load documents list"));
     } finally {
       setIsLoading(false);
     }
-  }, [filterKey, page]);
+  }, [stableFilters, page]);
 
   useEffect(() => {
-    fetchAllDocuments();
-  }, [fetchAllDocuments]);
+    dataRoomApi
+      .getAllDocuments(stableFilters, page)
+      .then((data) => {
+        setDocuments(data.content || []);
+        setTotalPages(data.totalPages || 0);
+        setTotalElements(data.totalElements || 0);
+      })
+      .catch((err) => setError(apiErrorMessage(err, "Failed to load documents list")))
+      .finally(() => setIsLoading(false));
+  }, [stableFilters, page]);
 
   return {
     documents,
@@ -358,6 +430,15 @@ export function useProcessingLog(documentUid: string) {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
+  const [loadedUid, setLoadedUid] = useState(documentUid);
+  if (loadedUid !== documentUid) {
+    setLoadedUid(documentUid);
+    if (documentUid) {
+      setIsLoading(true);
+      setError(null);
+    }
+  }
+
   const fetchLogs = useCallback(async () => {
     if (!documentUid) return;
     setIsLoading(true);
@@ -365,51 +446,73 @@ export function useProcessingLog(documentUid: string) {
     try {
       const data = await dataRoomApi.getProcessingLog(documentUid);
       setLogs(data || []);
-    } catch (err: any) {
-      setError(err.response?.data?.message || err.message || "Failed to load processing logs");
+    } catch (err) {
+      setError(apiErrorMessage(err, "Failed to load processing logs"));
     } finally {
       setIsLoading(false);
     }
   }, [documentUid]);
 
   useEffect(() => {
-    fetchLogs();
-  }, [fetchLogs]);
+    if (!documentUid) return;
+    dataRoomApi
+      .getProcessingLog(documentUid)
+      .then((data) => setLogs(data || []))
+      .catch((err) => setError(apiErrorMessage(err, "Failed to load processing logs")))
+      .finally(() => setIsLoading(false));
+  }, [documentUid]);
 
   return { logs, isLoading, error, refetch: fetchLogs };
 }
 
 export function useRecords(
-  recordType: "past-matters" | "time-entries" | "billing-history" | "rate-card-history" | "market-benchmarks",
-  filters: Record<string, any> = {},
+  recordType: RecordType,
+  filters: RecordFilters = {},
   page: number = 0
 ) {
-  const [records, setRecords] = useState<any[]>([]);
+  const [records, setRecords] = useState<RecordRow[]>([]);
   const [totalPages, setTotalPages] = useState<number>(0);
   const [totalElements, setTotalElements] = useState<number>(0);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
   const filterKey = JSON.stringify(filters);
+  const stableFilters = useMemo(() => JSON.parse(filterKey) as RecordFilters, [filterKey]);
+
+  const queryKey = `${recordType}|${filterKey}|${page}`;
+  const [loadedKey, setLoadedKey] = useState(queryKey);
+  if (loadedKey !== queryKey) {
+    setLoadedKey(queryKey);
+    setIsLoading(true);
+    setError(null);
+  }
 
   const fetchRecords = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const data = await dataRoomApi.getRecords(recordType, filters, page);
+      const data = await dataRoomApi.getRecords(recordType, stableFilters, page);
       setRecords(data.content || []);
       setTotalPages(data.totalPages || 0);
       setTotalElements(data.totalElements || 0);
-    } catch (err: any) {
-      setError(err.response?.data?.message || err.message || `Failed to load ${recordType} records`);
+    } catch (err) {
+      setError(apiErrorMessage(err, `Failed to load ${recordType} records`));
     } finally {
       setIsLoading(false);
     }
-  }, [recordType, filterKey, page]);
+  }, [recordType, stableFilters, page]);
 
   useEffect(() => {
-    fetchRecords();
-  }, [fetchRecords]);
+    dataRoomApi
+      .getRecords(recordType, stableFilters, page)
+      .then((data) => {
+        setRecords(data.content || []);
+        setTotalPages(data.totalPages || 0);
+        setTotalElements(data.totalElements || 0);
+      })
+      .catch((err) => setError(apiErrorMessage(err, `Failed to load ${recordType} records`)))
+      .finally(() => setIsLoading(false));
+  }, [recordType, stableFilters, page]);
 
   return {
     records,
@@ -426,6 +529,15 @@ export function useDocument(uid: string) {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
+  const [loadedUid, setLoadedUid] = useState(uid);
+  if (loadedUid !== uid) {
+    setLoadedUid(uid);
+    if (uid) {
+      setIsLoading(true);
+      setError(null);
+    }
+  }
+
   const fetchDocument = useCallback(async () => {
     if (!uid) return;
     setIsLoading(true);
@@ -433,16 +545,21 @@ export function useDocument(uid: string) {
     try {
       const data = await dataRoomApi.getDocument(uid);
       setDocument(data);
-    } catch (err: any) {
-      setError(err.response?.data?.message || err.message || "Failed to load document");
+    } catch (err) {
+      setError(apiErrorMessage(err, "Failed to load document"));
     } finally {
       setIsLoading(false);
     }
   }, [uid]);
 
   useEffect(() => {
-    fetchDocument();
-  }, [fetchDocument]);
+    if (!uid) return;
+    dataRoomApi
+      .getDocument(uid)
+      .then(setDocument)
+      .catch((err) => setError(apiErrorMessage(err, "Failed to load document")))
+      .finally(() => setIsLoading(false));
+  }, [uid]);
 
   return { document, isLoading, error, refetch: fetchDocument };
 }
@@ -465,10 +582,10 @@ export function useTimeEntryQuality(
     try {
       const data = await dataRoomApi.getTimeEntryQuality(documentUid);
       setAssessment(data);
-    } catch (err: any) {
+    } catch (err) {
       setAssessment(null);
-      setErrorStatus(err.response?.status);
-      setError(err.response?.data?.message || err.message || "Failed to load time-entry quality");
+      setErrorStatus((err as ApiError & { response?: { status?: number } }).response?.status);
+      setError(apiErrorMessage(err, "Failed to load time-entry quality"));
     } finally {
       if (!silent) setIsLoading(false);
     }
@@ -495,10 +612,12 @@ export function useTimeEntryQuality(
   };
 }
 
+// Per-file batch progress is never tracked; exposed as a stable empty map.
+const EMPTY_BATCH_PROGRESS: Record<string, number> = {};
+
 export function useUpload(datasetUid: string) {
   const [isUploading, setIsUploading] = useState<boolean>(false);
   const [progress, setProgress] = useState<number>(0);
-  const [batchProgress, setBatchProgress] = useState<Record<string, number>>({});
   const [error, setError] = useState<string | null>(null);
 
   const uploadSingle = useCallback(async (file: File) => {
@@ -510,8 +629,8 @@ export function useUpload(datasetUid: string) {
         setProgress(p);
       });
       return doc;
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to upload file";
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Failed to upload file");
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -525,8 +644,8 @@ export function useUpload(datasetUid: string) {
     try {
       const docs = await dataRoomApi.uploadBatchDocuments(datasetUid, files);
       return docs;
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || "Failed to batch upload files";
+    } catch (err) {
+      const msg = apiErrorMessage(err, "Failed to batch upload files");
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -539,7 +658,7 @@ export function useUpload(datasetUid: string) {
     uploadBatch,
     isUploading,
     progress,
-    batchProgress,
+    batchProgress: EMPTY_BATCH_PROGRESS,
     error,
   };
 }

@@ -24,25 +24,34 @@ export function SubmitPartnerModal({
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loadingList, setLoadingList] = useState(false);
 
+  // Enter the loading state each time the modal opens (adjusting state during render).
+  const [wasOpen, setWasOpen] = useState(false);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setLoadingList(true);
+      setLoadError(null);
+    }
+  }
+
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
-    setLoadingList(true);
-    setLoadError(null);
-    (async () => {
-      try {
-        const list = await pricingApi.listPricingApprovers();
+    pricingApi
+      .listPricingApprovers()
+      .then((list) => {
         if (cancelled) return;
         setApprovers(list);
         // Deliberately no default. Pre-selecting the first approver meant the submitter was
         // usually offered themselves, making self-approval the path of least resistance.
         setSelected((prev) => prev || "");
-      } catch {
+      })
+      .catch(() => {
         if (!cancelled) setLoadError("Could not load partners");
-      } finally {
+      })
+      .finally(() => {
         if (!cancelled) setLoadingList(false);
-      }
-    })();
+      });
     return () => {
       cancelled = true;
     };

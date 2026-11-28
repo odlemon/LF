@@ -74,13 +74,18 @@ export function ScopePanel({
   const hasPhases = Boolean(scope?.phases?.length);
   const showBuildProgress = isBuilding && !hasPhases;
 
+  // Flash the "updated" state whenever a scope with phases arrives (adjusting state during render).
+  const [flashedScope, setFlashedScope] = useState<typeof scope | null>(null);
+  if (scope !== flashedScope) {
+    setFlashedScope(scope);
+    if (scope && hasPhases) setJustUpdated(true);
+  }
+
   useEffect(() => {
-    if (scope && hasPhases) {
-      setJustUpdated(true);
-      const timer = setTimeout(() => setJustUpdated(false), 1000);
-      return () => clearTimeout(timer);
-    }
-  }, [scope, hasPhases]);
+    if (!justUpdated) return;
+    const timer = setTimeout(() => setJustUpdated(false), 1000);
+    return () => clearTimeout(timer);
+  }, [justUpdated, scope]);
 
   if (showBuildProgress) {
     return (

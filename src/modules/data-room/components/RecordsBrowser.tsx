@@ -64,7 +64,7 @@ export function RecordsBrowser() {
     }
   };
 
-  const { records, totalPages, totalElements, isLoading, error } = useRecords(
+  const { records, totalPages, isLoading, error } = useRecords(
     activeTab,
     getActiveFilters(),
     page

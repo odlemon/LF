@@ -3,12 +3,12 @@
 import React, { useState, useRef } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
-import { HiDocumentText, HiTrash, HiX, HiPlus } from "react-icons/hi";
+import { HiDocumentText, HiX, HiPlus } from "react-icons/hi";
 
 interface BatchUploadModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onUpload: (files: File[]) => Promise<any>;
+  onUpload: (files: File[]) => Promise<unknown>;
 }
 
 export function BatchUploadModal({ isOpen, onClose, onUpload }: BatchUploadModalProps) {
@@ -67,8 +67,8 @@ export function BatchUploadModal({ isOpen, onClose, onUpload }: BatchUploadModal
       await onUpload(selectedFiles);
       setSelectedFiles([]);
       onClose();
-    } catch (err: any) {
-      setError(err.message || "Failed to upload batch of files.");
+    } catch (err) {
+      setError((err as Error).message || "Failed to upload batch of files.");
     } finally {
       setIsUploading(false);
     }

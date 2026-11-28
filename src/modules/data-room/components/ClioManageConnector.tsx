@@ -26,7 +26,10 @@ export function ClioManageConnector({ settings, datasets, connectors, loading, r
     const url = new URL(window.location.href);
     const result = url.searchParams.get("clioConnection");
     if (!result) return;
-    setNotice(result === "connected" ? { text: "Clio authorization completed.", error: false } : { text: "Clio authorization did not complete. Please try again.", error: true });
+    // The OAuth return lands as a query param only visible after mount; surface it from a callback.
+    queueMicrotask(() =>
+      setNotice(result === "connected" ? { text: "Clio authorization completed.", error: false } : { text: "Clio authorization did not complete. Please try again.", error: true })
+    );
     url.searchParams.delete("clioConnection");
     url.searchParams.delete("connectorUid");
     window.history.replaceState({}, "", url.toString());

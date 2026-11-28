@@ -3,11 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { getApprovalPack } from "@/modules/pricing/api";
 import type { ApprovalPack } from "@/modules/pricing/types";
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
-function extractError(err: any, fallback: string): string {
-  return err?.response?.data?.message || err?.message || fallback;
-}
+import { apiErrorMessage } from "@/lib/apiError";
 
 interface AsyncState<T> {
   data: T | null;
@@ -28,10 +24,7 @@ export function useApprovalPack(
   } | null>(null);
 
   useEffect(() => {
-    if (!scenarioUid) {
-      setResolved({ key: requestKey, data: null, error: null });
-      return;
-    }
+    if (!scenarioUid) return;
     let isActive = true;
     getApprovalPack(scenarioUid)
       .then((result) => {
@@ -42,16 +35,18 @@ export function useApprovalPack(
           setResolved({
             key: requestKey,
             data: null,
-            error: extractError(err, "Failed to load approval pack"),
+            error: apiErrorMessage(err, "Failed to load approval pack"),
           });
       });
     return () => {
       isActive = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [requestKey]);
+  }, [scenarioUid, requestKey]);
 
   const refetch = useCallback(() => setTick((t) => t + 1), []);
+
+  // Nothing to load without a scenario: settle straight to an empty result.
+  if (!scenarioUid) return { data: null, isLoading: false, error: null, refetch };
 
   const isCurrent = resolved != null && resolved.key === requestKey;
   return {

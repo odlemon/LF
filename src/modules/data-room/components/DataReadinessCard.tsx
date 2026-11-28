@@ -13,7 +13,6 @@ export function DataReadinessCard({ summary }: DataReadinessCardProps) {
   const matters = summary.totalPastMatters || 0;
 
   let badgeColor = "";
-  let iconColor = "";
   let title = "";
   let description = "";
   let Icon = HiExclamation;
@@ -22,7 +21,6 @@ export function DataReadinessCard({ summary }: DataReadinessCardProps) {
   switch (level) {
     case "LOW":
       badgeColor = "bg-red-50 border-red-200 text-red-800";
-      iconColor = "text-red-500";
       title = "Limited Data";
       description = "Less than 10 historical matters ingested. Pricing recommendations will be generic. Upload past matter data to improve accuracy.";
       Icon = HiShieldExclamation;
@@ -30,7 +28,6 @@ export function DataReadinessCard({ summary }: DataReadinessCardProps) {
       break;
     case "MEDIUM":
       badgeColor = "bg-amber-50 border-amber-200 text-amber-800";
-      iconColor = "text-amber-500";
       title = "Partially Ready";
       description = "10-50 historical matters ingested. Pricing recommendations are partially data-driven.";
       Icon = HiShieldExclamation;
@@ -38,7 +35,6 @@ export function DataReadinessCard({ summary }: DataReadinessCardProps) {
       break;
     case "HIGH":
       badgeColor = "bg-hover border-border text-ink";
-      iconColor = "text-ink/60";
       title = "Data Ready";
       description = "More than 50 historical matters ingested. Pricing recommendations are fully data-driven.";
       Icon = HiShieldCheck;

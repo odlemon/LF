@@ -40,7 +40,7 @@ interface GuardrailStripProps {
   currency: string;
 }
 
-export function GuardrailStrip({ pack, currency }: GuardrailStripProps) {
+export function GuardrailStrip({ pack }: GuardrailStripProps) {
   const isBelowFloor = pack.guardrailStatus === "BELOW_FLOOR";
   const badgeStyle = GUARDRAIL_STYLE[pack.guardrailStatus] ?? GUARDRAIL_STYLE.PASS;
   const badgeLabel = GUARDRAIL_LABEL[pack.guardrailStatus] ?? pack.guardrailStatus;

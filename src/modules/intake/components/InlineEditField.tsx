@@ -25,9 +25,10 @@ export function InlineEditField({
   const [isSaving, setIsSaving] = useState(false);
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
 
-  useEffect(() => {
-    if (!isEditing) setDraft(value);
-  }, [value, isEditing]);
+  // Keep the draft in step with the saved value while not editing (adjusting state during render).
+  if (!isEditing && draft !== value) {
+    setDraft(value);
+  }
 
   useEffect(() => {
     if (isEditing && inputRef.current) {

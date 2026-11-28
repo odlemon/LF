@@ -9,7 +9,6 @@ import {
   HiPencil,
   HiTrash,
 } from "react-icons/hi";
-import { Button } from "@/components/ui/Button";
 import { Drawer } from "@/components/ui/Drawer";
 import { usePracticeAreas } from "@/modules/firm/hooks/useFirm";
 import {
@@ -52,8 +51,12 @@ export function HouseViewCitation({ requestUid }: { requestUid: string }) {
   }, [requestUid]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    matterLearningApi
+      .forRequest(requestUid)
+      .then((data) => setPositions(data.positions ?? []))
+      // A citation that cannot load must not break the workspace around it.
+      .catch(() => setPositions([]));
+  }, [requestUid]);
 
   if (positions.length === 0) return null;
 

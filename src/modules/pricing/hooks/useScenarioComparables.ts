@@ -3,11 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { getScenarioComparables } from "@/modules/pricing/api";
 import type { ScenarioComparable } from "@/modules/pricing/types";
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
-function extractError(err: any, fallback: string): string {
-  return err?.response?.data?.message || err?.message || fallback;
-}
+import { apiErrorMessage } from "@/lib/apiError";
 
 interface AsyncState<T> {
   data: T | null;
@@ -29,10 +25,7 @@ export function useScenarioComparables(
   } | null>(null);
 
   useEffect(() => {
-    if (!requestUid || !scenarioUid) {
-      setResolved({ key: requestKey, data: [], error: null });
-      return;
-    }
+    if (!requestUid || !scenarioUid) return;
     let isActive = true;
     getScenarioComparables(requestUid, scenarioUid)
       .then((result) => {
@@ -43,16 +36,18 @@ export function useScenarioComparables(
           setResolved({
             key: requestKey,
             data: null,
-            error: extractError(err, "Failed to load comparables"),
+            error: apiErrorMessage(err, "Failed to load comparables"),
           });
       });
     return () => {
       isActive = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [requestKey]);
+  }, [requestUid, scenarioUid, requestKey]);
 
   const refetch = useCallback(() => setTick((t) => t + 1), []);
+
+  // Nothing to load without both ids: settle straight to an empty list.
+  if (!requestUid || !scenarioUid) return { data: [], isLoading: false, error: null, refetch };
 
   const isCurrent = resolved != null && resolved.key === requestKey;
   return {

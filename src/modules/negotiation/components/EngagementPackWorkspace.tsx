@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { HiOutlinePrinter, HiX } from "react-icons/hi";
@@ -54,26 +54,30 @@ export function EngagementPackWorkspace({
   const [section, setSection] = useState<"letter" | "schedule" | "team">("letter");
   const [missing, setMissing] = useState(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setMissing(false);
-    try {
-      const p =
-        mode === "firm"
-          ? await negotiationApi.getEngagementPack(negotiationUid)
-          : await negotiationApi.getPortalEngagementPack(negotiationUid);
-      setPack(p);
-    } catch {
-      setPack(null);
-      setMissing(true);
-    } finally {
-      setLoading(false);
+  // Enter the loading state each time the pack is (re)opened (adjusting state during render).
+  const loadKey = open ? `${negotiationUid}|${mode}` : null;
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  if (loadedKey !== loadKey) {
+    setLoadedKey(loadKey);
+    if (loadKey) {
+      setLoading(true);
+      setMissing(false);
     }
-  }, [negotiationUid, mode]);
+  }
 
   useEffect(() => {
-    if (open) void load();
-  }, [open, load]);
+    if (!open) return;
+    (mode === "firm"
+      ? negotiationApi.getEngagementPack(negotiationUid)
+      : negotiationApi.getPortalEngagementPack(negotiationUid)
+    )
+      .then(setPack)
+      .catch(() => {
+        setPack(null);
+        setMissing(true);
+      })
+      .finally(() => setLoading(false));
+  }, [open, negotiationUid, mode]);
 
   if (!open) return null;
 

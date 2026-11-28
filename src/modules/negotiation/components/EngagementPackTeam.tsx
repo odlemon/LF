@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/Button";
 import * as negotiationApi from "../api";
@@ -29,7 +29,12 @@ export function EngagementPackTeam({
   const [rows, setRows] = useState<EngagementPackTeamMember[]>(pack.approvedTeam ?? []);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => setRows(pack.approvedTeam ?? []), [pack.approvedTeam]);
+  // Re-seed the editable rows when the saved team changes (adjusting state during render).
+  const [syncedTeam, setSyncedTeam] = useState(pack.approvedTeam);
+  if (syncedTeam !== pack.approvedTeam) {
+    setSyncedTeam(pack.approvedTeam);
+    setRows(pack.approvedTeam ?? []);
+  }
 
   const update = (index: number, patch: Partial<EngagementPackTeamMember>) =>
     setRows((current) => current.map((row, i) => (i === index ? { ...row, ...patch } : row)));

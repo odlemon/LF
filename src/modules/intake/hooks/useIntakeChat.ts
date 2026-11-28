@@ -166,6 +166,8 @@ export function useIntakeChat(
   const activeToolBubbles = useRef<Record<string, string>>({});
   const requestUidRef = useRef(uid);
   const hasLocalMessagesRef = useRef(false);
+  /** Render-readable mirror of hasLocalMessagesRef, used to re-sync from initialState during render. */
+  const [hasLocalMessages, setHasLocalMessages] = useState(false);
   const lastSyncedFingerprintRef = useRef("");
   const isBusyRef = useRef(false);
   const messageQueueRef = useRef<QueuedMessage[]>([]);
@@ -207,21 +209,44 @@ export function useIntakeChat(
     lastSyncedFingerprintRef.current = fingerprint;
   }, [uid, initialMessages, isAiThinking, syncMessages]);
 
-  useEffect(() => {
+  // Re-sync scope / chat mode from the parent whenever its initialState changes
+  // (adjusting state during render; a new request uid also clears the local-messages flag).
+  const [syncedUid, setSyncedUid] = useState(uid);
+  let hasLocal = hasLocalMessages;
+  if (syncedUid !== uid) {
+    setSyncedUid(uid);
+    setHasLocalMessages(false);
+    hasLocal = false;
+  }
+  const [syncedInitial, setSyncedInitial] = useState({
+    scope: initialState?.scope,
+    scopeGenerated: initialState?.scopeGenerated,
+    chatMode: initialState?.chatMode,
+  });
+  if (
+    syncedInitial.scope !== initialState?.scope ||
+    syncedInitial.scopeGenerated !== initialState?.scopeGenerated ||
+    syncedInitial.chatMode !== initialState?.chatMode
+  ) {
+    setSyncedInitial({
+      scope: initialState?.scope,
+      scopeGenerated: initialState?.scopeGenerated,
+      chatMode: initialState?.chatMode,
+    });
     // Always allow clearing scope from parent (e.g. after reset), even mid-chat.
     if (initialState?.scope === null) {
       setScope(null);
-    } else if (initialState?.scope !== undefined && !hasLocalMessagesRef.current) {
+    } else if (initialState?.scope !== undefined && !hasLocal) {
       setScope(initialState.scope);
     }
 
     if (initialState?.scopeGenerated === false) {
       setScopeGenerated(false);
-    } else if (initialState?.scopeGenerated !== undefined && !hasLocalMessagesRef.current) {
+    } else if (initialState?.scopeGenerated !== undefined && !hasLocal) {
       setScopeGenerated(initialState.scopeGenerated);
     }
 
-    if (initialState?.chatMode && !hasLocalMessagesRef.current) {
+    if (initialState?.chatMode && !hasLocal) {
       setChatMode(initialState.chatMode);
     } else if (
       initialState?.chatMode === "SCOPING" ||
@@ -230,11 +255,7 @@ export function useIntakeChat(
       // Reset / start-over must move chat mode even with local messages
       setChatMode(initialState.chatMode);
     }
-  }, [
-    initialState?.scope,
-    initialState?.scopeGenerated,
-    initialState?.chatMode,
-  ]);
+  }
 
   const refreshMessagesFromServer = useCallback(async () => {
     try {
@@ -252,6 +273,7 @@ export function useIntakeChat(
       });
       lastSyncedFingerprintRef.current = messagesFingerprint(serverMessages);
       hasLocalMessagesRef.current = false;
+      setHasLocalMessages(false);
       return serverMessages;
     } catch {
       return null;
@@ -429,6 +451,7 @@ export function useIntakeChat(
       try {
         const response = await intakeApi.sendMessage(uid, { content });
         hasLocalMessagesRef.current = true;
+        setHasLocalMessages(true);
         syncMessages((prev) => {
           const withoutOptimistic = prev.filter(
             (m) =>
@@ -474,6 +497,7 @@ export function useIntakeChat(
   const executeSend = useCallback(
     async (trimmed: string, existingUserBubbleId?: string) => {
       hasLocalMessagesRef.current = true;
+      setHasLocalMessages(true);
       isBusyRef.current = true;
 
       const optimisticUserId =
@@ -793,6 +817,7 @@ export function useIntakeChat(
         await refreshMessagesFromServer();
         if (!doneApplied) {
           hasLocalMessagesRef.current = true;
+          setHasLocalMessages(true);
         }
       }
     },
@@ -846,6 +871,7 @@ export function useIntakeChat(
         messageQueueRef.current.push({ id: queuedId, content: trimmed });
         setQueueCount(messageQueueRef.current.length);
         hasLocalMessagesRef.current = true;
+        setHasLocalMessages(true);
         syncMessages((prev) => [
           ...prev,
           {
@@ -862,6 +888,7 @@ export function useIntakeChat(
 
       if (intent === "reset" || intent === "undo") {
         hasLocalMessagesRef.current = true;
+        setHasLocalMessages(true);
         isBusyRef.current = true;
         const optimisticUserId = `temp-${Date.now()}-${++optimisticIdRef.current}`;
         const ackId = `local-ack-${Date.now()}`;

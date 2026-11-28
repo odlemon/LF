@@ -38,7 +38,6 @@ export function ChatPanel({
   onSendMessage,
   onStopStreaming,
   onRemoveQueued,
-  queueCount = 0,
   attachments,
   uploadingFiles,
   onAttach,

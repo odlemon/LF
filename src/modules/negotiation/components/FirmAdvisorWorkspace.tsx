@@ -45,7 +45,9 @@ export function FirmAdvisorWorkspace({
   onNegotiationUpdated?: (info?: { toolName?: string | null }) => void;
 }) {
   const onUpdatedRef = useRef(onNegotiationUpdated);
-  onUpdatedRef.current = onNegotiationUpdated;
+  useEffect(() => {
+    onUpdatedRef.current = onNegotiationUpdated;
+  });
 
   const {
     messages,

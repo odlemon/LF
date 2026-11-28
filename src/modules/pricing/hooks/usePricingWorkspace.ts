@@ -217,24 +217,29 @@ export function usePricingWorkspace(requestUid: string) {
 
   // Bootstrap: wait for scenarios + generation status together so an in-flight
   // job never flashes the scenario workspace before progress UI.
-  useEffect(() => {
-    let cancelled = false;
-    stopPolling();
+  // Reset the workspace UI when the request changes (adjusting state during render).
+  const [bootstrappedUid, setBootstrappedUid] = useState(requestUid);
+  if (bootstrappedUid !== requestUid) {
+    setBootstrappedUid(requestUid);
     setIsLoading(true);
     setError(null);
     setIsGenerating(false);
     setToolSteps([]);
-    seenEventsRef.current = new Set();
-    progressPeakRef.current = 0;
     setProgressStep("prepare");
     setProgressLabel(undefined);
+  }
 
-    (async () => {
-      try {
-        const [list, job] = await Promise.all([
-          pricingApi.listScenarios(requestUid),
-          pricingApi.getGenerationStatus(requestUid),
-        ]);
+  useEffect(() => {
+    let cancelled = false;
+    stopPolling();
+    seenEventsRef.current = new Set();
+    progressPeakRef.current = 0;
+
+    Promise.all([
+      pricingApi.listScenarios(requestUid),
+      pricingApi.getGenerationStatus(requestUid),
+    ])
+      .then(([list, job]) => {
         if (cancelled) return;
 
         if (job.active) {
@@ -251,12 +256,13 @@ export function usePricingWorkspace(requestUid: string) {
             setIsGenerating(false);
           }
         }
-      } catch (err) {
+      })
+      .catch((err) => {
         if (!cancelled) setError(errMsg(err));
-      } finally {
+      })
+      .finally(() => {
         if (!cancelled) setIsLoading(false);
-      }
-    })();
+      });
 
     return () => {
       cancelled = true;
@@ -270,20 +276,25 @@ export function usePricingWorkspace(requestUid: string) {
     stopPolling,
   ]);
 
+  // Clear the detail when the selection is cleared (adjusting state during render).
+  const detailKey = `${requestUid}|${selectedUid ?? ""}`;
+  const [detailKeySeen, setDetailKeySeen] = useState(detailKey);
+  if (detailKeySeen !== detailKey) {
+    setDetailKeySeen(detailKey);
+    if (!selectedUid) setDetail(null);
+  }
+
   useEffect(() => {
-    if (!selectedUid) {
-      setDetail(null);
-      return;
-    }
+    if (!selectedUid) return;
     let cancelled = false;
-    (async () => {
-      try {
-        const d = await pricingApi.getScenario(requestUid, selectedUid);
+    pricingApi
+      .getScenario(requestUid, selectedUid)
+      .then((d) => {
         if (!cancelled) setDetail(d);
-      } catch (err) {
+      })
+      .catch((err) => {
         if (!cancelled) toast.error(errMsg(err));
-      }
-    })();
+      });
     return () => {
       cancelled = true;
     };

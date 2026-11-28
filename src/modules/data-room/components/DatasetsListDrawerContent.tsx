@@ -41,8 +41,8 @@ export function DatasetsListDrawerContent({
       toast.success("Dataset deleted successfully.");
       setConfirmDeleteUid(null);
       refetch();
-    } catch (err: any) {
-      toast.error(err.message || "Failed to delete dataset.");
+    } catch (err) {
+      toast.error((err as Error).message || "Failed to delete dataset.");
     }
   };
 

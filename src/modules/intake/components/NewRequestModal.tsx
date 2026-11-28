@@ -33,36 +33,38 @@ export function NewRequestModal({ isOpen, onClose, onCreate }: NewRequestModalPr
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Reset the form each time the modal opens (adjusting state during render).
+  const [wasOpen, setWasOpen] = useState(false);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    if (isOpen) {
+      setClientProfileUid("");
+      setTitle("");
+      setPracticeAreaUid("");
+      setOfficeCode("");
+      setClientError(null);
+      setTitleError(null);
+      setSubmitError(null);
+      setClientsLoading(true);
+    }
+  }
+
   useEffect(() => {
     if (!isOpen) return;
-    setClientProfileUid("");
-    setTitle("");
-    setPracticeAreaUid("");
-    setOfficeCode("");
-    setClientError(null);
-    setTitleError(null);
-    setSubmitError(null);
-
-    const load = async () => {
-      setClientsLoading(true);
-      try {
-        const [clientList, areas, rateCards] = await Promise.all([
-          listClients({ size: 100, sort: "name,asc" }),
-          getPracticeAreas(),
-          getRateCards(),
-        ]);
+    Promise.all([
+      listClients({ size: 100, sort: "name,asc" }),
+      getPracticeAreas(),
+      getRateCards(),
+    ])
+      .then(([clientList, areas, rateCards]) => {
         setClients(clientList);
         setPracticeAreas(areas.filter((a) => a.active));
         setOffices(
           Array.from(new Set(rateCards.map((c) => c.officeCode).filter((o): o is string => !!o))).sort()
         );
-      } catch {
-        setSubmitError("Failed to load form data. Please try again.");
-      } finally {
-        setClientsLoading(false);
-      }
-    };
-    load();
+      })
+      .catch(() => setSubmitError("Failed to load form data. Please try again."))
+      .finally(() => setClientsLoading(false));
   }, [isOpen]);
 
   const handleSubmit = async (e: React.FormEvent) => {

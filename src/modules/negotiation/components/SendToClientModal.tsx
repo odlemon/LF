@@ -34,26 +34,34 @@ export function SendToClientModal({
   const [resolving, setResolving] = useState(false);
   const [sending, setSending] = useState(false);
 
+  // Reset the form whenever it opens or its inputs change (adjusting state during render).
+  const formKey = open ? JSON.stringify([defaultClientProfileUid ?? null, matterTitle ?? null]) : null;
+  const [seededKey, setSeededKey] = useState<string | null>(null);
+  if (formKey !== seededKey) {
+    setSeededKey(formKey);
+    if (open) {
+      setCoverMessage(
+        `Please review the proposed rates for ${matterTitle || "this matter"}.`
+      );
+      setPortalEmail(null);
+      if (defaultClientProfileUid) setResolving(true);
+    }
+  }
+
   useEffect(() => {
-    if (!open) return;
-    setCoverMessage(
-      `Please review the proposed rates for ${matterTitle || "this matter"}.`
-    );
-    setPortalEmail(null);
-    if (!defaultClientProfileUid) return;
+    if (!open || !defaultClientProfileUid) return;
 
     let cancelled = false;
-    setResolving(true);
-    (async () => {
-      try {
-        const client = await getClient(defaultClientProfileUid);
+    getClient(defaultClientProfileUid)
+      .then((client) => {
         if (!cancelled) setPortalEmail(client.contactEmail || null);
-      } catch {
+      })
+      .catch(() => {
         /* backend still resolves contact email from the profile */
-      } finally {
+      })
+      .finally(() => {
         if (!cancelled) setResolving(false);
-      }
-    })();
+      });
     return () => {
       cancelled = true;
     };
