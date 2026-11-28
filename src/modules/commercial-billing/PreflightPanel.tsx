@@ -282,7 +282,7 @@ function CheckDetails({ uid, canWrite, canReview, currentUserUid, reviewers, cli
           <div className="min-w-0">
             <p className={eyebrowClassName}>Invoice check</p>
             <h2 className="mt-1 wrap-anywhere text-xl font-bold tracking-tight text-ink">{check.invoiceReference} · revision {check.revision}</h2>
-            <p className="mt-1 text-sm text-ink/60">{check.lineCount} lines · {money(check.invoiceAmount, check.currency)}</p>
+            <p className="mt-1 text-sm text-ink/60">{check.lineCount} {check.lineCount === 1 ? "line" : "lines"} · {money(check.invoiceAmount, check.currency)}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             {previousCheckUid && <Button variant="secondary" onClick={() => onSelect(previousCheckUid)}>Open previous revision</Button>}
@@ -365,10 +365,9 @@ function CheckDetails({ uid, canWrite, canReview, currentUserUid, reviewers, cli
       </CollapsibleSection>
 
       <CollapsibleSection
-        title="Recorded invoice outcomes"
+        title={`Recorded invoice outcomes (${outcomes.length})`}
         open={outcomesOpen}
         onOpenChange={setOutcomesOpen}
-        badge={<span className="text-xs tabular-nums text-ink/60">{outcomes.length}</span>}
         actions={canWrite && <Button variant="secondary" aria-expanded={showOutcome} onClick={() => {
           const nextShowOutcome = !showOutcome;
           setShowOutcome(nextShowOutcome);

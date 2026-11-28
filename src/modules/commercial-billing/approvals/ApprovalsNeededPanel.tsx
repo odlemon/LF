@@ -79,7 +79,7 @@ export function ApprovalsNeededPanel() {
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-ink">{u.fileName ?? "Unbilled time"}</p>
                   <p className="text-xs tabular-nums text-ink/60">
-                    {formatDateTime(u.uploadedAt)} · {u.lineCount} lines · {u.needCount} needs
+                    {formatDateTime(u.uploadedAt)} · {u.lineCount} {u.lineCount === 1 ? "line" : "lines"} · {u.needCount} {u.needCount === 1 ? "need" : "needs"}
                     {u.errorCount > 0 ? ` · ${u.errorCount} row errors` : ""}
                   </p>
                 </div>
@@ -177,7 +177,7 @@ function UploadNeeds({ detail, canWrite, onSent }: { detail: UploadDetail; canWr
   return (
     <section className={panelClassName}>
       <PanelHeader eyebrow="Comparison" title={detail.upload.fileName ?? "Unbilled time"}
-        description={`${detail.upload.lineCount} lines checked. Value at risk is shown per currency and never added across currencies.`} />
+        description={`${detail.upload.lineCount} ${detail.upload.lineCount === 1 ? "line" : "lines"} checked. Value at risk is shown per currency and never added across currencies.`} />
       <div className="mt-3 flex flex-wrap gap-2">
         {Object.entries(detail.upload.valueAtRiskByCurrency).map(([ccy, amount]) => (
           <Badge key={ccy} variant="warning">{formatMoney(amount, ccy)} at risk</Badge>
