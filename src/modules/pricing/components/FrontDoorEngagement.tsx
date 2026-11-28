@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import type { ChangeEvent } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Input, Textarea } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
 import { usePermission } from "@/hooks/usePermission";
 import {
   acknowledgeEngagementLetter,
@@ -273,19 +274,19 @@ function PersonMatching({ negotiationUid, entries, canWrite }: {
           </label>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
             {entries.length > 0 && (
-              <label className="block min-w-0 flex-1">
+              <div className="block min-w-0 flex-1">
                 <span className={labelClassName}>From letter</span>
-                <select
-                  className="mt-1.5 h-9 w-full min-w-0 rounded-full border border-border bg-field px-3 text-sm text-ink"
+                <Select
+                  className="mt-1.5"
+                  ariaLabel="From letter"
                   value={letterUid}
-                  onChange={(event) => setLetterUid(event.target.value)}
-                >
-                  <option value="">Not linked to a letter</option>
-                  {entries.map((entry) => (
-                    <option key={entry.letter.uid} value={entry.letter.uid}>{entry.letter.originalFileName}</option>
-                  ))}
-                </select>
-              </label>
+                  onChange={setLetterUid}
+                  options={[
+                    { value: "", label: "Not linked to a letter" },
+                    ...entries.map((entry) => ({ value: entry.letter.uid, label: entry.letter.originalFileName })),
+                  ]}
+                />
+              </div>
             )}
             <Button type="submit" variant="secondary" loading={search.busy} disabled={!names.trim()}>Find matches</Button>
           </div>

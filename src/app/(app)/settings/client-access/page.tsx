@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { HiOutlineLockClosed, HiPlus, HiX } from "react-icons/hi";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
+import { Select } from "@/components/ui/Select";
 import { EmptyState } from "@/components/ui/EmptyState";
 import {
   getClientWallOptions,
@@ -46,25 +47,31 @@ export default function ClientAccessPage() {
   const [history, setHistory] = useState<{ client: string; events: WallEvent[] } | null>(null);
   const [pick, setPick] = useState("");
 
-  const load = useCallback(async (signal?: AbortSignal) => {
+  const load = useCallback(async () => {
     setLoading(true);
     setLoadError(null);
     try {
-      const [w, o] = await Promise.all([listClientWalls(signal), getClientWallOptions(signal)]);
+      const [w, o] = await Promise.all([listClientWalls(), getClientWallOptions()]);
       setWalls(w);
       setOptions(o);
     } catch (error) {
-      if (!signal?.aborted) setLoadError(errorMessage(error));
+      setLoadError(errorMessage(error));
     } finally {
-      if (!signal?.aborted) setLoading(false);
+      setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     const controller = new AbortController();
-    void load(controller.signal);
+    Promise.all([listClientWalls(controller.signal), getClientWallOptions(controller.signal)])
+      .then(([w, o]) => {
+        setWalls(w);
+        setOptions(o);
+      })
+      .catch((error) => !controller.signal.aborted && setLoadError(errorMessage(error)))
+      .finally(() => !controller.signal.aborted && setLoading(false));
     return () => controller.abort();
-  }, [load]);
+  }, []);
 
   const userLabel = useMemo(() => new Map(options?.users.map((u) => [u.uid, u.label]) ?? []), [options]);
   const clientLabel = useMemo(() => new Map(options?.clients.map((c) => [c.uid, c.label]) ?? []), [options]);
@@ -181,20 +188,22 @@ export default function ClientAccessPage() {
       <Modal isOpen={!!draft && !confirming} onClose={() => setDraft(null)} title="Client access list" size="lg">
         {draft && options && (
           <div className="flex flex-col gap-4">
-            <label className="flex flex-col gap-1.5 text-xs font-semibold text-ink/70">
-              Client
-              <select
-                className="h-9 rounded-full border border-border bg-field px-3 text-sm text-ink"
+            <div className="flex flex-col gap-1.5 text-xs font-semibold text-ink/70">
+              <span>Client</span>
+              <Select
+                ariaLabel="Client"
                 value={draft.clientProfileUid}
                 disabled={walls.some((w) => w.clientProfileUid === draft.clientProfileUid)}
-                onChange={(e) => setDraft({ ...draft, clientProfileUid: e.target.value })}
-              >
-                <option value="">Choose a client</option>
-                {(walls.some((w) => w.clientProfileUid === draft.clientProfileUid) ? options.clients : unwalledClients).map((c) => (
-                  <option key={c.uid} value={c.uid}>{c.label}</option>
-                ))}
-              </select>
-            </label>
+                onChange={(v) => setDraft({ ...draft, clientProfileUid: v })}
+                options={[
+                  { value: "", label: "Choose a client" },
+                  ...(walls.some((w) => w.clientProfileUid === draft.clientProfileUid) ? options.clients : unwalledClients).map((c) => ({
+                    value: c.uid,
+                    label: c.label,
+                  })),
+                ]}
+              />
+            </div>
             <label className="flex items-center gap-2 text-sm text-ink">
               <input
                 type="checkbox"
@@ -205,20 +214,17 @@ export default function ClientAccessPage() {
               Restrict this client to the people below
             </label>
             <div className="flex flex-col gap-2 sm:flex-row">
-              <select
-                className="h-9 min-w-0 flex-1 rounded-full border border-border bg-field px-3 text-sm text-ink"
+              <Select
+                className="min-w-0 flex-1"
+                ariaLabel="Person or role to add"
                 value={pick}
-                onChange={(e) => setPick(e.target.value)}
-                aria-label="Person or role to add"
-              >
-                <option value="">Add a person or role</option>
-                <optgroup label="People">
-                  {options.users.map((u) => <option key={u.uid} value={`USER:${u.uid}`}>{u.label}</option>)}
-                </optgroup>
-                <optgroup label="Roles">
-                  {options.roles.map((r) => <option key={r} value={`ROLE:${r}`}>{r}</option>)}
-                </optgroup>
-              </select>
+                onChange={setPick}
+                options={[
+                  { value: "", label: "Add a person or role" },
+                  ...options.users.map((u) => ({ value: `USER:${u.uid}`, label: u.label, description: "Person" })),
+                  ...options.roles.map((r) => ({ value: `ROLE:${r}`, label: r, description: "Role" })),
+                ]}
+              />
               <Button variant="secondary" onClick={addMember} disabled={!pick}>Add</Button>
             </div>
             <ul className="flex flex-wrap gap-2">

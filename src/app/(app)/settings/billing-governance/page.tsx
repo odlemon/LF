@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { HiOutlineChartBar, HiOutlineArchive } from "react-icons/hi";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
+import { Select } from "@/components/ui/Select";
 import {
   getCommercialUsage,
   getRetention,
@@ -51,7 +52,6 @@ export default function BillingGovernancePage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    setUsageError(null);
     getCommercialUsage(days, controller.signal)
       .then(setUsage)
       .catch((error) => !controller.signal.aborted && setUsageError(message(error, "Usage could not be loaded.")));
@@ -111,17 +111,21 @@ export default function BillingGovernancePage() {
           <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight text-ink">
             <HiOutlineChartBar className="h-5 w-5" /> Ratebook and Preflight usage
           </h1>
-          <select
-            className="h-9 rounded-full border border-border bg-field px-3 text-sm text-ink"
-            value={days}
-            onChange={(e) => setDays(Number(e.target.value))}
-            aria-label="Period"
-          >
-            <option value={7}>Last 7 days</option>
-            <option value={30}>Last 30 days</option>
-            <option value={90}>Last 90 days</option>
-            <option value={365}>Last 12 months</option>
-          </select>
+          <Select
+            className="sm:w-48"
+            ariaLabel="Period"
+            value={String(days)}
+            onChange={(v) => {
+              setUsageError(null);
+              setDays(Number(v));
+            }}
+            options={[
+              { value: "7", label: "Last 7 days" },
+              { value: "30", label: "Last 30 days" },
+              { value: "90", label: "Last 90 days" },
+              { value: "365", label: "Last 12 months" },
+            ]}
+          />
         </div>
         <p className="mt-1 text-sm text-ink/60">Counts only. No client names, amounts or text are recorded.</p>
         {usageError ? (
