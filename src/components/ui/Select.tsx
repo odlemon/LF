@@ -1,7 +1,27 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useLayoutEffect } from "react";
+import { createPortal } from "react-dom";
 import { HiChevronDown as ChevronDownIcon, HiCheck as CheckIcon } from "react-icons/hi";
+
+type ListPosition = { top?: number; bottom?: number; left: number; width: number; maxHeight: number };
+
+const GAP = 8;
+const EDGE = 8;
+const PREFERRED_HEIGHT = 224; // the former max-h-56
+const MIN_WIDTH = 192; // the former min-w-[12rem]
+
+/** Below the trigger when it fits (or there is more room below), otherwise above; kept inside the viewport. */
+export function listPosition(trigger: { top: number; bottom: number; left: number; width: number }, viewportWidth: number, viewportHeight: number): ListPosition {
+  const width = Math.min(Math.max(trigger.width, MIN_WIDTH), viewportWidth - EDGE * 2);
+  const left = Math.min(Math.max(trigger.left, EDGE), viewportWidth - EDGE - width);
+  const below = viewportHeight - trigger.bottom - GAP - EDGE;
+  const above = trigger.top - GAP - EDGE;
+  if (below >= PREFERRED_HEIGHT || below >= above) {
+    return { top: trigger.bottom + GAP, left, width, maxHeight: Math.max(Math.min(PREFERRED_HEIGHT, below), 96) };
+  }
+  return { bottom: viewportHeight - trigger.top + GAP, left, width, maxHeight: Math.min(PREFERRED_HEIGHT, above) };
+}
 
 interface SelectOption {
   value: string;
@@ -54,19 +74,40 @@ export function Select({
   const marketing = variant === "marketing";
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const [position, setPosition] = useState<ListPosition>();
 
-  // Close when clicked outside
+  // Close when clicked outside (the list lives in a portal, so it counts as inside too)
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
+      const target = event.target as Node;
+      if (dropdownRef.current?.contains(target) || listRef.current?.contains(target)) return;
+      setIsOpen(false);
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
+
+  // The list renders in a portal on <body> so a modal's or card's overflow never clips it.
+  // It follows the trigger while anything scrolls, and opens upward when there is no room below.
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+    const place = () => {
+      const trigger = triggerRef.current;
+      if (!trigger) return;
+      setPosition(listPosition(trigger.getBoundingClientRect(), window.innerWidth, window.innerHeight));
+    };
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
+  }, [isOpen]);
 
   const selectedOption = options.find((opt) => opt.value === value);
 
@@ -87,6 +128,7 @@ export function Select({
 
       {/* Trigger Button */}
       <button
+        ref={triggerRef}
         type="button"
         disabled={disabled}
         onClick={() => setIsOpen(!isOpen)}
@@ -122,8 +164,14 @@ export function Select({
       </button>
 
       {/* Options Dropdown list */}
-      {isOpen && (
-        <div className="absolute left-0 right-0 top-full mt-2 min-w-[12rem] bg-surface border border-border rounded-2xl shadow-xl z-50 overflow-hidden max-h-56 overflow-y-auto rates-scrollable animate-fade-in-up">
+      {isOpen && position && createPortal(
+        <div
+          ref={listRef}
+          role="listbox"
+          style={{ position: "fixed", top: position.top, bottom: position.bottom, left: position.left, width: position.width, maxHeight: position.maxHeight }}
+          onKeyDown={(event) => { if (event.key === "Escape") { setIsOpen(false); triggerRef.current?.focus(); } }}
+          className="z-[100] bg-surface border border-border rounded-2xl shadow-xl overflow-hidden overflow-y-auto rates-scrollable animate-fade-in-up"
+        >
           <div className="py-1">
             {options.length === 0 ? (
               <div className="px-5 py-3 text-xs font-semibold text-ink/60 text-center">
@@ -159,7 +207,8 @@ export function Select({
               })
             )}
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
 
       {error && (
