@@ -21,6 +21,7 @@ export function ClioManageConnector({ settings, datasets, connectors, loading, r
   const [busy, setBusy] = useState<string | null>(null);
   const [syncMonitorUid, setSyncMonitorUid] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ text: string; error: boolean } | null>(null);
+  const [callbackResult, setCallbackResult] = useState<string | null>(null);
   const [historyVersion, setHistoryVersion] = useState(0);
   const clio = connectors.filter((item) => item.systemType === "CLIO_MANAGE");
   const eligible = datasets.filter((item) => item.category === "TIME_ENTRIES" && (!item.sourceSystem || item.sourceSystem === "CLIO_MANAGE"));
@@ -29,14 +30,26 @@ export function ClioManageConnector({ settings, datasets, connectors, loading, r
     const url = new URL(window.location.href);
     const result = url.searchParams.get("clioConnection");
     if (!result) return;
-    // The OAuth return lands as a query param only visible after mount; surface it from a callback.
-    queueMicrotask(() =>
-      setNotice(result === "connected" ? { text: "Clio authorization completed.", error: false } : { text: "Clio authorization did not complete. Please try again.", error: true })
-    );
+    // The OAuth return lands as a query param only visible after mount; hold it until the connectors have loaded.
+    queueMicrotask(() => setCallbackResult(result));
     url.searchParams.delete("clioConnection");
     url.searchParams.delete("connectorUid");
     window.history.replaceState({}, "", url.toString());
   }, []);
+
+  // A replayed callback for an approval that already connected reports an error; the live connection wins.
+  useEffect(() => {
+    if (!callbackResult || loading) return;
+    const alreadyConnected = connectors.some((item) => item.systemType === "CLIO_MANAGE" && item.active);
+    queueMicrotask(() => {
+      if (callbackResult === "connected") {
+        setNotice({ text: "Clio authorization completed.", error: false });
+      } else if (!alreadyConnected) {
+        setNotice({ text: "Clio authorization did not complete. Please try again.", error: true });
+      }
+      setCallbackResult(null);
+    });
+  }, [callbackResult, loading, connectors]);
 
   useEffect(() => {
     if (!syncMonitorUid) return;
