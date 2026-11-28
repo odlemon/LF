@@ -16,9 +16,12 @@ function ClientShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
-  useEffect(() => {
+  // Close the mobile nav whenever the route changes (adjusting state during render).
+  const [navPathname, setNavPathname] = useState(pathname);
+  if (pathname !== navPathname) {
+    setNavPathname(pathname);
     setIsMobileNavOpen(false);
-  }, [pathname]);
+  }
 
   // A client component cannot export Next metadata, so every portal screen showed the bare
   // root title. Clients keep a proposal open beside their email for days; the tab should say

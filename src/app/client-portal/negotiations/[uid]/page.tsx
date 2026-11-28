@@ -50,10 +50,9 @@ export default function PortalNegotiationDetailPage() {
   const [packOpen, setPackOpen] = useState(false);
   const [pack, setPack] = useState<EngagementPack | null>(null);
 
-  const load = useCallback(async (opts?: { silent?: boolean }) => {
-    if (!opts?.silent) setLoading(true);
-    try {
-      const n = await negotiationApi.getPortalNegotiation(uid);
+  // Applies a freshly fetched proposal: selects the latest offer and, once agreed, loads the pack.
+  const applyDetail = useCallback(
+    async (n: NegotiationDetail) => {
       setDetail(n);
       const latest = latestCommercialOffer(n.rounds) || latestRound(n);
       setSelectedRoundId(latest?.id ?? null);
@@ -69,17 +68,35 @@ export default function PortalNegotiationDetailPage() {
       } else {
         setPack(null);
       }
-    } catch {
-      if (!opts?.silent) setDetail(null);
-      toast.error("Could not load proposal");
-    } finally {
-      if (!opts?.silent) setLoading(false);
-    }
-  }, [uid]);
+    },
+    [uid]
+  );
+
+  const load = useCallback(
+    async (opts?: { silent?: boolean }) => {
+      if (!opts?.silent) setLoading(true);
+      try {
+        await applyDetail(await negotiationApi.getPortalNegotiation(uid));
+      } catch {
+        if (!opts?.silent) setDetail(null);
+        toast.error("Could not load proposal");
+      } finally {
+        if (!opts?.silent) setLoading(false);
+      }
+    },
+    [uid, applyDetail]
+  );
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    negotiationApi
+      .getPortalNegotiation(uid)
+      .then(applyDetail)
+      .catch(() => {
+        setDetail(null);
+        toast.error("Could not load proposal");
+      })
+      .finally(() => setLoading(false));
+  }, [uid, applyDetail]);
 
   const last = useMemo(() => latestRound(detail), [detail]);
   const offers = useMemo(

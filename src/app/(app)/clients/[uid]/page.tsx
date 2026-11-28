@@ -1,5 +1,7 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, react-hooks/set-state-in-effect */
 "use client";
+
+import type { ApiError } from "@/lib/apiError";
+import type { ClientProfile } from "@/modules/firm/types";
 
 import React, { useState, use } from "react";
 import { useClientDetail } from "@/modules/firm/hooks/useFirm";
@@ -7,7 +9,7 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import Link from "next/link";
 import toast from "react-hot-toast";
-import { HiArrowLeft, HiMail, HiUser, HiPlus, HiLockOpen, HiCheck, HiX, HiPencil, HiLink } from "react-icons/hi";
+import { HiArrowLeft, HiMail, HiUser, HiPlus, HiLockOpen, HiPencil, HiLink } from "react-icons/hi";
 import { AuditTrailPanel } from "@/components/shared/AuditTrailPanel";
 import { ClientIntelligencePanel } from "@/modules/analytics/components/ClientIntelligencePanel";
 import { MeasuredOutcomesSection } from "@/modules/analytics/components/MeasuredOutcomesSection";
@@ -54,14 +56,10 @@ export default function ClientDetailPage({ params }: ClientDetailPageProps) {
     );
   }
 
-  const handleSaveProfile = async (data: any) => {
-    try {
-      await updateClient(data);
-      toast.success("Client profile updated.");
-      setIsEditModalOpen(false);
-    } catch (err: any) {
-      throw err;
-    }
+  const handleSaveProfile = async (data: Partial<ClientProfile>) => {
+    await updateClient(data);
+    toast.success("Client profile updated.");
+    setIsEditModalOpen(false);
   };
 
   const handleInviteUser = async (e: React.FormEvent) => {
@@ -77,8 +75,8 @@ export default function ClientDetailPage({ params }: ClientDetailPageProps) {
       setIsInviteModalOpen(false);
       setInviteName("");
       setInviteEmail("");
-    } catch (err: any) {
-      toast.error(err.message || "Failed to invite portal user.");
+    } catch (err) {
+      toast.error((err as ApiError).message || "Failed to invite portal user.");
     } finally {
       setIsInvitingUser(false);
     }

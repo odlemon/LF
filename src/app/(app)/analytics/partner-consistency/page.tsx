@@ -1,5 +1,7 @@
 "use client";
 
+import type { ApiError } from "@/lib/apiError";
+
 import React, { useEffect, useState } from "react";
 import { Alert } from "@/components/ui/Alert";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -28,12 +30,8 @@ export default function PartnerConsistencyPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!allowed) {
-      setLoading(false);
-      return;
-    }
+    if (!allowed) return;
     let cancelled = false;
-    setLoading(true);
     analyticsApi
       .getPartnerConsistency(period)
       .then((d) => {
@@ -42,9 +40,9 @@ export default function PartnerConsistencyPage() {
           setError(null);
         }
       })
-      .catch((err: any) => {
+      .catch((err) => {
         if (!cancelled) {
-          setError(err?.response?.data?.message || "Failed to load partner consistency");
+          setError((err as ApiError)?.response?.data?.message || "Failed to load partner consistency");
         }
       })
       .finally(() => {
@@ -54,6 +52,11 @@ export default function PartnerConsistencyPage() {
       cancelled = true;
     };
   }, [period, allowed]);
+
+  const changePeriod = (next: PeriodParams) => {
+    setLoading(true);
+    setPeriod(next);
+  };
 
   if (!allowed) {
     return (
@@ -81,7 +84,7 @@ export default function PartnerConsistencyPage() {
               their matters are harder, and this data cannot see that.
             </p>
           </div>
-          <PeriodFilter period={period} onChange={setPeriod} />
+          <PeriodFilter period={period} onChange={changePeriod} />
         </div>
       </div>
 

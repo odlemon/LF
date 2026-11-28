@@ -57,25 +57,31 @@ export default function PracticeAreaDeepDivePage() {
 
   const { data: metrics, isLoading, error } = usePracticeAreaMetrics(uid, period);
 
+  // Keyed on the period's dates (not the object) so re-renders with an equal period don't refetch.
+  const periodFrom = period.from;
+  const periodTo = period.to;
+
   // Win rate vs the same period last year (second-period call, computed client-side).
-  const [priorWinRate, setPriorWinRate] = useState<number | null | undefined>(undefined);
+  // The result is tagged with the request it answers; until the current one resolves it reads as undefined.
+  const priorKey = `${uid}|${periodFrom ?? ""}|${periodTo ?? ""}`;
+  const [priorResult, setPriorResult] = useState<{ key: string; value: number | null } | null>(null);
+  const priorWinRate = priorResult?.key === priorKey ? priorResult.value : undefined;
   useEffect(() => {
     if (!uid) return;
     let active = true;
-    setPriorWinRate(undefined);
+    const key = `${uid}|${periodFrom ?? ""}|${periodTo ?? ""}`;
     analyticsApi
-      .getPracticeAreaMetrics(uid, priorPeriodOf(period))
+      .getPracticeAreaMetrics(uid, priorPeriodOf({ from: periodFrom, to: periodTo }))
       .then((m) => {
-        if (active) setPriorWinRate(m.winRatePct);
+        if (active) setPriorResult({ key, value: m.winRatePct });
       })
       .catch(() => {
-        if (active) setPriorWinRate(null);
+        if (active) setPriorResult({ key, value: null });
       });
     return () => {
       active = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [uid, period.from ?? "", period.to ?? ""]);
+  }, [uid, periodFrom, periodTo]);
 
   // Rate card compliance for this practice area (finance-scoped endpoint).
   const [compliance, setCompliance] = useState<RateComplianceDto | null>(null);
@@ -83,7 +89,7 @@ export default function PracticeAreaDeepDivePage() {
     if (!uid || !financeView) return;
     let active = true;
     analyticsApi
-      .getRateCompliance(period, uid)
+      .getRateCompliance({ from: periodFrom, to: periodTo }, uid)
       .then((dto) => {
         if (active) setCompliance(dto);
       })
@@ -93,8 +99,7 @@ export default function PracticeAreaDeepDivePage() {
     return () => {
       active = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [uid, financeView, period.from ?? "", period.to ?? ""]);
+  }, [uid, financeView, periodFrom, periodTo]);
 
   const winRateDeltaPts =
     metrics && priorWinRate != null ? metrics.winRatePct - priorWinRate : null;

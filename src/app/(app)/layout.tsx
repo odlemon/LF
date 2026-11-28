@@ -15,9 +15,12 @@ function FirmShell({ children }: { children: React.ReactNode }) {
   const [isMobileNavOpen, setIsMobileNavOpen] = React.useState(false);
   const pathname = usePathname();
 
-  React.useEffect(() => {
+  // Close the mobile nav whenever the route changes (adjusting state during render).
+  const [navPathname, setNavPathname] = React.useState(pathname);
+  if (pathname !== navPathname) {
+    setNavPathname(pathname);
     setIsMobileNavOpen(false);
-  }, [pathname]);
+  }
 
   // This layout is a client component, so it cannot export Next metadata; the browser tab
   // would otherwise show only the root default for every screen in the workspace. Naming the

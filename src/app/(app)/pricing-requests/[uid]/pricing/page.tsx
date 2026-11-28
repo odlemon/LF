@@ -134,27 +134,26 @@ export default function PricingWorkspacePage() {
   }, [uid]);
 
   // Partner review: open the preferred / requested scenario
+  const {
+    isLoading: workspaceLoading,
+    scenarios,
+    selectedUid,
+    selectScenario,
+  } = workspace;
   useEffect(() => {
-    if (!isPartnerOnly || workspace.isLoading) return;
+    if (!isPartnerOnly || workspaceLoading) return;
     const reviewUid = searchParams.get("review");
-    const preferred = workspace.scenarios.find((s) => s.preferred);
-    const pending = workspace.scenarios.find((s) => isAwaitingDecision(s.status));
+    const preferred = scenarios.find((s) => s.preferred);
+    const pending = scenarios.find((s) => isAwaitingDecision(s.status));
     const target =
-      (reviewUid && workspace.scenarios.find((s) => s.id === reviewUid)?.id) ||
+      (reviewUid && scenarios.find((s) => s.id === reviewUid)?.id) ||
       preferred?.id ||
       pending?.id ||
-      workspace.scenarios[0]?.id;
-    if (target && target !== workspace.selectedUid) {
-      workspace.selectScenario(target);
+      scenarios[0]?.id;
+    if (target && target !== selectedUid) {
+      selectScenario(target);
     }
-  }, [
-    isPartnerOnly,
-    searchParams,
-    workspace.isLoading,
-    workspace.scenarios,
-    workspace.selectedUid,
-    workspace.selectScenario,
-  ]);
+  }, [isPartnerOnly, searchParams, workspaceLoading, scenarios, selectedUid, selectScenario]);
 
   if (requestLoading || workspace.isLoading) {
     return <PricingWorkspaceSkeleton />;

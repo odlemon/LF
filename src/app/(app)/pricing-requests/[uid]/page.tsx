@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { HiArrowLeft, HiChevronDoubleLeft, HiViewBoards } from "react-icons/hi";
 import toast from "react-hot-toast";
@@ -241,11 +241,13 @@ function PricingRequestWorkspaceLoaded({
     localActions
   );
 
-  chatControlsRef.current = {
-    setScope: chat.setScope,
-    setScopeGenerated: chat.setScopeGenerated,
-    setChatMode: chat.setChatMode,
-  };
+  useLayoutEffect(() => {
+    chatControlsRef.current = {
+      setScope: chat.setScope,
+      setScopeGenerated: chat.setScopeGenerated,
+      setChatMode: chat.setChatMode,
+    };
+  });
 
   const [feeEarnerLevels, setFeeEarnerLevels] = React.useState<FeeEarnerLevel[]>([]);
   const [practiceAreas, setPracticeAreas] = React.useState<PracticeArea[]>([]);
@@ -278,11 +280,14 @@ function PricingRequestWorkspaceLoaded({
       request.status === "SCOPE_CONFIRMED");
   const panelScope = hasActivePlan ? displayScope : null;
 
-  useEffect(() => {
-    if (chat.scopeBuildActive && !scopeGenerated) {
-      setScopeOpen(true);
-    }
-  }, [chat.scopeBuildActive, scopeGenerated]);
+  // Open the scope panel when a scope build starts and no plan is generated yet
+  // (adjusting state during render on the transition into that state).
+  const scopeBuilding = chat.scopeBuildActive && !scopeGenerated;
+  const [wasScopeBuilding, setWasScopeBuilding] = useState(false);
+  if (scopeBuilding !== wasScopeBuilding) {
+    setWasScopeBuilding(scopeBuilding);
+    if (scopeBuilding) setScopeOpen(true);
+  }
 
   const [confirmScopeOpen, setConfirmScopeOpen] = useState(false);
 

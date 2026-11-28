@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   HiOutlineArrowRight,
@@ -36,20 +36,13 @@ export default function ClientDashboardPage() {
   const [items, setItems] = useState<NegotiationListItem[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      setItems(await negotiationApi.listPortalNegotiations());
-    } catch {
-      setItems([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    void load();
-  }, [load]);
+    negotiationApi
+      .listPortalNegotiations()
+      .then(setItems)
+      .catch(() => setItems([]))
+      .finally(() => setLoading(false));
+  }, []);
 
   const currency = items[0]?.currency || "USD";
   const open = useMemo(() => items.filter((i) => isOpenStatus(i.status)), [items]);

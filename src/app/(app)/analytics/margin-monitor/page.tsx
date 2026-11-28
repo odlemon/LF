@@ -5,7 +5,6 @@ import { HiShieldExclamation, HiRefresh } from "react-icons/hi";
 import { Alert } from "@/components/ui/Alert";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Select } from "@/components/ui/Select";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { HiOutlineFilter } from "react-icons/hi";
 import { usePermission } from "@/hooks/usePermission";

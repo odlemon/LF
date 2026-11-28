@@ -57,12 +57,13 @@ export default function NegotiationDetailPage() {
   const [pack, setPack] = useState<EngagementPack | null>(null);
   const [rateIntelligence, setRateIntelligence] =
     useState<NegotiationRateIntelligence | null>(null);
-  const [rateIntelligenceLoading, setRateIntelligenceLoading] = useState(true);
+  // The uid whose rate intelligence request has settled; until it matches, the panel is loading.
+  const [rateIntelligenceFor, setRateIntelligenceFor] = useState<string | null>(null);
+  const rateIntelligenceLoading = rateIntelligenceFor !== uid;
 
   useEffect(() => {
     if (!uid) return;
     let cancelled = false;
-    setRateIntelligenceLoading(true);
     analyticsApi
       .getNegotiationRateIntelligence(uid)
       .then((data) => {
@@ -74,17 +75,16 @@ export default function NegotiationDetailPage() {
         if (!cancelled) setRateIntelligence(null);
       })
       .finally(() => {
-        if (!cancelled) setRateIntelligenceLoading(false);
+        if (!cancelled) setRateIntelligenceFor(uid);
       });
     return () => {
       cancelled = true;
     };
   }, [uid]);
 
-  const load = useCallback(async (opts?: { silent?: boolean }) => {
-    if (!opts?.silent) setLoading(true);
-    try {
-      const n = await negotiationApi.getNegotiation(uid);
+  // Applies a freshly fetched negotiation: selects the latest offer and, once agreed, loads the pack.
+  const applyDetail = useCallback(
+    async (n: NegotiationDetail) => {
       setDetail(n);
       const latest = latestCommercialOffer(n.rounds) || latestRound(n);
       setSelectedRoundId(latest?.id ?? null);
@@ -100,17 +100,35 @@ export default function NegotiationDetailPage() {
       } else {
         setPack(null);
       }
-    } catch {
-      if (!opts?.silent) setDetail(null);
-      toast.error("Could not load negotiation");
-    } finally {
-      if (!opts?.silent) setLoading(false);
-    }
-  }, [uid]);
+    },
+    [uid]
+  );
+
+  const load = useCallback(
+    async (opts?: { silent?: boolean }) => {
+      if (!opts?.silent) setLoading(true);
+      try {
+        await applyDetail(await negotiationApi.getNegotiation(uid));
+      } catch {
+        if (!opts?.silent) setDetail(null);
+        toast.error("Could not load negotiation");
+      } finally {
+        if (!opts?.silent) setLoading(false);
+      }
+    },
+    [uid, applyDetail]
+  );
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    negotiationApi
+      .getNegotiation(uid)
+      .then(applyDetail)
+      .catch(() => {
+        setDetail(null);
+        toast.error("Could not load negotiation");
+      })
+      .finally(() => setLoading(false));
+  }, [uid, applyDetail]);
 
   const last = useMemo(() => latestRound(detail), [detail]);
   const lastClient = useMemo(() => latestClientRound(detail), [detail]);

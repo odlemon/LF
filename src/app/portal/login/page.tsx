@@ -1,5 +1,7 @@
 "use client";
 
+import type { ApiError } from "@/lib/apiError";
+
 import React, { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ClientAuthProvider } from "@/context/ClientAuthContext";
@@ -30,11 +32,12 @@ function PortalLoginHandler() {
       try {
         await login({ inviteToken: token });
         router.push("/client-portal/dashboard");
-      } catch (err: any) {
+      } catch (err) {
+        const e = err as ApiError;
         setStatus("error");
         setErrorMessage(
-          err.response?.data?.message ||
-          err.message ||
+          e.response?.data?.message ||
+          e.message ||
           "The invitation token is invalid or has expired (validity limit is 72 hours)."
         );
       }

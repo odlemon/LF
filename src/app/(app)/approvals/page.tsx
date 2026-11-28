@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { HiOutlineClipboardCheck } from "react-icons/hi";
 import { useAuth } from "@/hooks/useAuth";
@@ -66,24 +66,25 @@ export default function ApprovalsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async (statusFilter: string) => {
+  useEffect(() => {
+    const params = status ? { status } : {};
+    apiClient
+      .get<ApprovalItem[]>("/api/v1/pricing-approvals", { params })
+      .then((res) => setItems(Array.isArray(res.data) ? res.data : []))
+      .catch(() => {
+        setError("Could not load approvals");
+        setItems([]);
+      })
+      .finally(() => setLoading(false));
+  }, [status]);
+
+  // Changing the status filter refetches (via the effect above); show the loading state meanwhile.
+  const changeStatus = (next: string) => {
+    if (next === status) return;
     setLoading(true);
     setError(null);
-    try {
-      const params = statusFilter ? { status: statusFilter } : {};
-      const res = await apiClient.get<ApprovalItem[]>("/api/v1/pricing-approvals", { params });
-      setItems(Array.isArray(res.data) ? res.data : []);
-    } catch {
-      setError("Could not load approvals");
-      setItems([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void load(status);
-  }, [load, status]);
+    setStatus(next);
+  };
 
   const isPartner =
     (user?.roles || []).includes("PARTNER") &&
@@ -106,7 +107,7 @@ export default function ApprovalsPage() {
   const pageItems = filtered.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
 
   const handleClear = () => {
-    setStatus("");
+    changeStatus("");
     setSearch("");
     setDateFrom("");
     setDateTo("");
@@ -131,7 +132,7 @@ export default function ApprovalsPage() {
         search={{ value: search, onChange: (v) => { setSearch(v); setPage(0); }, placeholder: "Search matter or scenario..." }}
         status={{
           value: status,
-          onChange: (v) => { setStatus(v); setPage(0); },
+          onChange: (v) => { changeStatus(v); setPage(0); },
           options: STATUS_OPTIONS,
           placeholder: "All statuses",
         }}

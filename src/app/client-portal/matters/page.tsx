@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import * as negotiationApi from "@/modules/negotiation/api";
 import type { NegotiationListItem } from "@/modules/negotiation/types";
@@ -17,20 +17,13 @@ export default function ClientMatterHistoryPage() {
   const [items, setItems] = useState<NegotiationListItem[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      setItems(await negotiationApi.listPortalNegotiations());
-    } catch {
-      setItems([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    void load();
-  }, [load]);
+    negotiationApi
+      .listPortalNegotiations()
+      .then(setItems)
+      .catch(() => setItems([]))
+      .finally(() => setLoading(false));
+  }, []);
 
   const sorted = useMemo(
     () =>

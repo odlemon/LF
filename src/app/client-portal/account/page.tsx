@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import toast from "react-hot-toast";
 import { HiOutlineOfficeBuilding, HiOutlineMail, HiOutlineGlobe } from "react-icons/hi";
 import { Badge } from "@/components/ui/Badge";
@@ -17,9 +17,12 @@ export default function ClientAccountPage() {
   const [name, setName] = useState(user?.contactName || "");
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
+  // Re-sync the editable name when the signed-in contact's name changes (adjusting state during render).
+  const [syncedName, setSyncedName] = useState(user?.contactName);
+  if (user?.contactName !== syncedName) {
+    setSyncedName(user?.contactName);
     setName(user?.contactName || "");
-  }, [user?.contactName]);
+  }
 
   const initials = (user?.contactName || user?.email || "C")
     .split(/[\s@]+/)

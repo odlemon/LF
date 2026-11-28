@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { HiOutlineSearch, HiOutlineSparkles } from "react-icons/hi";
 import { Button } from "@/components/ui/Button";
@@ -40,22 +40,32 @@ export default function PortalNegotiationsPage() {
   const [filter, setFilter] = useState<FilterKey>("all");
   const [query, setQuery] = useState("");
 
-  const load = useCallback(async () => {
+  const fetchItems = () =>
+    negotiationApi
+      .listPortalNegotiations()
+      .then(setItems)
+      .catch(() => {
+        setError("Could not load proposals");
+        setItems([]);
+      })
+      .finally(() => setLoading(false));
+
+  const load = () => {
     setLoading(true);
     setError(null);
-    try {
-      setItems(await negotiationApi.listPortalNegotiations());
-    } catch {
-      setError("Could not load proposals");
-      setItems([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    void fetchItems();
+  };
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    negotiationApi
+      .listPortalNegotiations()
+      .then(setItems)
+      .catch(() => {
+        setError("Could not load proposals");
+        setItems([]);
+      })
+      .finally(() => setLoading(false));
+  }, []);
 
   const counts = useMemo(() => {
     const c = { all: items.length, awaiting: 0, agreed: 0, closed: 0 };
@@ -120,7 +130,7 @@ export default function PortalNegotiationsPage() {
         ) : error ? (
           <div className="rounded-[1.25rem] border border-red-200/70 bg-red-50/40 px-5 py-10 text-center">
             <p className="text-sm text-red-800 dark:text-red-400">{error}</p>
-            <Button variant="secondary" className="mt-3" onClick={() => void load()}>
+            <Button variant="secondary" className="mt-3" onClick={load}>
               Retry
             </Button>
           </div>

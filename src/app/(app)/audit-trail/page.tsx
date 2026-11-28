@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from "react";
+import type { ApiError } from "@/lib/apiError";
+
+import React, { useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { PermissionGate } from "@/components/shared/PermissionGate";
 import { Alert } from "@/components/ui/Alert";
@@ -73,7 +75,7 @@ function AuditTrailContent() {
     dateTo: dateTo || undefined,
   };
 
-  const { events, pagination, isLoading, refetch } = useAuditTrail(currentFilters, page);
+  const { events, pagination, isLoading } = useAuditTrail(currentFilters, page);
 
   const handleClearFilters = () => {
     setActionType("ALL");
@@ -123,8 +125,9 @@ function AuditTrailContent() {
           ? "Exported the first 2,000 matching records. Narrow the filters to export the rest."
           : `Exported ${rows.length} record${rows.length === 1 ? "" : "s"}.`
       );
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || err.message || "Export failed.");
+    } catch (err) {
+      const e = err as ApiError;
+      toast.error(e.response?.data?.message || e.message || "Export failed.");
     } finally {
       setIsExporting(false);
     }

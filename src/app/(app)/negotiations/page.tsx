@@ -53,10 +53,22 @@ export default function NegotiationsPage() {
     }
   }, []);
 
+  // Fetch whenever the status filter changes. A refetch over an existing list is "soft": the list
+  // stays visible and is kept on failure (a non-soft fetch only runs while the list is empty).
   useEffect(() => {
-    void load(status, { soft: items.length > 0 });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only refetch when status changes
-  }, [load, status]);
+    negotiationApi
+      .listNegotiations(status || undefined)
+      .then(setItems)
+      .catch(() => setError("Could not load negotiations"))
+      .finally(() => setLoading(false));
+  }, [status]);
+
+  const changeStatus = (next: string) => {
+    if (next === status) return;
+    if (items.length === 0) setLoading(true);
+    setError(null);
+    setStatus(next);
+  };
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -78,7 +90,7 @@ export default function NegotiationsPage() {
   const pageItems = filtered.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
 
   const handleClear = () => {
-    setStatus("");
+    changeStatus("");
     setSearch("");
     setDateFrom("");
     setDateTo("");
@@ -98,7 +110,7 @@ export default function NegotiationsPage() {
           search={{ value: search, onChange: (v) => { setSearch(v); setPage(0); }, placeholder: "Search matter or client..." }}
           status={{
             value: status,
-            onChange: (v) => { setStatus(v); setPage(0); },
+            onChange: (v) => { changeStatus(v); setPage(0); },
             options: STATUS_OPTIONS,
             placeholder: "All statuses",
           }}
