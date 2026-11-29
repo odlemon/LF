@@ -33,6 +33,18 @@ export function Drawer({ isOpen, onClose, title, children, size = "xl" }: Drawer
     };
   }, [isOpen]);
 
+  // Escape closes the drawer while it is open. Controls that handle Escape themselves (for example an open Select) stop
+  // the event before it reaches the document, and a handled event is ignored here as well.
+  useEffect(() => {
+    if (!isOpen) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      onClose();
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const widthClass = sizeClasses[size] || sizeClasses.xl;
