@@ -2,7 +2,7 @@
 
 import type { ApiError } from "@/lib/apiError";
 
-import React, { useEffect, useState, Suspense } from "react";
+import React, { useEffect, useRef, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ClientAuthProvider } from "@/context/ClientAuthContext";
 import { useClientAuth } from "@/hooks/useClientAuth";
@@ -20,8 +20,14 @@ function PortalLoginHandler() {
 
   const [status, setStatus] = useState<"loading" | "error">("loading");
   const [errorMessage, setErrorMessage] = useState("");
+  // An invitation token is single-use. `login` is a new function on every render of the auth
+  // provider, so without this guard the effect re-ran on each render and hammered the sign-in
+  // endpoint until it rate-limited, after the first call had already spent the token.
+  const attemptedToken = useRef<string | null>(null);
 
   useEffect(() => {
+    if (attemptedToken.current === (token ?? "")) return;
+    attemptedToken.current = token ?? "";
     async function handleAutoLogin() {
       if (!token) {
         setStatus("error");

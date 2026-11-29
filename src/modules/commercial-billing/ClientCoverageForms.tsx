@@ -215,7 +215,11 @@ export function CoverageEditor({ type, clientProfileUid, onCancel, onSaved }: { 
         <Field label="Effective from"><Input name="effectiveFrom" type="date" required defaultValue={today()} /></Field>
         <Field label="Effective to · optional"><Input name="effectiveTo" type="date" /></Field>
         {type !== "identifier" && <Field label="Change reason"><Input name="changeReason" required maxLength={2000} placeholder="Why is this record being added?" /></Field>}
-        <Field label="Source reference · optional"><Input name="sourceReference" maxLength={1000} placeholder="Document, ticket or source ID" /></Field>
+        {/* The server requires provenance for an identifier and for a Covered record; a hierarchy link may omit it. */}
+        <Field label={type === "identifier" ? "Source reference · required"
+          : type === "billing" ? "Source reference · required for Covered" : "Source reference · optional"}>
+          <Input name="sourceReference" required={type === "identifier"} maxLength={512} placeholder="Document, ticket or source ID" />
+        </Field>
       </div>
       <div className="flex flex-wrap gap-2"><Button type="submit" loading={action.busy}>Save record</Button><Button variant="secondary" onClick={onCancel} disabled={action.busy}>Cancel</Button></div>
     </fieldset>
