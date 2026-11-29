@@ -453,6 +453,12 @@
   ],
   "recentUpdates": [
     {
+      "at": "2026-11-29T19:00:00.000Z",
+      "id": "FEED-WIRING-2",
+      "status": "done",
+      "text": "Feed F4 wired: Preflight (PreflightEvaluator, WipComparator) reads Ratebook agreements only as LiveRatesFeedV1 1.1 from ApplicableAgreementLookup; 1.1 carries ACTIVE and in-window EXPIRED versions, dated approval windows, matter overrides, agreed discounts and rate provenance, and RateResolver accepts the V1 record (backend 670ec00). Golden check outcomes for all 38 local dev checks (verdict, lines, findings) matched exactly before and after. New boundary test covers an expired version in its window, an approval window, an override and a discount. All five feeds now wired; spec Appendix A updated (b5e0eeb). Full backend suite 1360 tests, 0 failures; Postgres/lifecycle 127, 0 failures."
+    },
+    {
       "at": "2026-11-29T18:00:00.000Z",
       "id": "FEED-WIRING-1",
       "status": "done",
