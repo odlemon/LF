@@ -453,6 +453,12 @@
   ],
   "recentUpdates": [
     {
+      "at": "2026-11-29T22:45:00.000Z",
+      "id": "BOUNDARY-RULE-3",
+      "status": "done",
+      "text": "Module boundary rule now enforced outright: frozen store emptied (1,344 -> 0) and deleted. Ports: negotiation.contract.NegotiationHistoryPort (7aed4dc), pricing.contract.PricingScenarioHistoryPort (9c6ecc1), intake.contract read/usage/tool-log ports (9c16616), dataroom.contract.DataRoomReadPort (d9216da), knowledge.contract.MatterLearningPort (97bb4e2), notifications.contract (f4c6890); duplicate FirmDirectoryPort injection removed (d994dbc); plain ArchUnit rule (95a95c5). Full backend suite 1371 tests, 0 failures; Postgres 95, 0 failures."
+    },
+    {
       "at": "2026-11-29T21:35:00.000Z",
       "id": "BOUNDARY-RULE-2",
       "status": "done",
