@@ -4,15 +4,31 @@ import React, { useState, useRef } from "react";
 import Link from "next/link";
 import { HiCloudUpload, HiDocumentText, HiTrash, HiCheckCircle } from "react-icons/hi";
 import { Button } from "@/components/ui/Button";
-import { DataRoomDocument } from "../types";
+import type { DataRoomDocument, SourceImportMode } from "../types";
+
+const IMPORT_MODE_OPTIONS: { value: SourceImportMode; label: string; help: string }[] = [
+  {
+    value: "INCREMENTAL",
+    label: "Add rows",
+    help: "Adds new rows beside what is already published; nothing is removed.",
+  },
+  {
+    value: "FULL_SNAPSHOT",
+    label: "Replace snapshot",
+    help: "This file is the complete set; published rows missing from it are retired.",
+  },
+];
 
 interface UploadZoneProps {
-  onUpload: (file: File) => Promise<DataRoomDocument | void>;
+  onUpload: (file: File, importMode?: SourceImportMode) => Promise<DataRoomDocument | void>;
   isUploading: boolean;
   progress: number;
+  /** True once the dataset has published rows: the backend then holds an upload without a mode for review. */
+  requireImportMode?: boolean;
 }
 
-export function UploadZone({ onUpload, isUploading, progress }: UploadZoneProps) {
+export function UploadZone({ onUpload, isUploading, progress, requireImportMode = false }: UploadZoneProps) {
+  const [importMode, setImportMode] = useState<SourceImportMode | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -79,12 +95,17 @@ export function UploadZone({ onUpload, isUploading, progress }: UploadZoneProps)
 
   const handleStartUpload = async () => {
     if (!selectedFile) return;
+    if (requireImportMode && !importMode) {
+      setError("Choose an import mode: this dataset already has published rows.");
+      return;
+    }
     setError(null);
     try {
-      const uploadedDocument = await onUpload(selectedFile);
+      const uploadedDocument = await onUpload(selectedFile, importMode ?? undefined);
       setUploadedDocumentUid(uploadedDocument?.uid || null);
       setSuccess(true);
       setSelectedFile(null);
+      setImportMode(null);
       // Automatically clear success banner after 4 seconds
       setTimeout(() => setSuccess(false), 4000);
     } catch (err: unknown) {
@@ -155,6 +176,45 @@ export function UploadZone({ onUpload, isUploading, progress }: UploadZoneProps)
               </span>
             </div>
 
+            {!isUploading && (
+              <fieldset className="w-full" aria-describedby="import-mode-hint">
+                <legend className="mb-2 flex w-full items-center justify-between text-[10px] font-bold uppercase tracking-wide text-ink/60">
+                  <span>Import mode</span>
+                  <span id="import-mode-hint" className="normal-case tracking-normal font-semibold">
+                    {requireImportMode ? "Required: rows are already published" : "Optional for a first import"}
+                  </span>
+                </legend>
+                <div role="radiogroup" aria-label="Import mode" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {IMPORT_MODE_OPTIONS.map((option) => {
+                    const checked = importMode === option.value;
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={checked}
+                        data-import-mode={option.value}
+                        onClick={() => {
+                          setImportMode(checked && !requireImportMode ? null : option.value);
+                          setError(null);
+                        }}
+                        className={`flex cursor-pointer flex-col gap-1 rounded-2xl border px-3.5 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+                          checked
+                            ? "border-ink bg-ink text-canvas"
+                            : "border-border bg-surface text-ink hover:border-ink/40 hover:bg-hover"
+                        }`}
+                      >
+                        <span className="text-xs font-bold">{option.label}</span>
+                        <span className={`text-[10px] font-medium leading-snug ${checked ? "text-canvas/75" : "text-ink/60"}`}>
+                          {option.help}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            )}
+
             {isUploading ? (
               <div className="w-full flex flex-col gap-2 p-2">
                 <div className="h-2 w-full bg-canvas rounded-full overflow-hidden border border-border/50">
@@ -170,11 +230,16 @@ export function UploadZone({ onUpload, isUploading, progress }: UploadZoneProps)
               </div>
             ) : (
               <div className="flex gap-3 items-center pt-2">
-                <Button variant="secondary" onClick={() => setSelectedFile(null)} className="!px-3.5 !py-1.5 shrink-0">
+                <Button variant="secondary" onClick={() => { setSelectedFile(null); setImportMode(null); }} className="!px-3.5 !py-1.5 shrink-0">
                   <HiTrash className="w-4 h-4 text-red-500" />
                   Clear File
                 </Button>
-                <Button variant="primary" onClick={handleStartUpload} className="shadow-md shadow-primary/25 !px-5 !py-2 shrink-0">
+                <Button
+                  variant="primary"
+                  onClick={handleStartUpload}
+                  disabled={requireImportMode && !importMode}
+                  className="shadow-md shadow-primary/25 !px-5 !py-2 shrink-0"
+                >
                   Upload & Ingest
                 </Button>
               </div>

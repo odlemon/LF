@@ -14,6 +14,7 @@ import {
   CreatePmsConnectorCommand,
   AuthorizeClioManageCommand,
   TimeEntryQualityAssessment,
+  SourceImportMode,
 } from "../types";
 
 type RecordType = "past-matters" | "time-entries" | "billing-history" | "rate-card-history" | "market-benchmarks";
@@ -620,14 +621,14 @@ export function useUpload(datasetUid: string) {
   const [progress, setProgress] = useState<number>(0);
   const [error, setError] = useState<string | null>(null);
 
-  const uploadSingle = useCallback(async (file: File) => {
+  const uploadSingle = useCallback(async (file: File, importMode?: SourceImportMode) => {
     setIsUploading(true);
     setProgress(0);
     setError(null);
     try {
       const doc = await dataRoomApi.uploadDocument(datasetUid, file, (p) => {
         setProgress(p);
-      });
+      }, importMode);
       return doc;
     } catch (err) {
       const msg = apiErrorMessage(err, "Failed to upload file");

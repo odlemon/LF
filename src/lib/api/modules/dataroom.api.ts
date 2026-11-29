@@ -21,6 +21,7 @@ import {
   AuthorizeClioManageCommand,
   AuthorizeClioManageResponse,
   TimeEntryQualityAssessment,
+  SourceImportMode,
 } from "@/modules/data-room/types";
 import { PaginatedResponse } from "./audit.api";
 
@@ -165,10 +166,12 @@ export const dataRoomApi = {
   uploadDocument: async (
     datasetUid: string,
     file: File,
-    onProgress?: (progress: number) => void
+    onProgress?: (progress: number) => void,
+    importMode?: SourceImportMode
   ): Promise<DataRoomDocument> => {
     const formData = new FormData();
     formData.append("file", file);
+    if (importMode) formData.append("importMode", importMode);
 
     const response = await apiClient.post<DataRoomDocument>(
       ENDPOINTS.DATA_ROOM.DATASET_DOCUMENTS(datasetUid),

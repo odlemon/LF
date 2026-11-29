@@ -20,6 +20,9 @@ export type DocumentStatus =
   | "PROCESSING_FAILED"
   | "SKIPPED";
 
+/** How rows without a stable source ID are reconciled against what is already published. */
+export type SourceImportMode = "INCREMENTAL" | "FULL_SNAPSHOT";
+
 export type ColumnMappingStatus = "MAPPED" | "PARTIAL" | "UNMAPPED";
 
 export type DataReadiness = "HIGH" | "MEDIUM" | "LOW";

@@ -18,7 +18,7 @@ import { UploadZone } from "@/modules/data-room/components/UploadZone";
 import { BatchUploadModal } from "@/modules/data-room/components/BatchUploadModal";
 import { FixMappingModal } from "@/modules/data-room/components/FixMappingModal";
 import { ProcessingLogModal } from "@/modules/data-room/components/ProcessingLogModal";
-import { DataRoomDocument } from "@/modules/data-room/types";
+import type { DataRoomDocument, SourceImportMode } from "@/modules/data-room/types";
 import { Button } from "@/components/ui/Button";
 import { Pagination } from "@/components/ui/Pagination";
 import toast from "react-hot-toast";
@@ -56,8 +56,8 @@ export default function DatasetDetailPage() {
   const [activeLogDoc, setActiveLogDoc] = useState<DataRoomDocument | null>(null);
   const [confirmDeleteUid, setConfirmDeleteUid] = useState<string | null>(null);
 
-  const handleSingleUpload = async (file: File) => {
-    const uploadedDocument = await uploadSingle(file);
+  const handleSingleUpload = async (file: File, importMode?: SourceImportMode) => {
+    const uploadedDocument = await uploadSingle(file, importMode);
     refetchDocs();
     refetchDetail();
     return uploadedDocument;
@@ -196,7 +196,12 @@ export default function DatasetDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         <div className="bg-surface border border-border/60 rounded-[2rem] p-5 shadow-sm flex flex-col gap-4">
           <h2 className="text-sm font-extrabold text-ink px-1">Upload New Document</h2>
-          <UploadZone onUpload={handleSingleUpload} isUploading={isUploading} progress={progress} />
+          <UploadZone
+            onUpload={handleSingleUpload}
+            isUploading={isUploading}
+            progress={progress}
+            requireImportMode={(dataset?.processedDocuments ?? 0) > 0}
+          />
         </div>
 
         <div className="lg:col-span-2 flex flex-col gap-4">
