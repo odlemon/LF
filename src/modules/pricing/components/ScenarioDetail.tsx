@@ -9,6 +9,7 @@ import { PartnerReturnBanner } from "./PartnerReturnBanner";
 import { ScenarioChangeTrailPanel } from "./ScenarioChangeTrailPanel";
 import { ComparablesPanel } from "./ComparablesPanel";
 import { ScenarioPolicyFlags } from "./ScenarioPolicyFlags";
+import { MeasuredRealisationCard } from "./MeasuredRealisationCard";
 import { ConfidenceBreakdown } from "./ConfidenceBreakdown";
 import {
   ScenarioStatusBadge,
@@ -225,6 +226,8 @@ export function ScenarioDetail({
             dense
           />
         )}
+
+        <MeasuredRealisationCard requestUid={scenario.pricingRequestUid} />
 
         <ScenarioPolicyFlags
           requestUid={scenario.pricingRequestUid}

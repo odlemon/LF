@@ -205,3 +205,34 @@ export async function acknowledgeFrontDoorFlag(
   );
   return data;
 }
+
+/** PTP-1.11: what the client's past bills actually realised, measured from the outcome ledger. */
+export interface MeasuredCurrencyRealisation {
+  currency: string;
+  invoices: number;
+  reconciledInvoices: number;
+  billed: number;
+  reconciledBilled: number;
+  paidNet: number | null;
+  /** Paid / billed over reconciled invoices, 0..1; null below the minimum sample. */
+  realisation: number | null;
+  reductions: number;
+  firstPassAcceptancePct: number | null;
+  medianDaysToCash: number | null;
+}
+
+export interface MeasuredRealisation {
+  clientProfileUid: string | null;
+  from: string;
+  to: string;
+  byCurrency: MeasuredCurrencyRealisation[];
+  basis: string;
+}
+
+export async function getMeasuredRealisation(pricingRequestUid: string, signal?: AbortSignal): Promise<MeasuredRealisation> {
+  const { data } = await apiClient.get<MeasuredRealisation>(
+    `/api/v1/pricing-requests/${encodeURIComponent(pricingRequestUid)}/measured-realisation`,
+    { signal },
+  );
+  return data;
+}
