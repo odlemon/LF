@@ -39,7 +39,9 @@
     ".next-build/types/**/*.ts",
     ".next-build/dev/types/**/*.ts",
     ".next-portal/types/**/*.ts",
-    ".next-portal/dev/types/**/*.ts"
+    ".next-portal/dev/types/**/*.ts",
+    ".next-app/types/**/*.ts",
+    ".next-app/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",
