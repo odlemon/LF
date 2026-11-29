@@ -452,7 +452,18 @@
     }
   ],
   "recentUpdates": [
-    {"at": "2026-11-29T12:30:00.000Z", "id": "PTP-A", "status": "done", "text": "Pitch-to-paid Appendix A gaps closed. Stage 1: client-terms adjustments and warnings shown as flags that need an audited, reasoned acknowledgement before send (backend 259494a, frontend 07a5980). Measured realisation feeds the pricing prompt and the scenario screen (d63c71d, fe87710, b63b0be). Stage 3: agreed-not-live report with time to live and 7/30-day reminders (a615d3d, ce629aa). Stage 6: days to cash, write-downs and before/after report (e914ad6, 9f8d202). Unit, Postgres and lifecycle UAT tests pass (58 PG/UAT)."},
+    {
+      "at": "2026-11-29T13:30:00.000Z",
+      "id": "E2E-J1-J9",
+      "status": "done",
+      "text": "E2E journeys J1-J9 run in the in-app browser after rebuild (pricing 014, notifications 005 migrations applied). All 9 pass after fixes: partner who sends can acknowledge client-terms flags (backend 37586b7) and the acknowledger is recorded by uid (aee9878); acknowledgement control shown only to permitted users (frontend ed9e2d9); client approval answers link to Approvals needed (d2d44d0); drawer dialog semantics and focus (17ebb4e); data-room totals refresh after processing (74491f8); users/roles pages show an access notice (c201d3f). Backend suite 1326 tests, 0 failures, 1 skipped; frontend tsc, eslint and 13 unit tests pass."
+    },
+    {
+      "at": "2026-11-29T12:30:00.000Z",
+      "id": "PTP-A",
+      "status": "done",
+      "text": "Pitch-to-paid Appendix A gaps closed. Stage 1: client-terms adjustments and warnings shown as flags that need an audited, reasoned acknowledgement before send (backend 259494a, frontend 07a5980). Measured realisation feeds the pricing prompt and the scenario screen (d63c71d, fe87710, b63b0be). Stage 3: agreed-not-live report with time to live and 7/30-day reminders (a615d3d, ce629aa). Stage 6: days to cash, write-downs and before/after report (e914ad6, 9f8d202). Unit, Postgres and lifecycle UAT tests pass (58 PG/UAT)."
+    },
     {
       "at": "2026-11-29T05:12:57.764Z",
       "id": "R28",
