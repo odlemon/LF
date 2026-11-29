@@ -30,6 +30,25 @@ export default function FileStoragePage() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const [downloadingUid, setDownloadingUid] = useState<string | null>(null);
+
+  const handleDownload = async (file: FileMetadata) => {
+    setDownloadingUid(file.uid);
+    try {
+      const blob = await dataRoomApi.downloadFile(file.uid);
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = file.fileName;
+      anchor.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (caught) {
+      const err = caught as ApiError;
+      toast.error(err.message || "Failed to download file.");
+    } finally {
+      setDownloadingUid(null);
+    }
+  };
 
   const fetchFiles = useCallback(async () => {
     setIsLoading(true);
@@ -334,14 +353,16 @@ export default function FileStoragePage() {
                         </div>
                       ) : (
                         <div className="flex gap-1 justify-end items-center">
-                          <a
-                            href={dataRoomApi.getDownloadUrl(file.uid)}
-                            download={file.fileName}
-                            className="p-1.5 hover:bg-canvas rounded-lg text-ink/60 hover:text-primary transition-colors cursor-pointer"
+                          <button
+                            type="button"
+                            onClick={() => void handleDownload(file)}
+                            disabled={downloadingUid === file.uid}
+                            className="p-1.5 hover:bg-canvas rounded-lg text-ink/60 hover:text-primary transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-wait"
                             title="Download file"
+                            aria-label={`Download ${file.fileName}`}
                           >
                             <HiDownload className="w-4 h-4" />
-                          </a>
+                          </button>
                           <button
                             onClick={() => setConfirmDeleteUid(file.uid)}
                             className="p-1.5 hover:bg-red-50 rounded-lg text-ink/60 hover:text-red-700 transition-colors cursor-pointer"

@@ -1,6 +1,5 @@
 import { apiClient } from "../client";
 import { ENDPOINTS } from "../endpoints";
-import { getPublicApiBase } from "../baseUrl";
 import {
   DataRoomSummary,
   Dataset,
@@ -324,8 +323,15 @@ export const dataRoomApi = {
     await apiClient.delete(ENDPOINTS.DATA_ROOM.FILE_STORAGE_BY_UID(uid));
   },
 
-  getDownloadUrl: (uid: string): string => {
-    return `${getPublicApiBase()}/api/v1/file-storage/${uid}/download`;
+  /**
+   * Fetches a stored file's bytes. The API authenticates with the bearer token only, so a plain
+   * link to the download URL (a browser navigation, no Authorization header) is refused with 401.
+   */
+  downloadFile: async (uid: string): Promise<Blob> => {
+    const response = await apiClient.get<Blob>(ENDPOINTS.DATA_ROOM.FILE_STORAGE_DOWNLOAD(uid), {
+      responseType: "blob",
+    });
+    return response.data;
   },
 
   listPmsConnectors: async (): Promise<PmsConnectorConfig[]> => {
