@@ -87,14 +87,9 @@ export function Navbar({ onMenuClick }: NavbarProps = {}) {
     } catch (err) {
       console.error("Failed to log out:", err);
     } finally {
-      // Signing out returns the user to the public site, not the app's own login —
-      // the app and the marketing site are separate deployments.
-      const landingUrl = process.env.NEXT_PUBLIC_LANDING_URL;
-      if (landingUrl) {
-        window.location.href = landingUrl;
-      } else {
-        router.push("/login");
-      }
+      // Signing out returns the user to this app's own sign-in page. The path is
+      // relative, so it always resolves against the current origin.
+      router.replace("/login");
     }
   };
 
