@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-11-29T04:53:25.643Z",
+  "lastUpdated": "2026-11-29T12:30:00.000Z",
   "refreshSeconds": 15,
   "overallStatus": "Latest verified run (29 Nov 2026): all 67 items are done with evidence and none is blocked. Clio Manage was verified live against the EU trial tenant (authorization, import, typed promotion, two idempotent syncs). Backend full suite 1221 tests, 0 failures, 0 errors, 1 skipped (the MinIO smoke test, which passes when run with its property). Frontend TypeScript and ESLint pass. Product parity beyond the pilot boundary is not claimed.",
   "counts": {
@@ -452,6 +452,7 @@
     }
   ],
   "recentUpdates": [
+    {"at": "2026-11-29T12:30:00.000Z", "id": "PTP-A", "status": "done", "text": "Pitch-to-paid Appendix A gaps closed. Stage 1: client-terms adjustments and warnings shown as flags that need an audited, reasoned acknowledgement before send (backend 259494a, frontend 07a5980). Measured realisation feeds the pricing prompt and the scenario screen (d63c71d, fe87710, b63b0be). Stage 3: agreed-not-live report with time to live and 7/30-day reminders (a615d3d, ce629aa). Stage 6: days to cash, write-downs and before/after report (e914ad6, 9f8d202). Unit, Postgres and lifecycle UAT tests pass (58 PG/UAT)."},
     {
       "at": "2026-11-29T05:12:57.764Z",
       "id": "R28",
