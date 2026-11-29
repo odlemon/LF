@@ -97,7 +97,7 @@ export default function AnalyticsFirmHealthPage() {
               value={formatPct(summary.winRatePct, 0)}
               caption={`${summary.proposalsWon} of ${
                 summary.proposalsDecided ?? summary.proposalsWon + summary.proposalsLost
-              } decided`}
+              } proposals sent in period`}
               delta={prior ? formatDelta(prior.winRateDeltaPts, "pts") : undefined}
               deltaValue={prior?.winRateDeltaPts}
             />

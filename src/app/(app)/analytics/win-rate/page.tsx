@@ -89,7 +89,7 @@ export default function WinRatePage() {
             <KpiCard label="Proposals sent" value={formatNumber(perf.sent)} caption={`${perf.pending} pending · ${perf.withdrawn} withdrawn`} />
             <KpiCard label="Won" value={formatNumber(perf.won)} />
             <KpiCard label="Lost" value={formatNumber(perf.lost)} />
-            <KpiCard label="Win rate" value={formatPct(perf.winRatePct, 0)} caption="Wins / (wins + losses)" />
+            <KpiCard label="Win rate" value={formatPct(perf.winRatePct, 0)} caption="Proposals sent in period: wins / (wins + losses)" />
             <KpiCard
               label="Avg cycle"
               value={formatDays(perf.avgDaysToClose)}
