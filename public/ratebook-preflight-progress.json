@@ -453,6 +453,12 @@
   ],
   "recentUpdates": [
     {
+      "at": "2026-11-29T16:00:00.000Z",
+      "id": "E2E-FOLLOWUPS-1",
+      "status": "done",
+      "text": "Follow-ups after E2E J1-J9. Send to client and every hand-built modal now share one dialog hook (role=dialog, aria-modal, aria-labelledby, focus in and back to the trigger, Escape, focus trap) with Modal and Drawer (frontend bba27c4). Choosing a different invoice file no longer wipes typed fields: the file fills only blank or file-filled fields and shows 'File says X' under conflicting typed values (f72372c). Legacy acknowledgements stored by email now show the firm user's name; 'Former firm user' only when neither uid nor same-firm email matches (backend 8a34ecf). Requirements spec committed to lysp-backend/docs (b8ef392)."
+    },
+    {
       "at": "2026-11-29T13:30:00.000Z",
       "id": "E2E-J1-J9",
       "status": "done",
