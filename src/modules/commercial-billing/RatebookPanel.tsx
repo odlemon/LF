@@ -13,6 +13,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { usePermission } from "@/hooks/usePermission";
 import { activate, agree, amend, getAgreement, getAgreementHistory, importAgreement, listAgreements, returnToDraft, withdraw } from "@/lib/api/modules/ratebook.api";
 import { PERMISSIONS } from "@/lib/utils/permissions";
+import { AgreedNotLivePanel } from "./AgreedNotLivePanel";
 import { AgreementForm } from "./AgreementForm";
 import { ApprovedTimekeepersSection } from "./ApprovedTimekeepersSection";
 import { ClientCoverageStrip } from "./ClientCoverageStrip";
@@ -132,6 +133,7 @@ export function RatebookPanel({ agreementUid, negotiationUid }: { agreementUid?:
           </TableCard>
         )}
       </section>
+      <AgreedNotLivePanel />
       {agreementUid && <AgreementDetails key={agreementUid} uid={agreementUid} clients={clients} onUpdated={agreements.reload} onOpen={openAgreement} />}
     </div>
   );

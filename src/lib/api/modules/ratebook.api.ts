@@ -174,3 +174,41 @@ export async function listDuplicateClients(signal?: AbortSignal) {
 export async function decideDuplicateClients(input: DuplicateDecisionInput) {
   return (await apiClient.post<DuplicateDecision>(`${CLIENT_DUPLICATES}/decisions`, input)).data;
 }
+/** PTP-3.11: agreements agreed but not yet live, and how long agreements take to go live. */
+export interface AgreedNotLiveItem {
+  agreementUid: string;
+  clientProfileUid: string;
+  clientName: string | null;
+  version: number;
+  currency: string;
+  matterReference: string | null;
+  externalClientNumber: string | null;
+  source: string;
+  amendment: boolean;
+  agreedAt: string;
+  agreedBy: string;
+  daysWaiting: number;
+  stuck: boolean;
+}
+
+export interface AgreedNotLiveReport {
+  asOf: string;
+  stuckAfterDays: number;
+  waiting: number;
+  stuck: number;
+  oldestWaitingDays: number | null;
+  items: AgreedNotLiveItem[];
+  windowMonths: number;
+  timeToLive: {
+    activated: number;
+    averageDays: number | null;
+    medianDays: number | null;
+    p90Days: number | null;
+    maxDays: number | null;
+  };
+  byMonth: { month: string; activated: number; medianDays: number | null }[];
+}
+
+export async function getAgreedNotLiveReport(signal?: AbortSignal) {
+  return (await apiClient.get<AgreedNotLiveReport>("/api/v1/ratebook/reports/agreed-not-live", { signal })).data;
+}
