@@ -10,6 +10,7 @@ import {
   gridClassName, helpClassName, humanLabel, insetClassName, labelClassName, useBillingAction, useBillingClients,
 } from "./billing-ui";
 import { IntakeBadge } from "./IntakeEvidence";
+import { mergeFileValue, sameIgnoringCase, type FileFillableField } from "./invoiceFileFields";
 import type { BillingRoute, InvoiceCheck, InvoiceCheckDetail, InvoiceIdentity, InvoiceIdentityPreview, InvoiceUploadInput } from "./preflight.types";
 
 /** Inline messages for the required fields, keyed by field name. */
@@ -51,9 +52,23 @@ export function InvoiceUpload({ clients, previous, previousIdentity, onChecked }
   const [currencyCode, setCurrencyCode] = useState(previous?.currency ?? "");
   const [identityConfirmed, setIdentityConfirmed] = useState(false);
   const [identityPreview, setIdentityPreview] = useState<InvoiceIdentityPreview>();
-  const [hasSelectedFile, setHasSelectedFile] = useState(false);
   const [confirmAgain, setConfirmAgain] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  // Fields the user typed by hand. A file never overwrites these; it fills only blank or file-filled fields.
+  const [typedFields, setTypedFields] = useState<ReadonlySet<FileFillableField>>(() => new Set());
+  // "File says X" notes under typed values that differ from the chosen file.
+  const [fileNotes, setFileNotes] = useState<Partial<Record<FileFillableField, string>>>({});
+
+  /** Records a hand edit: the field now belongs to the user and its file note no longer applies. */
+  function typedBy(field: FileFillableField) {
+    setTypedFields((current) => current.has(field) ? current : new Set(current).add(field));
+    setFileNotes((current) => {
+      if (!(field in current)) return current;
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+  }
 
   function clearFieldError(name: string) {
     setFieldErrors((current) => {
@@ -69,32 +84,47 @@ export function InvoiceUpload({ clients, previous, previousIdentity, onChecked }
     setIdentityPreview(undefined);
     setIdentityConfirmed(false);
     if (!file) {
-      setHasSelectedFile(false);
       setConfirmAgain(false);
       return;
     }
     // A new file always needs a fresh attestation; say so when one was given before (this form or the previous revision).
     setConfirmAgain(Boolean(previous) || identityConfirmed);
-    if (hasSelectedFile || previous) {
-      if (!previous) setClientProfileUid("");
-      // A corrected revision keeps the previous revision's identifiers; the CSV overrides them below only when it supplies its own.
-      setClientIdentifier(previous ? previousIdentity?.clientIdentifier ?? "" : "");
-      setEntityIdentifier(previous ? previousIdentity?.entityIdentifier ?? "" : "");
-      setMatterIdentifier("");
-      // The matter reference is kept (typed here, or carried from the previous revision); the file only fills it when blank.
-      if (!previous) {
-        setInvoiceReference("");
-        setCurrencyCode("");
-      }
+    setFileNotes({});
+    // What a file-filled field falls back to when this file has no value: the previous revision's value, or blank.
+    const base: Record<FileFillableField, string> = {
+      clientProfileUid: previous?.clientProfileUid ?? "",
+      invoiceReference: previous?.invoiceReference ?? "",
+      currency: previous?.currency ?? "",
+      matterReference: previous?.matterReference ?? "",
+      clientIdentifier: previous ? previousIdentity?.clientIdentifier ?? "" : "",
+      entityIdentifier: previous ? previousIdentity?.entityIdentifier ?? "" : "",
+    };
+    const current: Record<FileFillableField, string> = {
+      clientProfileUid, invoiceReference, currency: currencyCode, matterReference, clientIdentifier, entityIdentifier,
+    };
+    const setters: Record<FileFillableField, (value: string) => void> = {
+      clientProfileUid: setClientProfileUid,
+      invoiceReference: setInvoiceReference,
+      currency: setCurrencyCode,
+      matterReference: setMatterReference,
+      clientIdentifier: setClientIdentifier,
+      entityIdentifier: setEntityIdentifier,
+    };
+    // A corrected revision keeps the previous revision's client profile, invoice reference and currency outright.
+    const revisionLocked = (field: FileFillableField) => Boolean(previous)
+      && (field === "clientProfileUid" || field === "invoiceReference" || field === "currency");
+    const fields = (Object.keys(setters) as FileFillableField[]).filter((field) => !revisionLocked(field));
+    // Until the new file is read, values an earlier file filled go back to their base; typed values stay.
+    for (const field of fields) {
+      if (!typedFields.has(field)) setters[field](base[field]);
     }
-    setHasSelectedFile(true);
+    setMatterIdentifier("");
     const namespace = billingRoute === "EBILLING" ? "EBILLING" : "PMS";
     const sourceSystem = billingRoute === "EBILLING" ? billingPlatform : identitySourceSystem;
     void previewAction.run(async () => {
       if (!sourceSystem.trim()) throw new Error("Enter the identity source system before selecting the invoice file.");
       const result = await previewInvoiceIdentity(file, namespace, sourceSystem);
       setIdentityPreview(result);
-      if (result.extracted.invoiceReference != null) setInvoiceReference(result.extracted.invoiceReference);
       setMatterIdentifier(result.extracted.matterIdentifier ?? "");
       const mappedMatterReferences = result.dates.map((date) => date.matterStatus === "MATCHED" && (date.matterCandidates?.length ?? 0) === 1
         ? date.matterCandidates[0].matterReference
@@ -102,21 +132,49 @@ export function InvoiceUpload({ clients, previous, previousIdentity, onChecked }
       const oneMappedMatter = mappedMatterReferences.length > 0
         && mappedMatterReferences.every((reference) => reference != null && reference === mappedMatterReferences[0]);
       const suggestedMatter = oneMappedMatter ? mappedMatterReferences[0] : result.extracted.matterReference;
-      if (suggestedMatter) setMatterReference((current) => current.trim() ? current : suggestedMatter);
-      if (result.extracted.currency != null) setCurrencyCode(result.extracted.currency);
-      if (result.extracted.clientIdentifier != null) { setClientIdentifier(result.extracted.clientIdentifier); clearFieldError("clientIdentifier"); }
-      if (result.extracted.entityIdentifier != null) setEntityIdentifier(result.extracted.entityIdentifier);
-      if (result.extracted.invoiceReference != null) clearFieldError("invoiceReference");
-      if (result.extracted.currency != null) clearFieldError("currency");
 
       const first = result.dates[0]?.clientCandidates;
       const oneFirmClient = first?.length === 1 && result.dates.length > 0
         && result.dates.every((date) => date.clientStatus === "MATCHED"
           && date.clientCandidates.length === 1
           && date.clientCandidates[0].clientProfileUid === first[0].clientProfileUid);
-      if (result.extracted.clientIdentifier != null) {
-        setClientProfileUid(oneFirmClient ? first[0].clientProfileUid : "");
-        if (oneFirmClient) clearFieldError("clientProfileUid");
+      // The client profile follows the file only when the file resolves its client ID to exactly one firm client.
+      const fileClientProfile = result.extracted.clientIdentifier != null && oneFirmClient ? first[0].clientProfileUid : null;
+
+      const fromFile: Record<FileFillableField, string | null | undefined> = {
+        clientProfileUid: fileClientProfile,
+        invoiceReference: result.extracted.invoiceReference,
+        currency: result.extracted.currency,
+        matterReference: suggestedMatter,
+        clientIdentifier: result.extracted.clientIdentifier,
+        entityIdentifier: result.extracted.entityIdentifier,
+      };
+      const notes: Partial<Record<FileFillableField, string>> = {};
+      const nowFromFile: FileFillableField[] = [];
+      for (const field of fields) {
+        const merged = mergeFileValue({
+          current: current[field],
+          typed: typedFields.has(field),
+          fileValue: fromFile[field],
+          base: base[field],
+          sameValue: field === "currency" ? sameIgnoringCase : undefined,
+          describe: field === "clientProfileUid" ? () => first?.[0]?.clientName ?? "another client" : undefined,
+        });
+        setters[field](merged.value);
+        if (merged.note) notes[field] = merged.note;
+        if (merged.fromFile) {
+          nowFromFile.push(field);
+          clearFieldError(field);
+        }
+      }
+      setFileNotes(notes);
+      // A field the file filled is the file's again, even if the user once typed into it and cleared it.
+      if (nowFromFile.length) {
+        setTypedFields((typed) => {
+          const next = new Set(typed);
+          nowFromFile.forEach((field) => next.delete(field));
+          return next;
+        });
       }
     });
   }
@@ -190,7 +248,7 @@ export function InvoiceUpload({ clients, previous, previousIdentity, onChecked }
   }
 
   const matterReferenceField = (
-    <Field label="Matter reference"><Input name="matterReference" value={matterReference} onChange={(event) => { setMatterReference(event.target.value); setIdentityConfirmed(false); setIdentityPreview(undefined); }} /></Field>
+    <Field label="Matter reference" hint={fileNotes.matterReference}><Input name="matterReference" value={matterReference} onChange={(event) => { setMatterReference(event.target.value); typedBy("matterReference"); setIdentityConfirmed(false); setIdentityPreview(undefined); }} /></Field>
   );
 
   return (
@@ -203,15 +261,17 @@ export function InvoiceUpload({ clients, previous, previousIdentity, onChecked }
             <div className="flex min-w-0 flex-col gap-1.5">
               <ClientField clients={clients} value={clientProfileUid} onChange={(value) => {
                 setClientProfileUid(value);
+                typedBy("clientProfileUid");
                 setIdentityConfirmed(false);
                 setIdentityPreview(undefined);
                 clearFieldError("clientProfileUid");
               }} />
               {fieldErrors.clientProfileUid && <p role="alert" className={fieldErrorTextClassName}>{fieldErrors.clientProfileUid}</p>}
+              {fileNotes.clientProfileUid && <p className={`pl-1 ${helpClassName}`}>{fileNotes.clientProfileUid}</p>}
             </div>
-            <Field label="Invoice reference" error={fieldErrors.invoiceReference}><Input error={Boolean(fieldErrors.invoiceReference)} name="invoiceReference" value={invoiceReference} onChange={(event) => { setInvoiceReference(event.target.value); setIdentityPreview(undefined); }} required /></Field>
+            <Field label="Invoice reference" error={fieldErrors.invoiceReference} hint={fileNotes.invoiceReference}><Input error={Boolean(fieldErrors.invoiceReference)} name="invoiceReference" value={invoiceReference} onChange={(event) => { setInvoiceReference(event.target.value); typedBy("invoiceReference"); setIdentityPreview(undefined); }} required /></Field>
             {matterReferenceField}
-            <Field label="Invoice currency" error={fieldErrors.currency}><Input error={Boolean(fieldErrors.currency)} name="currency" value={currencyCode} onChange={(event) => { setCurrencyCode(event.target.value); setIdentityPreview(undefined); }} pattern="[A-Za-z]{3}" placeholder="GBP" maxLength={3} required /></Field>
+            <Field label="Invoice currency" error={fieldErrors.currency} hint={fileNotes.currency}><Input error={Boolean(fieldErrors.currency)} name="currency" value={currencyCode} onChange={(event) => { setCurrencyCode(event.target.value); typedBy("currency"); setIdentityPreview(undefined); }} pattern="[A-Za-z]{3}" placeholder="GBP" maxLength={3} required /></Field>
           </div>}
         </FormSection>
 
@@ -248,8 +308,8 @@ export function InvoiceUpload({ clients, previous, previousIdentity, onChecked }
               setIdentityPreview(undefined);
               setIdentityConfirmed(false);
             }} required maxLength={100} readOnly={billingRoute === "EBILLING"} placeholder={billingRoute === "EBILLING" ? "Synchronized from billing platform" : "e.g. Clio Manage"} /></Field>
-            <Field label="Client identifier" error={fieldErrors.clientIdentifier}><Input error={Boolean(fieldErrors.clientIdentifier)} name="clientIdentifier" value={clientIdentifier} onChange={(event) => { setClientIdentifier(event.target.value); setIdentityConfirmed(false); setIdentityPreview(undefined); }} required maxLength={255} placeholder="Exact ID from the source system" /></Field>
-            <Field label="Entity identifier (optional)"><Input name="entityIdentifier" value={entityIdentifier} onChange={(event) => { setEntityIdentifier(event.target.value); setIdentityConfirmed(false); setIdentityPreview(undefined); }} maxLength={255} placeholder="Exact billed-entity ID, if available" /></Field>
+            <Field label="Client identifier" error={fieldErrors.clientIdentifier} hint={fileNotes.clientIdentifier}><Input error={Boolean(fieldErrors.clientIdentifier)} name="clientIdentifier" value={clientIdentifier} onChange={(event) => { setClientIdentifier(event.target.value); typedBy("clientIdentifier"); setIdentityConfirmed(false); setIdentityPreview(undefined); }} required maxLength={255} placeholder="Exact ID from the source system" /></Field>
+            <Field label="Entity identifier (optional)" hint={fileNotes.entityIdentifier}><Input name="entityIdentifier" value={entityIdentifier} onChange={(event) => { setEntityIdentifier(event.target.value); typedBy("entityIdentifier"); setIdentityConfirmed(false); setIdentityPreview(undefined); }} maxLength={255} placeholder="Exact billed-entity ID, if available" /></Field>
             <Field
               label="Matter ID · exact value from the file"
               className="sm:col-span-2"
