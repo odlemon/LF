@@ -38,6 +38,10 @@ export interface ReportGroupRow {
   recordedReductions: AmountByCurrency[];
   /** ESTIMATE: potential exposure flagged by findings on the latest revision. */
   estimatedExposure: AmountByCurrency[];
+  /** RECORDED firm write-downs and write-offs (kept apart from client reductions). */
+  writeDowns: AmountByCurrency[];
+  /** RECORDED: first submission to last payment, paid invoices with no reversal or refund. */
+  daysToCash: ReportDuration;
 }
 
 export interface ReportOutcomeTotals {
@@ -93,4 +97,41 @@ export interface ReportQuery {
   platform?: string;
   billerUid?: string;
   groupBy: ReportGroupBy;
+}
+
+/** PTP-6.10: one headline metric in both windows. Null values mean too few invoices. */
+export interface MetricChange {
+  metric: "FIRST_PASS_ACCEPTANCE" | "REJECTION_RATE" | "REDUCTION_RATE" | "CYCLE_TIME" | "DAYS_TO_CASH";
+  label: string;
+  unit: "PERCENT" | "DAYS";
+  baseline: number | null;
+  comparison: number | null;
+  change: number | null;
+  better: "HIGHER" | "LOWER";
+  improved: boolean | null;
+}
+
+export interface BeforeAfterReport {
+  baselineFrom: string;
+  baselineTo: string;
+  comparisonFrom: string;
+  comparisonTo: string;
+  /** True when Lysp chose the windows: the first 90 days of Preflight against the latest 90. */
+  defaultWindows: boolean;
+  clientProfileUid: string | null;
+  platform: string | null;
+  baseline: ReportGroupRow;
+  comparison: ReportGroupRow;
+  changes: MetricChange[];
+  minimumSample: number;
+  generatedAt: string;
+}
+
+export interface BeforeAfterQuery {
+  baselineFrom?: string;
+  baselineTo?: string;
+  comparisonFrom?: string;
+  comparisonTo?: string;
+  clientProfileUid?: string;
+  platform?: string;
 }

@@ -14,6 +14,7 @@ import {
   Button, EmptyNote, PanelHeader, QueryFeedback, TableCard, helpClassName, labelClassName, money, panelClassName,
   tableHeadRowClassName, tdClassName, thClassName, useBillingQuery,
 } from "../billing-ui";
+import { BeforeAfterReport } from "./BeforeAfterReport";
 import { saveCsv } from "./report-csv";
 import type { CsvCell } from "./report-csv";
 import type {
@@ -229,6 +230,7 @@ export function PreflightReportsPanel() {
           )}
         </div>
       )}
+      <BeforeAfterReport clientProfileUid={clientUid || undefined} platform={platform || undefined} />
     </div>
   );
 }
@@ -259,6 +261,15 @@ function ReportBody({ report, groupBy, onGroupBy }: { report: PreflightReport; g
         </Kpi>
         <Kpi label="Potential exposure on latest checks" basis="ESTIMATE" note="Flagged by findings; not a recorded reduction">
           <span className="text-lg"><Amounts amounts={overall.estimatedExposure} /></span>
+        </Kpi>
+        <Kpi label="Days to cash" basis="RECORDED" note={overall.daysToCash.sufficient ? `Median · p90 ${days(overall.daysToCash.p90Days)} · n=${overall.daysToCash.n}` : "Median days from submission to final payment"}>
+          {overall.daysToCash.sufficient ? days(overall.daysToCash.medianDays) : <Insufficient n={overall.daysToCash.n} min={min} />}
+        </Kpi>
+        <Kpi label="Client reductions" basis="RECORDED" note="Recorded reductions the client made">
+          <span className="text-lg"><Amounts amounts={overall.recordedReductions} /></span>
+        </Kpi>
+        <Kpi label="Write-downs and write-offs" basis="RECORDED" note="Recorded by the firm; kept apart from client reductions">
+          <span className="text-lg"><Amounts amounts={overall.writeDowns} /></span>
         </Kpi>
       </div>
 
