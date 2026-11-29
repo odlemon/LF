@@ -5,6 +5,7 @@ import { useUsers } from "@/modules/users/hooks/useUsers";
 import { useRoles } from "@/modules/roles/hooks/useRoles";
 import { PermissionGate } from "@/components/shared/PermissionGate";
 import { PERMISSIONS } from "@/lib/utils/permissions";
+import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Input } from "@/components/ui/Input";
@@ -29,7 +30,7 @@ interface UserFormState {
   phoneNumber: string;
 }
 
-export default function UsersPage() {
+function UsersPageContent() {
   const {
     users,
     isLoading: usersLoading,
@@ -518,6 +519,25 @@ export default function UsersPage() {
           </div>
         )}
       </div>
+    </PermissionGate>
+  );
+}
+
+/**
+ * Without USER_READ the page explains itself instead of rendering blank, and the user and role queries are never
+ * made, so a reader does not get a toast per refused request.
+ */
+export default function UsersPage() {
+  return (
+    <PermissionGate
+      permission={PERMISSIONS.USER_READ}
+      fallback={
+        <div className="px-5 py-8 sm:px-8 max-w-[1400px] w-full mx-auto">
+          <Alert variant="warning" message="You do not have access to user management." />
+        </div>
+      }
+    >
+      <UsersPageContent />
     </PermissionGate>
   );
 }

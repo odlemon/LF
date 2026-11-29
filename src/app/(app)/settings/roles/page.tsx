@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useRoles } from "@/modules/roles/hooks/useRoles";
 import { PermissionGate } from "@/components/shared/PermissionGate";
 import { PERMISSIONS } from "@/lib/utils/permissions";
+import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
 import { Input, Textarea } from "@/components/ui/Input";
 import { 
@@ -92,7 +93,7 @@ const getPermissionBadge = (action: string) => {
   }
 };
 
-export default function RolesPage() {
+function RolesPageContent() {
   const {
     roles,
     permissions,
@@ -459,6 +460,25 @@ export default function RolesPage() {
         )}
 
       </div>
+    </PermissionGate>
+  );
+}
+
+/**
+ * Without ROLE_READ the page explains itself instead of rendering blank, and the user and role queries are never
+ * made, so a reader does not get a toast per refused request.
+ */
+export default function RolesPage() {
+  return (
+    <PermissionGate
+      permission={PERMISSIONS.ROLE_READ}
+      fallback={
+        <div className="px-5 py-8 sm:px-8 max-w-[1400px] w-full mx-auto">
+          <Alert variant="warning" message="You do not have access to roles and permissions." />
+        </div>
+      }
+    >
+      <RolesPageContent />
     </PermissionGate>
   );
 }
