@@ -2,7 +2,7 @@
 
 import type { ApiError } from "@/lib/apiError";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
@@ -49,6 +49,14 @@ export default function DatasetDetailPage() {
   } = useDocuments(datasetUid, page);
 
   const { uploadSingle, uploadBatch, isUploading, progress } = useUpload(datasetUid);
+
+  // The header totals (records, files ingested) come from the dataset, not the document list. When polling stops
+  // because every document reached a final status, reload the dataset so the totals match the queue below.
+  const wasPolling = useRef(false);
+  useEffect(() => {
+    if (wasPolling.current && !isPolling) refetchDetail();
+    wasPolling.current = isPolling;
+  }, [isPolling, refetchDetail]);
 
   // Modals state
   const [isBatchOpen, setIsBatchOpen] = useState(false);
