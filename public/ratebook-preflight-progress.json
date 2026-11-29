@@ -453,6 +453,12 @@
   ],
   "recentUpdates": [
     {
+      "at": "2026-11-29T05:12:57.764Z",
+      "id": "R28",
+      "status": "done",
+      "text": "Upload endpoints (17 methods) now answer 403 before 400 for an unauthorised caller. Inputs are checked after the permission check. Tests in four modules; live-verified. Commit 07b2dd4."
+    },
+    {
       "at": "2026-11-29T04:53:25.643Z",
       "id": "C04",
       "status": "done",
@@ -2021,7 +2027,7 @@
           "type": "report"
         }
       ],
-      "detail": "Audit (27 Nov): every Ratebook/Preflight/coverage/bridge endpoint has a @PreAuthorize guard and firm-scoped lookups; no write is guarded by READ. Fixed: role grants for Billing, Pricing Director, Partner and Auditor; reviewer eligibility requires PREFLIGHT_REVIEW; rate-load attestation refuses drafter and agreer; every Preflight endpoint excludes CLIENT_USER; frontend usePermission no longer bypasses on ADMIN/SUPER_ADMIN role names (backend has no such bypass; SUPER_ADMIN holds every permission the app uses). Covered: PostgreSQL tenant and cross-firm suites (R28 and Clio), audit-log redaction test, and the live client wall. Follow-ups not claimed by this item: live OIDC sign-in acceptance and upload size and parser limit tests beyond the 50 MB default.",
+      "detail": "Audit (27 Nov): every Ratebook/Preflight/coverage/bridge endpoint has a @PreAuthorize guard and firm-scoped lookups; no write is guarded by READ. Fixed: role grants for Billing, Pricing Director, Partner and Auditor; reviewer eligibility requires PREFLIGHT_REVIEW; rate-load attestation refuses drafter and agreer; every Preflight endpoint excludes CLIENT_USER; frontend usePermission no longer bypasses on ADMIN/SUPER_ADMIN role names (backend has no such bypass; SUPER_ADMIN holds every permission the app uses). Covered: PostgreSQL tenant and cross-firm suites (R28 and Clio), audit-log redaction test, and the live client wall. Follow-ups not claimed by this item: live OIDC sign-in acceptance and upload size and parser limit tests beyond the 50 MB default. 29 Nov: upload endpoints refuse an unauthorised caller with 403 before any input check; missing or malformed inputs are answered with 400 only for authorised callers (commit 07b2dd4, live-verified on data-room and file-storage uploads).",
       "evidenceNote": "LIVE client wall end to end (live-gap-closure-2026-11-28.md) plus Postgres isolation tests in the 1,124-test suite."
     },
     {
