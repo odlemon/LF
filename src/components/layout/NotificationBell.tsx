@@ -7,12 +7,21 @@ import toast from "react-hot-toast";
 import { HiOutlineBell } from "react-icons/hi2";
 import {
   type AppNotification,
+  type NotificationSource,
   getUnreadNotificationCount,
   listNotifications,
   markAllNotificationsRead,
   markNotificationRead,
   openNotificationStream,
 } from "@/lib/api/modules/notifications";
+import { installChimeUnlock, playChime } from "@/lib/notifications/chime";
+import { showDesktopAlert } from "@/lib/notifications/desktopAlerts";
+import {
+  isLiveAlert,
+  readSoundEnabled,
+  shouldChime,
+} from "@/lib/notifications/preferences";
+import { useNotificationSound } from "@/hooks/useNotificationSound";
 
 function timeAgo(iso?: string | null): string {
   if (!iso) return "";
@@ -44,6 +53,7 @@ export function NotificationBell({
   const panelRef = useRef<HTMLDivElement>(null);
   const knownIdsRef = useRef<Set<string>>(new Set());
   const primedRef = useRef(false);
+  const { soundEnabled, setSoundEnabled } = useNotificationSound();
 
   const refresh = useCallback(async (opts?: { silent?: boolean }) => {
     if (!opts?.silent) setLoading(true);
@@ -66,7 +76,7 @@ export function NotificationBell({
   }, []);
 
   const ingestNotification = useCallback(
-    (n: AppNotification) => {
+    (n: AppNotification, source: NotificationSource = "stream") => {
       const isNew = !knownIdsRef.current.has(n.id);
       knownIdsRef.current.add(n.id);
       setItems((prev) => {
@@ -76,17 +86,29 @@ export function NotificationBell({
       if (!n.read) {
         setUnread((c) => c + (isNew ? 1 : 0));
       }
-      if (isNew && primedRef.current && !n.read) {
-        if (toastFilter && !toastFilter(n)) {
-          return;
-        }
-        toast.success(n.title, {
-          duration: 5000,
-        });
+      // The toast filter also decides the sound and the OS alert, so a filtered-out
+      // notification is silent on every channel.
+      const alert = {
+        isNew,
+        primed: primedRef.current,
+        read: n.read,
+        passesFilter: toastFilter ? toastFilter(n) : true,
+      };
+      if (!isLiveAlert(alert)) return;
+      toast.success(n.title, {
+        duration: 5000,
+      });
+      if (shouldChime({ ...alert, fromStream: source === "stream", soundEnabled: readSoundEnabled() })) {
+        playChime();
       }
+      showDesktopAlert(n);
     },
     [toastFilter]
   );
+
+  useEffect(() => {
+    installChimeUnlock();
+  }, []);
 
   useEffect(() => {
     Promise.all([listNotifications(false), getUnreadNotificationCount()])
@@ -205,15 +227,38 @@ export function NotificationBell({
               {unread > 0 ? `${unread} unread` : "You are up to date"}
             </p>
           </div>
-          {unread > 0 && (
+          <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => void onMarkAll()}
-              className="cursor-pointer text-[10px] font-semibold text-ink/60 hover:text-ink py-1.5 -my-1.5"
+              role="switch"
+              aria-checked={soundEnabled}
+              onClick={() => setSoundEnabled(!soundEnabled)}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full py-1.5 text-[10px] font-semibold text-ink/60 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
             >
-              Mark all read
+              <span
+                aria-hidden="true"
+                className={`relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors ${
+                  soundEnabled ? "bg-ink" : "bg-border"
+                }`}
+              >
+                <span
+                  className={`absolute left-0.5 h-3 w-3 rounded-full bg-canvas shadow transition-transform ${
+                    soundEnabled ? "translate-x-3" : "translate-x-0"
+                  }`}
+                />
+              </span>
+              Sound
             </button>
-          )}
+            {unread > 0 && (
+              <button
+                type="button"
+                onClick={() => void onMarkAll()}
+                className="cursor-pointer text-[10px] font-semibold text-ink/60 hover:text-ink py-1.5 -my-1.5"
+              >
+                Mark all read
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="max-h-[380px] overflow-y-auto rates-scrollable">

@@ -48,6 +48,9 @@ export async function markAllNotificationsRead(): Promise<number> {
 }
 
 const NOTIFICATION_CHANNEL = "lysp-notifications";
+
+/** "stream" is received on this browser's own live connection; "relay" came from another tab. */
+export type NotificationSource = "stream" | "relay";
 const NOTIFICATION_STREAM_LOCK = "lysp-notifications-stream";
 
 /**
@@ -58,7 +61,7 @@ const NOTIFICATION_STREAM_LOCK = "lysp-notifications-stream";
 async function readNotificationStream(
   token: string,
   signal: AbortSignal,
-  onNotification: (n: AppNotification) => void,
+  onNotification: (n: AppNotification, source: NotificationSource) => void,
   onError?: () => void
 ): Promise<void> {
   const url = resolveBackendUrl(ENDPOINTS.NOTIFICATIONS.STREAM);
@@ -95,7 +98,7 @@ async function readNotificationStream(
         }
         if (event !== "notification" || dataLines.length === 0) continue;
         try {
-          onNotification(JSON.parse(dataLines.join("\n")) as AppNotification);
+          onNotification(JSON.parse(dataLines.join("\n")) as AppNotification, "stream");
         } catch {
           /* ignore malformed */
         }
@@ -116,7 +119,7 @@ async function readNotificationStream(
  * tabs over a BroadcastChannel. When the holder closes, another waiting tab takes over.
  */
 export function openNotificationStream(
-  onNotification: (n: AppNotification) => void,
+  onNotification: (n: AppNotification, source: NotificationSource) => void,
   onError?: () => void
 ): () => void {
   const token =
@@ -140,7 +143,7 @@ export function openNotificationStream(
   channel.onmessage = (event: MessageEvent) => {
     const data = event.data as { type?: string; payload?: AppNotification } | null;
     if (data?.type === "notification" && data.payload) {
-      onNotification(data.payload);
+      onNotification(data.payload, "relay");
     }
   };
 
@@ -150,7 +153,7 @@ export function openNotificationStream(
         token,
         controller.signal,
         (n) => {
-          onNotification(n);
+          onNotification(n, "stream");
           channel.postMessage({ type: "notification", payload: n });
         },
         onError
