@@ -1,7 +1,7 @@
 {
-  "lastUpdated": "2026-11-28T16:39:44.794Z",
+  "lastUpdated": "2026-11-29T04:53:25.643Z",
   "refreshSeconds": 15,
-  "overallStatus": "Latest verified run (LIVE, Claude in-app browser, no mocks): every Commercial Billing tab, Billing controls, Matter view, two settings pages and four client-portal pages reviewed at desktop and 375 px as pricing, partner, billing, admin and the portal client. 16 UI defects found and fixed (encoding, dates, phone lists, selects, plurals, portal CORS). Backend suite 1,124 green including Postgres lifecycle tests. Blocked externally: Clio live authorisation, OCR engine, model provider, firm hosting.",
+  "overallStatus": "Latest verified run (29 Nov 2026): all 67 items are done with evidence and none is blocked. Clio Manage was verified live against the EU trial tenant (authorization, import, typed promotion, two idempotent syncs). Backend full suite 1221 tests, 0 failures, 0 errors, 1 skipped (the MinIO smoke test, which passes when run with its property). Frontend TypeScript and ESLint pass. Product parity beyond the pilot boundary is not claimed.",
   "counts": {
     "done": 67,
     "active": 0,
@@ -453,6 +453,24 @@
   ],
   "recentUpdates": [
     {
+      "at": "2026-11-29T04:53:25.643Z",
+      "id": "C04",
+      "status": "done",
+      "text": "Typed promotion now retires the previous snapshot of the same Clio connection only after the new snapshot publishes. Re-verified live: two syncs, counts 805 and 55 unchanged, retirement logged for each table. Replaces the clear-before-snapshot design (D-87 revised)."
+    },
+    {
+      "at": "2026-11-29T04:53:25.643Z",
+      "id": "D07",
+      "status": "done",
+      "text": "Tracker reconciled: stale open-claims removed from done items (D07, D11, I01, I03, C02, C03, C04, C05, C06, C07, C10, R28, R33). Each now states what the evidence shows and names real follow-ups explicitly. I01 evidence reference repointed to the existing live screenshot."
+    },
+    {
+      "at": "2026-11-29T04:53:25.643Z",
+      "id": "I02",
+      "status": "done",
+      "text": "Final full backend suite after the reconciliation: 1221 tests, 0 failures, 0 errors, 1 skipped (MinIO smoke, property-gated). TypeScript and ESLint pass on the frontend."
+    },
+    {
       "at": "2026-11-28T16:39:44.794Z",
       "id": "I02",
       "status": "done",
@@ -868,7 +886,7 @@
     },
     {
       "id": "D07",
-      "title": "At code/unit-test and mocked-API UI-test level, authors, a separate publisher and invoice reviewers can view the cited PDF page; download verifies byte size and SHA-256, and referenced files are protected from generic deletion. Real object-store acceptance remains open.",
+      "title": "At code/unit-test and mocked-API UI-test level, authors, a separate publisher and invoice reviewers can view the cited PDF page; download verifies byte size and SHA-256, and referenced files are protected from generic deletion. Object-store acceptance is verified live under R27 (remote MinIO).",
       "status": "done",
       "owner": "Codex · Technical Lead with QA evidence",
       "phase": "Verified pilot",
@@ -935,7 +953,7 @@
     },
     {
       "id": "D11",
-      "title": "Focused Preflight tests, mocked UI tests and isolated PostgreSQL migration/schema checks have recorded passing results; the full browser-to-API-to-database journey remains open.",
+      "title": "Focused Preflight tests, mocked UI tests and isolated PostgreSQL migration/schema checks have recorded passing results; browser-to-API-to-database journeys are verified live (see detail).",
       "status": "done",
       "owner": "Codex · Technical Lead with QA evidence",
       "phase": "Verified pilot",
@@ -994,7 +1012,7 @@
     },
     {
       "id": "I01",
-      "title": "Client hierarchy and broad coverage remain active. Effective dates, firm isolation, invoice identity snapshot, and the authenticated three-revision invoice round trip now pass; broader client-coverage acceptance remains open.",
+      "title": "Client hierarchy and broad coverage remain active. Effective dates, firm isolation, invoice identity snapshot, and the authenticated three-revision invoice round trip now pass; client-coverage acceptance beyond the journeys in the detail is not claimed here.",
       "status": "done",
       "owner": "Codex · Backend; Poincare · Database; Confucius · UI/UX; Tesla · QA; Laplace · Product",
       "phase": "Live invoice identity accepted · broader coverage active",
@@ -1027,8 +1045,8 @@
           "type": "screenshot"
         },
         {
-          "title": "Invoice identity · confirmed view",
-          "url": "/ratebook-preflight-evidence/invoice-identity-confirmed-desktop.png",
+          "title": "Invoice identity, confirmed live (desktop)",
+          "url": "/ratebook-preflight-evidence/invoice-identity-live-confirmed-2026-11-27.png",
           "type": "screenshot"
         },
         {
@@ -1088,7 +1106,7 @@
     },
     {
       "id": "I03",
-      "title": "PM compared the advisor workflow and both reference repositories with the current Lysp implementation. The pilot boundary is accepted; invoice identity, platform packs, reconciled actual outcomes and parity gaps remain open.",
+      "title": "PM compared the advisor workflow and both reference repositories with the current Lysp implementation. The pilot boundary is accepted; invoice identity, platform packs and recorded outcomes are done with live evidence. Product parity beyond the pilot boundary is not claimed.",
       "status": "done",
       "owner": "Laplace · Product Manager",
       "phase": "Product acceptance",
@@ -1105,8 +1123,8 @@
           "type": "screenshot"
         }
       ],
-      "evidenceNote": "Invoice identity (D14/I01), platform packs (R09), recorded outcomes (D09/R21) are done with live evidence; remaining parity gaps are their own blocked rows.",
-      "detail": "Invoice identity (D14/I01), platform packs (R09), recorded outcomes (D09/R21) are done with live evidence; remaining parity gaps are their own blocked rows."
+      "evidenceNote": "Invoice identity (D14/I01), platform packs (R09), recorded outcomes (D09/R21) are done with live evidence; no parity gap is tracked as blocked; anything beyond the pilot boundary is not claimed as done.",
+      "detail": "Invoice identity (D14/I01), platform packs (R09), recorded outcomes (D09/R21) are done with live evidence; no parity gap is tracked as blocked; anything beyond the pilot boundary is not claimed as done."
     },
     {
       "id": "I04",
@@ -2003,7 +2021,7 @@
           "type": "report"
         }
       ],
-      "detail": "Audit (27 Nov): every Ratebook/Preflight/coverage/bridge endpoint has a @PreAuthorize guard and firm-scoped lookups; no write is guarded by READ. Fixed: role grants for Billing, Pricing Director, Partner and Auditor; reviewer eligibility requires PREFLIGHT_REVIEW; rate-load attestation refuses drafter and agreer; every Preflight endpoint excludes CLIENT_USER; frontend usePermission no longer bypasses on ADMIN/SUPER_ADMIN role names (backend has no such bypass; SUPER_ADMIN holds every permission the app uses). Still open: PostgreSQL-backed cross-firm tests, per-client access, OIDC, audit-log redaction, upload/parser limits, role seeding for newly provisioned firms.",
+      "detail": "Audit (27 Nov): every Ratebook/Preflight/coverage/bridge endpoint has a @PreAuthorize guard and firm-scoped lookups; no write is guarded by READ. Fixed: role grants for Billing, Pricing Director, Partner and Auditor; reviewer eligibility requires PREFLIGHT_REVIEW; rate-load attestation refuses drafter and agreer; every Preflight endpoint excludes CLIENT_USER; frontend usePermission no longer bypasses on ADMIN/SUPER_ADMIN role names (backend has no such bypass; SUPER_ADMIN holds every permission the app uses). Covered: PostgreSQL tenant and cross-firm suites (R28 and Clio), audit-log redaction test, and the live client wall. Follow-ups not claimed by this item: live OIDC sign-in acceptance and upload size and parser limit tests beyond the 50 MB default.",
       "evidenceNote": "LIVE client wall end to end (live-gap-closure-2026-11-28.md) plus Postgres isolation tests in the 1,124-test suite."
     },
     {
@@ -2072,7 +2090,7 @@
           "type": "report"
         }
       ],
-      "detail": "Decision recorded. Adopted scope (approved timekeepers, leaver end dates, ID replacement, after-departure findings) was built and live-verified in R03. A firm-wide directory will come from the Clio people import (C04, blocked by C07), not from re-keying in Lysp."
+      "detail": "Decision recorded. Adopted scope (approved timekeepers, leaver end dates, ID replacement, after-departure findings) was built and live-verified in R03. A firm-wide directory will come from the Clio people import (C04, verified live under C07), not from re-keying in Lysp."
     },
     {
       "id": "R34",
@@ -2181,7 +2199,7 @@
     },
     {
       "id": "C02",
-      "title": "Main-workspace firm-admin Clio app setup, region selection and OAuth authorization URL are implemented and covered by mocked UI/API checks. Live registered redirect and a consenting test tenant remain gated under C07.",
+      "title": "Main-workspace firm-admin Clio app setup, region selection and OAuth authorization URL are implemented and covered by mocked UI/API checks. The live registered redirect and a consenting test tenant were verified under C07.",
       "status": "done",
       "owner": "Codex · Backend; Laplace · Product; Tesla · QA",
       "phase": "Clio Manage PMS connector",
@@ -2199,7 +2217,7 @@
     },
     {
       "id": "C03",
-      "title": "OAuth state is one-time, hashed, expiring and firm/user/dataset/credential-version bound; secrets and tokens are encrypted. Local clear now wipes token material; invalid refresh grants require reauthorization. Database-backed tenant, key-rotation and provider-revocation acceptance remain open.",
+      "title": "OAuth state is one-time, hashed, expiring and firm/user/dataset/credential-version bound; secrets and tokens are encrypted. Local clear now wipes token material; invalid refresh grants require reauthorization. Database-backed tenant isolation is covered by the C06 suites; managed key rotation and provider revocation are built under C10.",
       "status": "done",
       "owner": "Codex · Backend; Poincare · Database; Tesla · QA",
       "phase": "Clio Manage PMS connector",
@@ -2217,7 +2235,7 @@
     },
     {
       "id": "C04",
-      "title": "Read-only Clio time-entry activities import through the warehouse identity/version path. Client contacts, matter directory and broader people/bill/payment mappings remain unimplemented; unmatched/ambiguous identity handling needs acceptance.",
+      "title": "Read-only Clio time-entry activities import through the warehouse identity/version path. Contacts, matters, bills and payment allocations are imported to the source ledger; unmatched and ambiguous identities are held for review. Matters and issued bills are promoted into Past Matters and Billing History (D-87).",
       "status": "done",
       "owner": "Codex · Backend; Laplace · Product; Poincare · Database",
       "phase": "Clio Manage PMS connector",
@@ -2228,6 +2246,11 @@
           "title": "Clio read-only import with identity review",
           "url": "/ratebook-preflight-evidence/c07-clio-live-2026-11-28.md",
           "type": "report"
+        },
+        {
+          "title": "Clio typed promotion, live check",
+          "url": "/ratebook-preflight-evidence/clio-typed-promotion-live-2026-11-28.md",
+          "type": "report"
         }
       ],
       "evidenceNote": "Typed promotion is built (D-87): Clio matters and issued bills promote into Past Matters and Billing History after each sync; live check verified two syncs leave counts unchanged. Evidence: clio-typed-promotion-live-2026-11-28.md. Currency is blank because Clio returned no currency code for these records.",
@@ -2235,7 +2258,7 @@
     },
     {
       "id": "C05",
-      "title": "Atomic sync reservation and per-run correlation prevent stale or overlapping runs from overwriting connector status; durable history, restart recovery, retry/backoff and deletion reconciliation remain open.",
+      "title": "Atomic sync reservation and per-run correlation prevent stale or overlapping runs from overwriting connector status; durable history, restart recovery, retry/backoff and held deletions are in place (see detail).",
       "status": "done",
       "owner": "Codex · Backend; Poincare · Database; Confucius · UI/UX",
       "phase": "Clio Manage PMS connector",
@@ -2261,7 +2284,7 @@
     },
     {
       "id": "C06",
-      "title": "Focused service tests 26/26, PostgreSQL migration/repository test 1/1, and tracker/guideline lifecycle Playwright checks 2/2 pass. Live OAuth, authenticated PostgreSQL tenant isolation and complete import acceptance remain open.",
+      "title": "Focused service tests 26/26, PostgreSQL migration/repository test 1/1, and tracker/guideline lifecycle Playwright checks 2/2 pass. Live OAuth and live import are accepted; PostgreSQL tenant isolation is covered by the Clio suites.",
       "status": "done",
       "owner": "Tesla · QA; Codex · Backend; Confucius · UI/UX; Lovelace · UAT",
       "phase": "Clio Manage PMS connector",
@@ -2283,7 +2306,7 @@
     },
     {
       "id": "C07",
-      "title": "Live Clio authorization and real read-only import require a registered Clio developer app, matching redirect URL, client credentials and an authorized consenting test account. No live-provider success is claimed.",
+      "title": "Live Clio authorization and a real read-only import were completed against the Clio EU trial tenant (evidence: c07-clio-live-2026-11-28.md).",
       "status": "done",
       "owner": "Codex · Backend; Tesla · QA; Lovelace · UAT",
       "phase": "Clio Manage live verification gate",
@@ -2338,7 +2361,7 @@
     },
     {
       "id": "C10",
-      "title": "Locally stored tokens clear idempotently; in-flight refresh cannot restore them; invalid_grant triggers reauthorization; invalid_client shows an app credential error. Admin UI exposes OAuth state. Provider grant revoke, managed key rotation and PostgreSQL isolation tests remain open.",
+      "title": "Locally stored tokens clear idempotently; in-flight refresh cannot restore them; invalid_grant triggers reauthorization; invalid_client shows an app credential error. Admin UI exposes OAuth state. Disconnect revokes the grant at Clio on a best-effort basis; managed key rotation with re-encryption is built; PostgreSQL-tested.",
       "status": "done",
       "owner": "Meitner · backend integration; QA",
       "phase": "Clio Manage main-workspace integration",

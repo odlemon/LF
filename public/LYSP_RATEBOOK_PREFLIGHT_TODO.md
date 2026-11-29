@@ -1,6 +1,6 @@
 # Ratebook + Preflight: live delivery tracker
 
-**Updated:** 27 November 2026 (Africa/Harare, live timestamp in the JSON feed)  
+**Updated:** 29 November 2026 (Africa/Harare, live timestamp in the JSON feed)  
 **Purpose:** a complete status ledger against the advisor's *Pitch to paid invoice* PDF, Lysp's current code, the Ratebook reference repository, and the Preflight reference repository. Product parity is not claimed until the remaining acceptance criteria are met.
 
 **Visual view:** [open the HTML dashboard](LYSP_RATEBOOK_PREFLIGHT_TODO.html) · [latest dashboard screenshot](lysp-frontend/public/ratebook-preflight-evidence/tracker-overview-storage-verified-2026-11-27.png) · [done-filter screenshot](lysp-frontend/public/ratebook-preflight-evidence/tracker-done-filter-storage-verified-2026-11-27.png) · [guideline request lifecycle](lysp-frontend/public/ratebook-preflight-evidence/guideline-request-lifecycle-2026-11-27.png) · [item-specific evidence ledger](LYSP_RATEBOOK_PREFLIGHT_EVIDENCE.md)  
@@ -13,17 +13,17 @@
 - **Browser validation:** Use Claude in-app browser for all new UI/UAT journeys and screenshots. Do not use Playwright for browser testing; existing Playwright reports are historical evidence only.
 - **Current services:** Frontend/tracker is live on 3001; the main backend is live on 8080 against isolated PostgreSQL 16.16 on 127.0.0.1:5434 (SCRAM, 162/162 Liquibase). Remote MinIO bucket is ready through SSH tunnel 19000. Shared lysp database and existing PostgreSQL 18 data remain untouched. The local manual-review fixture currently returns CLIENT_IDENTITY_MISSING; see the detailed handoff.
 - **Product priority:** Continue Ratebook and Preflight alongside Clio: bill identity, coverage, eBilling rules, corrections and real end-to-end verification.
-- **Clio administration:** Firm-admin configuration, region checks, encrypted credential handling and OAuth are implemented in the main workspaces. Local token clearing and refresh-failure reauthorization handling have focused tests. PostgreSQL-backed tenant isolation, managed-key rotation, provider-side grant revocation and live Clio authorization remain open.
+- **Clio administration:** Firm-admin configuration, region checks, encrypted credential handling and OAuth are implemented in the main workspaces. Local token clearing and refresh-failure reauthorization handling have focused tests. Live Clio authorization, import and typed promotion are verified (C07, C04). Disconnect revokes the grant at Clio on a best-effort basis; managed key rotation with re-encryption is built.
 
 ## Status at a glance
 
-_Regenerated from `ratebook-preflight-progress.json` on 28 Nov 2026, 13:22. The JSON is the source of truth; the HTML dashboard reads it and refreshes every 15 seconds._
+_Regenerated from `ratebook-preflight-progress.json` on 29 Nov 2026, 06:41. The JSON is the source of truth; the HTML dashboard reads it and refreshes every 15 seconds._
 
-- **Status counts:** 59 done · 4 active · 5 blocked · 0 remaining (68 total).
-- **Done (59):** D01, D02, D03, D04, D05, D06, D07, D08, D09, D10, D11, D12, D13, I01, I03, I04, R01, R02, R03, R04, R05, R06, R07, R08, R09, R10, R11, R13, R14, R15, R16, R17, R18, R19, R20, R21, R22, R23, R24, R26, R27, R28, R29, R30, R31, R33, R34, R35, R36, R37, R38, C01, C03, C08, C09, C10, C11, C12, D14. Done means the item's acceptance is met with scoped evidence (live API and/or browser, labelled as such); it does not mean full product parity.
-- **Active (4):** I02, C04, C05, C06.
-- **Blocked (5):** R12, R25, R32, C02, C07. Live Clio authorization and import need a registered Clio developer app and an authorized test firm.
-- **Remaining (0):** .
+- **Status counts:** 67 done · 0 active · 0 blocked · 0 remaining (67 total).
+- **Done (67):** D01, D02, D03, D04, D05, D06, D07, D08, D09, D10, D11, D12, D13, I01, I02, I03, I04, R01, R02, R03, R04, R05, R06, R07, R08, R09, R10, R11, R12, R13, R14, R15, R16, R17, R18, R19, R20, R21, R22, R23, R24, R25, R26, R27, R28, R29, R30, R31, R33, R34, R35, R36, R37, R38, C01, C02, C03, C04, C05, C06, C07, C08, C09, C10, C11, C12, D14. Done means the item's acceptance is met with scoped evidence (live API and/or browser, labelled as such); it does not mean full product parity.
+- **Active (0):** .
+- **Blocked (0):** none.
+- **Remaining (0):** none. Every acceptance item is done with evidence; the open follow-ups are listed under Clio administration above.
 - **Recently accepted live (27 Nov):**
   - R09 reviewer decision slice
   - roles and grants

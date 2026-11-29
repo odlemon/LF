@@ -1,6 +1,6 @@
 # Ratebook + Preflight: live delivery tracker
 
-**Updated:** 27 November 2026 (Africa/Harare, live timestamp in the JSON feed)  
+**Updated:** 29 November 2026 (Africa/Harare, live timestamp in the JSON feed)  
 **Purpose:** a complete status ledger against the advisor's *Pitch to paid invoice* PDF, Lysp's current code, the Ratebook reference repository, and the Preflight reference repository. Product parity is not claimed until the remaining acceptance criteria are met.
 
 **Visual view:** [open the HTML dashboard](LYSP_RATEBOOK_PREFLIGHT_TODO.html) · [latest dashboard screenshot](lysp-frontend/public/ratebook-preflight-evidence/tracker-overview-storage-verified-2026-11-27.png) · [done-filter screenshot](lysp-frontend/public/ratebook-preflight-evidence/tracker-done-filter-storage-verified-2026-11-27.png) · [item-specific evidence ledger](LYSP_RATEBOOK_PREFLIGHT_EVIDENCE.md)  
