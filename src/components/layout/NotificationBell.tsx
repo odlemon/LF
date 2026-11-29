@@ -15,6 +15,7 @@ import {
   openNotificationStream,
 } from "@/lib/api/modules/notifications";
 import { installChimeUnlock, playChime } from "@/lib/notifications/chime";
+import { claimChime, pollChimeCandidates } from "@/lib/notifications/chimeDedupe";
 import { showDesktopAlert } from "@/lib/notifications/desktopAlerts";
 import {
   isLiveAlert,
@@ -61,18 +62,24 @@ export function NotificationBell({
         listNotifications(false),
         getUnreadNotificationCount(),
       ]);
+      // New unread notifications the stream did not deliver to this tab (stream down, or it missed them)
+      // still chime, once per id across the stream, the poll and every open tab.
+      const missed = pollChimeCandidates(list, knownIdsRef.current, primedRef.current, toastFilter);
       setItems(list);
       setUnread(count);
       for (const n of list) {
         knownIdsRef.current.add(n.id);
       }
       primedRef.current = true;
+      if (missed.length > 0 && readSoundEnabled() && claimChime(missed)) {
+        playChime();
+      }
     } catch {
       /* ignore while offline */
     } finally {
       if (!opts?.silent) setLoading(false);
     }
-  }, []);
+  }, [toastFilter]);
 
   const ingestNotification = useCallback(
     (n: AppNotification, source: NotificationSource = "stream") => {
@@ -97,7 +104,10 @@ export function NotificationBell({
       toast.success(n.title, {
         duration: 5000,
       });
-      if (shouldChime({ ...alert, fromStream: source === "stream", soundEnabled: readSoundEnabled() })) {
+      if (
+        shouldChime({ ...alert, fromStream: source === "stream", soundEnabled: readSoundEnabled() }) &&
+        claimChime([n.id])
+      ) {
         playChime();
       }
       showDesktopAlert(n);
