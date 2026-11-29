@@ -992,3 +992,40 @@ export interface NeedsReissue {
   latestRevision: number;
   request: RequestLifecycle;
 }
+
+/* ---------- Invoices list: checked in Lysp and imported from Clio billing history ---------- */
+
+export type InvoiceListSource = "ALL" | "PREFLIGHT" | "CLIO";
+
+/** One invoice in the cross-source list. Amounts are decimal strings and may be null. */
+export interface InvoiceListItem {
+  /** "chk:<check uid>" for a check in Lysp, "clio:<row uid>" for an imported Clio invoice. */
+  id: string;
+  source: "PREFLIGHT" | "CLIO";
+  invoiceReference: string;
+  clientName: string | null;
+  matterReference: string | null;
+  currency: string | null;
+  totalAmount: string | null;
+  paidAmount: string | null;
+  outstandingAmount: string | null;
+  /** PREFLIGHT: HOLD, REVIEW or READY. CLIO: PAID, PART_PAID, PARTIAL or OUTSTANDING. */
+  status: string | null;
+  /** YYYY-MM-DD */
+  invoiceDate: string | null;
+  /** YYYY-MM-DD */
+  dueDate: string | null;
+  revision: number | null;
+  /** The check uid for a PREFLIGHT row; null for a CLIO row. */
+  checkUid: string | null;
+  /** PREFLIGHT only. */
+  lineCount: number | null;
+  sourceLabel: string;
+}
+
+export interface InvoiceListPage {
+  items: InvoiceListItem[];
+  total: number;
+  limit: number;
+  offset: number;
+}

@@ -5,7 +5,7 @@ import type {
   GuidelineCoverageGap, GuidelineRequestReminder, GuidelineRequestEvent, GuidelineSourceDocument, UpdateGuidelineRequest,
   IdentityNamespace, InvoiceCheckDetail, InvoiceIdentityPreview, InvoiceUploadInput, Outcome, PreflightReviewer,
   ApprovePrebillApproval, CreatePrebillApproval, PrebillApprovalQueueItem, PrebillApprovalScope,
-  InvoiceRequestLifecycle, NeedsReissue,
+  InvoiceRequestLifecycle, NeedsReissue, InvoiceListPage, InvoiceListSource,
 } from "@/modules/commercial-billing/preflight.types";
 
 const GUIDELINES = "/api/v1/preflight/guidelines";
@@ -14,6 +14,7 @@ const CHECKS = "/api/v1/preflight/checks";
 const GUIDELINE_DOCUMENTS = "/api/v1/preflight/guideline-documents";
 const IDENTITY_PREVIEW = "/api/v1/preflight/identity-preview";
 const BATCHES = "/api/v1/preflight/batches";
+const INVOICES = "/api/v1/preflight/invoices";
 
 export async function listGuidelines(signal?: AbortSignal) {
   return (await apiClient.get<Guideline[]>(GUIDELINES, { signal })).data;
@@ -88,6 +89,11 @@ export async function listChecks(params: { latestOnly: boolean; limit: number; o
 
 export async function getCheckSummary(signal?: AbortSignal) {
   return (await apiClient.get<CheckSummary>("/api/v1/preflight/summary", { signal })).data;
+}
+
+/** Every invoice: checked in Lysp (PREFLIGHT) and imported from Clio billing history (CLIO). */
+export async function listInvoices(params: { source: InvoiceListSource; q?: string; status?: string; limit: number; offset: number }, signal?: AbortSignal) {
+  return (await apiClient.get<InvoiceListPage>(INVOICES, { params, signal })).data;
 }
 
 export async function getCheck(uid: string, signal?: AbortSignal) {
