@@ -1,15 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import type { ChangeEvent } from "react";
 import { Badge } from "@/components/ui/Badge";
 import type { BadgeVariant } from "@/components/ui/Badge";
 import { Input, Textarea } from "@/components/ui/Input";
 import {
   createDraftFromSuggestions, decideSuggestion, getGuidelineLineage, getIngestionRun, listIngestionRuns, startIngestionRun,
 } from "@/lib/api/modules/guideline-ingestion.api";
-import { listGuidelineSourceDocuments } from "@/lib/api/modules/preflight.api";
+import { listGuidelineSourceDocuments, uploadGuidelineSourceDocument } from "@/lib/api/modules/preflight.api";
 import {
-  ActionError, Button, ClientField, CollapsibleSection, Detail, EmptyNote, Field, QueryFeedback, SelectField, helpClassName, humanLabel,
+  ActionError, Button, ClientField, CollapsibleSection, Detail, EmptyNote, Field, QueryFeedback, SelectField, fileInputClassName, helpClassName, humanLabel,
   insetClassName, labelClassName, useBillingAction, useBillingClients, useLazyBillingQuery,
 } from "./billing-ui";
 import type {
@@ -55,10 +56,34 @@ export function GuidelineIngestionPanel({ clients, canWrite, onDraftCreated, ini
   const [runUid, setRunUid] = useState(initialRunUid ?? "");
   const [refreshKey, setRefreshKey] = useState(0);
   const action = useBillingAction();
-  const documents = useLazyBillingQuery(!!clientUid, (signal) => listGuidelineSourceDocuments(clientUid, signal), refreshKey);
-  const runs = useLazyBillingQuery(!!clientUid && !!documentUid, (signal) => listIngestionRuns(documentUid, clientUid, signal), refreshKey);
-  const detail = useLazyBillingQuery(!!runUid, (signal) => getIngestionRun(runUid, signal), refreshKey);
+  const uploadAction = useBillingAction();
+  const [uploadedNotice, setUploadedNotice] = useState<string>();
+  // Fetchers must be stable: useLazyBillingQuery reloads whenever its fetcher identity changes, so inline arrows never settle.
+  const loadDocuments = useCallback((signal: AbortSignal) => listGuidelineSourceDocuments(clientUid, signal), [clientUid]);
+  const loadRuns = useCallback((signal: AbortSignal) => listIngestionRuns(documentUid, clientUid, signal), [documentUid, clientUid]);
+  const loadDetail = useCallback((signal: AbortSignal) => getIngestionRun(runUid, signal), [runUid]);
+  const documents = useLazyBillingQuery(!!clientUid, loadDocuments, refreshKey);
+  const runs = useLazyBillingQuery(!!clientUid && !!documentUid, loadRuns, refreshKey);
+  const detail = useLazyBillingQuery(!!runUid, loadDetail, refreshKey);
   const reload = () => setRefreshKey((value) => value + 1);
+
+  const uploadDisabledReason = !canWrite ? "Your role can read retained PDFs but cannot upload them."
+    : !clientUid ? "Select a client profile first."
+      : undefined;
+
+  function uploadPdf(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = "";
+    if (!file || !clientUid) return;
+    setUploadedNotice(undefined);
+    void uploadAction.run(async () => {
+      const uploaded = await uploadGuidelineSourceDocument(clientUid, file);
+      setDocumentUid(uploaded.uid);
+      setRunUid("");
+      setUploadedNotice(`${uploaded.originalFileName} PDF validated · ${uploaded.pageCount} pages. Run extraction to read it.`);
+      reload();
+    });
+  }
 
   return (
     <CollapsibleSection title="Extract rules from a guideline PDF" ariaLabel="Guideline rule extraction" defaultOpen={!!initialRunUid}>
@@ -69,17 +94,33 @@ export function GuidelineIngestionPanel({ clients, canWrite, onDraftCreated, ini
           No AI model is called unless the client&apos;s AI policy permits it.
         </p>
         <div className="grid min-w-0 gap-4 sm:grid-cols-2">
-          <ClientField clients={clients} value={clientUid} onChange={(next) => { setClientUid(next); setDocumentUid(""); setRunUid(""); }} />
+          <ClientField clients={clients} value={clientUid} onChange={(next) => { setClientUid(next); setDocumentUid(""); setRunUid(""); setUploadedNotice(undefined); }} />
           <SelectField
             label="Source PDF"
             value={documentUid}
             disabled={!clientUid || documents.loading}
+            hint={!clientUid ? "Select a client profile first."
+              : documents.loading ? "Loading this client's retained PDFs…"
+                : documents.data?.length === 0 ? "No retained PDFs for this client yet. Upload one below."
+                  : undefined}
             placeholder={documents.data?.length === 0 ? "No PDFs uploaded for this client" : "Choose a retained PDF"}
             onChange={(next) => { setDocumentUid(next); setRunUid(""); }}
             options={(documents.data ?? []).map((document) => ({
               value: document.uid, label: document.originalFileName, description: `${document.pageCount} pages · sha256 ${document.sha256.slice(0, 12)}`,
             }))}
           />
+          <Field
+            label="Upload a guideline PDF"
+            className="sm:col-span-2"
+            hint={uploadDisabledReason ?? "PDFs are validated on upload and then listed in Source PDF above."}
+          >
+            <Input type="file" accept="application/pdf,.pdf" className={fileInputClassName} disabled={!!uploadDisabledReason || uploadAction.busy} onChange={uploadPdf} />
+          </Field>
+          <div className="sm:col-span-2 space-y-2">
+            <ActionError message={uploadAction.error} />
+            {uploadAction.busy && <p role="status" className="text-sm text-ink/60">Uploading PDF…</p>}
+            {uploadedNotice && <p role="status" className="text-sm font-semibold text-ink/75">{uploadedNotice}</p>}
+          </div>
         </div>
         {documents.error && <QueryFeedback loading={false} error={documents.error} reload={reload} />}
         {documentUid && <div className="flex flex-wrap items-center gap-3">
