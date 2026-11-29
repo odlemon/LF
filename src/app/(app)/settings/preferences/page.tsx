@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { NotificationAlertSettings } from "@/components/notifications/NotificationAlertSettings";
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/context/ThemeContext";
 import {
@@ -50,6 +51,8 @@ export default function FirmPreferencesPage() {
                 <ThemeToggle />
               </div>
             </div>
+
+            <NotificationAlertSettings />
 
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60">

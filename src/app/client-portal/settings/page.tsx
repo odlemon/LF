@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/Button";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { NotificationAlertSettings } from "@/components/notifications/NotificationAlertSettings";
 import { useTheme } from "@/context/ThemeContext";
 import { useClientAuth } from "@/hooks/useClientAuth";
 import {
@@ -99,6 +100,8 @@ export default function ClientSettingsPage() {
             <ThemeToggle />
           </div>
         </section>
+
+        <NotificationAlertSettings />
 
         <section id="security" className="scroll-mt-8">
           <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60">
