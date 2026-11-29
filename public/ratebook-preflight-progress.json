@@ -453,6 +453,12 @@
   ],
   "recentUpdates": [
     {
+      "at": "2026-11-29T18:00:00.000Z",
+      "id": "FEED-WIRING-1",
+      "status": "done",
+      "text": "Feeds wired to their V1 contracts at the live hand-offs: F3 MeasuredOutcomesProvider carries BillingOutcomeFeedV1 1.1 (app bridge produces, analytics reads only V1; backend 9658757); F1 the Ratebook import reads only EngagementAgreementFeedV1 1.1 via the negotiation EngagementAgreementFeed port (a6cdb45); F5 PreflightDisparityService emits PreflightFindingsFeedV1 1.1 and the rate-variance view is built from it, API unchanged (1effdb0). Boundary test per feed. F4 still open: Preflight reads AgreementSnapshot because LiveRatesFeedV1 lacks EXPIRED versions, dated approvals, R02 rate terms and provenance. Spec Appendix A updated (faa86ee). Full backend suite 1357 tests, 0 failures; Postgres/lifecycle 126, 0 failures."
+    },
+    {
       "at": "2026-11-29T17:00:00.000Z",
       "id": "NOTIFY-FOLLOWUPS-1",
       "status": "done",
