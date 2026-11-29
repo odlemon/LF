@@ -222,8 +222,14 @@ export function InvoiceUpload({ clients, previous, previousIdentity, onChecked }
               setBillingRoute(route);
               setIdentityPreview(undefined);
               setIdentityConfirmed(false);
-              if (route === "EBILLING") setIdentitySourceSystem(billingPlatform);
-              else if (billingRoute === "EBILLING") setIdentitySourceSystem("");
+              // Switching route keeps every identity value the user typed. The source system field always shows the latest
+              // value (typed, or the platform in e-billing), so going to e-billing uses it as the platform rather than an
+              // older or empty platform value. Leaving e-billing keeps the source system and the hidden platform text.
+              if (route === "EBILLING") {
+                const platform = identitySourceSystem.trim() ? identitySourceSystem : billingPlatform;
+                setBillingPlatform(platform);
+                setIdentitySourceSystem(platform);
+              }
             }} />
             {billingRoute === "EBILLING" && <Field label="Billing platform" error={fieldErrors.billingPlatform}><Input error={Boolean(fieldErrors.billingPlatform)} name="billingPlatform" value={billingPlatform} onChange={(event) => {
               setBillingPlatform(event.target.value);
