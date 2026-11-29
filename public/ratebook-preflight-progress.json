@@ -453,6 +453,12 @@
   ],
   "recentUpdates": [
     {
+      "at": "2026-11-29T20:30:00.000Z",
+      "id": "BOUNDARY-RULE-1",
+      "status": "done",
+      "text": "Module boundary rule: commercial-billing reads negotiation only via negotiation.contract.NegotiationReadPort and acknowledges packs via EngagementPackAcknowledgementPort (joins the caller's transaction; backend 73f3469); credit charging via billing.contract.CreditUsagePort (3472aa8); FirmSecurityContextHelper moved to commons (a2954fd). ArchUnit ModuleBoundaryArchTest enforces contract/api/dto/event-only cross-module use, with 4,721 legacy dependency lines frozen in a committed store and the commercial-billing to negotiation edge checked unfrozen (1c0fc75); D-88 and Appendix A (d7321fd). Full backend suite 1369 tests, 0 failures; Postgres/lifecycle 145, 0 failures."
+    },
+    {
       "at": "2026-11-29T19:00:00.000Z",
       "id": "FEED-WIRING-2",
       "status": "done",
