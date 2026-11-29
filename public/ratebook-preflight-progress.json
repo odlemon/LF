@@ -453,6 +453,12 @@
   ],
   "recentUpdates": [
     {
+      "at": "2026-11-29T21:45:00.000Z",
+      "id": "QA-POST-BOUNDARY",
+      "status": "done",
+      "text": "Post-refactor browser QA (J0-J10) across all five users: all journeys pass. Fixed: data-room file download returned 401 (e09b166, frontend); engagement letter money now grouped, e.g. USD 613,714.25 (8e9690b); agreed-not-live reminder no longer sent twice to a user who both agreed and can activate rates (2cfb877). Scheduled jobs (agreed-not-live, Clio stale-run recovery) ran cleanly when triggered. Full backend suite 1376 tests, 0 failures, 1 skipped; frontend unit 27/27."
+    },
+    {
       "at": "2026-11-29T22:45:00.000Z",
       "id": "BOUNDARY-RULE-3",
       "status": "done",
