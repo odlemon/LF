@@ -45,7 +45,11 @@ export type FrontDoorFlagCode =
   | "GRADE_NOT_ALLOWED"
   | "STAFFING_LIMIT_EXCEEDED"
   | "APPROVAL_THRESHOLD_EXCEEDED"
-  | "BUDGET_EXCEEDED";
+  | "BUDGET_EXCEEDED"
+  /** Lysp lowered a rate to the client's cap when it built the scenario. Shown, never silent (A-18). */
+  | "RATE_LOWERED_TO_CAP"
+  /** Lysp moved work from a grade the client does not allow to an allowed grade. */
+  | "GRADE_SUBSTITUTED";
 
 export type FrontDoorFixTarget = "SCENARIO" | "CLIENT_COVERAGE" | "GUIDELINES" | "RATEBOOK" | "CLIENT_PACK";
 
@@ -129,6 +133,22 @@ export interface FrontDoorPolicyFlag {
   sourceReference: string | null;
   fixTarget: FrontDoorFixTarget;
   fixTargetUid: string | null;
+  /** Stable identity of the flag and the figures it rests on; acknowledgements are matched on it. */
+  key: string;
+  /** Non-blocking flags must be acknowledged, with a reason, before the scenario is sent (PTP-1.7, 1.8). */
+  acknowledgementRequired: boolean;
+}
+
+export interface FrontDoorFlagAcknowledgement {
+  uid: string;
+  pricingRequestUid: string;
+  scenarioUid: string;
+  flagKey: string;
+  flagCode: FrontDoorFlagCode;
+  decision: "ACCEPTED_ADJUSTMENT" | "PROCEEDED";
+  reason: string;
+  acknowledgedBy: string;
+  acknowledgedAt: string;
 }
 
 export interface FrontDoorAgreedRate {
@@ -153,6 +173,8 @@ export interface FrontDoorView {
   agreedRates: FrontDoorAgreedRate[];
   /** Staffing and budget limits from the client's latest client pack. */
   clientLimits?: FrontDoorClientLimits;
+  /** Latest acknowledgement per flag key on this request. */
+  flagAcknowledgements?: FrontDoorFlagAcknowledgement[];
 }
 
 export interface FrontDoorClientLimits {
@@ -169,6 +191,17 @@ export async function getFrontDoor(pricingRequestUid: string, signal?: AbortSign
   const { data } = await apiClient.get<FrontDoorView>(
     `/api/v1/pricing-requests/${encodeURIComponent(pricingRequestUid)}/front-door`,
     { signal },
+  );
+  return data;
+}
+
+export async function acknowledgeFrontDoorFlag(
+  pricingRequestUid: string,
+  body: { scenarioUid: string; flagKey: string; reason: string },
+): Promise<FrontDoorFlagAcknowledgement> {
+  const { data } = await apiClient.post<FrontDoorFlagAcknowledgement>(
+    `/api/v1/pricing-requests/${encodeURIComponent(pricingRequestUid)}/front-door/flag-acknowledgements`,
+    body,
   );
   return data;
 }

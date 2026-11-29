@@ -9,10 +9,12 @@ export const FLAG_LABELS: Record<FrontDoorFlagCode, string> = {
   STAFFING_LIMIT_EXCEEDED: "Over staffing limit",
   APPROVAL_THRESHOLD_EXCEEDED: "Client approval needed",
   BUDGET_EXCEEDED: "Over client budget",
+  RATE_LOWERED_TO_CAP: "Rate lowered to cap",
+  GRADE_SUBSTITUTED: "Grade substituted",
 };
 
 export const SEVERITY_LABELS: Record<FrontDoorPolicyFlag["severity"], string> = {
   BLOCKER: "Blocks send",
-  WARNING: "Client approval",
+  WARNING: "Acknowledge",
   REVIEW: "Review",
 };

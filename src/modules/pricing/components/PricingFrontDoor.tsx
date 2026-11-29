@@ -20,6 +20,7 @@ import { PersonName } from "@/modules/commercial-billing/PersonName";
 import { FrontDoorEngagement } from "./FrontDoorEngagement";
 import { NegotiatedRatesCard } from "@/modules/commercial-billing/variance/NegotiatedRatesCard";
 import { FLAG_LABELS, SEVERITY_LABELS } from "./policyFlagLabels";
+import { FlagAcknowledgementControl, acknowledgementFor } from "./FlagAcknowledgement";
 import {
   QueryFeedback,
   eyebrowClassName,
@@ -151,7 +152,7 @@ export function PricingFrontDoor({ requestUid }: { requestUid: string }) {
       {data.clientProfileUid && <div className="flex flex-wrap items-center gap-2"><span className="text-xs font-bold text-ink/60">Client AI use</span><ClientAiBadge clientProfileUid={data.clientProfileUid} /></div>}
       <StageTracker view={data} />
       <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <PolicyFlags view={data} />
+        <PolicyFlags view={data} onChanged={reload} />
         <GuidelineTermsCard terms={data.guidelineTerms} clientUid={data.clientProfileUid} />
       </div>
       {data.clientProfileUid && <NegotiatedRatesCard clientProfileUid={data.clientProfileUid} />}
@@ -265,10 +266,12 @@ function StageStep({ stage, index, isCurrent, requestUid }: {
   );
 }
 
-function PolicyFlags({ view }: { view: FrontDoorView }) {
+function PolicyFlags({ view, onChanged }: { view: FrontDoorView; onChanged: () => void }) {
   const flags = view.policyFlags;
   const blockers = flags.filter((flag) => flag.severity === "BLOCKER").length;
-  const warnings = flags.filter((flag) => flag.severity === "WARNING").length;
+  const pending = flags.filter(
+    (flag) => flag.acknowledgementRequired && !acknowledgementFor(flag, view.flagAcknowledgements),
+  ).length;
   const limits = view.clientLimits;
 
   return (
@@ -288,13 +291,13 @@ function PolicyFlags({ view }: { view: FrontDoorView }) {
           <p className="mt-4 text-sm font-semibold text-ink">
             {blockers > 0
               ? `${blockers} ${blockers === 1 ? "breach" : "breaches"} to resolve. Sending these rates to the client is blocked until then.`
-              : warnings > 0
-                ? `Nothing blocking. ${warnings} ${warnings === 1 ? "term needs" : "terms need"} the client's approval before work proceeds.`
-                : "Nothing blocking; review the notes below"}
+              : pending > 0
+                ? `Nothing blocking. ${pending} ${pending === 1 ? "flag needs" : "flags need"} acknowledging, with a reason, before the rates are sent.`
+                : "Nothing blocking; every flag has been acknowledged"}
           </p>
           <ul className="mt-3 space-y-3">
-            {flags.map((flag, index) => (
-              <li key={`${flag.scenarioUid}-${flag.code}-${flag.grade ?? ""}-${index}`} className={insetClassName}>
+            {flags.map((flag) => (
+              <li key={flag.key} className={insetClassName}>
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant={flag.severity === "BLOCKER" ? "error" : "warning"} title={SEVERITY_LABELS[flag.severity]}>
                     {FLAG_LABELS[flag.code]}
@@ -312,6 +315,12 @@ function PolicyFlags({ view }: { view: FrontDoorView }) {
                     {fixLabel(flag)}
                   </Link>
                 </div>
+                <FlagAcknowledgementControl
+                  requestUid={view.pricingRequestUid}
+                  flag={flag}
+                  acknowledgement={acknowledgementFor(flag, view.flagAcknowledgements)}
+                  onAcknowledged={onChanged}
+                />
               </li>
             ))}
           </ul>
