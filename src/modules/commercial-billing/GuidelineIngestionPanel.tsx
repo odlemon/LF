@@ -394,7 +394,8 @@ function DraftForm({ runUid, count, onCreated }: { runUid: string; count: number
 /** Rule lineage for one guideline: reviewer decision, extraction run and the cited page of the retained source. */
 export function GuidelineLineage({ guidelineUid }: { guidelineUid: string }) {
   const [open, setOpen] = useState(false);
-  const lineage = useLazyBillingQuery(open, (signal) => getGuidelineLineage(guidelineUid, signal), 0);
+  const loadLineage = useCallback((signal: AbortSignal) => getGuidelineLineage(guidelineUid, signal), [guidelineUid]);
+  const lineage = useLazyBillingQuery(open, loadLineage, 0);
   return (
     <details className="text-ink/80" onToggle={(event) => setOpen((event.target as HTMLDetailsElement).open)}>
       <summary className="w-fit cursor-pointer rounded-md text-xs font-bold text-ink/70 hover:text-ink">Extraction lineage</summary>
