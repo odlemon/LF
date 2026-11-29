@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useId, useRef } from "react";
 import { HiX } from "react-icons/hi";
 
 interface DrawerProps {
@@ -22,6 +22,18 @@ const sizeClasses = {
 };
 
 export function Drawer({ isOpen, onClose, title, children, size = "xl" }: DrawerProps) {
+  const titleId = useId();
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  // Focus moves into the drawer when it opens and returns to whatever opened it when it closes, so keyboard and
+  // screen-reader users land in the panel they just opened.
+  useEffect(() => {
+    if (!isOpen) return;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    closeRef.current?.focus();
+    return () => opener?.focus();
+  }, [isOpen]);
+
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
@@ -60,14 +72,18 @@ export function Drawer({ isOpen, onClose, title, children, size = "xl" }: Drawer
 
       {/* Slide panel */}
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
         className={`relative ${widthClass} w-full bg-surface shadow-2xl flex flex-col h-full z-50 transform transition-transform duration-300 ease-out border-l border-border/40 animate-slide-in-right`}
       >
         {/* Header */}
         <div className="px-6 py-5 border-b border-border flex items-center justify-between shrink-0 bg-surface">
-          <h2 className="text-base font-bold text-ink tracking-tight">
+          <h2 id={titleId} className="text-base font-bold text-ink tracking-tight">
             {title}
           </h2>
           <button
+            ref={closeRef}
             onClick={onClose}
             type="button"
             aria-label={`Close ${title}`}
