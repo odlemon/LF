@@ -81,7 +81,7 @@ export function InvoiceUpload({ clients, previous, previousIdentity, onChecked }
       setClientIdentifier(previous ? previousIdentity?.clientIdentifier ?? "" : "");
       setEntityIdentifier(previous ? previousIdentity?.entityIdentifier ?? "" : "");
       setMatterIdentifier("");
-      setMatterReference("");
+      // The matter reference is kept (typed here, or carried from the previous revision); the file only fills it when blank.
       if (!previous) {
         setInvoiceReference("");
         setCurrencyCode("");
@@ -101,8 +101,8 @@ export function InvoiceUpload({ clients, previous, previousIdentity, onChecked }
         : null);
       const oneMappedMatter = mappedMatterReferences.length > 0
         && mappedMatterReferences.every((reference) => reference != null && reference === mappedMatterReferences[0]);
-      if (oneMappedMatter) setMatterReference(mappedMatterReferences[0] as string);
-      else if (result.extracted.matterReference != null) setMatterReference(result.extracted.matterReference);
+      const suggestedMatter = oneMappedMatter ? mappedMatterReferences[0] : result.extracted.matterReference;
+      if (suggestedMatter) setMatterReference((current) => current.trim() ? current : suggestedMatter);
       if (result.extracted.currency != null) setCurrencyCode(result.extracted.currency);
       if (result.extracted.clientIdentifier != null) { setClientIdentifier(result.extracted.clientIdentifier); clearFieldError("clientIdentifier"); }
       if (result.extracted.entityIdentifier != null) setEntityIdentifier(result.extracted.entityIdentifier);
