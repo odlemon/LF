@@ -250,7 +250,11 @@ export function InvoiceUpload({ clients, previous, previousIdentity, onChecked }
             }} required maxLength={100} readOnly={billingRoute === "EBILLING"} placeholder={billingRoute === "EBILLING" ? "Synchronized from billing platform" : "e.g. Clio Manage"} /></Field>
             <Field label="Client identifier" error={fieldErrors.clientIdentifier}><Input error={Boolean(fieldErrors.clientIdentifier)} name="clientIdentifier" value={clientIdentifier} onChange={(event) => { setClientIdentifier(event.target.value); setIdentityConfirmed(false); setIdentityPreview(undefined); }} required maxLength={255} placeholder="Exact ID from the source system" /></Field>
             <Field label="Entity identifier (optional)"><Input name="entityIdentifier" value={entityIdentifier} onChange={(event) => { setEntityIdentifier(event.target.value); setIdentityConfirmed(false); setIdentityPreview(undefined); }} maxLength={255} placeholder="Exact billed-entity ID, if available" /></Field>
-            <Field label="Matter ID · exact value from the file" className="sm:col-span-2"><Input name="matterIdentifier" value={matterIdentifier} readOnly maxLength={500} placeholder="Not present in the file" /></Field>
+            <Field
+              label="Matter ID · exact value from the file"
+              className="sm:col-span-2"
+              hint="Read from the matter_identifier column of the file (a Word bill's client matter reference). Read-only here. If the file has no value, this stays blank: the check then matches the matter by the matter reference above, and flags a missing matter identifier where a mapping needs one."
+            ><Input name="matterIdentifier" value={matterIdentifier} readOnly maxLength={500} placeholder={identityPreview ? "No matter ID found in this file" : "Filled when you choose the file"} /></Field>
           </div>
         </FormSection>
 
