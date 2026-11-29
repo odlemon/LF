@@ -8,6 +8,8 @@ import {
 } from "@/lib/api/modules/front-door.api";
 import { ActionError, Button, focusRingClassName, useBillingAction } from "@/modules/commercial-billing/billing-ui";
 import { PersonName } from "@/modules/commercial-billing/PersonName";
+import { useAuth } from "@/hooks/useAuth";
+import { PERMISSIONS, hasPermission } from "@/lib/utils/permissions";
 
 /**
  * PTP-1.7 / 1.8: a non-blocking flag must be read and acknowledged, with a reason, before the scenario is sent.
@@ -29,6 +31,12 @@ export function FlagAcknowledgementControl({
   const [reason, setReason] = useState("");
   const { busy, error, run } = useBillingAction();
   const fieldId = useId();
+  const { user } = useAuth();
+  // Mirrors the server: whoever sends the rates or edits the scenario acknowledges. A reader sees the flag is
+  // pending but is not offered a control the server would refuse.
+  const permissions = user?.permissions ?? [];
+  const canAcknowledge =
+    hasPermission(permissions, PERMISSIONS.SCENARIO_UPDATE) || hasPermission(permissions, PERMISSIONS.NEGOTIATION_CREATE);
 
   if (!flag.acknowledgementRequired) return null;
 
@@ -47,6 +55,14 @@ export function FlagAcknowledgementControl({
 
   const automatic = flag.code === "RATE_LOWERED_TO_CAP" || flag.code === "GRADE_SUBSTITUTED";
   const trimmed = reason.trim();
+
+  if (!canAcknowledge) {
+    return (
+      <p className="mt-3 text-xs font-semibold text-ink">
+        Needs acknowledgement before sending. The partner sending the rates records it, with a reason.
+      </p>
+    );
+  }
 
   if (!open) {
     return (
