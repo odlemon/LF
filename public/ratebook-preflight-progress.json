@@ -453,6 +453,12 @@
   ],
   "recentUpdates": [
     {
+      "at": "2026-11-29T17:00:00.000Z",
+      "id": "NOTIFY-FOLLOWUPS-1",
+      "status": "done",
+      "text": "Notification follow-ups and feed contracts. (1) New attention events: manual review requests notify the assigned PREFLIGHT_REVIEW reviewer; withdrawing an internal pre-bill approval notifies the approver; Clio syncs ending PARTIAL and runs closed by stale-run recovery notify DATAROOM_ADMIN users (backend c4018d2). (2) Async job receipts reach their starter only through AttentionNotifier.toStarterOfAsyncJob and only when the job ran outside the starter's request; the actor exclusion is unchanged; used by preflight batches and Clio syncs (4ef6f9a). (3) The bell chimes once when the poll finds unread notifications the stream missed, deduped by id across stream, poll and tabs via chimeDedupe (frontend e65ee17). (4) Feeds F1, F3, F4, F5 get V1 contract records with contract tests (EngagementAgreementFeedV1, BillingOutcomeFeedV1, LiveRatesFeedV1, PreflightFindingsFeedV1); spec Appendix A feed contract versioning now Exists (e346576). Full backend suite 1351 tests, 0 failures; frontend tsc, eslint, test:unit 27/27. Browser: partner received and opened a withdrawn-approval notice raised by billing; poll-only tab chimed once for a new manual-review notice and not again on the next poll."
+    },
+    {
       "at": "2026-11-29T16:00:00.000Z",
       "id": "E2E-FOLLOWUPS-1",
       "status": "done",
