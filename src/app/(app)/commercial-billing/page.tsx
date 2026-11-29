@@ -7,7 +7,7 @@ export default async function CommercialBillingPage({ searchParams }: { searchPa
 
   return (
     <CommercialBillingWorkspace
-      view={view === "ratebook" || view === "preflight" || view === "approvals" || view === "clients" || view === "reports" || view === "variance" ? view : undefined}
+      view={view === "ratebook" || view === "preflight" || view === "invoices" || view === "approvals" || view === "clients" || view === "reports" || view === "variance" ? view : undefined}
       agreementUid={typeof agreement === "string" ? agreement : undefined}
       negotiationUid={typeof engagement === "string" ? engagement : undefined}
       clientUid={typeof client === "string" ? client : undefined}

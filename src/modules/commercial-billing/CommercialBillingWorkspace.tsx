@@ -11,8 +11,9 @@ import { ClientCoveragePanel } from "./ClientCoveragePanel";
 import { PreflightReportsPanel } from "./reports/PreflightReportsPanel";
 import { RateVariancePanel } from "./variance/RateVariancePanel";
 import { ApprovalsNeededPanel } from "./approvals/ApprovalsNeededPanel";
+import { InvoicesPanel } from "./InvoicesPanel";
 
-type View = "ratebook" | "preflight" | "approvals" | "clients" | "reports" | "variance";
+type View = "ratebook" | "preflight" | "invoices" | "approvals" | "clients" | "reports" | "variance";
 
 export function CommercialBillingWorkspace({ view, agreementUid, negotiationUid, clientUid, checkUid, runUid }: {
   view?: View;
@@ -28,10 +29,11 @@ export function CommercialBillingWorkspace({ view, agreementUid, negotiationUid,
   const canReadRatebook = usePermission(PERMISSIONS.RATEBOOK_READ);
   const canReadPreflight = usePermission(PERMISSIONS.PREFLIGHT_READ);
   const activeView = view ?? (canReadRatebook ? "ratebook" : "preflight");
-  const canReadActiveView = activeView === "preflight" || activeView === "reports" || activeView === "approvals" ? canReadPreflight : canReadRatebook;
+  const canReadActiveView = activeView === "preflight" || activeView === "invoices" || activeView === "reports" || activeView === "approvals" ? canReadPreflight : canReadRatebook;
   const views: { id: View; label: string; visible: boolean }[] = [
     { id: "ratebook", label: "Ratebook", visible: canReadRatebook },
     { id: "preflight", label: "Preflight", visible: canReadPreflight },
+    { id: "invoices", label: "Invoices", visible: canReadPreflight },
     { id: "approvals", label: "Approvals needed", visible: canReadPreflight },
     { id: "clients", label: "Clients & coverage", visible: canReadRatebook },
     { id: "reports", label: "Reports", visible: canReadPreflight },
@@ -82,6 +84,8 @@ export function CommercialBillingWorkspace({ view, agreementUid, negotiationUid,
         <PreflightReportsPanel />
       ) : activeView === "variance" ? (
         <RateVariancePanel />
+      ) : activeView === "invoices" ? (
+        <InvoicesPanel />
       ) : activeView === "clients" ? (
         <ClientCoveragePanel key={clientUid ?? "all"} initialClientUid={clientUid} />
       ) : (
