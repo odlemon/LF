@@ -8,6 +8,7 @@ import { HiX } from "react-icons/hi";
 import type { CreatePanelAgreementCommand } from "../types";
 import { FormError } from "@/components/ui/FormError";
 import { apiErrorMessage } from "@/lib/apiError";
+import { useDialog } from "@/components/ui/useDialog";
 
 interface PanelAgreementFormModalProps {
   isOpen: boolean;
@@ -37,6 +38,8 @@ export function PanelAgreementFormModal({ isOpen, onClose, onSave }: PanelAgreem
     setModalError(null);
   }
 
+  const { titleId, dialogProps } = useDialog(isOpen, onClose);
+
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -65,7 +68,7 @@ export function PanelAgreementFormModal({ isOpen, onClose, onSave }: PanelAgreem
 
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
-      <div className="bg-surface rounded-xl max-w-md w-full shadow-2xl p-6 relative animate-fade-in-up z-50 border border-border">
+      <div {...dialogProps} className="focus:outline-none bg-surface rounded-xl max-w-md w-full shadow-2xl p-6 relative animate-fade-in-up z-50 border border-border">
         <button
           type="button"
           onClick={onClose}
@@ -75,7 +78,7 @@ export function PanelAgreementFormModal({ isOpen, onClose, onSave }: PanelAgreem
           <HiX className="w-5 h-5" />
         </button>
 
-        <h3 className="text-lg font-bold text-ink mb-4 pr-8">Add Panel Agreement</h3>
+        <h3 id={titleId} className="text-lg font-bold text-ink mb-4 pr-8">Add Panel Agreement</h3>
 
         {modalError && (
           <FormError message={modalError} />

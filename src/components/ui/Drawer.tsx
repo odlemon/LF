@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useId, useRef } from "react";
+import React, { useEffect } from "react";
+import { useDialog } from "./useDialog";
 import { HiX } from "react-icons/hi";
 
 interface DrawerProps {
@@ -22,17 +23,7 @@ const sizeClasses = {
 };
 
 export function Drawer({ isOpen, onClose, title, children, size = "xl" }: DrawerProps) {
-  const titleId = useId();
-  const closeRef = useRef<HTMLButtonElement>(null);
-
-  // Focus moves into the drawer when it opens and returns to whatever opened it when it closes, so keyboard and
-  // screen-reader users land in the panel they just opened.
-  useEffect(() => {
-    if (!isOpen) return;
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    closeRef.current?.focus();
-    return () => opener?.focus();
-  }, [isOpen]);
+  const { titleId, dialogProps } = useDialog(isOpen, onClose);
 
   useEffect(() => {
     if (isOpen) {
@@ -44,18 +35,6 @@ export function Drawer({ isOpen, onClose, title, children, size = "xl" }: Drawer
       document.body.style.overflow = "";
     };
   }, [isOpen]);
-
-  // Escape closes the drawer while it is open. Controls that handle Escape themselves (for example an open Select) stop
-  // the event before it reaches the document, and a handled event is ignored here as well.
-  useEffect(() => {
-    if (!isOpen) return;
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
-      onClose();
-    }
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -72,10 +51,8 @@ export function Drawer({ isOpen, onClose, title, children, size = "xl" }: Drawer
 
       {/* Slide panel */}
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className={`relative ${widthClass} w-full bg-surface shadow-2xl flex flex-col h-full z-50 transform transition-transform duration-300 ease-out border-l border-border/40 animate-slide-in-right`}
+        {...dialogProps}
+        className={`relative ${widthClass} w-full bg-surface shadow-2xl flex flex-col h-full z-50 focus:outline-none transform transition-transform duration-300 ease-out border-l border-border/40 animate-slide-in-right`}
       >
         {/* Header */}
         <div className="px-6 py-5 border-b border-border flex items-center justify-between shrink-0 bg-surface">
@@ -83,7 +60,6 @@ export function Drawer({ isOpen, onClose, title, children, size = "xl" }: Drawer
             {title}
           </h2>
           <button
-            ref={closeRef}
             onClick={onClose}
             type="button"
             aria-label={`Close ${title}`}

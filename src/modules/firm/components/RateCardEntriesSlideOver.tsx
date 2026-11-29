@@ -9,6 +9,7 @@ import { Select } from "@/components/ui/Select";
 import { AuditTrailPanel } from "@/components/shared/AuditTrailPanel";
 import { FormError } from "@/components/ui/FormError";
 import { ApiError } from "@/lib/apiError";
+import { useDialog } from "@/components/ui/useDialog";
 
 interface RateCardEntriesSlideOverProps {
   isOpen: boolean;
@@ -45,6 +46,8 @@ export function RateCardEntriesSlideOver({
     setHourlyRate("");
     setFormError(null);
   }
+
+  const { titleId, dialogProps } = useDialog(isOpen, onClose);
 
   if (!isOpen || !rateCard) return null;
 
@@ -93,13 +96,13 @@ export function RateCardEntriesSlideOver({
 
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 transition-opacity animate-fade-in flex justify-end">
-      <div className="w-full max-w-lg bg-surface h-full shadow-2xl flex flex-col transition-transform duration-300 translate-x-0">
+      <div {...dialogProps} className="focus:outline-none w-full max-w-lg bg-surface h-full shadow-2xl flex flex-col transition-transform duration-300 translate-x-0">
         <div className="p-6 border-b border-border flex items-center justify-between">
           <div>
             <span className="text-xs font-semibold text-ink/60 uppercase tracking-wider block mb-1">
               Rate Card Entries ({rateCard.currency})
             </span>
-            <h3 className="text-lg font-bold text-ink leading-tight">
+            <h3 id={titleId} className="text-lg font-bold text-ink leading-tight">
               {rateCard.name}
             </h3>
           </div>

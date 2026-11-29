@@ -10,6 +10,7 @@ import type { ClientProfile } from "@/modules/firm/types";
 import type { CreateVolumeDiscountProgramCommand, TierCommand } from "../types";
 import { FormError } from "@/components/ui/FormError";
 import { apiErrorMessage } from "@/lib/apiError";
+import { useDialog } from "@/components/ui/useDialog";
 
 interface ProgramFormModalProps {
   isOpen: boolean;
@@ -46,6 +47,8 @@ export function ProgramFormModal({ isOpen, onClose, onSave, clients }: ProgramFo
     setTiers([emptyTier(0)]);
     setModalError(null);
   }
+
+  const { titleId, dialogProps } = useDialog(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -94,7 +97,7 @@ export function ProgramFormModal({ isOpen, onClose, onSave, clients }: ProgramFo
 
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
-      <div className="bg-surface rounded-xl max-w-2xl w-full shadow-2xl p-6 relative animate-fade-in-up z-50 border border-border max-h-[85vh] overflow-y-auto rates-scrollable">
+      <div {...dialogProps} className="focus:outline-none bg-surface rounded-xl max-w-2xl w-full shadow-2xl p-6 relative animate-fade-in-up z-50 border border-border max-h-[85vh] overflow-y-auto rates-scrollable">
         <button
           type="button"
           onClick={onClose}
@@ -104,7 +107,7 @@ export function ProgramFormModal({ isOpen, onClose, onSave, clients }: ProgramFo
           <HiX className="w-5 h-5" />
         </button>
 
-        <h3 className="text-lg font-bold text-ink mb-4 pr-8">
+        <h3 id={titleId} className="text-lg font-bold text-ink mb-4 pr-8">
           New Volume Discount Program
         </h3>
 

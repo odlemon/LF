@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
+import { DialogFrame } from "@/components/ui/DialogFrame";
 import { useUsers } from "@/modules/users/hooks/useUsers";
 import { useRoles } from "@/modules/roles/hooks/useRoles";
 import { PermissionGate } from "@/components/shared/PermissionGate";
@@ -59,6 +60,8 @@ function UsersPageContent() {
   const [activeUserUid, setActiveUserUid] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [processingUserUid, setProcessingUserUid] = useState<string | null>(null);
+  const formTitleId = useId();
+  const rolesTitleId = useId();
   const [processingAction, setProcessingAction] = useState<"deactivate" | "delete" | "reset" | null>(null);
 
   const openAddModal = () => {
@@ -320,10 +323,14 @@ function UsersPageContent() {
         )}
 
         {isFormOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm animate-fade-in">
-            <div className="bg-surface rounded-[2rem] shadow-xl w-full max-w-xl max-h-[90vh] overflow-hidden flex flex-col border border-border/50">
+          <DialogFrame
+            onClose={() => setIsFormOpen(false)}
+            labelledBy={formTitleId}
+            overlayClassName="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm animate-fade-in"
+            className="bg-surface rounded-[2rem] shadow-xl w-full max-w-xl max-h-[90vh] overflow-hidden flex flex-col border border-border/50"
+          >
               <div className="px-6 py-4.5 border-b border-border flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-ink">
+                <h3 id={formTitleId} className="text-lg font-semibold text-ink">
                   {editingUserUid ? "Edit User Details" : "Invite a New User"}
                 </h3>
                 <button
@@ -413,15 +420,18 @@ function UsersPageContent() {
                   </Button>
                 </div>
               </form>
-            </div>
-          </div>
+          </DialogFrame>
         )}
 
         {isRoleModalOpen && activeUser && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm animate-fade-in">
-            <div className="bg-surface rounded-[2rem] shadow-xl w-full max-w-md border border-border/50 overflow-hidden">
+          <DialogFrame
+            onClose={() => setIsRoleModalOpen(false)}
+            labelledBy={rolesTitleId}
+            overlayClassName="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm animate-fade-in"
+            className="bg-surface rounded-[2rem] shadow-xl w-full max-w-md border border-border/50 overflow-hidden"
+          >
               <div className="px-6 py-4.5 border-b border-border flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-ink">
+                <h3 id={rolesTitleId} className="text-lg font-semibold text-ink">
                   Manage User Roles
                 </h3>
                 <button
@@ -515,8 +525,7 @@ function UsersPageContent() {
                   </Button>
                 </div>
               </div>
-            </div>
-          </div>
+          </DialogFrame>
         )}
       </div>
     </PermissionGate>

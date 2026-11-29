@@ -6,10 +6,11 @@ import type { ClientProfile } from "@/modules/firm/types";
 import React, { useState, use } from "react";
 import { useClientDetail } from "@/modules/firm/hooks/useFirm";
 import { Alert } from "@/components/ui/Alert";
+import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import Link from "next/link";
 import toast from "react-hot-toast";
-import { HiArrowLeft, HiMail, HiUser, HiPlus, HiLockOpen, HiPencil, HiLink } from "react-icons/hi";
+import { HiArrowLeft, HiMail, HiUser, HiPlus, HiPencil, HiLink } from "react-icons/hi";
 import { AuditTrailPanel } from "@/components/shared/AuditTrailPanel";
 import { ClientIntelligencePanel } from "@/modules/analytics/components/ClientIntelligencePanel";
 import { MeasuredOutcomesSection } from "@/modules/analytics/components/MeasuredOutcomesSection";
@@ -241,13 +242,12 @@ export default function ClientDetailPage({ params }: ClientDetailPageProps) {
         <AuditTrailPanel entityUid={uid} title="Client Account Activity History" />
       </div>
 
-      {isInviteModalOpen && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
-          <div className="bg-surface rounded-[2rem] max-w-sm w-full shadow-2xl p-6 relative animate-fade-in-up border border-border z-50">
-            <h3 className="text-base font-bold text-ink mb-1 flex items-center gap-2">
-              <HiLockOpen className="w-5 h-5 text-primary" />
-              Invite Client Contact
-            </h3>
+      <Modal
+        isOpen={isInviteModalOpen}
+        onClose={() => setIsInviteModalOpen(false)}
+        title="Invite Client Contact"
+        size="md"
+      >
             <p className="text-xs text-ink/60 mb-4">
               Authorize {client.name} contacts to view pricing requests, scoping, and negotiate bids directly.
             </p>
@@ -295,9 +295,7 @@ export default function ClientDetailPage({ params }: ClientDetailPageProps) {
                 </Button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </Modal>
 
       <ClientFormModal
         isOpen={isEditModalOpen}

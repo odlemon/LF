@@ -15,6 +15,7 @@ import {
   EngagementPackDocument,
   EngagementPackStatusBadge,
 } from "./EngagementPackDocument";
+import { useDialog } from "@/components/ui/useDialog";
 
 interface Props {
   negotiationUid: string;
@@ -78,6 +79,8 @@ export function EngagementPackWorkspace({
       })
       .finally(() => setLoading(false));
   }, [open, negotiationUid, mode]);
+
+  const { titleId, dialogProps } = useDialog(open, onClose);
 
   if (!open) return null;
 
@@ -143,11 +146,11 @@ export function EngagementPackWorkspace({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-canvas/95 backdrop-blur-[2px]">
+    <div {...dialogProps} className="fixed inset-0 z-50 flex flex-col bg-canvas/95 backdrop-blur-[2px] focus:outline-none">
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border/70 bg-surface/95 px-4 py-3 sm:px-6 print:hidden">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-base font-semibold tracking-tight text-ink">
+            <h2 id={titleId} className="text-base font-semibold tracking-tight text-ink">
               Engagement pack
             </h2>
             {pack && <EngagementPackStatusBadge status={pack.status} />}

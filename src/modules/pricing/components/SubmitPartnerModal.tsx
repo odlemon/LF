@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import * as pricingApi from "../api";
 import type { PricingApprover } from "../types";
 import { Select } from "@/components/ui/Select";
+import { useDialog } from "@/components/ui/useDialog";
 
 interface SubmitPartnerModalProps {
   open: boolean;
@@ -57,15 +58,17 @@ export function SubmitPartnerModal({
     };
   }, [open]);
 
+  const { titleId, dialogProps } = useDialog(open, onClose);
+
   if (!open) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-fade-in">
-      <div className="bg-surface rounded-[2rem] border border-border shadow-[0_12px_40px_rgba(0,0,0,0.14)] w-full max-w-md p-6 animate-fade-in-up">
+      <div {...dialogProps} className="focus:outline-none bg-surface rounded-[2rem] border border-border shadow-[0_12px_40px_rgba(0,0,0,0.14)] w-full max-w-md p-6 animate-fade-in-up">
         <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink/60">
           Partner review
         </p>
-        <h3 className="mt-2 text-lg font-semibold text-ink tracking-tight">
+        <h3 id={titleId} className="mt-2 text-lg font-semibold text-ink tracking-tight">
           Submit to partner
         </h3>
         <p className="mt-2 text-sm text-ink/60 leading-relaxed">

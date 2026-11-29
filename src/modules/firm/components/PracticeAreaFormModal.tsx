@@ -7,6 +7,7 @@ import { HiX } from "react-icons/hi";
 import { FormError } from "@/components/ui/FormError";
 import { ApiError } from "@/lib/apiError";
 import { Textarea } from "@/components/ui/Input";
+import { useDialog } from "@/components/ui/useDialog";
 
 interface PracticeAreaFormModalProps {
   isOpen: boolean;
@@ -44,6 +45,8 @@ export function PracticeAreaFormModal({
     setModalError(null);
   }
 
+  const { titleId, dialogProps } = useDialog(isOpen, onClose);
+
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -66,7 +69,7 @@ export function PracticeAreaFormModal({
 
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
-      <div className="bg-surface rounded-xl max-w-md w-full shadow-2xl p-6 relative animate-fade-in-up z-50 border border-border">
+      <div {...dialogProps} className="focus:outline-none bg-surface rounded-xl max-w-md w-full shadow-2xl p-6 relative animate-fade-in-up z-50 border border-border">
         <button
           type="button"
           onClick={onClose}
@@ -76,7 +79,7 @@ export function PracticeAreaFormModal({
           <HiX className="w-5 h-5" />
         </button>
 
-        <h3 className="text-lg font-bold text-ink mb-4 pr-8">
+        <h3 id={titleId} className="text-lg font-bold text-ink mb-4 pr-8">
           {practiceArea ? "Edit Practice Area" : "Add Practice Area"}
         </h3>
 

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
+import { DialogFrame } from "@/components/ui/DialogFrame";
 import { useRoles } from "@/modules/roles/hooks/useRoles";
 import { PermissionGate } from "@/components/shared/PermissionGate";
 import { PERMISSIONS } from "@/lib/utils/permissions";
@@ -107,6 +108,7 @@ function RolesPageContent() {
   const [newRole, setNewRole] = useState({ name: "", description: "" });
   const [selectedPermissionUids, setSelectedPermissionUids] = useState<string[]>([]);
   const [isSaving, setIsSaving] = useState(false);
+  const createTitleId = useId();
   const [isSavingPermissions, setIsSavingPermissions] = useState(false);
 
   const handleSelectRole = (role: Role) => {
@@ -392,10 +394,14 @@ function RolesPageContent() {
 
         {/* Modal creator sheet */}
         {isCreateOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 backdrop-blur-sm animate-fade-in select-none">
-            <div className="bg-surface rounded-[2rem] shadow-xl w-full max-w-md border border-border/60 overflow-hidden flex flex-col">
+          <DialogFrame
+            onClose={() => setIsCreateOpen(false)}
+            labelledBy={createTitleId}
+            overlayClassName="fixed inset-0 z-50 flex items-center justify-center bg-black/35 backdrop-blur-sm animate-fade-in select-none"
+            className="bg-surface rounded-[2rem] shadow-xl w-full max-w-md border border-border/60 overflow-hidden flex flex-col"
+          >
               <div className="px-6 py-5 border-b border-border flex items-center justify-between">
-                <h3 className="text-base font-bold text-ink">Create New Firm Role</h3>
+                <h3 id={createTitleId} className="text-base font-bold text-ink">Create New Firm Role</h3>
                 <button
                   type="button"
                   onClick={() => setIsCreateOpen(false)}
@@ -455,8 +461,7 @@ function RolesPageContent() {
                   </button>
                 </div>
               </form>
-            </div>
-          </div>
+          </DialogFrame>
         )}
 
       </div>

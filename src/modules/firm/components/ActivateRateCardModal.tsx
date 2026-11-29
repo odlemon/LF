@@ -6,6 +6,7 @@ import { HiX } from "react-icons/hi";
 import { RateCard } from "../types";
 import { FormError } from "@/components/ui/FormError";
 import { ApiError } from "@/lib/apiError";
+import { useDialog } from "@/components/ui/useDialog";
 
 interface ActivateRateCardModalProps {
   isOpen: boolean;
@@ -22,6 +23,8 @@ export function ActivateRateCardModal({
 }: ActivateRateCardModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
+
+  const { titleId, dialogProps } = useDialog(isOpen, onClose);
 
   if (!isOpen || !rateCard) return null;
 
@@ -40,7 +43,7 @@ export function ActivateRateCardModal({
 
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
-        <div className="bg-surface rounded-xl max-w-sm w-full shadow-2xl p-6 relative animate-fade-in-up z-50 border border-red-100">
+        <div {...dialogProps} className="focus:outline-none bg-surface rounded-xl max-w-sm w-full shadow-2xl p-6 relative animate-fade-in-up z-50 border border-red-100">
         <button
           onClick={onClose}
           aria-label="Close"
@@ -48,7 +51,7 @@ export function ActivateRateCardModal({
         >
           <HiX size={20} />
         </button>
-        <h3 className="text-lg font-bold text-ink mb-2">
+        <h3 id={titleId} className="text-lg font-bold text-ink mb-2">
           Activate Rate Card?
         </h3>
         

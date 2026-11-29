@@ -6,6 +6,7 @@ import { fieldClassName } from "@/components/ui/Input";
 import { HiX } from "react-icons/hi";
 import { FormError } from "@/components/ui/FormError";
 import { apiErrorMessage } from "@/lib/apiError";
+import { useDialog } from "@/components/ui/useDialog";
 
 interface SecondmentUsageModalProps {
   isOpen: boolean;
@@ -30,6 +31,8 @@ export function SecondmentUsageModal({ isOpen, onClose, onSave, remainingHours }
     setModalError(null);
   }
 
+  const { titleId, dialogProps } = useDialog(isOpen, onClose);
+
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -53,7 +56,7 @@ export function SecondmentUsageModal({ isOpen, onClose, onSave, remainingHours }
 
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
-      <div className="bg-surface rounded-xl max-w-md w-full shadow-2xl p-6 relative animate-fade-in-up z-50 border border-border">
+      <div {...dialogProps} className="focus:outline-none bg-surface rounded-xl max-w-md w-full shadow-2xl p-6 relative animate-fade-in-up z-50 border border-border">
         <button
           type="button"
           onClick={onClose}
@@ -63,7 +66,7 @@ export function SecondmentUsageModal({ isOpen, onClose, onSave, remainingHours }
           <HiX className="w-5 h-5" />
         </button>
 
-        <h3 className="text-lg font-bold text-ink mb-1 pr-8">Record Secondment Usage</h3>
+        <h3 id={titleId} className="text-lg font-bold text-ink mb-1 pr-8">Record Secondment Usage</h3>
         <p className="text-xs text-ink/60 mb-4">{remainingHours}h remaining of the annual allowance.</p>
 
         {modalError && (

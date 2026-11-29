@@ -8,6 +8,7 @@ import { Select } from "@/components/ui/Select";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { FormError } from "@/components/ui/FormError";
 import { ApiError } from "@/lib/apiError";
+import { useDialog } from "@/components/ui/useDialog";
 
 interface RateCardFormModalProps {
   isOpen: boolean;
@@ -41,6 +42,8 @@ export function RateCardFormModal({
     setModalError(null);
   }
 
+  const { titleId, dialogProps } = useDialog(isOpen, onClose);
+
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -69,7 +72,7 @@ export function RateCardFormModal({
 
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
-      <div className="bg-surface rounded-xl max-w-md w-full shadow-2xl p-6 relative animate-fade-in-up z-50 border border-border">
+      <div {...dialogProps} className="focus:outline-none bg-surface rounded-xl max-w-md w-full shadow-2xl p-6 relative animate-fade-in-up z-50 border border-border">
         <button
           type="button"
           onClick={onClose}
@@ -79,7 +82,7 @@ export function RateCardFormModal({
           <HiX className="w-5 h-5" />
         </button>
 
-        <h3 className="text-lg font-bold text-ink mb-4 pr-8">
+        <h3 id={titleId} className="text-lg font-bold text-ink mb-4 pr-8">
           Create Rate Card
         </h3>
 
