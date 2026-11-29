@@ -2,9 +2,9 @@
 
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import toast from "react-hot-toast";
-import { HiOutlineBell } from "react-icons/hi2";
+import { HiArrowUpRight, HiOutlineBell } from "react-icons/hi2";
 import {
   type AppNotification,
   type NotificationSource,
@@ -43,7 +43,6 @@ export function NotificationBell({
   emptyBody?: string;
   toastFilter?: (n: AppNotification) => boolean;
 } = {}) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<AppNotification[]>([]);
   const [unread, setUnread] = useState(0);
@@ -182,22 +181,24 @@ export function NotificationBell({
     }
   };
 
-  const onClickItem = async (n: AppNotification) => {
+  const markRead = async (n: AppNotification) => {
+    if (n.read) return;
     try {
-      if (!n.read) {
-        await markNotificationRead(n.id);
-        setItems((prev) =>
-          prev.map((x) => (x.id === n.id ? { ...x, read: true } : x))
-        );
-        setUnread((c) => Math.max(0, c - 1));
-      }
+      await markNotificationRead(n.id);
+      setItems((prev) =>
+        prev.map((x) => (x.id === n.id ? { ...x, read: true } : x))
+      );
+      setUnread((c) => Math.max(0, c - 1));
     } catch {
-      /* navigate anyway */
+      toast.error("Could not mark notification read");
     }
-    setOpen(false);
-    if (n.linkUrl) {
-      router.push(n.linkUrl);
-    }
+  };
+
+  const onClickLink = (event: React.MouseEvent<HTMLAnchorElement>, n: AppNotification) => {
+    void markRead(n);
+    const opensElsewhere =
+      event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+    if (!opensElsewhere) setOpen(false);
   };
 
   const onMarkAll = async () => {
@@ -273,13 +274,13 @@ export function NotificationBell({
             <ul className="py-1.5">
               {items.map((n) => (
                 <li key={n.id}>
-                  <button
-                    type="button"
-                    onClick={() => void onClickItem(n)}
-                    className={`w-full cursor-pointer border-b border-border/60 px-4 py-3 text-left transition-colors last:border-0 hover:bg-hover ${
-                      !n.read ? "bg-primary/[0.04]" : ""
-                    }`}
-                  >
+                  {n.linkUrl ? (
+                    <Link
+                      href={n.linkUrl}
+                      onClick={(event) => onClickLink(event, n)}
+                      onAuxClick={(event) => onClickLink(event, n)}
+                      className={`group block cursor-pointer hover:bg-hover focus-visible:bg-hover focus-visible:outline-none w-full border-b border-border/60 px-4 py-3 text-left transition-colors last:border-0 ${!n.read ? "bg-primary/[0.04]" : ""}`}
+                    >
                     <div className="flex items-start gap-2.5">
                       <span
                         className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${
@@ -295,12 +296,88 @@ export function NotificationBell({
                             {n.body}
                           </p>
                         )}
-                        <p className="mt-1.5 text-[10px] font-medium text-ink/60">
-                          {timeAgo(n.createdAt)}
+                        <p className="mt-1.5 flex items-center gap-2 text-[10px] font-medium text-ink/60">
+                          <span>{timeAgo(n.createdAt)}</span>
+                          {n.linkUrl ? (
+                            <span className="inline-flex items-center gap-0.5 font-semibold text-ink/70 underline-offset-2 group-hover:text-ink group-hover:underline">
+                              Open
+                              <HiArrowUpRight aria-hidden="true" className="h-2.5 w-2.5" />
+                            </span>
+                          ) : !n.read ? (
+                            <span className="font-semibold text-ink/50">Click to mark read</span>
+                          ) : null}
                         </p>
                       </div>
                     </div>
-                  </button>
+                    </Link>
+                  ) : !n.read ? (
+                    <button
+                      type="button"
+                      onClick={() => void markRead(n)}
+                      aria-label={`Mark "${n.title}" as read`}
+                      className={`block cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40 w-full border-b border-border/60 px-4 py-3 text-left transition-colors last:border-0 ${!n.read ? "bg-primary/[0.04]" : ""}`}
+                    >
+                    <div className="flex items-start gap-2.5">
+                      <span
+                        className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${
+                          n.read ? "bg-transparent" : "bg-primary"
+                        }`}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-semibold leading-snug text-ink">
+                          {n.title}
+                        </p>
+                        {n.body && (
+                          <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-ink/60">
+                            {n.body}
+                          </p>
+                        )}
+                        <p className="mt-1.5 flex items-center gap-2 text-[10px] font-medium text-ink/60">
+                          <span>{timeAgo(n.createdAt)}</span>
+                          {n.linkUrl ? (
+                            <span className="inline-flex items-center gap-0.5 font-semibold text-ink/70 underline-offset-2 group-hover:text-ink group-hover:underline">
+                              Open
+                              <HiArrowUpRight aria-hidden="true" className="h-2.5 w-2.5" />
+                            </span>
+                          ) : !n.read ? (
+                            <span className="font-semibold text-ink/50">Click to mark read</span>
+                          ) : null}
+                        </p>
+                      </div>
+                    </div>
+                    </button>
+                  ) : (
+                    <div className={`w-full border-b border-border/60 px-4 py-3 text-left transition-colors last:border-0 ${!n.read ? "bg-primary/[0.04]" : ""}`}>
+                    <div className="flex items-start gap-2.5">
+                      <span
+                        className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${
+                          n.read ? "bg-transparent" : "bg-primary"
+                        }`}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-semibold leading-snug text-ink">
+                          {n.title}
+                        </p>
+                        {n.body && (
+                          <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-ink/60">
+                            {n.body}
+                          </p>
+                        )}
+                        <p className="mt-1.5 flex items-center gap-2 text-[10px] font-medium text-ink/60">
+                          <span>{timeAgo(n.createdAt)}</span>
+                          {n.linkUrl ? (
+                            <span className="inline-flex items-center gap-0.5 font-semibold text-ink/70 underline-offset-2 group-hover:text-ink group-hover:underline">
+                              Open
+                              <HiArrowUpRight aria-hidden="true" className="h-2.5 w-2.5" />
+                            </span>
+                          ) : !n.read ? (
+                            <span className="font-semibold text-ink/50">Click to mark read</span>
+                          ) : null}
+                        </p>
+                      </div>
+                    </div>
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
