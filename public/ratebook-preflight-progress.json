@@ -453,6 +453,12 @@
   ],
   "recentUpdates": [
     {
+      "at": "2026-11-29T21:35:00.000Z",
+      "id": "BOUNDARY-RULE-2",
+      "status": "done",
+      "text": "Module boundary debt cut from 4,721 to 1,344 frozen lines: app treated as the composition root (e1b123c); firm/user reads via firm.contract.FirmDirectoryPort and usermanagement.contract.UserDirectoryPort, security via UserAccountPort/PortalAccountPort, portal invites via PortalUserProvisioningPort (535a20b); AI config and policy via aiconfig.contract ports (407691d); files via filestorage.contract.FileStoragePort (6e5547d); AI agent framework extracted to the shared agent-framework module (b40e539); D-88 and Appendix A updated. Full backend suite 1372 tests, 0 failures; Postgres 95, 0 failures."
+    },
+    {
       "at": "2026-11-29T20:30:00.000Z",
       "id": "BOUNDARY-RULE-1",
       "status": "done",
