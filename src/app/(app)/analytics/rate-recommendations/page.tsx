@@ -1,5 +1,6 @@
 "use client";
 
+import { recommendationFigures } from "@/modules/analytics/rateRecommendation";
 import React, { useState } from "react";
 import { HiLightBulb, HiExclamation } from "react-icons/hi";
 import { Alert } from "@/components/ui/Alert";
@@ -90,10 +91,7 @@ export default function RateRecommendationsPage() {
             </thead>
             <tbody className="divide-y divide-gray-100/60">
               {recommendations.map((rec) => {
-                const delta =
-                  rec.currentRate != null && rec.currentRate > 0
-                    ? ((rec.recommendedRate - rec.currentRate) / rec.currentRate) * 100
-                    : null;
+                const { rate: recommended, deltaPct: delta } = recommendationFigures(rec);
                 return (
                   <tr key={rec.uid} className="hover:bg-field/40 transition-colors align-top">
                     <td className="px-6 py-4">
@@ -106,7 +104,7 @@ export default function RateRecommendationsPage() {
                     <td className="px-6 py-4 font-semibold text-ink">{rec.feeEarnerLevelCode}</td>
                     <td className="px-6 py-4 tabular-nums text-ink/80">{formatRate(rec.currentRate)}</td>
                     <td className="px-6 py-4">
-                      <span className="tabular-nums font-bold text-ink">{formatRate(rec.recommendedRate)}</span>
+                      <span className="tabular-nums font-bold text-ink">{recommended == null ? "—" : formatRate(recommended)}</span>
                       {delta != null && Math.abs(delta) >= 0.05 && (
                         <span
                           className={`ml-2 text-[10px] font-bold ${delta > 0 ? "text-emerald-700" : "text-red-600"} dark:text-emerald-400`}
