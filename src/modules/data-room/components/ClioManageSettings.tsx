@@ -12,6 +12,7 @@ import { Select } from "@/components/ui/Select";
 import type { ClioManageRegion, ClioSettingsView, Dataset, PmsConnectorConfig } from "../types";
 import { connectorCategoryLabel, connectorCategoryOf } from "../connectorCategories";
 import { ClioManageConnector } from "./ClioManageConnector";
+import { SkeletonInline } from "@/components/ui/Skeleton";
 
 const regions: Record<ClioManageRegion, { name: string; endpoint: string }> = {
   US: { name: "United States", endpoint: "https://app.clio.com/api/v4" },
@@ -93,7 +94,7 @@ export function ClioManageSettings({ datasets, connectors, loading, refetch }: {
         </div>
         <div className="flex flex-wrap gap-2">
           <Badge>{connectorCategoryLabel(connectorCategoryOf("CLIO_MANAGE"))}</Badge>
-          <Badge variant={settings?.configured ? "primary" : "neutral"}>{settingsLoading ? "Loading" : failed ? "Unavailable" : settings?.configured ? "Configured" : "Not configured"}</Badge>
+          {settingsLoading ? <SkeletonInline label="Loading settings" className="h-6 w-24 rounded-full" /> : <Badge variant={settings?.configured ? "primary" : "neutral"}>{failed ? "Unavailable" : settings?.configured ? "Configured" : "Not configured"}</Badge>}
           {/* Until the app is configured there is no connection state worth a second badge. */}
           {!settingsLoading && settings?.configured && <Badge variant={connectionVariant}>{connectionLabel}</Badge>}
         </div>

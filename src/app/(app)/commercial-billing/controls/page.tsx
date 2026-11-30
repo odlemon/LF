@@ -35,6 +35,7 @@ import { listChecks, listGuidelineSourceDocuments } from "@/lib/api/modules/pref
 import { listIngestionRuns } from "@/lib/api/modules/guideline-ingestion.api";
 import { formatDate as sharedFormatDate } from "@/lib/utils/format";
 import { formatDate as fmtDate } from "@/lib/utils/format";
+import { SkeletonLines } from "@/components/ui/Skeleton";
 
 type CheckPage = Awaited<ReturnType<typeof listChecks>>;
 
@@ -104,7 +105,7 @@ function RateLookup({ client }: { client: string }) {
   return (
     <Card title="Rate lookup" note="What you see follows your role: full, rate card, or summary. Strategic and G30 clients route to Pricing.">
       {!client && <State text="Choose a client to look up its agreed rates." />}
-      {loading && <State text="Looking up rates…" />}
+      {loading && <SkeletonLines label="Looking up rates" className="py-1" />}
       <Problem text={error} />
       {result && (
         <>
@@ -186,7 +187,7 @@ function Renewals() {
         options={[{ value: "OPEN", label: "Open" }, { value: "DONE", label: "Done" }, { value: "ALL", label: "All" }]}
       />
       <Problem text={error} />
-      {tasks === null && !error && <State text="Loading renewal tasks…" />}
+      {tasks === null && !error && <SkeletonLines label="Loading renewal tasks" className="py-1" />}
       {tasks?.length === 0 && <State text="No renewal tasks." />}
       {tasks && tasks.length > 0 && (
         <ul className="divide-y divide-border/60">
@@ -399,7 +400,7 @@ function Notices({ client }: { client: string }) {
             </div>
           </form>
           <Problem text={error} />
-          {notices === null && !error && <State text="Loading notices…" />}
+          {notices === null && !error && <SkeletonLines label="Loading notices" className="py-1" />}
           {notices?.length === 0 && <State text="No notices recorded for this client." />}
           {notices && notices.length > 0 && (
             <ul className="divide-y divide-border/60">
@@ -495,7 +496,7 @@ function RejectionLogs({ client }: { client: string }) {
         </button>
       </div>
       <Problem text={error} />
-      {imports === null && !error && <State text="Loading rejection logs…" />}
+      {imports === null && !error && <SkeletonLines label="Loading rejection logs" className="py-1" />}
       {coverage && (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {(["CAUGHT", "CATCHABLE", "NOT_PREVENTABLE", "NOT_CLASSIFIED"] as const).map((g) => (
@@ -599,7 +600,7 @@ function RuleScorecardCard({ client }: { client: string }) {
   return (
     <Card title="Rule scorecard" note="What each check predicted against what the client did. Only invoices with a recorded outcome count.">
       <Problem text={error} />
-      {!card && !error && <State text="Loading scorecard…" />}
+      {!card && !error && <SkeletonLines label="Loading scorecard" className="py-1" />}
       {card && (
         <>
           <p className="text-xs text-ink/60 tabular-nums">{fmtDate(card.from)} – {fmtDate(card.to)} · {card.decidedInvoices} decided invoices · {card.readyThenRejected} marked ready then rejected</p>
@@ -650,7 +651,7 @@ function PairedPdfLinks({ client }: { client: string }) {
   return (
     <Card title="Compare the bill PDF" note="Done in the check itself: open a check and use Bill PDF comparison. A difference holds the bill until a corrected PDF matches or a partner accepts it.">
       {!client && <State text="Choose a client to list its latest checks." />}
-      {client && checks === null && !error && <State text="Loading checks…" />}
+      {client && checks === null && !error && <SkeletonLines label="Loading checks" className="py-1" />}
       <Problem text={error} />
       {checks?.items.length === 0 && <State text="No checks for this client yet." />}
       {checks && checks.items.length > 0 && (
@@ -695,7 +696,7 @@ function RiskRegisterLinks({ client }: { client: string }) {
   return (
     <Card title="Guideline risk register" note="Done in the guideline reading: open a reading and use Risk register to review, dismiss and export to Word or Excel. A first review, not legal advice.">
       {!client && <State text="Choose a client to list its guideline readings." />}
-      {client && readings === null && !error && <State text="Loading guideline readings…" />}
+      {client && readings === null && !error && <SkeletonLines label="Loading guideline readings" className="py-1" />}
       <Problem text={error} />
       {readings?.length === 0 && <State text="No guideline has been read for this client. Upload its guideline PDF and run extraction in Preflight." />}
       {readings && readings.length > 0 && (

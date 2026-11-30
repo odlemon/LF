@@ -13,6 +13,7 @@ import { Select } from "@/components/ui/Select";
 import { usePermission } from "@/hooks/usePermission";
 import { listClients } from "@/lib/api/modules/firm.api";
 import { PERMISSIONS } from "@/lib/utils/permissions";
+import { SkeletonLines } from "@/components/ui/Skeleton";
 
 /* ---------- Shared presentation tokens for the Commercial Billing workspace ---------- */
 
@@ -199,7 +200,7 @@ export function SelectField({ label, ariaLabel, options, value, defaultValue = "
 
 export function QueryFeedback({ loading, error, reload }: { loading: boolean; error?: string; reload: () => void }) {
   if (error) return <div className="space-y-3"><Alert variant="error" message={error} /><Button variant="secondary" onClick={reload}>Try again</Button></div>;
-  if (loading) return <p role="status" className="flex items-center gap-2 text-sm font-semibold text-ink/60"><span aria-hidden="true" className="h-2 w-2 animate-pulse rounded-full bg-ink/40" />Loading…</p>;
+  if (loading) return <SkeletonLines label="Loading" />;
   return null;
 }
 

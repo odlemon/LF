@@ -23,6 +23,7 @@ import {
   shouldChime,
 } from "@/lib/notifications/preferences";
 import { useNotificationSound } from "@/hooks/useNotificationSound";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 function timeAgo(iso?: string | null): string {
   if (!iso) return "";
@@ -274,7 +275,16 @@ export function NotificationBell({
 
         <div className="max-h-[380px] overflow-y-auto rates-scrollable">
           {loading && items.length === 0 ? (
-            <div className="px-4 py-10 text-center text-xs text-ink/60">Loading…</div>
+            <div role="status" aria-busy="true" className="space-y-1 py-1.5">
+              <span className="sr-only">Loading notifications</span>
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="px-4 py-3">
+                  <Skeleton className="h-3 w-3/5" />
+                  <Skeleton className="mt-2 h-2.5 w-11/12" />
+                  <Skeleton className="mt-2 h-2 w-16" />
+                </div>
+              ))}
+            </div>
           ) : items.length === 0 ? (
             <div className="px-4 py-10 text-center">
               <p className="text-xs font-semibold text-ink/70">{emptyTitle}</p>

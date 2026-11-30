@@ -7,6 +7,7 @@ import { humanLabel } from "@/modules/commercial-billing/billing-ui";
 import { listClientCoverage } from "@/lib/api/modules/client-coverage.api";
 import { getMatterView, listMatters, type MatterRef, type MatterView } from "@/lib/api/modules/client-access.api";
 import { formatDate as fmtDate } from "@/lib/utils/format";
+import { SkeletonLines } from "@/components/ui/Skeleton";
 
 function message(error: unknown, fallback: string) {
   return (error as { response?: { data?: { message?: string } } })?.response?.data?.message ?? fallback;
@@ -115,7 +116,7 @@ export default function MatterViewPage() {
       </div>
 
       {error && <div className="rounded-[2rem] border border-border/60 bg-surface p-5 text-sm text-ink/70">{error}</div>}
-      {loading && <div className="rounded-[2rem] border border-border/60 bg-surface p-5 text-sm text-ink/50">Loading matter…</div>}
+      {loading && <div className="rounded-[2rem] border border-border/60 bg-surface p-5"><SkeletonLines label="Loading matter" lines={4} /></div>}
 
       {view && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

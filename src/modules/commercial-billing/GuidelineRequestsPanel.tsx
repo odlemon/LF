@@ -20,6 +20,7 @@ import {
 } from "./billing-ui";
 import { formatDate, formatDateTime } from "@/lib/utils/format";
 import { formatDate as fmtDate } from "@/lib/utils/format";
+import { SkeletonLines } from "@/components/ui/Skeleton";
 
 const nextStatuses: Record<GuidelineRequestStatus, GuidelineRequestStatus[]> = {
   REQUESTED: ["SENT", "CANCELLED"],
@@ -306,7 +307,7 @@ function RequestCard({ request, reminder, clientName, canWrite, onSaved, onDraft
       <details open={historyOpen} onToggle={(event) => setHistoryOpen(event.currentTarget.open)}>
         <summary className={summaryClassName}>Audit history</summary>
         <div className="mt-3 space-y-2">
-          {historyLoading && <p role="status" className="text-xs text-ink/60">Loading request history…</p>}
+          {historyLoading && <SkeletonLines label="Loading request history" />}
           {historyError && <div role="alert"><Alert variant="error" message={historyError} /></div>}
           {history.length > 0 && <Timeline>
             {history.map((event) => <TimelineItem key={event.uid} title={humanLabel(event.toStatus)} meta={<>{formatDateTime(event.changedAt)} · {event.changedBy}</>}>

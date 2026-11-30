@@ -8,6 +8,7 @@ import { ClientAuthProvider } from "@/context/ClientAuthContext";
 import { useClientAuth } from "@/hooks/useClientAuth";
 import { Button } from "@/components/ui/Button";
 import { HiLockClosed, HiXCircle } from "react-icons/hi";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 const CARD_CLASS =
   "w-full max-w-md bg-surface rounded-[2rem] shadow-[0_12px_40px_rgba(0,0,0,0.03)] border border-border p-8 flex flex-col items-center text-center gap-6";
@@ -104,8 +105,12 @@ export default function PortalLoginPage() {
         <Suspense
           fallback={
             <div className={CARD_CLASS}>
-              <div className="w-16 h-16 rounded-full border-4 border-ink/10 border-t-ink animate-spin" />
-              <h1 className="text-xl font-bold text-ink mb-1.5">Loading Portal</h1>
+              <div role="status" aria-busy="true" className="flex w-full flex-col items-center gap-4">
+                <span className="sr-only">Loading portal</span>
+                <Skeleton className="h-16 w-16 rounded-full" />
+                <Skeleton className="h-5 w-40" />
+                <Skeleton className="h-3.5 w-56" />
+              </div>
             </div>
           }
         >

@@ -21,6 +21,7 @@ import { RiskRegisterPanel } from "./RiskRegisterPanel";
 import { RULE_KINDS } from "./preflight.types";
 import type { RuleKind } from "./preflight.types";
 import { formatDateTime, formatCount } from "@/lib/utils/format";
+import { SkeletonInline } from "@/components/ui/Skeleton";
 
 /*
  * R11/R12: staged extraction of a retained guideline PDF into rule SUGGESTIONS. Nothing here is authoritative:
@@ -100,7 +101,7 @@ export function GuidelineIngestionPanel({ clients, canWrite, onDraftCreated, ini
             value={documentUid}
             disabled={!clientUid || documents.loading}
             hint={!clientUid ? "Select a client profile first."
-              : documents.loading ? "Loading this client's retained PDFs…"
+              : documents.loading ? <SkeletonInline label="Loading this client's retained PDFs" className="w-48" />
                 : documents.data?.length === 0 ? "No retained PDFs for this client yet. Upload one below."
                   : undefined}
             placeholder={documents.data?.length === 0 ? "No PDFs uploaded for this client" : "Choose a retained PDF"}

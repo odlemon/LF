@@ -17,6 +17,7 @@ import {
   type UsageSummary,
 } from "@/lib/api/modules/client-access.api";
 import { formatDateTime } from "@/lib/utils/format";
+import { SkeletonLines, SkeletonTiles } from "@/components/ui/Skeleton";
 
 const USAGE_LABEL: Record<string, string> = {
   BILL_CHECKED: "Bills checked",
@@ -132,7 +133,7 @@ export default function BillingGovernancePage() {
         {usageError ? (
           <p className="mt-4 text-sm text-ink/70">{usageError}</p>
         ) : !usage ? (
-          <p className="mt-4 text-sm text-ink/50">Loading…</p>
+          <SkeletonTiles label="Loading usage" tiles={8} className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" />
         ) : (
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             <div className="rounded-2xl border border-border/60 bg-field p-4">
@@ -164,7 +165,7 @@ export default function BillingGovernancePage() {
         {retentionError ? (
           <p className="mt-4 text-sm text-ink/70">{retentionError}</p>
         ) : !retention ? (
-          <p className="mt-4 text-sm text-ink/50">Loading…</p>
+          <SkeletonLines label="Loading retention settings" className="mt-4" />
         ) : (
           <div className="mt-4 flex flex-col gap-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end">

@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import { HiChevronDown, HiCheck, HiSearch } from "react-icons/hi";
 import { ClientProfile } from "@/modules/firm/types";
+import { SkeletonInline } from "@/components/ui/Skeleton";
 
 function formatClientSubtitle(client: ClientProfile): string {
   const type = client.type.replace(/_/g, " ");
@@ -67,7 +68,7 @@ export function ClientSearchSelect({
         } rounded-full text-sm font-semibold text-ink/90 transition-all focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-50 text-left`}
       >
         <span className={`min-w-0 truncate ${selected ? "text-ink/90" : "text-ink/60"}`}>
-          {isLoading ? "Loading clients..." : selected ? selected.name : "Select client"}
+          {isLoading ? <SkeletonInline label="Loading clients" className="w-28" /> : selected ? selected.name : "Select client"}
         </span>
         <HiChevronDown
           className={`w-4 h-4 text-ink/60 transition-transform shrink-0 ${isOpen ? "rotate-180" : ""}`}

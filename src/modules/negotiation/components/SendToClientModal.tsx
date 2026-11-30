@@ -8,6 +8,7 @@ import * as negotiationApi from "../api";
 import type { NegotiationDetail } from "../types";
 import { useDialog } from "@/components/ui/useDialog";
 import { apiErrorMessage } from "@/lib/apiError";
+import { SkeletonInline } from "@/components/ui/Skeleton";
 
 interface SendToClientModalProps {
   open: boolean;
@@ -105,7 +106,7 @@ export function SendToClientModal({
           </p>
           <p className="mt-0.5 text-xs text-ink/60">
             {resolving
-              ? "Loading portal contact…"
+              ? <SkeletonInline label="Loading portal contact" className="w-40" />
               : portalEmail
                 ? portalEmail
                 : "Portal login from client contact email"}

@@ -28,6 +28,7 @@ import type { GuidelineRequest, GuidelineRule, GuidelineSourceDocument, RuleKind
 import { saveGuidelinePdf } from "./preflight-download";
 import { formatDate, formatCount } from "@/lib/utils/format";
 import { formatDate as fmtDate } from "@/lib/utils/format";
+import { SkeletonLines } from "@/components/ui/Skeleton";
 
 export function GuidelinesPanel({ clients, initialRunUid }: { clients: ReturnType<typeof useBillingClients>; initialRunUid?: string }) {
   const { user } = useAuth();
@@ -204,7 +205,7 @@ function GuidelineForm({ clients, onSaved, initialClientUid, initialSourceDocume
         })}>Retry linking saved draft</Button>
       </div> : <fieldset disabled={action.busy || Boolean(initialSourceDocumentUid && !documents.some((document) => document.uid === initialSourceDocumentUid))} className="space-y-6">
         {requestUid && initialSourceDocumentUid && !documents.some((document) => document.uid === initialSourceDocumentUid)
-          && <p role="status" className="text-sm text-ink/60">Loading the received client PDF…</p>}
+          && <SkeletonLines label="Loading the received client PDF" lines={2} />}
         <div className={gridClassName}>
           <ClientField clients={clients} value={clientUid} readOnly={Boolean(requestUid)} onChange={(value) => {
             setClientUid(value);
@@ -235,7 +236,7 @@ function GuidelineForm({ clients, onSaved, initialClientUid, initialSourceDocume
             });
           }} /></Field>
           <ActionError message={sourceAction.error || documentsError} />
-          {documentsLoading && <p role="status" className="text-sm text-ink/60">Loading client PDFs…</p>}
+          {documentsLoading && <SkeletonLines label="Loading client PDFs" />}
           {uploadedNotice && <p role="status" className="text-sm font-semibold text-ink/75">{uploadedNotice}</p>}
           {documents.length > 0 && <ul className="divide-y divide-border rounded-2xl border border-border bg-surface text-sm">
             {documents.map((document) => <li key={document.uid} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">

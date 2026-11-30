@@ -18,6 +18,7 @@ import {
   type WallOptions,
 } from "@/lib/api/modules/client-access.api";
 import { formatDateTime } from "@/lib/utils/format";
+import { SkeletonLines } from "@/components/ui/Skeleton";
 
 type Draft = {
   clientProfileUid: string;
@@ -147,7 +148,7 @@ export default function ClientAccessPage() {
           </div>
         </div>
       ) : loading ? (
-        <div className="rounded-[2rem] border border-border/60 bg-surface p-6 text-sm text-ink/50">Loading access lists…</div>
+        <div className="rounded-[2rem] border border-border/60 bg-surface p-6"><SkeletonLines label="Loading access lists" lines={4} /></div>
       ) : walls.length === 0 ? (
         <EmptyState title="No restricted clients" description="Every firm user with Ratebook or Preflight access can see every client." />
       ) : (
