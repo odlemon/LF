@@ -166,7 +166,7 @@ export function ClioManageConnector({ settings, datasets, connectors, loading, r
       />}
       <Button onClick={() => void connect()} disabled={!settings?.configured || !datasetUid || busy !== null} className="py-2.5">{busy === "connect" ? "Opening Clio…" : "Connect to Clio Manage"}</Button>
     </div>
-    <p className="mt-2 pl-1 text-xs text-ink/55">{!settings?.configured ? "Save your app credentials above first." : <>Need one? <Link href="/settings/data-room" className="font-semibold text-ink underline underline-offset-2 hover:text-ink/70">Create a time entries dataset in the Data Warehouse</Link>.</>}</p>
+    <p className="mt-2 min-h-4 pl-1 text-xs text-ink/55">{loading ? null : !settings?.configured ? "Save your app credentials above first." : <>Need one? <Link href="/settings/data-room" className="font-semibold text-ink underline underline-offset-2 hover:text-ink/70">Create a time entries dataset in the Data Warehouse</Link>.</>}</p>
 
     {notice && <div role={notice.error ? "alert" : "status"} className="mt-5"><Alert variant={notice.error ? "error" : "success"} message={notice.text} /></div>}
 
