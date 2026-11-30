@@ -61,6 +61,10 @@ export function RatebookPanel({ agreementUid, negotiationUid }: { agreementUid?:
     router.replace(`/commercial-billing?view=ratebook&agreement=${encodeURIComponent(agreement.agreementUid)}`, { scroll: false });
   }
 
+  function closeAgreement() {
+    router.replace("/commercial-billing?view=ratebook", { scroll: false });
+  }
+
   function onRatesImported(result: RateImportResult) {
     openAgreement(result.agreement);
     setNotice(result.created
@@ -135,7 +139,10 @@ export function RatebookPanel({ agreementUid, negotiationUid }: { agreementUid?:
         )}
       </section>
       <AgreedNotLivePanel />
-      {agreementUid && <AgreementDetails key={agreementUid} uid={agreementUid} clients={clients} onUpdated={agreements.reload} onOpen={openAgreement} />}
+      {/* The shared Drawer gives the agreement Escape-to-close, a focus trap and focus return, like every other drawer. */}
+      <Drawer isOpen={!!agreementUid} onClose={closeAgreement} title="Ratebook agreement" size="3xl">
+        {agreementUid && <AgreementDetails key={agreementUid} uid={agreementUid} clients={clients} onUpdated={agreements.reload} onOpen={openAgreement} />}
+      </Drawer>
     </div>
   );
 }
@@ -175,7 +182,7 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
   }
 
   const agreement = detail.data;
-  if (!agreement) return <section className={panelClassName}><QueryFeedback {...detail} /></section>;
+  if (!agreement) return <section><QueryFeedback {...detail} /></section>;
   const agreedByCurrentUser = !!user && agreement.agreedBy === user.id;
   const canEdit = agreement.status === "PROPOSED" && canWrite;
   const draftedByCurrentUser = !!user && agreement.createdBy === user.id;
@@ -224,7 +231,7 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
   }
 
   return (
-    <section aria-label="Ratebook agreement detail" className={`${panelClassName} space-y-5`}>
+    <section aria-label="Ratebook agreement detail" className="space-y-5">
       <QueryFeedback {...detail} />
       <ActionError message={action.error} />
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
