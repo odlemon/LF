@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Modal } from "@/components/ui/Modal";
+import { Drawer } from "@/components/ui/Drawer";
 import { formatDateTime } from "@/lib/utils/format";
 import { useProcessingLog } from "../hooks/useDataRoom";
 import { DocumentStatusBadge } from "./DocumentStatusBadge";
@@ -24,7 +24,7 @@ export function ProcessingLogModal({ isOpen, onClose, documentUid, fileName }: P
   const formatTimestamp = (dateString?: string) => formatDateTime(dateString);
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={`${fileName} - Ingestion Log`}>
+    <Drawer isOpen={isOpen} onClose={onClose} title="Ingestion log" description={fileName} size="xl">
       <div className="flex flex-col gap-6 w-full text-ink/90">
         {isLoading ? (
           <div className="flex flex-col gap-4 animate-pulse">
@@ -190,6 +190,6 @@ export function ProcessingLogModal({ isOpen, onClose, documentUid, fileName }: P
           </div>
         )}
       </div>
-    </Modal>
+    </Drawer>
   );
 }

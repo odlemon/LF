@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Badge } from "@/components/ui/Badge";
 import { Pagination } from "@/components/ui/Pagination";
-import { Modal } from "@/components/ui/Modal";
+import { Drawer } from "@/components/ui/Drawer";
 import { Select } from "@/components/ui/Select";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { useAuditTrail } from "@/modules/audit-trail/hooks/useAuditTrail";
@@ -371,11 +371,13 @@ function AuditTrailContent() {
         )}
       </div>
 
-      {/* Full Event Details Modal */}
-      <Modal
+      {/* Full event details slide in from the right so the log stays in view. */}
+      <Drawer
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title="Audit Log Detail Sheet"
+        title="Audit event"
+        description={selectedEvent ? `${ACTION_LABEL_MAP[selectedEvent.actionType] || selectedEvent.actionType} · ${selectedEvent.resourceName}` : undefined}
+        size="lg"
       >
         {selectedEvent && (
           <div className="flex flex-col gap-5">
@@ -457,18 +459,9 @@ function AuditTrailContent() {
               </div>
             </div>
             
-            <div className="flex justify-end pt-4 border-t border-border shrink-0">
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
-                className="px-5 py-2 text-xs font-bold text-primary bg-primary/5 hover:bg-primary/10 rounded-xl transition-all cursor-pointer"
-              >
-                Close Details
-              </button>
-            </div>
           </div>
         )}
-      </Modal>
+      </Drawer>
     </div>
   );
 }

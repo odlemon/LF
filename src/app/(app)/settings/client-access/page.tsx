@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { HiOutlineLockClosed, HiPlus, HiX } from "react-icons/hi";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
+import { Drawer } from "@/components/ui/Drawer";
 import { Select } from "@/components/ui/Select";
 import { EmptyState } from "@/components/ui/EmptyState";
 import {
@@ -276,7 +277,7 @@ export default function ClientAccessPage() {
         )}
       </Modal>
 
-      <Modal isOpen={!!history} onClose={() => setHistory(null)} title="Access list history" size="lg">
+      <Drawer isOpen={!!history} onClose={() => setHistory(null)} title="Access list history" size="lg">
         {history && (
           <ul className="flex flex-col divide-y divide-border/60 text-sm">
             {history.events.length === 0 && <li className="py-3 text-ink/50">No changes recorded.</li>}
@@ -293,7 +294,7 @@ export default function ClientAccessPage() {
             ))}
           </ul>
         )}
-      </Modal>
+      </Drawer>
     </div>
   );
 }
