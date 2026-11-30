@@ -3,6 +3,7 @@
 import React, { useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { AuthProvider } from "@/context/AuthContext";
+import { quicksand } from "@/lib/fonts";
 import { ThemeProvider, platformRootClass, useTheme, PLATFORM_THEME_VARS } from "@/context/ThemeContext";
 import { useAuth } from "@/hooks/useAuth";
 import { Sidebar } from "@/components/layout/Sidebar";
@@ -36,7 +37,7 @@ function FirmShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div
-      className={platformRootClass(theme, "flex min-h-screen antialiased")}
+      className={platformRootClass(theme, `${quicksand.className} flex min-h-screen antialiased`)}
       style={PLATFORM_THEME_VARS[theme]}
       data-theme={theme}
     >
@@ -81,7 +82,7 @@ function FirmAuthGuard({ children }: { children: React.ReactNode }) {
       <div
         className={platformRootClass(
           theme,
-          "flex h-screen w-screen items-center justify-center"
+          `${quicksand.className} flex h-screen w-screen items-center justify-center`
         )}
         style={PLATFORM_THEME_VARS[theme]}
       >
@@ -95,7 +96,7 @@ function FirmAuthGuard({ children }: { children: React.ReactNode }) {
       <div
         className={platformRootClass(
           theme,
-          "flex h-screen w-screen flex-col items-center justify-center gap-4 px-6 text-center"
+          `${quicksand.className} flex h-screen w-screen flex-col items-center justify-center gap-4 px-6 text-center`
         )}
         style={PLATFORM_THEME_VARS[theme]}
       >

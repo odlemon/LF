@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { preload } from "react-dom";
 import { BookDemoProvider } from "@/components/landing/BookDemoModal";
+import { quicksand } from "@/lib/fonts";
 import "../globals.css";
 
 const SITE_URL = process.env.NEXT_PUBLIC_LANDING_URL ?? "https://lysp.ai";
@@ -51,7 +52,7 @@ export default function LandingLayout({
   preload("/images/practices/employment-glass.jpg", { as: "image" });
 
   return (
-    <div className="min-h-screen bg-gray-100 antialiased">
+    <div className={`${quicksand.className} min-h-screen bg-gray-100 antialiased`}>
       <BookDemoProvider>{children}</BookDemoProvider>
     </div>
   );
