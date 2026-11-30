@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import toast from "react-hot-toast";
 import { streamMessage } from "@/lib/api/modules/intake.stream";
 import type { StreamErrorEvent } from "../types";
@@ -51,7 +51,21 @@ export interface UseIntakeChatLocalActions {
   onUndoScope?: () => Promise<boolean>;
 }
 
+/** The client AI policy refusal a SYSTEM message keeps in the thread, or null when it is not one. */
+function persistedAiPolicyDenial(msg: IntakeMessage) {
+  if (msg.role !== "SYSTEM") return null;
+  try {
+    return asAiPolicyDenied(JSON.parse(msg.content));
+  } catch {
+    return null;
+  }
+}
+
 function intakeMessageToBubble(msg: IntakeMessage): ChatBubble {
+  const aiPolicy = persistedAiPolicyDenial(msg);
+  if (aiPolicy) {
+    return { id: msg.uid, type: "ai_policy", role: "SYSTEM", aiPolicy, createdAt: msg.createdAt };
+  }
   return {
     id: msg.uid,
     type: msg.role === "USER" ? "user" : "ai",
@@ -61,19 +75,43 @@ function intakeMessageToBubble(msg: IntakeMessage): ChatBubble {
   };
 }
 
+/**
+ * The thread as shown. The AI policy notice is kept on the server so it survives a reload, but it only matters
+ * while there is no scope to work on (once a scope exists, manual or drafted, its "Scope manually" path is done),
+ * and a request refused several times shows the notice once, at its latest place.
+ */
+function visibleBubbles(bubbles: ChatBubble[], hasScope: boolean): ChatBubble[] {
+  let lastPolicyIndex = -1;
+  bubbles.forEach((b, index) => {
+    if (b.type === "ai_policy") lastPolicyIndex = index;
+  });
+  if (lastPolicyIndex < 0) return bubbles;
+  return bubbles.filter((b, index) => b.type !== "ai_policy" || (!hasScope && index === lastPolicyIndex));
+}
+
 function bubblesToIntakeMessages(
   bubbles: ChatBubble[],
   pricingRequestUid: string
 ): IntakeMessage[] {
   return bubbles
-    .filter((b) => b.type === "user" || b.type === "ai")
-    .map((b) => ({
-      uid: b.id,
-      pricingRequestUid,
-      role: b.role ?? (b.type === "user" ? "USER" : "AI"),
-      content: b.content ?? "",
-      createdAt: b.createdAt ?? new Date().toISOString(),
-    }));
+    .filter((b) => b.type === "user" || b.type === "ai" || (b.type === "ai_policy" && b.aiPolicy))
+    .map((b) =>
+      b.type === "ai_policy"
+        ? {
+            uid: b.id,
+            pricingRequestUid,
+            role: "SYSTEM" as const,
+            content: JSON.stringify(b.aiPolicy),
+            createdAt: b.createdAt ?? new Date().toISOString(),
+          }
+        : {
+            uid: b.id,
+            pricingRequestUid,
+            role: b.role ?? (b.type === "user" ? "USER" : "AI"),
+            content: b.content ?? "",
+            createdAt: b.createdAt ?? new Date().toISOString(),
+          }
+    );
 }
 
 function dedupeChatBubbles(bubbles: ChatBubble[]): ChatBubble[] {
@@ -474,7 +512,7 @@ export function useIntakeChat(
         if (denial) {
           syncMessages((prev) => [
             ...prev.filter((m) => !m.id.startsWith("ai-streaming-") && !m.id.startsWith("temp-ai-")),
-            { id: `ai-policy-${Date.now()}`, type: "ai_policy", content: "", aiPolicy: denial } as ChatBubble,
+            { id: `ai-policy-${Date.now()}`, type: "ai_policy", role: "SYSTEM", content: "", aiPolicy: denial, createdAt: new Date().toISOString() } as ChatBubble,
           ]);
           return;
         }
@@ -733,7 +771,7 @@ export function useIntakeChat(
           const placeholderId = aiMessagePlaceholderIdRef.current;
           syncMessages((prev) => [
             ...prev.filter((m) => !((m.id === placeholderId || m.id === aiPlaceholderId) && !m.content)),
-            { id: `ai-policy-${Date.now()}`, type: "ai_policy", aiPolicy: policyDenial },
+            { id: `ai-policy-${Date.now()}`, type: "ai_policy", role: "SYSTEM", aiPolicy: policyDenial, createdAt: new Date().toISOString() },
           ]);
           finalizeStream();
           return;
@@ -1037,8 +1075,13 @@ export function useIntakeChat(
     return () => window.removeEventListener(AI_POLICY_MANUAL_EVENT, onManual);
   }, [uid, applyScopeUpdate, syncMessages]);
 
+  const shownMessages = useMemo(
+    () => visibleBubbles(messages, scope !== null || scopeGenerated),
+    [messages, scope, scopeGenerated]
+  );
+
   return {
-    messages,
+    messages: shownMessages,
     isAiThinking,
     hasActiveToolCall,
     showTypingIndicator,

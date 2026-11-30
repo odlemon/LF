@@ -11,7 +11,8 @@ export type ChatMode =
   | "SCOPE_GENERATED"
   | "SCOPE_CONFIRMED";
 
-export type MessageRole = "USER" | "AI";
+/** SYSTEM messages are kept by the platform, not written by a person or the model (the AI policy notice). */
+export type MessageRole = "USER" | "AI" | "SYSTEM";
 
 export type AttachmentType = "RFP" | "BRIEF" | "OCG" | "OTHER";
 
