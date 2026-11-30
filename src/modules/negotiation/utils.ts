@@ -148,6 +148,26 @@ export function offerActionLabel(
   }
 }
 
+/**
+ * Card title for one offer in the negotiation history. An ACCEPT round repeats the accepted fee, so
+ * calling it a "counter" read as if the client had come back with the same number.
+ */
+export function offerTitle(
+  action: string | null | undefined,
+  party: "FIRM" | "CLIENT",
+  isOpening: boolean,
+  viewer: "FIRM" | "CLIENT"
+): string {
+  if (isOpening) return "Original offer";
+  const accepted = String(action || "").toUpperCase() === "ACCEPT";
+  if (party === "CLIENT") {
+    if (viewer === "CLIENT") return accepted ? "You accepted" : "Your counter";
+    return accepted ? "Client accepted" : "Client counter";
+  }
+  if (viewer === "FIRM") return accepted ? "You accepted" : "Firm counter";
+  return accepted ? "Firm accepted" : "Firm counter";
+}
+
 /** Collapse phase lines into one editable row per fee-earner level. */
 export function aggregateRateLevels(
   lines: NegotiationRateLine[] | null | undefined

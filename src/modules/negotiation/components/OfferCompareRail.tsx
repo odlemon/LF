@@ -6,6 +6,7 @@ import {
   commercialOffers,
   formatMoney,
   offerActionLabel,
+  offerTitle,
   offerDelta,
   openingOffer,
 } from "../utils";
@@ -132,15 +133,7 @@ export function OfferCompareRail({
           const selectedCard = offer.id === selected?.id;
           const pk = partyKey(offer.party);
           const action = offerActionLabel(offer.action, isOriginal);
-          const title = isOriginal
-            ? "Original offer"
-            : pk === "FIRM"
-              ? viewer === "CLIENT"
-                ? "Firm counter"
-                : "Firm counter"
-              : viewer === "CLIENT"
-                ? "Your counter"
-                : "Client counter";
+          const title = offerTitle(offer.action, pk, isOriginal, viewer);
 
           return (
             <button
@@ -222,13 +215,12 @@ export function OfferCompareRail({
       {selected && (
         <div className="mt-4 border-t border-border/50 pt-4">
           <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60">
-            {selected.id === original?.id
-              ? "Original offer"
-              : partyKey(selected.party) === "CLIENT"
-                ? viewer === "CLIENT"
-                  ? "Your counter"
-                  : "Client counter"
-                : "Firm counter"}
+            {offerTitle(
+              selected.action,
+              partyKey(selected.party),
+              selected.id === original?.id,
+              viewer
+            )}
           </p>
           <p className="mt-1 text-2xl font-semibold tabular-nums tracking-tight text-ink">
             {formatMoney(selected.grossFees, currency)}
