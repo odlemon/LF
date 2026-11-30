@@ -97,7 +97,10 @@ export default function DashboardPage() {
         }}
       />
 
-      <div className="relative mx-auto flex w-full max-w-[1400px] flex-col gap-6 px-5 pt-6 sm:gap-7 sm:px-8 sm:pt-8 animate-fade-in">
+      {/* No opacity-from-zero entrance animation here or on the KPI cards: the content stayed
+          invisible wherever the animation clock does not advance (a background or hidden tab,
+          a headless capture), so the dashboard read as blank with all of its data loaded. */}
+      <div className="relative mx-auto flex w-full max-w-[1400px] flex-col gap-6 px-5 pt-6 sm:gap-7 sm:px-8 sm:pt-8">
         <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-ink/60">
@@ -166,11 +169,10 @@ export default function DashboardPage() {
         )}
 
         <section className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-          {kpis.map((kpi, i) => (
+          {kpis.map((kpi) => (
             <article
               key={kpi.id}
-              className="rounded-[2rem] border border-border/70 bg-surface p-4 animate-fade-in-up"
-              style={{ animationDelay: `${i * 35}ms` }}
+              className="rounded-[2rem] border border-border/70 bg-surface p-4"
             >
               <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">
                 {kpi.label}
