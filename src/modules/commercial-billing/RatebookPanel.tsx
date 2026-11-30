@@ -29,7 +29,7 @@ import {
 } from "./billing-ui";
 import { RATE_TYPE_LABELS, type RateImportResult, type RatebookAgreement, type RatebookHistoryEvent } from "./ratebook.types";
 import { PersonName } from "./PersonName";
-import { gradeLabel, gradeLabelMap, type GradeLabels } from "./gradeLabels";
+import { bySeniority, gradeLabel, gradeLabelMap, type GradeLabels } from "./gradeLabels";
 import { formatDate, formatDateTime } from "@/lib/utils/format";
 import { formatDate as fmtDate } from "@/lib/utils/format";
 
@@ -320,7 +320,7 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
           <div><h3 className={labelClassName}>Approved timekeepers</h3><p className="mt-1.5 font-semibold">{agreement.approvedTimekeeperIds.join(", ") || "None recorded"}</p>{agreement.approvedTimekeeperCount > 0 && <p className={`mt-1 ${helpClassName}`}>Superseded by dated approvals below.</p>}</div>
           {!!Object.keys(agreement.gradeRateCandidates).length && <div>
             <h3 className={labelClassName}>Imported grade candidates</h3>
-            <ul className="mt-1.5 space-y-1">{Object.entries(agreement.gradeRateCandidates).map(([grade, values]) => <li key={grade}>{gradeLabel(grade, labels)} · {values.map((value) => formatRate(value, agreement.currency)).join(", ")}</li>)}</ul>
+            <ul className="mt-1.5 space-y-1">{bySeniority(Object.entries(agreement.gradeRateCandidates), labels).map(([grade, values]) => <li key={grade}>{gradeLabel(grade, labels)} · {values.map((value) => formatRate(value, agreement.currency)).join(", ")}</li>)}</ul>
           </div>}
         </div>
       )}
@@ -363,7 +363,7 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
                 <summary className={`w-fit cursor-pointer rounded-md text-xs font-bold text-ink/70 hover:text-ink ${focusRingClassName}`}>Terms at this decision · {event.termsSnapshot.currency}</summary>
                 <div className="mt-2 space-y-1.5 text-xs text-ink/75">
                   <p>{event.termsSnapshot.externalClientNumber || "No external client number"} · {event.termsSnapshot.matterReference || "No matter reference"} · {event.termsSnapshot.effectiveFrom ? fmtDate(event.termsSnapshot.effectiveFrom) : "No start date"}{event.termsSnapshot.effectiveTo ? ` to ${fmtDate(event.termsSnapshot.effectiveTo)}` : " onward"}</p>
-                  {!!Object.keys(event.termsSnapshot.gradeRates ?? {}).length && <p>Grade rates: {Object.entries(event.termsSnapshot.gradeRates).map(([key, rate]) => `${gradeLabel(key, labels)} ${formatRate(rate)}`).join(" · ")}</p>}
+                  {!!Object.keys(event.termsSnapshot.gradeRates ?? {}).length && <p>Grade rates: {bySeniority(Object.entries(event.termsSnapshot.gradeRates), labels).map(([key, rate]) => `${gradeLabel(key, labels)} ${formatRate(rate)}`).join(" · ")}</p>}
                   {!!Object.keys(event.termsSnapshot.timekeeperRates ?? {}).length && <p>Named rates: {Object.entries(event.termsSnapshot.timekeeperRates).map(([key, rate]) => `${key} ${formatRate(rate)}`).join(" · ")}</p>}
                   <p>Approved timekeepers: {event.termsSnapshot.approvedTimekeeperIds?.join(", ") || "None"}</p>
                   {!!event.termsSnapshot.rateTerms?.length && <p className="wrap-anywhere">Overrides and discounts: {event.termsSnapshot.rateTerms.map((term) => `${term.subjectType === "ALL" ? "All grades" : term.subject} ${term.termType === "OVERRIDE" ? term.rate : `${term.discountPercent}% off standard`} from ${fmtDate(term.effectiveFrom)}`).join(" · ")}</p>}
@@ -398,6 +398,6 @@ export function formatRate(amount: number | string | null | undefined, currency?
 }
 
 function RateList({ title, rates, labels, currency }: { title: string; rates: Record<string, number>; labels?: GradeLabels; currency?: string | null }) {
-  const entries = Object.entries(rates);
+  const entries = labels ? bySeniority(Object.entries(rates), labels) : Object.entries(rates);
   return <div><h3 className={labelClassName}>{title}</h3>{entries.length === 0 ? <p className="mt-1.5 text-ink/60">None recorded</p> : <ul className="mt-1.5 space-y-1">{entries.map(([id, amount]) => <li key={id} className="font-semibold tabular-nums">{labels ? <>{gradeLabel(id, labels)} <span className="font-mono text-xs font-normal text-ink/55">{id}</span></> : id} · {formatRate(amount, currency)}</li>)}</ul>}</div>;
 }

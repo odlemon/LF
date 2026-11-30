@@ -22,3 +22,14 @@ export function gradeLabel(code: string, labels: GradeLabels): string {
   const words = code.trim().toLowerCase().replaceAll("_", " ");
   return words.replace(/^./, (initial) => initial.toUpperCase());
 }
+
+/**
+ * Grade entries in seniority order: the firm's level order (the grades endpoint lists levels senior first), then
+ * codes the firm has not configured, alphabetically.
+ */
+export function bySeniority<T>(entries: [string, T][], labels: GradeLabels): [string, T][] {
+  const order = new Map<string, number>();
+  [...labels.keys()].forEach((code, index) => order.set(code, index));
+  const rank = (code: string) => order.get(code.trim().toUpperCase()) ?? Number.MAX_SAFE_INTEGER;
+  return [...entries].sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b));
+}
