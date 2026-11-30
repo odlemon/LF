@@ -453,6 +453,12 @@
   ],
   "recentUpdates": [
     {
+      "at": "2026-11-30T04:55:00.000Z",
+      "id": "QA-RELEASE-OPEN-ITEMS",
+      "status": "done",
+      "text": "Release blockers cleared. billing@ lands on a workspace dashboard with no firm-metrics call or 403 (5a6cd7b). '1 page' pluralised (backend 86faa97, b072aa9). Billing-route help follows the selected route (cc23182). A stale revision explains itself instead of asking for a check UID (eadf285). Outstanding never goes negative; money above the total shows as Credit (1e9efc5, 92c7a5d). Stored Partial mapping statuses recomputed from file headers at start-up (2c98833). Held time imports say why and what to do, shown as 'Held for review' (ed20f8b, 54daf24). Ratebook agreements open in the shared Drawer so Escape closes them (63d6042). Guideline requests share one firm-timezone due state, show owner names and explain a disabled New request (7eef29d). Time export quality 500 fixed (f1e2154). Full backend suite: 1441 tests, 0 failures; frontend unit 49/49."
+    },
+    {
       "at": "2026-11-30T04:30:00.000Z",
       "id": "QA-RELEASE-PASS-ACTOR-EXCLUSION",
       "status": "done",
