@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { HiChevronRight, HiOutlineTrendingUp } from "react-icons/hi";
 import { Alert } from "@/components/ui/Alert";
@@ -28,27 +27,12 @@ import { usePermission } from "@/hooks/usePermission";
 import { PERMISSIONS } from "@/lib/utils/permissions";
 
 export default function AnalyticsFirmHealthPage() {
-  const router = useRouter();
   const { crmRestricted, firmWide } = useAnalyticsScope();
   const financeView = usePermission(PERMISSIONS.ANALYTICS_FINANCE_VIEW);
   const canSeeMeasured = firmWide || financeView;
 
-  // Firm health is firm-wide financial data, which the server refuses for CRM users. Send them
-  // to the view they are entitled to rather than to a permission error on the landing tab.
-  React.useEffect(() => {
-    if (crmRestricted) {
-      router.replace("/analytics/rate-recommendations");
-    }
-  }, [crmRestricted, router]);
 
   const [period, setPeriod] = useState<PeriodParams>(() => defaultPeriod());
-
-  const { data: summary, isLoading, error } = useFirmSummary(period);
-  const { data: paRows, isLoading: paLoading } = usePracticeAreaMarginRows(period);
-  // Top clients rely on per-client metrics — finance-sensitive, gated.
-  const { data: topClients, isLoading: clientsLoading } = useTopClients(period);
-
-  const prior = summary?.priorPeriod ?? null;
 
   return (
     <div className="flex flex-col gap-8">
@@ -70,6 +54,42 @@ export default function AnalyticsFirmHealthPage() {
         </div>
       </div>
 
+      {/* Firm health is firm-wide financial data the server refuses for CRM users. Those panels are left
+          out for them (PT-33) instead of redirecting the whole page away, which made the Analytics link
+          look broken; the views they can load stay one click away. */}
+      {crmRestricted ? (
+        <div className="rounded-[2rem] border border-border/70 bg-surface p-5">
+          <p className="text-sm font-semibold text-ink">Firm-wide margins and revenue are limited to firm-wide roles.</p>
+          <p className="mt-1 text-sm text-ink/60">Your role can use proposal performance and rate recommendations.</p>
+          <div className="mt-3 flex flex-wrap gap-4">
+            <Link href="/analytics/win-rate" className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline">
+              Proposal performance & win rates <HiChevronRight className="w-3.5 h-3.5" />
+            </Link>
+            <Link href="/analytics/rate-recommendations" className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline">
+              Rate recommendations <HiChevronRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
+      ) : (
+        <FirmHealthPanels period={period} />
+      )}
+
+      {/* Stage 6: what billing outcomes measured, beside the projected-at-pricing figures above. */}
+      {canSeeMeasured && <MeasuredOutcomesSection period={period} />}
+    </div>
+  );
+}
+
+function FirmHealthPanels({ period }: { period: PeriodParams }) {
+  const { data: summary, isLoading, error } = useFirmSummary(period);
+  const { data: paRows, isLoading: paLoading } = usePracticeAreaMarginRows(period);
+  // Top clients rely on per-client metrics — finance-sensitive, gated.
+  const { data: topClients, isLoading: clientsLoading } = useTopClients(period);
+
+  const prior = summary?.priorPeriod ?? null;
+
+  return (
+    <>
       {error && <Alert variant="error" message={error} />}
 
       {isLoading && !summary ? (
@@ -251,9 +271,6 @@ export default function AnalyticsFirmHealthPage() {
           description="Pricing metrics will appear once matters are priced."
         />
       )}
-
-      {/* Stage 6: what billing outcomes measured, beside the projected-at-pricing figures above. */}
-      {canSeeMeasured && <MeasuredOutcomesSection period={period} />}
-    </div>
+    </>
   );
 }
