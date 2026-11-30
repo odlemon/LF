@@ -462,37 +462,28 @@ export function useClientDetail(uid: string) {
     }
   }, [uid]);
 
+  // Saves report their failure to the caller (the open modal) and never touch the page's own
+  // loading or error state: setting those swapped the whole page for a skeleton and then a
+  // full-page error, closing the modal the user was working in.
   const updateClient = useCallback(async (data: Partial<ClientProfile>) => {
     if (!uid) return;
-    setIsLoading(true);
-    setError(null);
     try {
       const updated = await api.updateClient(uid, data);
       setClient(updated);
       return updated;
     } catch (err) {
-      const msg = apiErrorMessage(err, "Failed to update client profile");
-      setError(msg);
-      throw new Error(msg);
-    } finally {
-      setIsLoading(false);
+      throw new Error(apiErrorMessage(err, "Failed to update client profile"));
     }
   }, [uid]);
 
   const invitePortalUser = useCallback(async (data: { name: string; email: string }) => {
     if (!uid) return;
-    setIsLoading(true);
-    setError(null);
     try {
       const created = await api.invitePortalUser(uid, data);
       setPortalUsers((prev) => [...prev, created]);
       return created;
     } catch (err) {
-      const msg = apiErrorMessage(err, "Failed to invite portal user");
-      setError(msg);
-      throw new Error(msg);
-    } finally {
-      setIsLoading(false);
+      throw new Error(apiErrorMessage(err, "Failed to invite portal user"));
     }
   }, [uid]);
 
