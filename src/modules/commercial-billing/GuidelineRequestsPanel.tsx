@@ -1,5 +1,8 @@
 ﻿"use client";
 
+import { usePermission } from "@/hooks/usePermission";
+import { PERMISSIONS } from "@/lib/utils/permissions";
+
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Alert } from "@/components/ui/Alert";
@@ -229,6 +232,7 @@ function RequestCard({ request, reminder, clientName, canWrite, onSaved, onDraft
   }
 
   const options = [request.status, ...nextStatuses[request.status]];
+  const lyspTeam = usePermission(PERMISSIONS.USAGE_CROSS_FIRM_READ);
   const locked = Boolean(request.linkedGuidelineUid);
   const summaryClassName = `w-fit cursor-pointer rounded-full text-xs font-bold text-ink/70 hover:text-ink ${focusRingClassName}`;
   return (
@@ -240,7 +244,7 @@ function RequestCard({ request, reminder, clientName, canWrite, onSaved, onDraft
             <span>Owner <PersonName uid={request.ownerUid} />{request.dueOn ? ` · Due ${fmtDate(request.dueOn)}` : " · No due date"}</span>
             {!["CLOSED", "CANCELLED"].includes(request.status) && <DueBadgeView reminder={reminder} />}
           </div>
-          {request.linkedGuidelineUid && <p className="mt-1 text-xs text-ink/60">Linked guideline · <Uid>{request.linkedGuidelineUid}</Uid></p>}
+          {request.linkedGuidelineUid && <p className="mt-1 text-xs text-ink/60">Guideline draft linked{lyspTeam && <> · <Uid>{request.linkedGuidelineUid}</Uid></>}</p>}
           {canWrite && request.status === "DOCUMENT_RECEIVED" && request.linkedGuidelineUid
             && <p role="status" className={`mt-1 ${helpClassName}`}>Awaiting publication and its effective date; the linked request will close automatically when the guideline is current.</p>}
           {canWrite && request.status === "DOCUMENT_RECEIVED"
@@ -316,7 +320,7 @@ function RequestCard({ request, reminder, clientName, canWrite, onSaved, onDraft
               {event.coverageDatesUnavailableReason === noEndDateReason
                 ? <p>The source explicitly states no end date.</p>
                 : event.coverageDatesUnavailableReason && <p>Coverage dates unavailable: {event.coverageDatesUnavailableReason}</p>}
-              {event.linkedGuidelineUid && <p>Linked guideline draft: <Uid>{event.linkedGuidelineUid}</Uid></p>}
+              {event.linkedGuidelineUid && <p>Guideline draft linked{lyspTeam && <> · <Uid>{event.linkedGuidelineUid}</Uid></>}</p>}
             </TimelineItem>)}
           </Timeline>}
           {!historyLoading && !historyError && historyOpen && history.length === 0 && <p className="text-xs text-ink/60">No request history is available.</p>}

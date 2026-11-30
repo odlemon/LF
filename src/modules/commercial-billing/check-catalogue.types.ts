@@ -148,6 +148,23 @@ export interface ClientPackDraft {
   publishedVersion: number | null;
 }
 
+/** A client-pack term the client's published guideline gives, with the clauses it came from. */
+export interface GuidelineTerm {
+  term: ClientPackTerm;
+  clauses: string[];
+  obligations: number;
+}
+
+/** What the published guideline gives a new client pack draft; nothing is saved. */
+export interface GuidelineTermsProposal {
+  clientProfileUid: string;
+  guidelineUid: string | null;
+  guidelineVersion: number | null;
+  terms: GuidelineTerm[];
+  manual: { clause: string | null; category: string | null; text: string }[];
+  unstatedRequired: ClientPackTermType[];
+}
+
 export interface DiffEntry {
   key: string;
   before: string | null;

@@ -18,6 +18,8 @@ import { findingLineLabel } from "./findingLineLabel";
 import type { ExceptionEvent, Finding, FindingException, ManualReviewEvent, ManualReviewEventType, PreflightReviewer, RequestLifecycle } from "./preflight.types";
 import { OWNER_ROLE_LABELS, ownerRoleOf } from "./check-catalogue.types";
 import { formatDateTime } from "@/lib/utils/format";
+import { usePermission } from "@/hooks/usePermission";
+import { PERMISSIONS } from "@/lib/utils/permissions";
 
 type Decision = Extract<ManualReviewEventType, "VERIFIED_COMPLIANT" | "NOT_COMPLIANT">;
 
@@ -57,6 +59,8 @@ export function FindingRow({ finding, currency, clientProfileUid, canReadRateboo
   onDispositionSaved: () => void;
 }) {
   const sourceAction = useBillingAction();
+  // Internal record IDs are for the Lysp team; firm users see the version only.
+  const lyspTeam = usePermission(PERMISSIONS.USAGE_CROSS_FIRM_READ);
   const [decision, setDecision] = useState<Decision>("VERIFIED_COMPLIANT");
   const [decisionReason, setDecisionReason] = useState("");
   const [correctiveAction, setCorrectiveAction] = useState("");
@@ -116,10 +120,10 @@ export function FindingRow({ finding, currency, clientProfileUid, canReadRateboo
   const facts = [
     finding.actualRate != null && finding.expectedRate != null && <span key="rate">Actual rate {money(finding.actualRate, currency)} · Expected rate {money(finding.expectedRate, currency)}</span>,
     finding.exposureAmount > 0 && <span key="exposure" className="tabular-nums">Risk {money(finding.exposureAmount, finding.riskCurrency || currency)}</span>,
-    finding.guideline && <span key="guideline">Guideline v{finding.guideline.version} · <Uid>{finding.guideline.uid}</Uid></span>,
+    finding.guideline && <span key="guideline">Guideline v{finding.guideline.version}{lyspTeam && <> · <Uid>{finding.guideline.uid}</Uid></>}</span>,
     finding.agreement && (canReadRatebook
       ? <Link key="agreement" href={{ pathname: "/commercial-billing", query: { view: "ratebook", agreement: finding.agreement.uid } }} className={linkClassName}>Open Ratebook agreement v{finding.agreement.version}</Link>
-      : <span key="agreement">Ratebook agreement v{finding.agreement.version} · <Uid>{finding.agreement.uid}</Uid></span>),
+      : <span key="agreement">Ratebook agreement v{finding.agreement.version}{lyspTeam && <> · <Uid>{finding.agreement.uid}</Uid></>}</span>),
   ].filter(Boolean);
 
   return (

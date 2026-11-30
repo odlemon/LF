@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/api/client";
-import type { CheckCatalogue, ClientPack, ClientPackDraft, PackApplication, VersionDiff } from "@/modules/commercial-billing/check-catalogue.types";
+import type { CheckCatalogue, ClientPack, ClientPackDraft, GuidelineTermsProposal, PackApplication, VersionDiff } from "@/modules/commercial-billing/check-catalogue.types";
 
 const PREFLIGHT = "/api/v1/preflight";
 
@@ -21,6 +21,11 @@ export async function getCheckPacks(checkUid: string, signal?: AbortSignal) {
 /** R15 four-eyes: client pack drafts for a client, newest first. */
 export async function listClientPackDrafts(clientProfileUid: string, signal?: AbortSignal) {
   return (await apiClient.get<ClientPackDraft[]>(`${PREFLIGHT}/client-packs/drafts`, { params: { clientProfileUid }, signal })).data;
+}
+
+/** The client-pack terms the client's published guideline gives a new draft (nothing is saved). */
+export async function getGuidelineTerms(clientProfileUid: string, signal?: AbortSignal) {
+  return (await apiClient.get<GuidelineTermsProposal>(`${PREFLIGHT}/client-packs/guideline-terms`, { params: { clientProfileUid }, signal })).data;
 }
 
 /** R15: what publishing a draft would change against the version it was drafted from. */
