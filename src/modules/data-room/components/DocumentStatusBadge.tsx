@@ -41,6 +41,11 @@ export function DocumentStatusBadge({ status, className = "" }: DocumentStatusBa
       label = "Failed";
       Icon = HiExclamationCircle;
       break;
+    case "REVIEW_REQUIRED":
+      styles = "bg-amber-50 text-amber-800 border-amber-200";
+      label = "Held for review";
+      Icon = HiExclamationCircle;
+      break;
     case "SKIPPED":
       styles = "bg-canvas text-ink/60 border-border";
       label = "Skipped";

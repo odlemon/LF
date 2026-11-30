@@ -6,6 +6,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useDocument, useProcessingLog, useTimeEntryQuality } from "@/modules/data-room/hooks/useDataRoom";
+import { documentDisplayStatus } from "@/lib/utils/documentDisplayStatus";
 import { dataRoomApi } from "@/lib/api/modules/dataroom.api";
 import { formatDateTime } from "@/lib/utils/format";
 import {
@@ -38,6 +39,7 @@ export default function DocumentDetailPage() {
 
   const { document, isLoading, error, refetch } = useDocument(uid);
   const { logs, isLoading: isLogsLoading } = useProcessingLog(uid);
+  const displayStatus = document ? documentDisplayStatus(document.status, logs) : undefined;
   const timeEntryQuality = useTimeEntryQuality(
     uid,
     document?.status,
@@ -155,7 +157,7 @@ export default function DocumentDetailPage() {
                   <h1 className="text-xl font-bold text-ink tracking-tight truncate">
                     {document.originalFilename}
                   </h1>
-                  <DocumentStatusBadge status={document.status} />
+                  <DocumentStatusBadge status={displayStatus ?? document.status} />
                 </div>
 
                 {isTransient && (
@@ -294,7 +296,8 @@ export default function DocumentDetailPage() {
           {document.category === "TIME_ENTRIES" && (
             <TimeEntryQualityPanel
               assessment={timeEntryQuality.assessment}
-              documentStatus={document.status}
+              documentStatus={displayStatus}
+              heldNote={document.processingNotes}
               isLoading={timeEntryQuality.isLoading}
               error={timeEntryQuality.error}
               errorStatus={timeEntryQuality.errorStatus}

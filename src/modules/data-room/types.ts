@@ -18,7 +18,9 @@ export type DocumentStatus =
   | "PROCESSING"
   | "PROCESSED"
   | "PROCESSING_FAILED"
-  | "SKIPPED";
+  | "SKIPPED"
+  /** A processing attempt held for a decision (for example an import mode); nothing was published. */
+  | "REVIEW_REQUIRED";
 
 /** How rows without a stable source ID are reconciled against what is already published. */
 export type SourceImportMode = "INCREMENTAL" | "FULL_SNAPSHOT";
@@ -85,6 +87,8 @@ export interface DataRoomDocument {
   createdAt?: string;
   processedAt?: string;
   errorMessage?: string;
+  /** What processing concluded, in words: for a held import, why it was held and what to do. */
+  processingNotes?: string | null;
 }
 
 export interface RowError {

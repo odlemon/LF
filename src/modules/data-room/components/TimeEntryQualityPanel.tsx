@@ -7,6 +7,8 @@ import { HiExclamationCircle, HiRefresh, HiCheckCircle } from "react-icons/hi";
 interface TimeEntryQualityPanelProps {
   assessment: TimeEntryQualityAssessment | null;
   documentStatus?: DocumentStatus;
+  /** For a held import: the backend's note saying why and what to do. */
+  heldNote?: string | null;
   isLoading: boolean;
   error: string | null;
   errorStatus?: number;
@@ -25,6 +27,7 @@ const issueDefinitions = [
 export function TimeEntryQualityPanel({
   assessment,
   documentStatus,
+  heldNote,
   isLoading,
   error,
   errorStatus,
@@ -97,6 +100,7 @@ export function TimeEntryQualityPanel({
 
   if (assessment?.assessmentStatus === "UNAVAILABLE") {
     const processingFailed = assessment.documentStatus === "PROCESSING_FAILED";
+    const held = documentStatus === "REVIEW_REQUIRED";
     return (
       <section className="bg-surface border border-border/60 rounded-[2rem] p-6 shadow-sm" aria-labelledby="time-entry-quality-heading">
         <h2 id="time-entry-quality-heading" className="text-sm font-extrabold text-ink">Time export quality</h2>
@@ -104,12 +108,14 @@ export function TimeEntryQualityPanel({
           <div className="flex items-start gap-2.5">
             <HiExclamationCircle className="mt-0.5 h-5 w-5 shrink-0" />
             <div>
-              <p className="text-sm font-bold">{processingFailed ? "Processing failed" : "This file was skipped"}</p>
-              <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wide opacity-70">Document status: {documentStatus || assessment.documentStatus}</p>
+              <p className="text-sm font-bold">{processingFailed ? "Processing failed" : held ? "Held for review" : "This file was skipped"}</p>
+              {!held && <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wide opacity-70">Document status: {documentStatus || assessment.documentStatus}</p>}
               <p className="mt-1 text-xs leading-relaxed">
                 {processingFailed
                   ? "No quality counts are available. Check the processing log, correct the column mapping if needed, and reprocess the file."
-                  : "No quality counts are available because processing did not store any time-entry rows."}
+                  : held
+                    ? heldNote || "No rows were published. Check the processing log for why the rows were held."
+                    : "No quality counts are available because processing did not store any time-entry rows."}
               </p>
             </div>
           </div>
