@@ -52,6 +52,8 @@ export function adaptClientCoverageSummary(dto: ClientCoverageSummaryDto): Clien
     guidelineMissingReason: dto.guidelineMissingReason ?? null,
     approvalRequirementSummary: dto.approvalRequirementSummary ?? "UNKNOWN",
     coverageGaps: dto.coverageGaps ?? [],
+    ratesStatus: dto.ratesStatus ?? "NONE",
+    guidelineRequestStatus: dto.guidelineRequestStatus ?? null,
   };
 }
 

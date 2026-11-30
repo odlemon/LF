@@ -28,6 +28,7 @@ import type {
   ClientCoverageDetail,
   ClientCoveragePage,
   ClientCoverageSummary,
+  RatesCoverageStatus,
 } from "./client-coverage.types";
 import { PersonName } from "./PersonName";
 import { ClientCoverageExportButton } from "./ExportButtons";
@@ -164,6 +165,7 @@ export function ClientCoveragePanel({ initialClientUid }: { initialClientUid?: s
                     <div className="min-w-0"><dt className={labelClassName}>Hierarchy</dt><dd className="mt-1 wrap-anywhere text-ink/75">{client.parentClientName || client.parentClientProfileUid ? `Parent: ${client.parentClientName || client.parentClientProfileUid}` : "No recorded parent"}</dd></div>
                     <div className="min-w-0"><dt className={labelClassName}>PMS mappings</dt><dd className="mt-1 tabular-nums text-ink/75">{client.pmsMappingCount}</dd></div>
                     <div className="min-w-0"><dt className={labelClassName}>E-billing mappings</dt><dd className="mt-1 tabular-nums text-ink/75">{client.ebillingMappingCount}</dd></div>
+                    <div className="min-w-0"><dt className={labelClassName}>Rates</dt><dd className="mt-1 text-ink/75">{RATES_STATUS_LABELS[client.ratesStatus]}</dd></div>
                     <div className="min-w-0"><dt className={labelClassName}>Guidelines</dt><dd className="mt-1 text-ink/75">{guidelineSummary(client)}</dd></div>
                     <div className="min-w-0"><dt className={labelClassName}>Approvals</dt><dd className="mt-1 text-ink/75">{approvalSummaryText(client.approvalRequirementSummary)}</dd></div>
                     <div className="min-w-0"><dt className={labelClassName}>Gaps</dt><dd className="mt-1 tabular-nums text-ink/75"><GapCount gaps={client.coverageGaps} /></dd></div>
@@ -175,7 +177,7 @@ export function ClientCoveragePanel({ initialClientUid }: { initialClientUid?: s
           <TableCard className="hidden lg:block">
             <table className="w-full min-w-[1000px] border-collapse text-left text-sm">
               <thead>
-                <tr className={tableHeadRowClassName}><th scope="col" className={thClassName}>Client</th><th scope="col" className={thClassName}>Hierarchy</th><th scope="col" className={thClassName}>Billing coverage</th><th scope="col" className={thClassName}>Guidelines</th><th scope="col" className={thClassName}>Approvals</th><th scope="col" className={`${thClassName} text-right`}>PMS / e-billing IDs</th><th scope="col" className={`${thClassName} text-right`}>Gaps</th></tr>
+                <tr className={tableHeadRowClassName}><th scope="col" className={thClassName}>Client</th><th scope="col" className={thClassName}>Hierarchy</th><th scope="col" className={thClassName}>Billing coverage</th><th scope="col" className={thClassName}>Rates</th><th scope="col" className={thClassName}>Guidelines</th><th scope="col" className={thClassName}>Approvals</th><th scope="col" className={`${thClassName} text-right`}>PMS / e-billing IDs</th><th scope="col" className={`${thClassName} text-right`}>Gaps</th></tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {visibleClients.map((client) => {
@@ -190,6 +192,7 @@ export function ClientCoveragePanel({ initialClientUid }: { initialClientUid?: s
                       </td>
                       <td className={`${tdClassName} text-ink/70`}>{client.parentClientName || client.parentClientProfileUid ? `Parent: ${client.parentClientName || client.parentClientProfileUid}` : "No recorded parent"}</td>
                       <td className={tdClassName}><CoverageSummaryBadges statuses={client.billingCoverageStatuses} pendingConfirmation={client.billingCoveragePendingConfirmation} /></td>
+                      <td className={`${tdClassName} ${client.ratesStatus === "LIVE" ? "text-ink" : "text-ink/70"}`}>{RATES_STATUS_LABELS[client.ratesStatus]}</td>
                       <td className={`${tdClassName} text-ink/70`}>{guidelineSummary(client)}</td>
                       <td className={`${tdClassName} text-ink/70`}>{approvalSummaryText(client.approvalRequirementSummary)}</td>
                       <td className={`${tdClassName} text-right tabular-nums`}>{client.pmsMappingCount} / {client.ebillingMappingCount}</td>
@@ -220,9 +223,22 @@ export function ClientCoveragePanel({ initialClientUid }: { initialClientUid?: s
   );
 }
 
+const RATES_STATUS_LABELS: Record<RatesCoverageStatus, string> = {
+  LIVE: "Live",
+  AGREED_NOT_LIVE: "Agreed · not live",
+  PROPOSED: "Draft only",
+  NONE: "No agreement",
+};
+
+/**
+ * The guideline status, and why it is missing. A tracked request (Preflight > Guideline requests) is the source of
+ * "requested": a reason recorded as requested with nothing tracked says so, so this view and the tracker agree.
+ */
 function guidelineSummary(client: ClientCoverageSummary) {
   if (client.guidelineCoverageStatus === "PUBLISHED") return "Published";
   const status = humanLabel(client.guidelineCoverageStatus);
+  if (client.guidelineRequestStatus) return `${status} · request tracked (${humanLabel(client.guidelineRequestStatus).toLowerCase()})`;
+  if (client.guidelineMissingReason === "REQUESTED_AWAITING_CLIENT") return `${status} · recorded as requested, no request tracked`;
   return client.guidelineMissingReason ? `${status} · ${MISSING_REASON_LABELS[client.guidelineMissingReason]}` : `${status} · no reason recorded`;
 }
 

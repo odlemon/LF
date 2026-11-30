@@ -100,7 +100,13 @@ export interface ClientCoverageSummaryDto {
   approvalRequirementSummary?: string;
   /** R04: client-record gap codes at the date. */
   coverageGaps?: string[];
+  /** Whether agreed rates are live on the date, agreed but not live, still a draft, or none. */
+  ratesStatus?: RatesCoverageStatus;
+  /** Status of the client's open tracked guideline request, if any. */
+  guidelineRequestStatus?: string | null;
 }
+
+export type RatesCoverageStatus = "LIVE" | "AGREED_NOT_LIVE" | "PROPOSED" | "NONE";
 
 export interface ClientCoveragePageDto {
   items: ClientCoverageSummaryDto[];
@@ -126,6 +132,8 @@ export interface ClientCoverageSummary {
   guidelineMissingReason: MissingTermReasonCode | null;
   approvalRequirementSummary: string;
   coverageGaps: string[];
+  ratesStatus: RatesCoverageStatus;
+  guidelineRequestStatus: string | null;
 }
 
 export interface ClientCoveragePage {
