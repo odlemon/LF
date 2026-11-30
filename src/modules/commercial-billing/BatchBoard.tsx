@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useId, useRef, useState } from "react";
 import { HiChevronRight } from "react-icons/hi";
 import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
@@ -8,7 +8,7 @@ import { getBatch, listBatches } from "@/lib/api/modules/preflight.api";
 import { saveBatchResultsCsv } from "./preflight-download";
 import {
   ActionError, Button, EmptyNote, IncompleteCoverageChip, Pager, PanelHeader, QueryFeedback, StatusBadge, TableCard, Uid,
-  focusRingClassName, humanLabel, labelClassName, money, panelClassName, tableHeadRowClassName, tdClassName, thClassName,
+  focusRingClassName, humanLabel, labelClassName, money, tableHeadRowClassName, tdClassName, thClassName,
   useBillingAction, useBillingClients, useLazyBillingQuery,
 } from "./billing-ui";
 import type { Batch, BatchDetail, BatchItem } from "./preflight.types";
@@ -24,7 +24,7 @@ function batchTitle(batch: Batch) {
 }
 
 /** Results of one batch: totals, the files that were not checked, and one row per checked invoice. */
-export function BatchBoard({ uid, initial, refreshKey, clients, onOpenCheck, onClose }: {
+export function BatchBoard({ uid, initial, refreshKey, clients, onOpenCheck }: {
   uid: string;
   /** The create response, shown without refetching the batch that was just made. */
   initial?: BatchDetail;
@@ -32,7 +32,6 @@ export function BatchBoard({ uid, initial, refreshKey, clients, onOpenCheck, onC
   refreshKey: number;
   clients: Clients;
   onOpenCheck: (checkUid: string) => void;
-  onClose: () => void;
 }) {
   const seed = useRef(initial);
   const fetcher = useCallback((signal: AbortSignal) => {
@@ -46,19 +45,11 @@ export function BatchBoard({ uid, initial, refreshKey, clients, onOpenCheck, onC
   const query = useLazyBillingQuery(true, fetcher, refreshKey);
   const download = useBillingAction();
   const [filter, setFilter] = useState<ItemFilter>("ALL");
-  const sectionRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [uid]);
-
   const detail = query.data;
 
-  const closeButton = <Button variant="secondary" onClick={onClose}>Close</Button>;
   if (!detail) {
     return (
-      <section ref={sectionRef} aria-label="Batch results" className={`${panelClassName} scroll-mt-6 space-y-4`}>
-        <PanelHeader title="Batch results" actions={closeButton} />
+      <section aria-label="Batch results" className="space-y-4">
         <QueryFeedback {...query} />
       </section>
     );
@@ -86,14 +77,14 @@ export function BatchBoard({ uid, initial, refreshKey, clients, onOpenCheck, onC
   const interrupted = items.length < batch.fileCount;
 
   return (
-    <section ref={sectionRef} aria-label="Batch results" className={`${panelClassName} scroll-mt-6 space-y-4`}>
+    <section aria-label="Batch results" className="space-y-4">
       <PanelHeader
+        as="h3"
         eyebrow="Batch check"
         title={batchTitle(batch)}
         description={<>Created {formatDate(batch.createdAt)}{batch.createdByName ? ` by ${batch.createdByName}` : ""} · {batch.fileCount} {batch.fileCount === 1 ? "file" : "files"}. Verdicts are the current state of each check.</>}
         actions={<>
           <Button variant="secondary" disabled={download.busy} onClick={() => void download.run(() => saveBatchResultsCsv(batch.uid))}>Download results (CSV)</Button>
-          {closeButton}
         </>}
       />
       <QueryFeedback {...query} />

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { HiOutlineDocumentSearch } from "react-icons/hi";
 import { Badge } from "@/components/ui/Badge";
 import { Drawer } from "@/components/ui/Drawer";
@@ -70,13 +70,6 @@ export function PreflightPanel({ agreementUid, initialCheckUid, initialRunUid }:
   const assigned = useBillingQuery(loadAssigned);
   const loadNeedsReissue = useCallback((signal: AbortSignal) => canWrite ? listRequestsNeedingReissue(signal) : Promise.resolve([]), [canWrite]);
   const needsReissue = useBillingQuery(loadNeedsReissue);
-  const detailRef = useRef<HTMLDivElement>(null);
-  const [scrollToDetail, setScrollToDetail] = useState(initialCheckUid ? 1 : 0);
-
-  useEffect(() => {
-    if (scrollToDetail > 0) detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [scrollToDetail]);
-
   function onChecked({ check }: InvoiceCheckDetail) {
     setShowUpload(false);
     setSelectedUid(check.uid);
@@ -101,7 +94,6 @@ export function PreflightPanel({ agreementUid, initialCheckUid, initialRunUid }:
 
   function openCheck(uid: string) {
     setSelectedUid(uid);
-    setScrollToDetail((value) => value + 1);
   }
 
   return (
@@ -126,7 +118,9 @@ export function PreflightPanel({ agreementUid, initialCheckUid, initialRunUid }:
 
       <PrebillApprovalQueue clients={clients} refreshKey={dataRefresh} onOpenCheck={openCheck} />
 
-      {openBatch && <BatchBoard key={openBatch.uid} uid={openBatch.uid} initial={openBatch.initial} refreshKey={dataRefresh} clients={clients} onOpenCheck={openCheck} onClose={() => setOpenBatch(undefined)} />}
+      <Drawer isOpen={!!openBatch} onClose={() => setOpenBatch(undefined)} title="Batch results" size="3xl">
+        {openBatch && <BatchBoard key={openBatch.uid} uid={openBatch.uid} initial={openBatch.initial} refreshKey={dataRefresh} clients={clients} onOpenCheck={openCheck} />}
+      </Drawer>
 
       <section className={`${panelClassName} space-y-4`}>
         <PanelHeader
@@ -232,7 +226,7 @@ export function PreflightPanel({ agreementUid, initialCheckUid, initialRunUid }:
         <InvoiceUpload clients={clients} onChecked={onChecked} />
       </Drawer>
 
-      <div ref={detailRef} className="scroll-mt-6">{selectedUid && <CheckDetails key={selectedUid} uid={selectedUid} canWrite={canWrite} canReview={canReview} currentUserUid={user?.id ?? ""} reviewers={reviewerOptions.data ?? []} clients={clients} onChecked={onChecked} onSelect={setSelectedUid} onOutcome={() => { checks.reload(); summary.reload(); }} onReviewChanged={() => { assigned.reload(); needsReissue.reload(); checks.reload(); summary.reload(); setDataRefresh((value) => value + 1); }} />}</div>
+      <Drawer isOpen={!!selectedUid} onClose={() => setSelectedUid(undefined)} title="Invoice check" size="3xl">{selectedUid && <CheckDetails key={selectedUid} uid={selectedUid} canWrite={canWrite} canReview={canReview} currentUserUid={user?.id ?? ""} reviewers={reviewerOptions.data ?? []} clients={clients} onChecked={onChecked} onSelect={setSelectedUid} onOutcome={() => { checks.reload(); summary.reload(); }} onReviewChanged={() => { assigned.reload(); needsReissue.reload(); checks.reload(); summary.reload(); setDataRefresh((value) => value + 1); }} />}</Drawer>
       <GuidelinesPanel clients={clients} initialRunUid={initialRunUid} />
       <CheckCataloguePanel />
       <section className={`${panelClassName} space-y-4`}><ClientPackDrafts clients={clients} /></section>
