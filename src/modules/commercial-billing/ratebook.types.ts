@@ -23,6 +23,17 @@ export const RATE_TYPE_LABELS: Record<RatebookRateType, string> = {
   PANEL: "Panel",
 };
 
+/** An acknowledged engagement pack that has not been imported into the Ratebook yet. */
+export interface EngagementAwaitingImport {
+  negotiationUid: string;
+  engagementPackUid: string;
+  clientProfileUid: string;
+  matterTitle: string | null;
+  currency: string;
+  acknowledgedAt: string;
+  acknowledgedBy: string | null;
+}
+
 export interface RatebookAgreement extends AgreementInput {
   agreementUid: string;
   version: number;

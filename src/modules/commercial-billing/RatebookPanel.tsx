@@ -14,6 +14,7 @@ import { usePermission } from "@/hooks/usePermission";
 import { activate, agree, amend, getAgreement, getAgreementHistory, importAgreement, listAgreements, returnToDraft, withdraw } from "@/lib/api/modules/ratebook.api";
 import { PERMISSIONS } from "@/lib/utils/permissions";
 import { AgreedNotLivePanel } from "./AgreedNotLivePanel";
+import { AwaitingImportPanel } from "./AwaitingImportPanel";
 import { AgreementForm } from "./AgreementForm";
 import { ApprovedTimekeepersSection } from "./ApprovedTimekeepersSection";
 import { ClientCoverageStrip } from "./ClientCoverageStrip";
@@ -138,6 +139,7 @@ export function RatebookPanel({ agreementUid, negotiationUid }: { agreementUid?:
           </TableCard>
         )}
       </section>
+      {canWrite && canReadNegotiation && <AwaitingImportPanel clients={clients} onImported={openAgreement} />}
       <AgreedNotLivePanel />
       {/* The shared Drawer gives the agreement Escape-to-close, a focus trap and focus return, like every other drawer. */}
       <Drawer isOpen={!!agreementUid} onClose={closeAgreement} title="Ratebook agreement" size="3xl">

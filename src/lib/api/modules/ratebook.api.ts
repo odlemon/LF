@@ -3,7 +3,7 @@ import type {
   AddApprovedTimekeeperInput, ApprovedTimekeeper, EndApprovedTimekeeperInput, ReplaceTimekeeperIdInput, ReplaceTimekeeperIdResponse,
 } from "@/modules/commercial-billing/ratebook.types";
 import type {
-  AgreementInput, RateImportColumns, RateImportInput, RateImportPreview, RateImportResult, RateResolutionPreview, RateResolutionQuery, RateTerm, RateTermInput,
+  AgreementInput, EngagementAwaitingImport, RateImportColumns, RateImportInput, RateImportPreview, RateImportResult, RateResolutionPreview, RateResolutionQuery, RateTerm, RateTermInput,
   RatebookAgreement, RatebookHistoryEvent,
 } from "@/modules/commercial-billing/ratebook.types";
 
@@ -27,6 +27,10 @@ export async function saveAgreement(input: AgreementInput, uid?: string) {
     ? await apiClient.put<RatebookAgreement>(agreementPath(uid), input)
     : await apiClient.post<RatebookAgreement>(AGREEMENTS, input);
   return response.data;
+}
+
+export async function listEngagementsAwaitingImport(signal?: AbortSignal) {
+  return (await apiClient.get<EngagementAwaitingImport[]>(`${AGREEMENTS}/from-engagement/awaiting-import`, { signal })).data;
 }
 
 export async function importAgreement(negotiationUid: string) {
