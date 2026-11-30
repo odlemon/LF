@@ -14,6 +14,16 @@ interface Props {
 export function EngagementPackDocument({ pack, section = "letter" }: Props) {
   const currency = pack.currency || "USD";
   const lines = pack.rateSchedule || [];
+  const discounted = (pack.discountPct ?? 0) > 0;
+  const phased = lines.some((line) => !!line.phaseName?.trim());
+  // Cents, so the schedule adds up exactly as the letter's Annex A does.
+  const subtotalCents = lines.reduce((sum, line) => sum + Math.round(Number(line.amount ?? 0) * 100), 0);
+  const subtotal = subtotalCents / 100;
+  const total = pack.agreedGrossFees ?? subtotal;
+  const differenceCents = subtotalCents - Math.round(Number(total) * 100);
+  const difference = differenceCents / 100;
+  const adjusted = subtotalCents > 0 && differenceCents !== 0;
+  const labelSpan = (phased ? 1 : 0) + (discounted ? 4 : 3);
 
   if (section === "schedule") {
     return (
@@ -36,15 +46,28 @@ export function EngagementPackDocument({ pack, section = "letter" }: Props) {
 
               <thead>
                 <tr className="border-b border-ink/15 text-left text-[10px] font-bold uppercase tracking-[0.14em] text-ink/60">
+                  {phased && <th className="pb-3 pr-3 font-bold">Phase</th>}
                   <th className="pb-3 pr-3 font-bold">Fee earner level</th>
                   <th className="pb-3 pr-3 text-right font-bold">Hours</th>
-                  <th className="pb-3 pr-3 text-right font-bold">Rate</th>
-                  <th className="pb-3 text-right font-bold">Amount</th>
+                  {discounted ? (
+                    <>
+                      <th className="pb-3 pr-3 text-right font-bold">Standard rate</th>
+                      <th className="pb-3 pr-3 text-right font-bold">Agreed rate</th>
+                    </>
+                  ) : (
+                    <th className="pb-3 pr-3 text-right font-bold">Rate</th>
+                  )}
+                  <th className="pb-3 text-right font-bold">
+                    {discounted || adjusted ? "Amount at standard rate" : "Amount"}
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {lines.map((line, i) => (
                   <tr key={i} className="border-b border-ink/8">
+                    {phased && (
+                      <td className="py-3 pr-3 align-top text-ink/70">{line.phaseName || ""}</td>
+                    )}
                     <td className="py-3 pr-3 align-top">
                       <span className="font-medium text-ink">
                         {line.feeEarnerLevelName ||
@@ -63,6 +86,11 @@ export function EngagementPackDocument({ pack, section = "letter" }: Props) {
                     <td className="py-3 pr-3 text-right tabular-nums text-ink/70">
                       {formatMoney(line.hourlyRate, currency)}
                     </td>
+                    {discounted && (
+                      <td className="py-3 pr-3 text-right tabular-nums font-medium text-ink">
+                        {formatMoney(line.agreedRate ?? line.hourlyRate, currency)}
+                      </td>
+                    )}
                     <td className="py-3 text-right tabular-nums font-medium text-ink">
                       {formatMoney(line.amount, currency)}
                     </td>
@@ -70,15 +98,40 @@ export function EngagementPackDocument({ pack, section = "letter" }: Props) {
                 ))}
               </tbody>
               <tfoot>
+                {adjusted && (
+                  <>
+                    <tr>
+                      <td colSpan={labelSpan} className="pt-4 text-sm text-ink/70">
+                        Total at standard rates
+                      </td>
+                      <td className="pt-4 text-right text-sm tabular-nums text-ink/70">
+                        {formatMoney(subtotal, currency)}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td colSpan={labelSpan} className="pt-2 text-sm text-ink/70">
+                        {discounted
+                          ? `Less agreed discount (${Number(pack.discountPct)}%)`
+                          : difference > 0
+                            ? "Less agreed adjustment"
+                            : "Plus agreed adjustment"}
+                      </td>
+                      <td className="pt-2 text-right text-sm tabular-nums text-ink/70">
+                        {difference > 0 ? "− " : "+ "}
+                        {formatMoney(Math.abs(difference), currency)}
+                      </td>
+                    </tr>
+                  </>
+                )}
                 <tr>
                   <td
-                    colSpan={3}
+                    colSpan={labelSpan}
                     className="pt-4 text-sm font-semibold text-ink"
                   >
                     Agreed estimated total
                   </td>
                   <td className="pt-4 text-right text-sm font-semibold tabular-nums text-ink">
-                    {formatMoney(pack.agreedGrossFees, currency)}
+                    {formatMoney(total, currency)}
                   </td>
                 </tr>
               </tfoot>

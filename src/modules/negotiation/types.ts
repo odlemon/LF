@@ -139,8 +139,12 @@ export interface EngagementPackLine {
   description?: string | null;
   phaseName?: string | null;
   hours?: number | null;
+  /** The rate-card rate quoted on the line. */
   hourlyRate?: number | null;
+  /** Hours at the rate-card rate. */
   amount?: number | null;
+  /** The rate the client agreed to pay: the card rate less the pack's discount. */
+  agreedRate?: number | null;
 }
 
 export interface EngagementPackTeamMember {
@@ -167,6 +171,8 @@ export interface EngagementPack {
   scopeSummary?: string | null;
   currency?: string | null;
   agreedGrossFees?: number | null;
+  /** Percent off the rate card agreed in negotiation; null or 0 when the card was agreed as it is. */
+  discountPct?: number | null;
   letterBodyHtml?: string | null;
   coverNote?: string | null;
   rateSchedule?: EngagementPackLine[];
