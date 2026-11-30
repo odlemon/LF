@@ -225,22 +225,22 @@ export default function VolumeDiscountDetailPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-surface border border-border/70 rounded-[2rem] p-5">
-          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink/60">Cumulative Spend</p>
-          <p className="mt-2 text-2xl font-semibold tabular-nums text-ink">
+        <div className="min-w-0 rounded-[2rem] border border-border/70 bg-surface p-4">
+          <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">Cumulative Spend</p>
+          <p className="mt-2 text-xl font-semibold tracking-tight text-ink tabular-nums sm:text-2xl">
             {formatMoney(dashboard.cumulativeSpend, program.currency)}
           </p>
         </div>
-        <div className="bg-surface border border-border/70 rounded-[2rem] p-5">
-          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink/60">Current Tier</p>
-          <p className="mt-2 text-2xl font-semibold tabular-nums text-ink">
+        <div className="min-w-0 rounded-[2rem] border border-border/70 bg-surface p-4">
+          <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">Current Tier</p>
+          <p className="mt-2 text-xl font-semibold tracking-tight text-ink tabular-nums sm:text-2xl">
             {dashboard.currentTierName || "—"}
           </p>
           <p className="text-xs text-ink/60 mt-1">{dashboard.currentDiscountPct}% discount</p>
         </div>
-        <div className="bg-surface border border-border/70 rounded-[2rem] p-5">
-          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink/60">Next Tier</p>
-          <p className="mt-2 text-2xl font-semibold tabular-nums text-ink">
+        <div className="min-w-0 rounded-[2rem] border border-border/70 bg-surface p-4">
+          <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">Next Tier</p>
+          <p className="mt-2 text-xl font-semibold tracking-tight text-ink tabular-nums sm:text-2xl">
             {dashboard.nextTierName || "—"}
           </p>
           <p className="text-xs text-ink/60 mt-1">
@@ -249,9 +249,9 @@ export default function VolumeDiscountDetailPage() {
               : "Max tier reached"}
           </p>
         </div>
-        <div className="bg-surface border border-border/70 rounded-[2rem] p-5">
-          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink/60">Credits Issued</p>
-          <p className="mt-2 text-2xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
+        <div className="min-w-0 rounded-[2rem] border border-border/70 bg-surface p-4">
+          <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">Credits Issued</p>
+          <p className="mt-2 text-xl font-semibold tracking-tight text-ink tabular-nums sm:text-2xl">
             {formatMoney(dashboard.issuedCreditAmount, program.currency)}
           </p>
           <p className="mt-1 text-xs text-ink/55">Posted credits only. Pending tier adjustments are listed below.</p>
@@ -262,13 +262,13 @@ export default function VolumeDiscountDetailPage() {
         <h2 className="text-xs font-bold text-ink/80 uppercase tracking-wider mb-2">Program Details</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink/60">Period</p>
+            <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">Period</p>
             <p className="text-ink mt-1">
               {formatDate(program.periodStart)} — {formatDate(program.periodEnd)}
             </p>
           </div>
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink/60">Client</p>
+            <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">Client</p>
             <p className="text-ink mt-1">{clientName || program.clientProfileUid}</p>
           </div>
         </div>
@@ -293,19 +293,19 @@ export default function VolumeDiscountDetailPage() {
           <div className="flex flex-col gap-5">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink/60">Agreement Period</p>
+                <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">Agreement Period</p>
                 <p className="text-sm text-ink mt-1">
                   {formatDate(panel.agreementPeriodStart)} — {formatDate(panel.agreementPeriodEnd)}
                 </p>
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink/60">Renewal Date</p>
+                <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">Renewal Date</p>
                 <p className="text-sm text-ink mt-1">
                   {panel.renewalDate ? formatDate(panel.renewalDate) : "—"}
                 </p>
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink/60">MFN Status</p>
+                <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">MFN Status</p>
                 <Badge variant={panel.mfnEnabled ? "success" : "neutral"} className="mt-1 gap-1">
                   <HiOutlineShieldCheck className="w-3.5 h-3.5" />
                   {panel.mfnEnabled ? "Enabled" : "Not enabled"}
@@ -319,7 +319,7 @@ export default function VolumeDiscountDetailPage() {
                   <HiOutlineClock className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink/60">
+                  <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">
                     Secondment Credit
                   </p>
                   <p className="text-sm font-semibold text-ink mt-0.5">

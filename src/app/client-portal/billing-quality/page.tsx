@@ -38,10 +38,10 @@ export default function PortalBillingQualityPage() {
                 { label: "Passed without exception", value: String(data.passedFirstTime), sub: `${data.resolvedByPartnerException} resolved by a partner` },
                 { label: "Accepted on first pass", value: pct(data.acceptedFirstPass, data.respondedInvoices), sub: `${data.acceptedFirstPass} of ${data.respondedInvoices} bills you responded to` },
               ].map((k) => (
-                <article key={k.label} className={card}>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink/60">{k.label}</p>
-                  <p className="mt-2 text-2xl font-semibold tabular-nums text-ink">{k.value}</p>
-                  <p className="mt-1 text-xs tabular-nums text-ink/60">{k.sub}</p>
+                <article key={k.label} className="min-w-0 rounded-[2rem] border border-border/70 bg-surface p-4">
+                  <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">{k.label}</p>
+                  <p className="mt-2 text-xl font-semibold tracking-tight text-ink tabular-nums sm:text-2xl">{k.value}</p>
+                  <p className="mt-1 text-[10px] leading-snug text-ink/60 tabular-nums">{k.sub}</p>
                 </article>
               ))}
             </section>}

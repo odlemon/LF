@@ -159,7 +159,7 @@ export default function ClientDashboardPage() {
               className="rounded-[2rem] border border-border/70 bg-surface p-4 sm:p-5 animate-fade-in-up"
               style={{ animationDelay: `${i * 40}ms` }}
             >
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink/60">
+              <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">
                 {kpi.label}
               </p>
               <p className="mt-2 text-xl font-semibold tracking-tight text-ink tabular-nums sm:text-2xl">

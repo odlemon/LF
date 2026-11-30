@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { StatCard } from "@/components/ui/StatCard";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { HiArrowLeft, HiExclamation } from "react-icons/hi";
@@ -26,11 +27,7 @@ import type { PeriodParams, RateComplianceDto } from "@/modules/analytics/types"
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="bg-surface border border-border/70 rounded-[2rem] p-5">
-      <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink/60">{label}</p>
-      <p className="mt-2 text-xl font-bold tabular-nums text-ink tracking-tight">{value}</p>
-      {sub && <p className="text-[11px] text-ink/60 mt-1">{sub}</p>}
-    </div>
+    <StatCard label={label} value={value} caption={sub} />
   );
 }
 

@@ -165,17 +165,17 @@ export default function VolumeDiscountsPage() {
           </>
         ) : (
           <>
-            <div className="bg-surface border border-border/70 rounded-[2rem] p-5">
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink/60">Active Programs</p>
-              <p className="mt-2 text-2xl font-semibold tabular-nums text-ink">{activePrograms.length}</p>
+            <div className="min-w-0 rounded-[2rem] border border-border/70 bg-surface p-4">
+              <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">Active Programs</p>
+              <p className="mt-2 text-xl font-semibold tracking-tight text-ink tabular-nums sm:text-2xl">{activePrograms.length}</p>
             </div>
-            <div className="bg-surface border border-border/70 rounded-[2rem] p-5">
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink/60">Draft Programs</p>
-              <p className="mt-2 text-2xl font-semibold tabular-nums text-ink">{draftPrograms.length}</p>
+            <div className="min-w-0 rounded-[2rem] border border-border/70 bg-surface p-4">
+              <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">Draft Programs</p>
+              <p className="mt-2 text-xl font-semibold tracking-tight text-ink tabular-nums sm:text-2xl">{draftPrograms.length}</p>
             </div>
-            <div className="bg-surface border border-border/70 rounded-[2rem] p-5">
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink/60">Total Credits Issued</p>
-              <p className="mt-2 text-2xl font-semibold tabular-nums text-ink">
+            <div className="min-w-0 rounded-[2rem] border border-border/70 bg-surface p-4">
+              <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">Total Credits Issued</p>
+              <p className="mt-2 text-xl font-semibold tracking-tight text-ink tabular-nums sm:text-2xl">
                 {formatMoney(
                   Object.values(dashboards).reduce((sum, d) => sum + d.issuedCreditAmount, 0),
                   "USD"

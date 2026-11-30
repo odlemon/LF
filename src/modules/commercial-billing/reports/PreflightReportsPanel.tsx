@@ -128,10 +128,10 @@ function Section({ title, bases, description, onExport, children }: {
 
 function Kpi({ label, basis, children, note }: { label: string; basis: ReportBasis; children: ReactNode; note?: ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-col gap-2 rounded-2xl border border-border bg-surface p-5 shadow-sm">
-      <div className="flex items-start justify-between gap-2"><span className={`min-w-0 ${labelClassName}`}>{label}</span><BasisTag basis={basis} /></div>
-      <div className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-2xl font-bold tracking-tight text-ink tabular-nums">{children}</div>
-      {note && <p className={helpClassName}>{note}</p>}
+    <div className="flex min-w-0 rounded-[2rem] border border-border/70 bg-surface p-4 flex-col">
+      <div className="flex items-start justify-between gap-2"><span className="min-w-0 text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">{label}</span><BasisTag basis={basis} /></div>
+      <div className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap mt-2 text-xl font-semibold tracking-tight text-ink tabular-nums sm:text-2xl">{children}</div>
+      {note && <p className="mt-1 text-[10px] leading-snug text-ink/60">{note}</p>}
     </div>
   );
 }

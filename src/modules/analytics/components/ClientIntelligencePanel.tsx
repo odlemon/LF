@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { StatCard } from "@/components/ui/StatCard";
 import { analyticsApi } from "@/lib/api/modules/analytics.api";
 import type { ClientIntelligence, ClientSignal } from "@/modules/analytics/types";
 import { formatDate as fmtDate } from "@/lib/utils/format";
@@ -74,11 +75,7 @@ function Metric({
   change: React.ReactNode;
 }) {
   return (
-    <div className="rounded-[2rem] border border-border bg-field/40 p-4">
-      <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60">{label}</p>
-      <p className="mt-2 text-xl font-semibold tabular-nums text-ink">{value}</p>
-      <p className="mt-1">{change}</p>
-    </div>
+    <StatCard label={label} value={value} caption={change} />
   );
 }
 

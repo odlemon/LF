@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { StatCard } from "@/components/ui/StatCard";
 import { useEffect } from "react";
 import { getAgreedNotLiveReport, type AgreedNotLiveReport } from "@/lib/api/modules/ratebook.api";
 import { formatDate, formatYearMonth } from "@/lib/utils/format";
@@ -31,11 +32,7 @@ function agreementHref(agreement: string) {
 
 function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div className="min-w-0 rounded-2xl border border-border bg-field/40 p-4">
-      <p className={labelClassName}>{label}</p>
-      <p className="mt-1 text-2xl font-bold tabular-nums tracking-tight text-ink">{value}</p>
-      {note && <p className="mt-0.5 text-xs text-ink/60">{note}</p>}
-    </div>
+    <StatCard label={label} value={value} caption={note} />
   );
 }
 

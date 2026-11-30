@@ -56,13 +56,13 @@ export default function ClientMatterHistoryPage() {
           ].map((k, i) => (
             <article
               key={k.label}
-              className="rounded-[2rem] border border-border/70 bg-surface p-5 animate-fade-in-up"
+              className="min-w-0 rounded-[2rem] border border-border/70 bg-surface p-4 animate-fade-in-up"
               style={{ animationDelay: `${i * 40}ms` }}
             >
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink/60">
+              <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">
                 {k.label}
               </p>
-              <p className="mt-2 text-2xl font-semibold tabular-nums text-ink">
+              <p className="mt-2 text-xl font-semibold tracking-tight text-ink tabular-nums sm:text-2xl">
                 {loading ? "…" : k.value}
               </p>
             </article>

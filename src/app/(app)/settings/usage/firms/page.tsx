@@ -1,6 +1,7 @@
 "use client";
 
 import type { ApiError } from "@/lib/apiError";
+import { StatCard } from "@/components/ui/StatCard";
 
 import React, { useEffect, useState } from "react";
 import { meteringApi } from "@/lib/api/modules/metering.api";
@@ -153,16 +154,16 @@ export default function CrossFirmUsagePage() {
         ) : (
           <>
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              <StatCard label="Firms active" value={rows.length} />
-              <StatCard
+              <FirmStat label="Firms active" value={rows.length} />
+              <FirmStat
                 label="Credits consumed"
                 value={totals.credits.toLocaleString(undefined, { maximumFractionDigits: 2 })}
               />
-              <StatCard
+              <FirmStat
                 label="Overage credits"
                 value={totals.overage.toLocaleString(undefined, { maximumFractionDigits: 2 })}
               />
-              <StatCard label="Active seats" value={totals.seats} />
+              <FirmStat label="Active seats" value={totals.seats} />
             </div>
 
             <div className="rounded-[2rem] border border-border bg-surface p-6">
@@ -299,13 +300,6 @@ export default function CrossFirmUsagePage() {
   );
 }
 
-function StatCard({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div className="rounded-[2rem] border border-border bg-surface p-4">
-      <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60">{label}</p>
-      <p className="mt-2 text-xl font-semibold tabular-nums text-ink">
-        {typeof value === "number" ? value.toLocaleString() : value}
-      </p>
-    </div>
-  );
+function FirmStat({ label, value }: { label: string; value: React.ReactNode }) {
+  return <StatCard label={label} value={typeof value === "number" ? value.toLocaleString() : value} />;
 }

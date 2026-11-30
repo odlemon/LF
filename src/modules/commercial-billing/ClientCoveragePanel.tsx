@@ -249,7 +249,7 @@ function GapCount({ gaps }: { gaps: string[] }) {
 }
 
 function SummaryMetric({ label, value, detail }: { label: string; value: string; detail?: string }) {
-  return <div className="px-5 py-4 sm:px-6 sm:py-5"><p className={labelClassName}>{label}</p><p className="mt-1 text-3xl font-bold tracking-tight tabular-nums text-ink">{value}</p>{detail && <p className="mt-1 text-xs text-ink/60">{detail}</p>}</div>;
+  return <div className="px-5 py-4 sm:px-6 sm:py-5"><p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">{label}</p><p className="mt-2 text-xl font-semibold tracking-tight text-ink tabular-nums sm:text-2xl">{value}</p>{detail && <p className="mt-1 text-[10px] leading-snug text-ink/60">{detail}</p>}</div>;
 }
 
 function SelectedClient({ clientProfileUid, asOf, canWrite, onChanged }: { clientProfileUid: string; asOf: string; canWrite: boolean; onChanged: (message?: string) => void }) {
