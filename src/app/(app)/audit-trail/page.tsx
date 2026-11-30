@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Badge } from "@/components/ui/Badge";
 import { Pagination } from "@/components/ui/Pagination";
 import { Drawer } from "@/components/ui/Drawer";
+import { AuditChanges } from "@/modules/audit-trail/AuditChanges";
 import { Select } from "@/components/ui/Select";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { useAuditTrail } from "@/modules/audit-trail/hooks/useAuditTrail";
@@ -310,7 +311,7 @@ function AuditTrailContent() {
                   const humanAction = ACTION_LABEL_MAP[event.actionType] || event.actionType;
                   return (
                     <tr
-                      key={event.id}
+                      key={event.uid}
                       className="hover:bg-field/20 text-ink/90 transition-colors"
                     >
                       <td className="px-6 py-4.5 font-medium whitespace-nowrap text-xs text-ink/60">
@@ -389,6 +390,8 @@ function AuditTrailContent() {
                 {selectedEvent.resourceDescription}
               </p>
             </div>
+
+            <AuditChanges eventUid={selectedEvent.uid} />
 
             <div className="grid grid-cols-2 gap-y-4 gap-x-6 text-xs text-ink border-t border-border pt-4">
               <div className="flex flex-col gap-0.5">

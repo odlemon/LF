@@ -14,7 +14,7 @@ export type ActionType =
   | "INVITE";
 
 export interface AuditEvent {
-  id: string;
+  uid: string;
   firmUid: string;
   actorUid: string;
   actorName: string;
@@ -24,6 +24,11 @@ export interface AuditEvent {
   entityUid: string | null;
   entityType: string | null;
   createdAt: string;
+  /** List rows: whether the detail carries a recorded state. */
+  hasState?: boolean;
+  /** Detail only: redacted JSON of the record before and after the action. */
+  beforeState?: string | null;
+  afterState?: string | null;
 }
 
 export interface AuditTrailFilter {

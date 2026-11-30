@@ -85,7 +85,7 @@ export function AuditTrailPanel({
               const circleBgColor = ACTION_COLOR_MAP[event.actionType] || "bg-ink/35";
 
               return (
-                <div key={event.id} className="relative text-xs leading-normal">
+                <div key={event.uid} className="relative text-xs leading-normal">
                   {/* Timeline Circle Bullet */}
                   <span className={`absolute -left-[30px] top-1 w-2.5 h-2.5 rounded-full ring-4 ring-surface ${circleBgColor}`} />
                   
