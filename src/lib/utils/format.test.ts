@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { formatDate, formatDateTime, NO_DATE } from "./format.ts";
+import { formatDate, formatDateTime, formatYearMonth, NO_DATE } from "./format.ts";
 
 test("a calendar date renders as day, short month, year without shifting a day", () => {
   assert.equal(formatDate("2026-11-30"), "30 Nov 2026");
@@ -19,4 +19,15 @@ test("a missing or unreadable date reads as absent", () => {
   assert.equal(formatDate(""), NO_DATE);
   assert.equal(formatDate("not a date"), NO_DATE);
   assert.equal(formatDateTime(undefined), NO_DATE);
+});
+
+test("a payload of the wrong shape reads as absent instead of throwing", () => {
+  assert.equal(formatDate([2026, 11, 30] as unknown as string), NO_DATE);
+  assert.equal(formatDateTime(1795948276 as unknown as string), NO_DATE);
+});
+
+test("a month key renders as short month and year", () => {
+  assert.equal(formatYearMonth("2026-11"), "Nov 2026");
+  assert.equal(formatYearMonth("2027-01"), "Jan 2027");
+  assert.equal(formatYearMonth(null), NO_DATE);
 });

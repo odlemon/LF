@@ -17,6 +17,9 @@ export function formatCurrency(value: number, currencyCode: string = "USD"): str
 function toDate(value: string | Date | null | undefined): Date | null {
   if (value == null || value === "") return null;
   if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value;
+  // A payload that breaks the declared type (an array or a number) reads as absent rather than
+  // taking down the whole page in a render error.
+  if (typeof value !== "string") return null;
   const trimmed = value.trim();
   if (!trimmed) return null;
   const parsed = new Date(/^\d{4}-\d{2}-\d{2}$/.test(trimmed) ? `${trimmed}T00:00:00` : trimmed);
@@ -36,6 +39,14 @@ export function formatDate(dateString: string | Date | null | undefined): string
   const date = toDate(dateString);
   if (!date) return NO_DATE;
   return `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+}
+
+/** A "2026-11" month key in the shared style: "Nov 2026". Anything else is returned unchanged. */
+export function formatYearMonth(month: string | null | undefined): string {
+  const match = /^(\d{4})-(\d{2})$/.exec(month ?? "");
+  if (!match) return month || NO_DATE;
+  const index = Number(match[2]) - 1;
+  return index >= 0 && index < 12 ? `${MONTHS[index]} ${match[1]}` : month!;
 }
 
 /** "30 Nov 2026, 14:05" — the shared date style plus a 24-hour local time. */

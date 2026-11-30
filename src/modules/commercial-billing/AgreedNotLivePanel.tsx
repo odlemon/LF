@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { getAgreedNotLiveReport, type AgreedNotLiveReport } from "@/lib/api/modules/ratebook.api";
-import { formatDate } from "@/lib/utils/format";
+import { formatDate, formatYearMonth } from "@/lib/utils/format";
 import {
   EmptyNote,
   PanelHeader,
@@ -105,7 +105,7 @@ export function AgreedNotLivePanel() {
               <ul className="mt-2 flex flex-wrap gap-2">
                 {data.byMonth.map((month) => (
                   <li key={month.month} className="rounded-full border border-border px-3 py-1 text-xs tabular-nums text-ink">
-                    <span className="font-semibold">{month.month}</span> · {days(month.medianDays)} · {month.activated} live
+                    <span className="font-semibold">{formatYearMonth(month.month)}</span> · {days(month.medianDays)} · {month.activated} live
                   </li>
                 ))}
               </ul>

@@ -7,6 +7,7 @@ import { HiOutlinePrinter, HiX } from "react-icons/hi";
 import { Button } from "@/components/ui/Button";
 import { Tabs } from "@/components/ui/Tabs";
 import { usePermission } from "@/hooks/usePermission";
+import { formatDateTime } from "@/lib/utils/format";
 import { PERMISSIONS } from "@/lib/utils/permissions";
 import * as negotiationApi from "../api";
 import type { EngagementPack } from "../types";
@@ -227,7 +228,7 @@ export function EngagementPackWorkspace({
               <p className="mx-auto mb-4 max-w-[720px] text-center text-xs font-medium text-ink/60 print:hidden">
                 You acknowledged this engagement
                 {pack.acknowledgedAt
-                  ? ` on ${new Date(pack.acknowledgedAt).toLocaleString("en-US")}`
+                  ? ` on ${formatDateTime(pack.acknowledgedAt)}`
                   : ""}
                 .
               </p>
