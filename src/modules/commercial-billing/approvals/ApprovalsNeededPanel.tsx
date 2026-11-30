@@ -37,6 +37,7 @@ export function ApprovalsNeededPanel() {
   const [detail, setDetail] = useState<UploadDetail>();
   const [file, setFile] = useState<File | null>(null);
   const [billDate, setBillDate] = useState(inDays(0));
+  const [reportRefresh, setReportRefresh] = useState(0);
   const upload = useBillingAction();
   const loadUploads = useCallback((signal: AbortSignal) => listWipUploads(signal), []);
   const uploads = useBillingQuery(loadUploads);
@@ -98,9 +99,9 @@ export function ApprovalsNeededPanel() {
       </section>
 
       {detail && <UploadNeeds detail={detail} canWrite={canWrite}
-        onSent={async () => { setDetail(await getWipUpload(detail.upload.uid)); requests.reload(); }} />}
+        onSent={async () => { setDetail(await getWipUpload(detail.upload.uid)); requests.reload(); setReportRefresh((value) => value + 1); }} />}
 
-      <ApprovalsReport />
+      <ApprovalsReport refreshKey={reportRefresh} />
 
       <section className={panelClassName}>
         <PanelHeader eyebrow="Client portal" title="Sent requests"
@@ -266,10 +267,12 @@ function monthStart(monthsBack: number) {
 }
 
 /** REQ-061: approvals raised and what became of them, by month and client. Counts only. */
-function ApprovalsReport() {
+/** `refreshKey` moves when requests are sent from this page, so the counts never lag the list below. */
+function ApprovalsReport({ refreshKey }: { refreshKey: number }) {
   const [from, setFrom] = useState(monthStart(5));
   const [to, setTo] = useState(inDays(0));
-  const load = useCallback((signal: AbortSignal) => getApprovalReport(from, to, signal), [from, to]);
+  // refreshKey is read so a send re-runs the query with the same dates.
+  const load = useCallback((signal: AbortSignal) => { void refreshKey; return getApprovalReport(from, to, signal); }, [from, to, refreshKey]);
   const report = useBillingQuery(load);
   const columns: [string, (row: ApprovalReportRow) => number][] = [
     ["Raised", (r) => r.raised], ["Approved before billing", (r) => r.approvedBeforeBilling],

@@ -20,6 +20,8 @@ import { IdentityBadge, IdentityEvidence, InvoiceLines, RouteCoverageEvidence } 
 import { IntakeBadge, IntakeEvidence } from "./IntakeEvidence";
 import { DataHealthPanel } from "./DataHealthPanel";
 import { FindingRow } from "./FindingRow";
+import { groupFindings } from "./groupFindings";
+import { RepeatedFindingRow } from "./RepeatedFindingRow";
 import { GuidelinesPanel } from "./GuidelinesPanel";
 import { InvoiceUpload } from "./InvoiceUploadForm";
 import { OutcomeForm, readPendingPayment } from "./OutcomeForm";
@@ -266,6 +268,7 @@ function CheckDetails({ uid, canWrite, canReview, currentUserUid, reviewers, cli
   const effectiveVerdict = detail.data.effectiveVerdict ?? check.verdict;
   const clientName = clients.find((client) => client.uid === check.clientProfileUid)?.name;
   const exposureIssues = Object.entries(check.exposure.byIssue);
+  const findingGroups = groupFindings(detail.data.findings);
   const outcomes = detail.data.outcomes;
   const acceptedExposure = detail.data.acceptedExposure ?? 0;
 
@@ -316,8 +319,9 @@ function CheckDetails({ uid, canWrite, canReview, currentUserUid, reviewers, cli
           <CheckPacksApplied checkUid={check.uid} />
           <CheckRatesFreshnessNote checkUid={check.uid} />
           {detail.data.findings.length === 0 && <EmptyNote>No findings were recorded for this revision.</EmptyNote>}
+          {findingGroups.length < detail.data.findings.length && <p className={helpClassName}>A note that repeats on several lines is shown once, with the lines it covers. Holds are listed first.</p>}
           <ul className="space-y-3">
-            {detail.data.findings.map((finding, index) => <FindingRow key={`${index}-${finding.lineNumber}-${finding.code}-${finding.ruleUid ?? finding.message}`} finding={finding} currency={check.currency} clientProfileUid={check.clientProfileUid} canReadRatebook={canReadRatebook} canWrite={canWrite} canReview={canReview} checkIsLatest={check.latest} currentUserUid={currentUserUid} reviewers={reviewers} checkUid={check.uid} reviewHistory={detail.data?.manualReviewEvents?.filter((event) => event.ruleUid === finding.ruleUid) ?? []} exception={finding.findingKey ? detail.data?.findingExceptions?.find((entry) => entry.findingKey === finding.findingKey) : undefined} exceptionEvents={finding.findingKey ? detail.data?.exceptionEvents?.filter((event) => event.findingKey === finding.findingKey) : undefined} requestLifecycle={requestLifecycle.data?.requests} onDispositionSaved={() => { detail.reload(); requestLifecycle.reload(); setReviewRefresh((value) => value + 1); onReviewChanged(); }} />)}
+            {findingGroups.map((group) => group.kind === "repeated" ? <RepeatedFindingRow key={group.key} findings={group.findings} canReadRatebook={canReadRatebook} /> : (({ finding, index }) => <FindingRow key={`${index}-${finding.lineNumber}-${finding.code}-${finding.ruleUid ?? finding.message}`} finding={finding} currency={check.currency} clientProfileUid={check.clientProfileUid} canReadRatebook={canReadRatebook} canWrite={canWrite} canReview={canReview} checkIsLatest={check.latest} currentUserUid={currentUserUid} reviewers={reviewers} checkUid={check.uid} reviewHistory={detail.data?.manualReviewEvents?.filter((event) => event.ruleUid === finding.ruleUid) ?? []} exception={finding.findingKey ? detail.data?.findingExceptions?.find((entry) => entry.findingKey === finding.findingKey) : undefined} exceptionEvents={finding.findingKey ? detail.data?.exceptionEvents?.filter((event) => event.findingKey === finding.findingKey) : undefined} requestLifecycle={requestLifecycle.data?.requests} onDispositionSaved={() => { detail.reload(); requestLifecycle.reload(); setReviewRefresh((value) => value + 1); onReviewChanged(); }} />)(group))}
           </ul>
         </div>
       </CollapsibleSection>
