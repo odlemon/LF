@@ -859,6 +859,12 @@
     {
       "at": "2026-11-27T14:52:47+02:00",
       "text": "Handoff state: 20/68 done (29%). Manual-review fixture is seeded but its invoice check returns CLIENT_IDENTITY_MISSING; no disposition event exists. The running JAR predates the last controller permission change. Claude in-app browser is the required UI test method going forward."
+    },
+    {
+      "at": "2026-11-30T01:39:39.072Z",
+      "id": "QA-1130-E2E",
+      "status": "done",
+      "text": "Full E2E QA pass (J0-J11) on 30 Nov. Fixed: remaining non-standard dates on Invoices, pricing stage, partner banners, rate variance, ingestion logs, engagement acknowledgement and agreed-to-live months (frontend 47dff8d, 0f99885); manual scope tasks lost their fee earner level and did not appear until reload, so no cap check fired (e9355a6); Ratebook agreement view crashed after 'Mark agreed' because terms snapshots stored dates as arrays (backend 09fac1f). System access audit, security alert, roles, data room, engagement pack to Ratebook and send-to-client dialog all pass. Full backend suite: 1422 tests, 0 failures."
     }
   ],
   "items": [
