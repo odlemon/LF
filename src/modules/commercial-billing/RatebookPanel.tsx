@@ -162,6 +162,9 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
   const detail = useBillingQuery(load);
   const history = useBillingQuery(loadHistory);
   const action = useBillingAction();
+  // Activation reports its own errors inside its form, at the bottom of the drawer; the shared
+  // error sits at the top, out of view, so a rejected activation looked like nothing happened.
+  const activation = useBillingAction();
   const [editing, setEditing] = useState(false);
   const [returnedToDraft, setReturnedToDraft] = useState(false);
   const [withdrawing, setWithdrawing] = useState(false);
@@ -224,7 +227,7 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
   function submitActivation(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    void action.run(async () => {
+    void activation.run(async () => {
       await activate(uid, fieldText(data, "reason"));
       onSaved();
     });
@@ -308,10 +311,16 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
       {canConfirm && (
         <form onSubmit={submitActivation} className={`${insetClassName} space-y-4`}>
           <h3 className="text-sm font-bold text-ink">Confirm rates loaded</h3>
-          <fieldset disabled={action.busy || detail.loading} className="space-y-4">
+          <ActionError message={activation.error} />
+          <fieldset disabled={activation.busy || action.busy || detail.loading} className="space-y-4">
             <label className="flex cursor-pointer items-start gap-3 text-sm font-semibold"><input type="checkbox" className={`mt-0.5 ${checkboxClassName}`} required />I confirm that these rates are loaded in the firm’s billing system.</label>
-            <Field label="Override reason if no guideline is published"><Textarea name="reason" rows={2} maxLength={2000} /></Field>
-            <Button type="submit" loading={action.busy}>Activate agreement</Button>
+            <Field
+              label="Reason for activating without a published guideline"
+              hint={`Required when no published billing guideline for this client covers the start date${agreement.effectiveFrom ? ` (${fmtDate(agreement.effectiveFrom)})` : ""}. Leave it blank when one is published.`}
+            >
+              <Textarea name="reason" rows={2} maxLength={2000} />
+            </Field>
+            <Button type="submit" loading={activation.busy}>Activate agreement</Button>
           </fieldset>
         </form>
       )}
