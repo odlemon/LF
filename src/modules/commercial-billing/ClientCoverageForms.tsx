@@ -14,7 +14,7 @@ import {
 } from "@/lib/api/modules/client-coverage.api";
 import {
   ActionError, Button, EmptyNote, Field, QueryFeedback, SelectField, fieldText, gridClassName, helpClassName, labelClassName,
-  useBillingAction, useBillingQuery,
+  useBillingAction, useBillingClients, useBillingQuery,
 } from "./billing-ui";
 import type {
   ClientMatterIdentifier,
@@ -143,6 +143,9 @@ function MatterIdentifierRecord({ item }: { item: ClientMatterIdentifier }) {
 export function CoverageEditor({ type, clientProfileUid, onCancel, onSaved }: { type: Exclude<CoverageForm, null>; clientProfileUid: string; onCancel: () => void; onSaved: (message: string) => void }) {
   const action = useBillingAction();
   const labels = COVERAGE_FORM_LABELS;
+  const clients = useBillingClients();
+  const parentOptions = clients.filter((client) => client.uid !== clientProfileUid)
+    .map((client) => ({ value: client.uid, label: client.name }));
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -188,9 +191,12 @@ export function CoverageEditor({ type, clientProfileUid, onCancel, onSaved }: { 
   return <form id="client-coverage-editor" onSubmit={submit} className="space-y-5">
     <ActionError message={action.error} />
     <fieldset disabled={action.busy} className="space-y-5">
-      {type === "hierarchy" && <Field label="Parent client profile UID" hint="Records a relationship only. Parent rates and coverage are not copied or inherited.">
-        <Input name="parentClientProfileUid" required autoComplete="off" placeholder="Enter an existing client profile ID" />
-      </Field>}
+      {type === "hierarchy" && (parentOptions.length > 0
+        ? <SelectField label="Parent client" name="parentClientProfileUid" required placeholder="Choose the parent client" options={parentOptions}
+            hint="Records a relationship only. Parent rates and coverage are not copied or inherited." />
+        : <Field label="Parent client profile ID" hint="Records a relationship only. Parent rates and coverage are not copied or inherited.">
+          <Input name="parentClientProfileUid" required autoComplete="off" placeholder="Enter an existing client profile ID" />
+        </Field>)}
       {type === "identifier" && <div className={gridClassName}>
         <SelectField label="System namespace" name="systemNamespace" required defaultValue="PMS" options={IDENTIFIER_NAMESPACE_OPTIONS} />
         <Field label="Source system"><Input name="sourceSystem" required maxLength={160} placeholder="e.g. Clio Manage" /></Field>
