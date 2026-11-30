@@ -25,7 +25,7 @@ export function DraftBillDisparities({ clientProfileUid, refreshKey }: { clientP
         <Badge variant="neutral" className="whitespace-nowrap">Not confirmed in PMS</Badge>
       </div>
       {!data ? <QueryFeedback loading={query.loading} error={query.error} reload={query.reload} /> : data.items.length === 0 ? (
-        <EmptyNote>No open agreed-rate findings on latest draft-bill revisions{data.deduplicatedAgainstPms > 0 ? ` (${data.deduplicatedAgainstPms} already in the PMS queue)` : ""}.</EmptyNote>
+        <EmptyNote>No open agreed-rate findings on latest draft-bill revisions{data.deduplicatedAgainstPms > 0 ? ` (${data.deduplicatedAgainstPms} already in the discrepancy queue)` : ""}.</EmptyNote>
       ) : (
         <TableCard>
           <table className="w-full min-w-[44rem] text-left text-sm">
@@ -57,7 +57,7 @@ export function DraftBillDisparities({ clientProfileUid, refreshKey }: { clientP
           </table>
         </TableCard>
       )}
-      {data && <p className={helpClassName}>{data.note}{data.deduplicatedAgainstPms > 0 ? ` ${data.deduplicatedAgainstPms} line(s) hidden because the PMS extract already holds them.` : ""}</p>}
+      {data && <p className={helpClassName}>{data.note}{data.deduplicatedAgainstPms > 0 ? ` ${data.deduplicatedAgainstPms} line(s) hidden because they are already in the discrepancy queue.` : ""}</p>}
     </div>
   );
 }
