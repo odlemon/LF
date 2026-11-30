@@ -76,7 +76,7 @@ export function MappingStatusBadge({ status }: MappingStatusBadgeProps) {
   switch (status) {
     case "MAPPED":
       styles = "bg-hover text-ink/80 border-border";
-      label = "Fully Mapped";
+      label = "Mapped";
       break;
     case "PARTIAL":
       styles = "bg-amber-50 text-amber-700 border-amber-200";
