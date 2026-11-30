@@ -1,5 +1,6 @@
 "use client";
 
+import { billingRouteHelp } from "./billingRouteHelp";
 import { useState } from "react";
 import type { ChangeEvent, FormEvent, ReactNode } from "react";
 import { HiX } from "react-icons/hi";
@@ -156,7 +157,7 @@ function BatchUploadForm({ clients, onBusyChange, onCreated }: {
           <Field label="Label (optional)"><Input name="label" value={label} onChange={(event) => setLabel(event.target.value)} maxLength={200} placeholder="e.g. June billing run" /></Field>
         </FormSection>
 
-        <FormSection step="2" title="Billing route" help="Applies to every file. Unknown is recorded explicitly.">
+        <FormSection step="2" title="Billing route" help={billingRouteHelp(billingRoute, "batch")}>
           <div className={gridClassName}>
             <SelectField label="Billing route" name="billingRoute" value={billingRoute} options={BILLING_ROUTE_OPTIONS} onChange={(value) => {
               setBillingRoute(value as BillingRoute);

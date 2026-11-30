@@ -1,5 +1,6 @@
 "use client";
 
+import { billingRouteHelp } from "./billingRouteHelp";
 import { useState } from "react";
 import type { ChangeEvent, FormEvent, ReactNode } from "react";
 import { Badge } from "@/components/ui/Badge";
@@ -276,7 +277,7 @@ export function InvoiceUpload({ clients, previous, previousIdentity, onChecked }
           </div>}
         </FormSection>
 
-        <FormSection step="2" title="Billing route" help="Unknown is recorded explicitly. Choose an e-billing platform to check platform-specific coverage.">
+        <FormSection step="2" title="Billing route" help={billingRouteHelp(billingRoute, "single")}>
           <div className={gridClassName}>
             <SelectField label="Billing route" name="billingRoute" value={billingRoute} options={BILLING_ROUTE_OPTIONS} onChange={(value) => {
               const route = value as BillingRoute;
