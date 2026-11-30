@@ -5,7 +5,7 @@ import { PortalAtmosphere, PortalPageHeader } from "@/modules/client-portal/Port
 import { Badge } from "@/components/ui/Badge";
 import type { BadgeVariant } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { NEED_LABELS, decidePortalItem, formatMoney, getPortalApprovals } from "@/lib/api/modules/clientApprovals.api";
+import { NEED_LABELS, decidePortalItem, formatMoney, getPortalApprovals, getPortalRates } from "@/lib/api/modules/clientApprovals.api";
 import type { ItemStatus, PortalItem, PortalRequest } from "@/lib/api/modules/clientApprovals.api";
 import { formatDate } from "@/lib/utils/format";
 
@@ -20,6 +20,16 @@ export default function PortalApprovalsPage() {
     getPortalApprovals().then(setData, () => setError("Approval requests could not be loaded."));
   }, []);
   useEffect(load, [load]);
+  // The firm's grade names, so "ASSOC" reads "Associate" as it does on the rates page. A grade the firm does not
+  // list is shown as sent.
+  const [gradeNames, setGradeNames] = useState<Record<string, string>>({});
+  useEffect(() => {
+    getPortalRates().then(
+      (rates) => setGradeNames(Object.fromEntries((rates.grades ?? []).map((g) => [g.code.toUpperCase(), g.name]))),
+      () => undefined,
+    );
+  }, []);
+  const gradeName = (grade?: string | null) => (grade ? gradeNames[grade.toUpperCase()] ?? grade : grade);
   const waiting = data?.flatMap((r) => r.items).filter((i) => i.status === "SENT").length ?? 0;
 
   return (
@@ -38,7 +48,7 @@ export default function PortalApprovalsPage() {
             </div>
             {r.messageFromFirm && <p className="mt-2 break-words text-sm text-ink/70">{r.messageFromFirm}</p>}
             <ul className="mt-4 flex min-w-0 flex-col gap-3">
-              {r.items.map((item) => <ItemCard key={item.uid} item={item} onAnswered={load} />)}
+              {r.items.map((item) => <ItemCard key={item.uid} item={item} gradeName={gradeName} onAnswered={load} />)}
             </ul>
           </section>
         ))}
@@ -47,7 +57,11 @@ export default function PortalApprovalsPage() {
   );
 }
 
-function ItemCard({ item, onAnswered }: { item: PortalItem; onAnswered: () => void }) {
+function ItemCard({ item, gradeName, onAnswered }: {
+  item: PortalItem;
+  gradeName: (grade?: string | null) => string | null | undefined;
+  onAnswered: () => void;
+}) {
   const [comment, setComment] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -70,7 +84,7 @@ function ItemCard({ item, onAnswered }: { item: PortalItem; onAnswered: () => vo
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
         <p className="min-w-0 text-sm text-ink">
           <span className="font-semibold">{item.timekeeperName ?? item.timekeeperId}</span>
-          {item.grade && <span className="text-ink/60"> · {item.grade}</span>}
+          {item.grade && <span className="text-ink/60"> · {gradeName(item.grade)}</span>}
         </p>
         <Badge variant={VARIANT[item.status]}>{STATUS_TEXT[item.status]}</Badge>
       </div>

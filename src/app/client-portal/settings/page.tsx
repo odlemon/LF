@@ -200,27 +200,20 @@ export default function ClientSettingsPage() {
           <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60">
             Notifications
           </p>
-          <p className="mt-1 text-xs text-ink/60">
-            Saved on this device until firm-wide email preferences are available.
-          </p>
-          <div className="mt-2 divide-y divide-border/50 border-y border-border/50">
+          <div className="mt-3 border-y border-border/50 py-4">
+            <p className="text-sm font-semibold text-ink">Email</p>
+            <p className="mt-0.5 text-xs text-ink/60">
+              We email you when something needs your answer here: approval requests, requests for your billing
+              guidelines and engagement packs to acknowledge. The email says only what is waiting and links to it;
+              it never includes rates, amounts or matter details.
+            </p>
+          </div>
+          <div className="divide-y divide-border/50 border-b border-border/50">
             <ToggleRow
-              label="Proposal alerts"
-              description="Remind me when a new fee proposal or counter arrives."
+              label="Pop-up alerts"
+              description="Show a pop-up on this device when something new arrives while you are signed in."
               checked={prefs.proposalAlerts}
               onChange={(v) => persistPrefs({ ...prefs, proposalAlerts: v })}
-            />
-            <ToggleRow
-              label="Weekly digest"
-              description="A short summary of open proposals once a week."
-              checked={prefs.weeklyDigest}
-              onChange={(v) => persistPrefs({ ...prefs, weeklyDigest: v })}
-            />
-            <ToggleRow
-              label="Coach tips"
-              description="Occasional Rate Coach suggestions on open proposals."
-              checked={prefs.coachTips}
-              onChange={(v) => persistPrefs({ ...prefs, coachTips: v })}
             />
           </div>
         </section>
