@@ -19,6 +19,7 @@ import {
 import { formatDateTime } from "@/lib/utils/format";
 import { listClientCoverage } from "@/lib/api/modules/client-coverage.api";
 import { SkeletonTiles } from "@/components/ui/Skeleton";
+import { fieldClassName } from "@/components/ui/Input";
 
 const USAGE_TYPES = [
   { type: "BILL_CHECKED", label: "Bills checked", icon: HiOutlineClipboardCheck },
@@ -259,12 +260,12 @@ export default function BillingGovernancePage() {
                   <span className="relative flex items-center">
                     <input
                       inputMode="numeric"
-                      className="h-10 w-full rounded-xl border border-border bg-surface px-3.5 pr-14 text-sm tabular-nums text-ink placeholder:text-ink/35 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
+                      className={`${fieldClassName} pr-14 tabular-nums normal-case tracking-normal`}
                       placeholder="Keep forever"
                       value={daysInput}
                       onChange={(e) => setDaysInput(e.target.value.replace(/[^0-9]/g, ""))}
                     />
-                    <span className="pointer-events-none absolute right-3.5 text-xs font-semibold normal-case tracking-normal text-ink/40">days</span>
+                    <span className="pointer-events-none absolute right-4 text-xs font-semibold normal-case tracking-normal text-ink/40">days</span>
                   </span>
                 </label>
                 {!daysValid && <p className="mt-2 text-xs text-ink">Use 30 to 3650 days, or leave it empty to keep content.</p>}

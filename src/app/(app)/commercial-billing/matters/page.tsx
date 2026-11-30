@@ -15,6 +15,7 @@ import {
   HiOutlineSearch,
 } from "react-icons/hi";
 import { Select } from "@/components/ui/Select";
+import { fieldClassName } from "@/components/ui/Input";
 import { formatDate } from "@/lib/utils/format";
 import { humanLabel } from "@/modules/commercial-billing/billing-ui";
 import { getMatterView, listMatterDirectory, type MatterSummary, type MatterView } from "@/lib/api/modules/client-access.api";
@@ -123,7 +124,7 @@ function Directory({ matters, error, onOpen }: { matters: MatterSummary[] | null
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by matter or client"
-            className="h-11 w-full rounded-full border border-border bg-surface pl-10 pr-4 text-sm text-ink placeholder:text-ink/40 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
+            className={`${fieldClassName} pl-10`}
           />
         </label>
         <Select className="sm:w-72" ariaLabel="Client" value={client} onChange={setClient}

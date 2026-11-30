@@ -36,6 +36,7 @@ import { listIngestionRuns } from "@/lib/api/modules/guideline-ingestion.api";
 import { formatDate as sharedFormatDate } from "@/lib/utils/format";
 import { formatDate as fmtDate } from "@/lib/utils/format";
 import { SkeletonLines } from "@/components/ui/Skeleton";
+import { fieldClassName } from "@/components/ui/Input";
 import { HiOutlineBell, HiOutlineCalendar, HiOutlineChartBar, HiOutlineDocumentSearch, HiOutlineDocumentText, HiOutlineExclamationCircle, HiOutlineScale, HiOutlineShieldCheck, HiOutlineUpload } from "react-icons/hi";
 
 type CheckPage = Awaited<ReturnType<typeof listChecks>>;
@@ -44,7 +45,7 @@ function message(error: unknown, fallback: string) {
   return (error as { response?: { data?: { message?: string } } })?.response?.data?.message ?? fallback;
 }
 
-const field = "h-10 min-w-0 rounded-xl border border-border bg-surface px-3.5 text-sm text-ink placeholder:text-ink/35 transition focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10";
+const field = fieldClassName;
 const button =
   "inline-flex h-9 shrink-0 items-center justify-center rounded-full bg-ink px-4 text-xs font-bold text-on-primary transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-35";
 const ghost =
