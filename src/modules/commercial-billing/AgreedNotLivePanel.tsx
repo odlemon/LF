@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
 import { getAgreedNotLiveReport, type AgreedNotLiveReport } from "@/lib/api/modules/ratebook.api";
 import { formatDate, formatYearMonth } from "@/lib/utils/format";
 import {
@@ -42,8 +43,12 @@ function Stat({ label, value, note }: { label: string; value: string; note?: str
  * PTP-3.11: agreements the client has agreed that are not yet live in billing, oldest first, and how long
  * agreements have taken to go live. Waiting past the threshold is "stuck" and the rates team is reminded.
  */
-export function AgreedNotLivePanel() {
+export function AgreedNotLivePanel({ refreshKey = 0 }: { refreshKey?: number }) {
   const report = useBillingQuery(getAgreedNotLiveReport);
+  const reload = report.reload;
+  useEffect(() => {
+    if (refreshKey > 0) reload();
+  }, [refreshKey, reload]);
   const data: AgreedNotLiveReport | undefined = report.data;
 
   return (
@@ -80,7 +85,7 @@ export function AgreedNotLivePanel() {
                     <tr key={item.agreementUid} className="hover:bg-field/50">
                       <td className={tdClassName}>
                         <Link href={agreementHref(item.agreementUid)} scroll={false} className={linkClassName}>
-                          {item.clientName ?? item.externalClientNumber ?? item.clientProfileUid} · {item.matterReference || "Matter pending"} · v{item.version}
+                          {item.clientName ?? item.externalClientNumber ?? item.clientProfileUid} · {item.matterTitle || item.matterReference || "Matter pending"} · v{item.version}
                         </Link>
                         <span className="mt-0.5 block text-xs text-ink/60">
                           {item.currency}{item.amendment ? " · amendment" : ""}{item.source === "ENGAGEMENT_PACK" ? " · from engagement pack" : ""}

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { importAgreement, listEngagementsAwaitingImport } from "@/lib/api/modules/ratebook.api";
 import { formatDateTime } from "@/lib/utils/format";
 import {
@@ -26,11 +26,17 @@ import type { RatebookAgreement } from "./ratebook.types";
  * Acknowledged engagement packs that have no Ratebook agreement yet. Without this queue the import was only
  * reachable from each pack page, so billing had no way to see what was waiting.
  */
-export function AwaitingImportPanel({ clients, onImported }: {
+export function AwaitingImportPanel({ clients, onImported, refreshKey = 0 }: {
   clients: ReturnType<typeof useBillingClients>;
   onImported: (agreement: RatebookAgreement) => void;
+  /** Changes whenever an agreement changes (a withdrawn import puts its pack back in the queue). */
+  refreshKey?: number;
 }) {
   const queue = useBillingQuery(listEngagementsAwaitingImport);
+  const reloadQueue = queue.reload;
+  useEffect(() => {
+    if (refreshKey > 0) reloadQueue();
+  }, [refreshKey, reloadQueue]);
   const action = useBillingAction();
   const [importing, setImporting] = useState<string>();
   const items = queue.data ?? [];

@@ -199,6 +199,8 @@ export interface AgreedNotLiveItem {
   agreedBy: string;
   daysWaiting: number;
   stuck: boolean;
+  /** The matter's name from the engagement pack, when the agreement was imported from one. */
+  matterTitle?: string | null;
 }
 
 export interface AgreedNotLiveReport {

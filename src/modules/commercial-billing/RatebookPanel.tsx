@@ -54,12 +54,19 @@ export function RatebookPanel({ agreementUid, negotiationUid }: { agreementUid?:
   const [showCreate, setShowCreate] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [notice, setNotice] = useState<string>();
+  // Bumped whenever an agreement changes, so the queue and "agreed, not yet live" panels never show stale rows.
+  const [listVersion, setListVersion] = useState(0);
+  const reloadAgreements = agreements.reload;
+  const refreshLists = useCallback(() => {
+    reloadAgreements();
+    setListVersion((version) => version + 1);
+  }, [reloadAgreements]);
 
   function openAgreement(agreement: RatebookAgreement) {
     setShowCreate(false);
     setShowImport(false);
     setNotice(undefined);
-    agreements.reload();
+    refreshLists();
     router.replace(`/commercial-billing?view=ratebook&agreement=${encodeURIComponent(agreement.agreementUid)}`, { scroll: false });
   }
 
@@ -105,7 +112,7 @@ export function RatebookPanel({ agreementUid, negotiationUid }: { agreementUid?:
               <li key={agreement.agreementUid} className={agreementUid === agreement.agreementUid ? "bg-field" : undefined}>
                 <Link href={agreementHref(agreement.agreementUid)} scroll={false} className="block space-y-2 px-5 py-4" aria-current={agreementUid === agreement.agreementUid ? "true" : undefined}>
                   <span className="block font-semibold text-ink">{clients.find((client) => client.uid === agreement.clientProfileUid)?.name ?? agreement.externalClientNumber ?? agreement.clientProfileUid}</span>
-                  <span className="block break-all text-xs text-ink/70">{agreement.matterReference || "Matter pending"} · v{agreement.version}</span>
+                  <span className="block break-all text-xs text-ink/70">{matterLabel(agreement)} · v{agreement.version}</span>
                   <span className="flex flex-wrap items-center gap-2 text-xs text-ink/70">
                     <StatusBadge status={agreement.status} />
                     <span>{agreement.currency}</span>
@@ -127,7 +134,7 @@ export function RatebookPanel({ agreementUid, negotiationUid }: { agreementUid?:
                   <tr key={agreement.agreementUid} className={`transition-colors ${agreementUid === agreement.agreementUid ? "bg-field" : "hover:bg-field/50"}`}>
                     <td className={tdClassName}>
                       <Link href={agreementHref(agreement.agreementUid)} scroll={false} className={linkClassName} aria-current={agreementUid === agreement.agreementUid ? "true" : undefined}>
-                        {clients.find((client) => client.uid === agreement.clientProfileUid)?.name ?? agreement.externalClientNumber ?? agreement.clientProfileUid} · {agreement.matterReference || "Matter pending"} · v{agreement.version}
+                        {clients.find((client) => client.uid === agreement.clientProfileUid)?.name ?? agreement.externalClientNumber ?? agreement.clientProfileUid} · {matterLabel(agreement)} · v{agreement.version}
                       </Link>
                     </td>
                     <td className={tdClassName}><StatusBadge status={agreement.status} /></td>
@@ -140,11 +147,11 @@ export function RatebookPanel({ agreementUid, negotiationUid }: { agreementUid?:
           </TableCard>
         )}
       </section>
-      {canWrite && canReadNegotiation && <AwaitingImportPanel clients={clients} onImported={openAgreement} />}
-      <AgreedNotLivePanel />
+      {canWrite && canReadNegotiation && <AwaitingImportPanel clients={clients} onImported={openAgreement} refreshKey={listVersion} />}
+      <AgreedNotLivePanel refreshKey={listVersion} />
       {/* The shared Drawer gives the agreement Escape-to-close, a focus trap and focus return, like every other drawer. */}
       <Drawer isOpen={!!agreementUid} onClose={closeAgreement} title="Ratebook agreement" size="3xl">
-        {agreementUid && <AgreementDetails key={agreementUid} uid={agreementUid} clients={clients} onUpdated={agreements.reload} onOpen={openAgreement} />}
+        {agreementUid && <AgreementDetails key={agreementUid} uid={agreementUid} clients={clients} onUpdated={refreshLists} onOpen={openAgreement} />}
       </Drawer>
     </div>
   );
@@ -280,6 +287,7 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
       {returnedToDraft && agreement.status === "PROPOSED" && <p role="status" className="text-sm text-ink/65">Agreement returned to draft. Update the terms as needed, then mark it agreed again before activation.</p>}
       <dl className={`${gridClassName} lg:grid-cols-4`}>
         <Detail label="Client">{clientName ?? <Uid>{agreement.clientProfileUid}</Uid>}{agreement.externalClientNumber ? ` · ${agreement.externalClientNumber}` : ""}{clientName && <Uid className="block">{agreement.clientProfileUid}</Uid>}</Detail>
+        {agreement.matterTitle && <Detail label="Matter">{agreement.matterTitle}</Detail>}
         <Detail label="Matter reference">
           {agreement.matterReference ?? "Pending"}
           {agreement.matterReference && agreement.matterReference === agreement.negotiationUid && (
@@ -289,7 +297,12 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
         <Detail label="Currency and effective period">{agreement.currency} · {agreement.effectiveFrom ? fmtDate(agreement.effectiveFrom) : "Start date pending"}{agreement.effectiveTo ? ` to ${fmtDate(agreement.effectiveTo)}` : ""}{agreement.supersededFrom ? ` · superseded from ${fmtDate(agreement.supersededFrom)}` : ""}</Detail>
         <Detail label="Source">{agreement.negotiationUid ? <Link href={`/negotiations/${encodeURIComponent(agreement.negotiationUid)}/engagement-pack`} className={linkClassName}>Engagement pack</Link> : SOURCE_LABELS[agreement.source] ?? humanLabel(agreement.source)}</Detail>
         <Detail label="Rate type">{agreement.rateType ? RATE_TYPE_LABELS[agreement.rateType] : "Not chosen"}</Detail>
-        {agreement.agreedBy && <Detail label={agreement.agreedVia === "CLIENT_ACKNOWLEDGEMENT" ? "Agreed by client acknowledgement, imported by" : "Agreed by"}><PersonName uid={agreement.agreedBy} />{agreement.agreedAt ? ` · ${formatDateTime(agreement.agreedAt)}` : ""}</Detail>}
+        {agreement.agreedBy && (agreement.agreedVia === "CLIENT_ACKNOWLEDGEMENT"
+          ? <>
+            <Detail label="Agreed by">Client acknowledgement{agreement.agreedAt ? ` · ${formatDateTime(agreement.agreedAt)}` : ""}</Detail>
+            <Detail label="Imported by">{agreement.createdBy ? <PersonName uid={agreement.createdBy} /> : <PersonName uid={agreement.agreedBy} />}{agreement.createdAt ? ` · ${formatDateTime(agreement.createdAt)}` : ""}</Detail>
+          </>
+          : <Detail label="Agreed by"><PersonName uid={agreement.agreedBy} />{agreement.agreedAt ? ` · ${formatDateTime(agreement.agreedAt)}` : ""}</Detail>)}
         {agreement.activatedBy && <Detail label="Rates confirmed by"><PersonName uid={agreement.activatedBy} />{agreement.activatedAt ? ` · ${formatDateTime(agreement.activatedAt)}` : ""}</Detail>}
         {agreement.publishedGuidelineAtActivation === false && <Detail label="Guideline override">{agreement.activationReason}</Detail>}
       </dl>
@@ -302,12 +315,12 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
         <p role="note" className={`${insetClassName} text-sm text-ink/70`}>Rates are not shown in your view of this client. Ask the pricing team for rate detail.</p>
       ) : canEdit && editing ? <div className={insetClassName}><AgreementForm agreement={agreement} clients={clients} onSaved={onSaved} gradeLabels={labels} /></div> : (
         <div className={`${insetClassName} ${gridClassName} text-sm`}>
-          <RateList title="Grade rates" rates={agreement.gradeRates} labels={labels} />
-          <RateList title="Named rates" rates={agreement.timekeeperRates} />
+          <RateList title="Grade rates" rates={agreement.gradeRates} labels={labels} currency={agreement.currency} />
+          <RateList title="Named rates" rates={agreement.timekeeperRates} currency={agreement.currency} />
           <div><h3 className={labelClassName}>Approved timekeepers</h3><p className="mt-1.5 font-semibold">{agreement.approvedTimekeeperIds.join(", ") || "None recorded"}</p>{agreement.approvedTimekeeperCount > 0 && <p className={`mt-1 ${helpClassName}`}>Superseded by dated approvals below.</p>}</div>
           {!!Object.keys(agreement.gradeRateCandidates).length && <div>
             <h3 className={labelClassName}>Imported grade candidates</h3>
-            <ul className="mt-1.5 space-y-1">{Object.entries(agreement.gradeRateCandidates).map(([grade, values]) => <li key={grade}>{gradeLabel(grade, labels)} · {values.join(", ")}</li>)}</ul>
+            <ul className="mt-1.5 space-y-1">{Object.entries(agreement.gradeRateCandidates).map(([grade, values]) => <li key={grade}>{gradeLabel(grade, labels)} · {values.map((value) => formatRate(value, agreement.currency)).join(", ")}</li>)}</ul>
           </div>}
         </div>
       )}
@@ -350,8 +363,8 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
                 <summary className={`w-fit cursor-pointer rounded-md text-xs font-bold text-ink/70 hover:text-ink ${focusRingClassName}`}>Terms at this decision · {event.termsSnapshot.currency}</summary>
                 <div className="mt-2 space-y-1.5 text-xs text-ink/75">
                   <p>{event.termsSnapshot.externalClientNumber || "No external client number"} · {event.termsSnapshot.matterReference || "No matter reference"} · {event.termsSnapshot.effectiveFrom ? fmtDate(event.termsSnapshot.effectiveFrom) : "No start date"}{event.termsSnapshot.effectiveTo ? ` to ${fmtDate(event.termsSnapshot.effectiveTo)}` : " onward"}</p>
-                  {!!Object.keys(event.termsSnapshot.gradeRates ?? {}).length && <p>Grade rates: {Object.entries(event.termsSnapshot.gradeRates).map(([key, rate]) => `${gradeLabel(key, labels)} ${rate}`).join(" · ")}</p>}
-                  {!!Object.keys(event.termsSnapshot.timekeeperRates ?? {}).length && <p>Named rates: {Object.entries(event.termsSnapshot.timekeeperRates).map(([key, rate]) => `${key} ${rate}`).join(" · ")}</p>}
+                  {!!Object.keys(event.termsSnapshot.gradeRates ?? {}).length && <p>Grade rates: {Object.entries(event.termsSnapshot.gradeRates).map(([key, rate]) => `${gradeLabel(key, labels)} ${formatRate(rate)}`).join(" · ")}</p>}
+                  {!!Object.keys(event.termsSnapshot.timekeeperRates ?? {}).length && <p>Named rates: {Object.entries(event.termsSnapshot.timekeeperRates).map(([key, rate]) => `${key} ${formatRate(rate)}`).join(" · ")}</p>}
                   <p>Approved timekeepers: {event.termsSnapshot.approvedTimekeeperIds?.join(", ") || "None"}</p>
                   {!!event.termsSnapshot.rateTerms?.length && <p className="wrap-anywhere">Overrides and discounts: {event.termsSnapshot.rateTerms.map((term) => `${term.subjectType === "ALL" ? "All grades" : term.subject} ${term.termType === "OVERRIDE" ? term.rate : `${term.discountPercent}% off standard`} from ${fmtDate(term.effectiveFrom)}`).join(" · ")}</p>}
                 </div>
@@ -365,7 +378,20 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
   );
 }
 
-function RateList({ title, rates, labels }: { title: string; rates: Record<string, number>; labels?: GradeLabels }) {
+/** How an agreement names its matter in a list: the matter's name when known, else its reference. */
+export function matterLabel(agreement: { matterTitle?: string | null; matterReference: string | null }) {
+  return agreement.matterTitle?.trim() || agreement.matterReference || "Matter pending";
+}
+
+/** An hourly rate as a rate card prints it: grouped, always two decimals ("1,062.50"), with the currency when known. */
+export function formatRate(amount: number | string | null | undefined, currency?: string | null) {
+  const value = Number(amount);
+  if (amount == null || amount === "" || Number.isNaN(value)) return "—";
+  const figure = value.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return currency ? `${currency} ${figure}` : figure;
+}
+
+function RateList({ title, rates, labels, currency }: { title: string; rates: Record<string, number>; labels?: GradeLabels; currency?: string | null }) {
   const entries = Object.entries(rates);
-  return <div><h3 className={labelClassName}>{title}</h3>{entries.length === 0 ? <p className="mt-1.5 text-ink/60">None recorded</p> : <ul className="mt-1.5 space-y-1">{entries.map(([id, amount]) => <li key={id} className="font-semibold tabular-nums">{labels ? <>{gradeLabel(id, labels)} <span className="font-mono text-xs font-normal text-ink/55">{id}</span></> : id} · {amount}</li>)}</ul>}</div>;
+  return <div><h3 className={labelClassName}>{title}</h3>{entries.length === 0 ? <p className="mt-1.5 text-ink/60">None recorded</p> : <ul className="mt-1.5 space-y-1">{entries.map(([id, amount]) => <li key={id} className="font-semibold tabular-nums">{labels ? <>{gradeLabel(id, labels)} <span className="font-mono text-xs font-normal text-ink/55">{id}</span></> : id} · {formatRate(amount, currency)}</li>)}</ul>}</div>;
 }

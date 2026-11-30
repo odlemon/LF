@@ -36,6 +36,8 @@ export interface EngagementAwaitingImport {
 
 export interface RatebookAgreement extends AgreementInput {
   agreementUid: string;
+  /** The matter's name from the engagement pack; null for agreements drafted by hand. */
+  matterTitle?: string | null;
   version: number;
   /** PROPOSED -> AGREED -> ACTIVE (live) -> EXPIRED; PROPOSED and AGREED can be WITHDRAWN. */
   status: "PROPOSED" | "AGREED" | "ACTIVE" | "EXPIRED" | "WITHDRAWN";
@@ -47,6 +49,8 @@ export interface RatebookAgreement extends AgreementInput {
   supersededFrom: string | null;
   /** Drafter of this agreement version; the backend refuses rate-load confirmation by this user. */
   createdBy?: string | null;
+  /** When this version was drafted or imported. */
+  createdAt?: string | null;
   agreedBy: string | null;
   agreedAt: string | null;
   activatedBy: string | null;
