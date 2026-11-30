@@ -24,7 +24,11 @@ function ebillingText(record: ClientCoverageDetail) {
 
 function guidelineText(record: ClientCoverageDetail) {
   if (record.guidelineCoverageStatus === "PUBLISHED") return "Published";
-  const reason = record.missingTermReason ? MISSING_REASON_LABELS[record.missingTermReason.reasonCode] : "no reason recorded";
+  // "Requested" comes from a tracked request (Preflight > Guideline requests), so this strip and the tracker agree.
+  if (record.latestGuidelineRequest?.open) return `${humanLabel(record.guidelineCoverageStatus)} · request tracked`;
+  const code = record.missingTermReason?.reasonCode;
+  const reason = code === "REQUESTED_AWAITING_CLIENT" ? "recorded as requested, no request tracked"
+    : code ? MISSING_REASON_LABELS[code] : "no reason recorded";
   return `${humanLabel(record.guidelineCoverageStatus)} · ${reason}`;
 }
 
