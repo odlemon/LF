@@ -11,7 +11,9 @@ import {
   listGuidelineSourceDocuments, sendGuidelineRequestToClientPortal, updateGuidelineRequest,
 } from "@/lib/api/modules/preflight.api";
 import type { GuidelineRequestEmailDraft } from "@/lib/api/modules/preflight.api";
-import type { GuidelineCoverageGap, GuidelineRequest, GuidelineRequestEvent, GuidelineRequestStatus, GuidelineSourceDocument } from "./preflight.types";
+import type { GuidelineCoverageGap, GuidelineRequest, GuidelineRequestEvent, GuidelineRequestReminder, GuidelineRequestStatus, GuidelineSourceDocument } from "./preflight.types";
+import { dueBadge, newRequestBlockedReason } from "./guidelineRequestDue";
+import { PersonName } from "./PersonName";
 import {
   ActionError, Button, ClientField, EmptyNote, Field, PanelHeader, QueryFeedback, SelectField, StatusBadge, Timeline, TimelineItem, Uid,
   checkboxClassName, fieldText, focusRingClassName, gridClassName, helpClassName, humanLabel, insetClassName, useBillingAction, useBillingQuery,
@@ -45,6 +47,7 @@ export function GuidelineRequestsPanel({ clients, canWrite, refreshKey, onDraftG
   const requestableClientUids = new Set((coverageGaps.data ?? [])
     .filter((gap) => !gap.activeRequestUid).map((gap) => gap.clientProfileUid));
   const requestableClients = clients.filter((client) => requestableClientUids.has(client.uid));
+  const blockedReason = coverageGaps.loading ? null : newRequestBlockedReason(coverageGaps.data);
 
   const reloadRequests = requests.reload;
   const reloadCoverageGaps = coverageGaps.reload;
@@ -83,8 +86,10 @@ export function GuidelineRequestsPanel({ clients, canWrite, refreshKey, onDraftG
         title="Guideline requests"
         description="Track requests and client replies. Sending requests and publishing rules remain human actions."
         actions={canWrite && <Button variant="secondary" disabled={coverageGaps.loading || requestableClients.length === 0}
+          aria-describedby={blockedReason ? "guideline-new-request-reason" : undefined}
           onClick={() => { setDraftClientUid(""); setShowForm(true); }}>New request</Button>}
       />
+      {canWrite && blockedReason && <p id="guideline-new-request-reason" className={helpClassName}>{blockedReason}</p>}
       {!showForm && <ActionError message={action.error} />}
       {!!reminders.data?.length && (
         <div className={`${insetClassName} space-y-3`} aria-label="Guideline requests due soon or overdue">
@@ -98,7 +103,7 @@ export function GuidelineRequestsPanel({ clients, canWrite, refreshKey, onDraftG
                 <span className="min-w-0 truncate font-semibold text-ink">{clientName(reminder.clientProfileUid)}</span>
                 <span className="flex items-center gap-2 text-xs tabular-nums text-ink/70">
                   {humanLabel(reminder.status)} · due {formatDate(reminder.dueOn)}
-                  <Badge variant={reminder.overdue ? "error" : "warning"}>{reminderLabel(reminder.daysOverdue)}</Badge>
+                  <DueBadgeView reminder={reminder} />
                 </span>
               </li>
             ))}
@@ -137,6 +142,7 @@ export function GuidelineRequestsPanel({ clients, canWrite, refreshKey, onDraftG
       {!requests.loading && requests.data?.length === 0 && <EmptyNote>No guideline requests are being tracked.</EmptyNote>}
       {!!requests.data?.length && <ul className="space-y-3">
         {requests.data.map((request) => <RequestCard key={request.uid} request={request}
+          reminder={reminders.data?.find((reminder) => reminder.requestUid === request.uid)}
           clientName={clientName(request.clientProfileUid)} canWrite={canWrite} onSaved={() => { requests.reload(); reminders.reload(); }}
           onDraftGuideline={() => onDraftGuideline(request)} />)}
       </ul>}
@@ -163,8 +169,8 @@ function CoverageGapRow({ gap, canWrite, onRequest }: {
   </li>;
 }
 
-function RequestCard({ request, clientName, canWrite, onSaved, onDraftGuideline }: {
-  request: GuidelineRequest; clientName: string; canWrite: boolean; onSaved: () => void; onDraftGuideline: () => void;
+function RequestCard({ request, reminder, clientName, canWrite, onSaved, onDraftGuideline }: {
+  request: GuidelineRequest; reminder: GuidelineRequestReminder | undefined; clientName: string; canWrite: boolean; onSaved: () => void; onDraftGuideline: () => void;
 }) {
   const action = useBillingAction();
   const [documents, setDocuments] = useState<GuidelineSourceDocument[]>([]);
@@ -230,9 +236,8 @@ function RequestCard({ request, clientName, canWrite, onSaved, onDraftGuideline 
         <div className="min-w-0">
           <p className="text-sm font-bold text-ink">{clientName}{request.entityProfileUid ? ` · entity ${request.entityProfileUid}` : ""}{request.matterReference ? ` · matter ${request.matterReference}` : ""}</p>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink/60">
-            <span>Owner {request.ownerUid}{request.dueOn ? ` · Due ${fmtDate(request.dueOn)}` : " · No due date"}</span>
-            {request.dueOn && request.dueOn < new Date().toISOString().slice(0, 10)
-              && !["CLOSED", "CANCELLED"].includes(request.status) && <Badge variant="warning">Overdue</Badge>}
+            <span>Owner <PersonName uid={request.ownerUid} />{request.dueOn ? ` · Due ${fmtDate(request.dueOn)}` : " · No due date"}</span>
+            {!["CLOSED", "CANCELLED"].includes(request.status) && <DueBadgeView reminder={reminder} />}
           </div>
           {request.linkedGuidelineUid && <p className="mt-1 text-xs text-ink/60">Linked guideline · <Uid>{request.linkedGuidelineUid}</Uid></p>}
           {canWrite && request.status === "DOCUMENT_RECEIVED" && request.linkedGuidelineUid
@@ -320,9 +325,8 @@ function RequestCard({ request, clientName, canWrite, onSaved, onDraftGuideline 
   );
 }
 
-function reminderLabel(daysOverdue: number) {
-  if (daysOverdue > 0) return `${daysOverdue} ${daysOverdue === 1 ? "day" : "days"} overdue`;
-  if (daysOverdue === 0) return "Due today";
-  const days = -daysOverdue;
-  return `Due in ${days} ${days === 1 ? "day" : "days"}`;
+/** The same badge in the reminder list and on the request card, from the server's firm-timezone day count. */
+function DueBadgeView({ reminder }: { reminder: GuidelineRequestReminder | undefined }) {
+  const badge = dueBadge(reminder);
+  return badge ? <Badge variant={badge.variant}>{badge.label}</Badge> : null;
 }
