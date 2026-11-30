@@ -29,6 +29,7 @@ import type { NegotiationListItem } from "@/modules/negotiation/types";
 import { usePricingWorkspace } from "@/modules/pricing/hooks/usePricingWorkspace";
 import { PRICING_MODEL_LABELS } from "@/modules/pricing/types";
 import { isAwaitingDecision } from "@/modules/pricing/types";
+import { formatDateTime } from "@/lib/utils/format";
 
 /**
  * The negotiation existing is not the same as it being active - it may have closed. Read the
@@ -359,7 +360,7 @@ export default function PricingWorkspacePage() {
                 <p className="text-[11px] text-ink/60">
                   With {stageScenario.assignedPartnerName}
                   {stageScenario.submittedAt
-                    ? ` · submitted ${new Date(stageScenario.submittedAt).toLocaleString()}`
+                    ? ` · submitted ${formatDateTime(stageScenario.submittedAt)}`
                     : ""}
                 </p>
               )}
@@ -376,7 +377,7 @@ export default function PricingWorkspacePage() {
                 <p className="text-[11px] text-ink/60">
                   Decided by {stageScenario.decidedByEmail}
                   {stageScenario.decidedAt
-                    ? ` · ${new Date(stageScenario.decidedAt).toLocaleString()}`
+                    ? ` · ${formatDateTime(stageScenario.decidedAt)}`
                     : ""}
                   {stageScenario.decisionComment
                     ? ` — “${stageScenario.decisionComment}”`

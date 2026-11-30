@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useDocument, useProcessingLog, useTimeEntryQuality } from "@/modules/data-room/hooks/useDataRoom";
 import { dataRoomApi } from "@/lib/api/modules/dataroom.api";
+import { formatDateTime } from "@/lib/utils/format";
 import {
   DocumentStatusBadge,
   MappingStatusBadge,
@@ -99,18 +100,7 @@ export default function DocumentDetailPage() {
   const [showAllErrors, setShowAllErrors] = useState(false);
   const activeAttempt = logs && logs.length > 0 ? logs[selectedAttemptIdx] : null;
 
-  const formatTimestamp = (dateString?: string) => {
-    if (!dateString) return "N/A";
-    const date = new Date(dateString);
-    if (isNaN(date.getTime())) return "N/A";
-    return date.toLocaleString("en-US", {
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-    });
-  };
+  const formatTimestamp = (dateString?: string) => formatDateTime(dateString);
 
   return (
     <div className="p-8 max-w-6xl w-full mx-auto flex flex-col gap-6 text-ink/90">

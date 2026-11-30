@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Modal } from "@/components/ui/Modal";
+import { formatDateTime } from "@/lib/utils/format";
 import { useProcessingLog } from "../hooks/useDataRoom";
 import { DocumentStatusBadge } from "./DocumentStatusBadge";
 import { HiExclamation, HiCalendar, HiDatabase } from "react-icons/hi";
@@ -20,18 +21,7 @@ export function ProcessingLogModal({ isOpen, onClose, documentUid, fileName }: P
 
   const activeAttempt = logs && logs.length > 0 ? logs[selectedAttemptIdx] : null;
 
-  const formatTimestamp = (dateString?: string) => {
-    if (!dateString) return "N/A";
-    const date = new Date(dateString);
-    if (isNaN(date.getTime())) return "N/A";
-    return date.toLocaleString("en-US", {
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-    });
-  };
+  const formatTimestamp = (dateString?: string) => formatDateTime(dateString);
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={`${fileName} - Ingestion Log`}>

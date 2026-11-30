@@ -2,6 +2,7 @@
 
 import { Badge } from "@/components/ui/Badge";
 import type { BadgeVariant } from "@/components/ui/Badge";
+import { formatDateTime } from "@/lib/utils/format";
 import { money } from "../billing-ui";
 import type { DiscrepancyKind, ItemStatus, ResolutionKind, VarianceKind } from "./rate-variance.types";
 
@@ -64,8 +65,7 @@ export function hours(value: number) {
 }
 
 export function dateTime(value: string | null | undefined) {
-  if (!value) return "—";
-  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+  return formatDateTime(value);
 }
 
 export function subjectLabel(subjectType: "TIMEKEEPER" | "GRADE", subject: string) {

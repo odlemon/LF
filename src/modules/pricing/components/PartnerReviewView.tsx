@@ -22,6 +22,7 @@ import {
 import type { PricingScenario } from "../types";
 import { PRICING_MODEL_LABELS } from "../types";
 import { isAwaitingDecision } from "../types";
+import { formatDateTime } from "@/lib/utils/format";
 
 function formatMoney(amount: number, currency: string) {
   try {
@@ -173,7 +174,7 @@ export function PartnerReviewView({
               <p className="mt-5 text-xs text-on-primary/40">
                 Submitted by {scenario.submittedByEmail}
                 {scenario.submittedAt
-                  ? ` · ${new Date(scenario.submittedAt).toLocaleString()}`
+                  ? ` · ${formatDateTime(scenario.submittedAt)}`
                   : ""}
               </p>
             )}

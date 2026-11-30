@@ -19,6 +19,7 @@ import {
   type NameSuggestions,
   type PersonMatch,
 } from "@/lib/api/modules/engagement-letters.api";
+import { formatDateTime } from "@/lib/utils/format";
 import { PERMISSIONS } from "@/lib/utils/permissions";
 import { PersonName } from "@/modules/commercial-billing/PersonName";
 import {
@@ -48,7 +49,7 @@ const PACK_BADGE = {
 } as const;
 
 function when(iso: string) {
-  return new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  return formatDateTime(iso);
 }
 
 function size(bytes: number) {

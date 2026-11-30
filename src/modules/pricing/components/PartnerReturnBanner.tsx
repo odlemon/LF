@@ -1,5 +1,7 @@
 "use client";
 
+import { formatDateTime } from "@/lib/utils/format";
+
 interface PartnerReturnBannerProps {
   comment: string;
   partnerName?: string | null;
@@ -49,7 +51,7 @@ export function PartnerReturnBanner({
             <span className="text-[11px] text-ink/60">
               from {partnerName}
               {decidedAt
-                ? ` · ${new Date(decidedAt).toLocaleString()}`
+                ? ` · ${formatDateTime(decidedAt)}`
                 : ""}
             </span>
           )}

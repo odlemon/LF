@@ -8,6 +8,7 @@ import { Drawer } from "@/components/ui/Drawer";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Input } from "@/components/ui/Input";
 import { listInvoices } from "@/lib/api/modules/preflight.api";
+import { formatDate } from "@/lib/utils/format";
 import {
   Detail, EmptyNote, Pager, PanelHeader, QueryFeedback, SelectField, StatusBadge, TableCard, gridClassName, helpClassName,
   labelClassName, linkClassName, money, numericTdClassName, panelClassName, tableHeadRowClassName, tdClassName, thClassName,
@@ -39,13 +40,9 @@ function statusOptionsFor(source: InvoiceListSource) {
   return STATUS_OPTIONS.filter((option) => !option.source || source === "ALL" || option.source === source);
 }
 
-const dateFormatter = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" });
-
-/** Dates arrive as YYYY-MM-DD; parse them as local dates so the day never shifts. */
+/** Dates arrive as YYYY-MM-DD; formatDate reads them as local dates, so the day never shifts. */
 function dateText(value: string | null) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value ?? "");
-  if (!match) return "—";
-  return dateFormatter.format(new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+  return formatDate(value);
 }
 
 /** Money with the row's own currency. A missing amount or currency is an em dash, never zero. */
