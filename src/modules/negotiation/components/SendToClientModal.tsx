@@ -7,6 +7,7 @@ import { getClient } from "@/lib/api/modules/firm.api";
 import * as negotiationApi from "../api";
 import type { NegotiationDetail } from "../types";
 import { useDialog } from "@/components/ui/useDialog";
+import { apiErrorMessage } from "@/lib/apiError";
 
 interface SendToClientModalProps {
   open: boolean;
@@ -37,6 +38,7 @@ export function SendToClientModal({
   const [resolving, setResolving] = useState(false);
   const [sending, setSending] = useState(false);
   const [currencyConfirmed, setCurrencyConfirmed] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
 
   // Reset the form whenever it opens or its inputs change (adjusting state during render).
   // The currency confirmation is part of the key: it must never carry over to another scenario.
@@ -52,6 +54,7 @@ export function SendToClientModal({
       );
       setCurrencyConfirmed(false);
       setPortalEmail(null);
+      setSendError(null);
       if (defaultClientProfileUid) setResolving(true);
     }
   }
@@ -150,6 +153,18 @@ export function SendToClientModal({
           />
         </div>
 
+        {sendError && (
+          <div
+            role="alert"
+            className="mt-4 rounded-xl border border-ink/80 bg-ink/[0.04] px-4 py-3"
+          >
+            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink">
+              Proposal not sent
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-ink/80">{sendError}</p>
+          </div>
+        )}
+
         <div className="mt-6 flex justify-end gap-2">
           <Button variant="secondary" onClick={onClose} disabled={sending}>
             Cancel
@@ -161,6 +176,7 @@ export function SendToClientModal({
             onClick={async () => {
               if (!defaultClientProfileUid) return;
               setSending(true);
+              setSendError(null);
               try {
                 const n = await negotiationApi.sendToClient(
                   requestUid,
@@ -174,15 +190,9 @@ export function SendToClientModal({
                 toast.success(`Proposal sent to ${lockedName}`);
                 onSent(n);
               } catch (err: unknown) {
-                const e = err as {
-                  response?: { data?: { message?: string } };
-                  message?: string;
-                };
-                toast.error(
-                  e.response?.data?.message ||
-                    e.message ||
-                    "Could not send proposal"
-                );
+                const message = apiErrorMessage(err, "Could not send the proposal.");
+                setSendError(message);
+                toast.error(message);
               } finally {
                 setSending(false);
               }
