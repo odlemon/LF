@@ -8,6 +8,7 @@ import { DatePicker } from "@/components/ui/DatePicker";
 import { Select } from "@/components/ui/Select";
 import { Tabs } from "@/components/ui/Tabs";
 import { HiScale, HiClock, HiCurrencyDollar, HiPresentationChartLine, HiChartBar } from "react-icons/hi";
+import { formatDate as sharedFormatDate } from "@/lib/utils/format";
 
 type RecordType = "past-matters" | "time-entries" | "billing-history" | "rate-card-history" | "market-benchmarks";
 
@@ -457,7 +458,7 @@ export function RecordsBrowser() {
                           </span>
                         </td>
                         <td className="px-5 py-4">
-                          {rec.matterEndDate ? new Date(rec.matterEndDate).toLocaleDateString() : "N/A"}
+                          {rec.matterEndDate ? sharedFormatDate(new Date(rec.matterEndDate)) : "N/A"}
                         </td>
                         <td className="px-5 py-4">
                           <span
@@ -485,7 +486,7 @@ export function RecordsBrowser() {
                         <td className="px-5 py-4 max-w-[220px] truncate" title={rec.taskDescription}>
                           {rec.taskDescription || "N/A"}
                         </td>
-                        <td className="px-5 py-4">{new Date(rec.entryDate).toLocaleDateString()}</td>
+                        <td className="px-5 py-4">{sharedFormatDate(new Date(rec.entryDate))}</td>
                         <td className="px-5 py-4">{formatCurrency(rec.billedRate)}</td>
                         <td className="px-5 py-4 text-ink font-extrabold">{formatCurrency(rec.billedAmount)}</td>
                       </>
@@ -497,7 +498,7 @@ export function RecordsBrowser() {
                         <td className="px-5 py-4 text-ink font-extrabold">{rec.matterReference}</td>
                         <td className="px-5 py-4">{rec.clientName}</td>
                         <td className="px-5 py-4 text-ink">{rec.invoiceNumber}</td>
-                        <td className="px-5 py-4">{new Date(rec.invoiceDate).toLocaleDateString()}</td>
+                        <td className="px-5 py-4">{sharedFormatDate(new Date(rec.invoiceDate))}</td>
                         <td className="px-5 py-4 text-ink">{formatCurrency(rec.totalAmount)}</td>
                         <td className="px-5 py-4 text-ink/70">{formatCurrency(rec.paidAmount)}</td>
                         <td className="px-5 py-4 text-red-600 dark:text-red-400">{formatCurrency(rec.outstandingAmount)}</td>

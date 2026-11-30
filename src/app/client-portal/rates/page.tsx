@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { PortalAtmosphere, PortalPageHeader } from "@/modules/client-portal/PortalChrome";
 import { formatMoney, getPortalRates } from "@/lib/api/modules/clientApprovals.api";
 import type { PortalRates } from "@/lib/api/modules/clientApprovals.api";
+import { formatDate } from "@/lib/utils/format";
+import { formatDate as fmtDate } from "@/lib/utils/format";
 
 const card = "min-w-0 rounded-[2rem] border border-border/70 bg-surface p-5 sm:p-6";
 const label = "text-[10px] font-bold uppercase tracking-[0.12em] text-ink/60";
@@ -36,7 +38,7 @@ export default function PortalRatesPage() {
                 </h2>
               </div>
               <p className="text-xs tabular-nums text-ink/60">
-                {a.effectiveFrom ?? "—"} to {a.effectiveTo ?? "open"} · v{a.version}
+                {a.effectiveFrom ? fmtDate(a.effectiveFrom) : "—"} to {a.effectiveTo ? fmtDate(a.effectiveTo) : "open"} · v{a.version}
               </p>
             </div>
             {Object.keys(a.gradeRates).length > 0 && (
@@ -69,7 +71,7 @@ export default function PortalRatesPage() {
                           : t.grade && a.gradeRates[t.grade] != null
                             ? `${formatMoney(a.gradeRates[t.grade], a.currency)} grade rate`
                             : "Grade rate"}
-                        {t.effectiveTo ? ` · until ${t.effectiveTo}` : ""}
+                        {t.effectiveTo ? ` · until ${formatDate(t.effectiveTo)}` : ""}
                       </span>
                     </li>
                   ))}
@@ -83,8 +85,8 @@ export default function PortalRatesPage() {
                   {a.terms.map((t, i) => (
                     <li key={i} className="break-words tabular-nums">
                       {t.termType === "DISCOUNT" ? `${t.discountPercent}% discount` : `Rate ${formatMoney(t.rate, a.currency)}`}
-                      {" for "}{t.subjectType === "ALL" ? "all grades" : t.subject} · from {t.effectiveFrom}
-                      {t.effectiveTo ? ` to ${t.effectiveTo}` : ""}
+                      {" for "}{t.subjectType === "ALL" ? "all grades" : t.subject} · from {formatDate(t.effectiveFrom)}
+                      {t.effectiveTo ? ` to ${formatDate(t.effectiveTo)}` : ""}
                     </li>
                   ))}
                 </ul>

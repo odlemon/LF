@@ -11,6 +11,7 @@ import {
 import type { BillingRoute, CheckLine, CoverageSnapshot, Finding, InvoiceIdentity } from "./preflight.types";
 import { PersonName } from "./PersonName";
 import { formatDateTime } from "@/lib/utils/format";
+import { formatDate as fmtDate } from "@/lib/utils/format";
 
 type Clients = ReturnType<typeof useBillingClients>;
 
@@ -49,8 +50,8 @@ export function IdentityEvidence({ identity, clients }: { identity?: InvoiceIden
         {identity.dates.length > 0 && <div className="space-y-2">
           <h4 className={labelClassName}>Service-date resolution</h4>
           <ul className="divide-y divide-border rounded-2xl border border-border text-sm">
-            {identity.dates.map((item) => <li key={`${item.serviceDate}-${item.clientStatus}-${item.entityStatus}`} className="grid gap-x-4 gap-y-1 p-3 sm:grid-cols-2 lg:grid-cols-4">
-              <span className="font-bold tabular-nums">{item.serviceDate}</span>
+            {identity.dates.map((item) => <li key={`${fmtDate(item.serviceDate)}-${item.clientStatus}-${item.entityStatus}`} className="grid gap-x-4 gap-y-1 p-3 sm:grid-cols-2 lg:grid-cols-4">
+              <span className="font-bold tabular-nums">{fmtDate(item.serviceDate)}</span>
               <span className="min-w-0">Client: {humanLabel(item.clientStatus)}{item.resolvedClientProfileUid && <Uid className="block">{item.resolvedClientProfileUid}</Uid>}</span>
               <span className="min-w-0">Entity: {humanLabel(item.entityStatus)}{item.resolvedEntityProfileUid && <Uid className="block">{item.resolvedEntityProfileUid}</Uid>}</span>
               <span className="min-w-0 break-all">Ratebook target: {item.resolvedMatterReference || (item.matterStatus === "MATCHED" ? "Not returned" : humanLabel(item.matterStatus || "NOT_RECORDED"))}</span>
@@ -85,8 +86,8 @@ export function RouteCoverageEvidence({ route, platform, snapshots, findings, cl
               <thead><tr className={tableHeadRowClassName}>
                 <th scope="col" className={thClassName}>Service date</th><th scope="col" className={thClassName}>Client profile</th><th scope="col" className={thClassName}>Parent profile</th><th scope="col" className={thClassName}>Billing route</th><th scope="col" className={thClassName}>Platform</th><th scope="col" className={thClassName}>Coverage</th><th scope="col" className={thClassName}>Identifier</th><th scope="col" className={thClassName}>Platform pack</th><th scope="col" className={thClassName}>Guideline</th>
               </tr></thead>
-              <tbody className="divide-y divide-border">{rows.map((item, index) => <tr key={`${item.serviceDate}:${item.clientProfileUid}:${index}`}>
-                <td className={`${tdClassName} whitespace-nowrap font-bold tabular-nums`}>{item.serviceDate}</td>
+              <tbody className="divide-y divide-border">{rows.map((item, index) => <tr key={`${fmtDate(item.serviceDate)}:${item.clientProfileUid}:${index}`}>
+                <td className={`${tdClassName} whitespace-nowrap font-bold tabular-nums`}>{fmtDate(item.serviceDate)}</td>
                 <td className={`${tdClassName} font-semibold`}><ClientRef uid={item.clientProfileUid} clients={clients} fallback="Not recorded" /></td>
                 <td className={`${tdClassName} font-semibold`}><ClientRef uid={item.parentClientProfileUid} clients={clients} fallback="No parent recorded" /></td>
                 <td className={`${tdClassName} whitespace-nowrap`}>{BILLING_ROUTE_LABELS[item.billingRoute]}</td>
@@ -98,9 +99,9 @@ export function RouteCoverageEvidence({ route, platform, snapshots, findings, cl
               </tr>)}</tbody>
             </table>
           </TableCard>
-          <ul className="space-y-2 md:hidden">{rows.map((item, index) => <li key={`${item.serviceDate}:${item.clientProfileUid}:${index}`}>
+          <ul className="space-y-2 md:hidden">{rows.map((item, index) => <li key={`${fmtDate(item.serviceDate)}:${item.clientProfileUid}:${index}`}>
             <article className="min-w-0 rounded-2xl border border-border bg-surface p-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-2"><h5 className="font-bold tabular-nums">{item.serviceDate}</h5><Uid className="max-w-full">{item.clientProfileUid}</Uid></div>
+              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-2"><h5 className="font-bold tabular-nums">{fmtDate(item.serviceDate)}</h5><Uid className="max-w-full">{item.clientProfileUid}</Uid></div>
               <p className="mt-2 text-xs text-ink/60">Parent profile: <Uid>{item.parentClientProfileUid || "No parent recorded"}</Uid></p>
               <p className="mt-2 text-xs">{BILLING_ROUTE_LABELS[item.billingRoute]}{item.billingPlatform ? ` · ${item.billingPlatform}` : " · Platform not specified"}</p>
               <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-border pt-3">
@@ -147,7 +148,7 @@ export function InvoiceLines({ lines, currency, canReadRatebook }: { lines: Chec
             </tr></thead>
             <tbody className="divide-y divide-border">{visibleLines.map((line) => <tr key={line.lineNumber} className="transition-colors hover:bg-field/50">
               <td className={`${tdClassName} font-semibold`}>{line.lineNumber} · {line.lineReference}</td>
-              <td className={`${tdClassName} whitespace-nowrap tabular-nums`}>{line.serviceDate}</td>
+              <td className={`${tdClassName} whitespace-nowrap tabular-nums`}>{fmtDate(line.serviceDate)}</td>
               <td className={tdClassName}>{line.timekeeperId}</td>
               <td className={tdClassName}>{line.grade || "—"}</td>
               <td className={tdClassName}>{line.taskCode || "—"}</td>

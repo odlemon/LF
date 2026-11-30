@@ -28,6 +28,7 @@ import {
   HiCheckCircle,
   HiXCircle,
 } from "react-icons/hi";
+import { formatDateTime as sharedFormatDateTime } from "@/lib/utils/format";
 
 export default function DocumentDetailPage() {
   const params = useParams();
@@ -59,13 +60,7 @@ export default function DocumentDetailPage() {
     if (!dateString) return "N/A";
     const parsed = new Date(dateString);
     if (isNaN(parsed.getTime())) return "N/A";
-    return parsed.toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    return sharedFormatDateTime(parsed);
   };
 
   const handleRetry = async () => {

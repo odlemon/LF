@@ -27,6 +27,7 @@ import { RULE_KINDS } from "./preflight.types";
 import type { GuidelineRequest, GuidelineRule, GuidelineSourceDocument, RuleKind } from "./preflight.types";
 import { saveGuidelinePdf } from "./preflight-download";
 import { formatDate } from "@/lib/utils/format";
+import { formatDate as fmtDate } from "@/lib/utils/format";
 
 export function GuidelinesPanel({ clients, initialRunUid }: { clients: ReturnType<typeof useBillingClients>; initialRunUid?: string }) {
   const { user } = useAuth();
@@ -75,7 +76,7 @@ export function GuidelinesPanel({ clients, initialRunUid }: { clients: ReturnTyp
                   <span className="font-bold text-ink">{clientName(guideline.clientProfileUid)} · v{guideline.version}</span>
                   <StatusBadge status={guideline.status} />
                 </div>
-                <p className="mt-1 text-xs text-ink/60">{guideline.effectiveFrom}{guideline.effectiveTo ? ` to ${guideline.effectiveTo}` : " onward"}</p>
+                <p className="mt-1 text-xs text-ink/60">{fmtDate(guideline.effectiveFrom)}{guideline.effectiveTo ? ` to ${fmtDate(guideline.effectiveTo)}` : " onward"}</p>
               </div>
               {canPublish && guideline.status === "DRAFT" && (guideline.createdBy === user?.id ? (
                 <p className={helpClassName}>Another authorised user must publish this draft.</p>

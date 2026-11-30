@@ -13,6 +13,7 @@ import {
   insetClassName, labelClassName, money, SelectField, tdClassName, thClassName, useBillingAction, useBillingClients,
 } from "./billing-ui";
 import type { RateImportColumn, RateImportColumnMapping, RateImportColumns, RateImportInput, RateImportPreview, RateImportResult } from "./ratebook.types";
+import { formatDate as fmtDate } from "@/lib/utils/format";
 
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
 const TEMPLATE_CSV = "timekeeper_id,timekeeper_name,grade,agreed_rate,standard_rate\r\nTK001,Ada Partner,Partner,650,800\r\nTK002,Sam Associate,Associate,400,480\r\n";
@@ -285,7 +286,7 @@ function PreviewBody({ preview, currency }: { preview: RateImportPreview; curren
               <li key={conflict.agreementUid} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 p-3 text-sm">
                 <StatusBadge status={conflict.status} />
                 <span className="font-semibold text-ink">{conflict.matterReference || "Matter pending"} · v{conflict.version} · {conflict.currency}</span>
-                <span className="tabular-nums text-ink/75">{conflict.effectiveFrom ?? "No start date"}{conflict.effectiveTo ? ` to ${conflict.effectiveTo}` : " onward"}</span>
+                <span className="tabular-nums text-ink/75">{conflict.effectiveFrom ? fmtDate(conflict.effectiveFrom) : "No start date"}{conflict.effectiveTo ? ` to ${fmtDate(conflict.effectiveTo)}` : " onward"}</span>
                 <span className="text-ink/75">{conflict.rateDifferences.length} rate {conflict.rateDifferences.length === 1 ? "difference" : "differences"}</span>
                 {conflict.blocksActivation && <Badge variant="error">Blocks activation</Badge>}
               </li>

@@ -14,12 +14,13 @@ import { ComplianceDonut } from "@/modules/analytics/components/charts";
 import { formatNumber, formatPct, formatMoney, formatDelta } from "@/modules/analytics/utils/format";
 import type { PeriodParams } from "@/modules/analytics/types";
 import { BilledRateCompliance } from "@/modules/analytics/components/BilledRateCompliance";
+import { formatDate as sharedFormatDate } from "@/lib/utils/format";
 
 function formatLineDate(iso: string | null): string {
   if (!iso) return "—";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" });
+  return sharedFormatDate(d);
 }
 
 export default function RateCompliancePage() {

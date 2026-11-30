@@ -10,6 +10,7 @@ import { ActionError, Button, focusRingClassName, useBillingAction } from "@/mod
 import { PersonName } from "@/modules/commercial-billing/PersonName";
 import { useAuth } from "@/hooks/useAuth";
 import { PERMISSIONS, hasPermission } from "@/lib/utils/permissions";
+import { formatDate as sharedFormatDate } from "@/lib/utils/format";
 
 /**
  * PTP-1.7 / 1.8: a non-blocking flag must be read and acknowledged, with a reason, before the scenario is sent.
@@ -46,7 +47,7 @@ export function FlagAcknowledgementControl({
         <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink/60">
           {acknowledgement.decision === "ACCEPTED_ADJUSTMENT" ? "Adjustment kept" : "Proceeding"} ·{" "}
           <PersonName uid={acknowledgement.acknowledgedBy} /> ·{" "}
-          {new Date(acknowledgement.acknowledgedAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}
+          {sharedFormatDate(new Date(acknowledgement.acknowledgedAt))}
         </p>
         <p className="mt-1 break-words text-xs leading-5 text-ink">{acknowledgement.reason}</p>
       </div>

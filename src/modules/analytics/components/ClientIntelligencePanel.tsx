@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { analyticsApi } from "@/lib/api/modules/analytics.api";
 import type { ClientIntelligence, ClientSignal } from "@/modules/analytics/types";
+import { formatDate as fmtDate } from "@/lib/utils/format";
 
 interface Props {
   clientProfileUid: string;
@@ -136,7 +137,7 @@ export function ClientIntelligencePanel({ clientProfileUid }: Props) {
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-2">
         <h2 className="text-sm font-bold text-ink">Relationship Intelligence</h2>
         <p className="text-[11px] text-ink/60">
-          {data.periodFrom} → {data.periodTo}, against the same period a year earlier
+          {fmtDate(data.periodFrom)} → {fmtDate(data.periodTo)}, against the same period a year earlier
         </p>
       </div>
 

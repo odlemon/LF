@@ -21,6 +21,7 @@ import type {
   PreflightReviewer,
 } from "./preflight.types";
 import { formatDateTime } from "@/lib/utils/format";
+import { formatDate as fmtDate } from "@/lib/utils/format";
 
 /* ---------- Shared labels ---------- */
 
@@ -218,7 +219,7 @@ function ApprovalCard({ approval, check, canWrite, canReview, currentUserUid, on
           <p className="font-bold text-ink">{APPROVAL_TYPE_LABELS[approval.type]}</p>
           <p className="mt-0.5 text-xs text-ink/60">
             {approval.external ? "Client contact" : "Firm approver"}: <span className="font-semibold text-ink/80">{approverLabel(approval)}</span>
-            {" · "}Due {approval.dueOn}
+            {" · "}Due {fmtDate(approval.dueOn)}
             {approval.amount != null && <> · {money(approval.amount, currency)}</>}
           </p>
         </div>
@@ -447,7 +448,7 @@ function QueueRow({ item, clientName, onOpen }: { item: PrebillApprovalQueueItem
         </p>
         <p className="font-bold text-ink">{item.invoiceReference} · revision {item.revision} <span className="font-semibold text-ink/60">· {clientName ?? <Uid>{item.clientProfileUid}</Uid>}</span></p>
         <p className="mt-0.5 text-xs text-ink/60">
-          {item.external ? "Client contact" : "Approver"}: {approverLabel(item)} · Due {item.dueOn}
+          {item.external ? "Client contact" : "Approver"}: {approverLabel(item)} · Due {fmtDate(item.dueOn)}
           {item.amount != null && item.currency && <> · {money(item.amount, item.currency)}</>}
           {" · "}Requested by {item.requestedByName ?? "a firm user"}
         </p>

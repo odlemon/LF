@@ -9,6 +9,7 @@ import {
   labelClassName, money, useBillingAction, useLazyBillingQuery,
 } from "./billing-ui";
 import type { ActionItem } from "./preflight.types";
+import { formatDate as fmtDate } from "@/lib/utils/format";
 
 /** Open findings of one revision grouped by owner; loaded when the section is first expanded. */
 export function ActionListSection({ checkUid, invoiceReference, revision, refreshKey }: {
@@ -89,7 +90,7 @@ export function ActionListSection({ checkUid, invoiceReference, revision, refres
                 <li key={`${item.findingKey ?? item.code}-${item.lineNumber}-${index}`} className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 px-4 py-3">
                   <div className="min-w-0 space-y-0.5">
                     <p>{item.message}</p>
-                    <p className="text-xs">{findingLineLabel(item.lineNumber, item.lineReference)}{item.exceptionReviewerName ? ` · ${item.exceptionReviewerName}` : ""}{item.exceptionExpiresOn ? ` · expires ${item.exceptionExpiresOn}` : ""}{item.carriedFromCheckUid ? " · carried forward" : ""}</p>
+                    <p className="text-xs">{findingLineLabel(item.lineNumber, item.lineReference)}{item.exceptionReviewerName ? ` · ${item.exceptionReviewerName}` : ""}{item.exceptionExpiresOn ? ` · expires ${fmtDate(item.exceptionExpiresOn)}` : ""}{item.carriedFromCheckUid ? " · carried forward" : ""}</p>
                     {item.exceptionConditions && <p className="text-xs">Conditions: {item.exceptionConditions}</p>}
                   </div>
                   <span className="shrink-0 font-semibold tabular-nums text-ink/80">{money(item.exposure, list.currency)}</span>

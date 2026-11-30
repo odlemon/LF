@@ -18,6 +18,7 @@ import { AuditEvent, ACTION_LABEL_MAP } from "@/modules/audit-trail/types";
 import { HiClipboardCopy, HiEye, HiClipboardList, HiOutlineFilter, HiOutlineDownload, HiX } from "react-icons/hi";
 import { auditApi } from "@/lib/api/modules/audit.api";
 import toast from "react-hot-toast";
+import { formatDateTime as sharedFormatDateTime } from "@/lib/utils/format";
 
 // Static Resource options
 const RESOURCE_OPTIONS = [
@@ -142,14 +143,8 @@ function AuditTrailContent() {
     if (!dateStr) return "-";
     const d = new Date(dateStr);
     if (isNaN(d.getTime())) return dateStr;
-    return d.toLocaleDateString("en-US", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      ...(includeSeconds ? { second: "2-digit" } : {}),
-    });
+    const stamp = sharedFormatDateTime(d);
+    return includeSeconds ? `${stamp}:${String(d.getSeconds()).padStart(2, "0")}` : stamp;
   };
 
   const openDetails = (event: AuditEvent) => {

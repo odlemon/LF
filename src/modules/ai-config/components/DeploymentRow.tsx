@@ -18,6 +18,7 @@ import {
   PROVIDER_LABEL,
   type DeploymentKind,
 } from "../lib/deployment";
+import { formatDate as sharedFormatDate } from "@/lib/utils/format";
 
 const KIND_ICON: Record<DeploymentKind, React.ComponentType<{ className?: string }>> = {
   AZURE: HiOutlineOfficeBuilding,
@@ -27,11 +28,7 @@ const KIND_ICON: Record<DeploymentKind, React.ComponentType<{ className?: string
 
 function testedLabel(config: AiProviderConfig): { text: string; ok: boolean | null } {
   if (!config.lastTestedAt) return { text: "Never verified", ok: null };
-  const when = new Date(config.lastTestedAt).toLocaleDateString(undefined, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  const when = sharedFormatDate(new Date(config.lastTestedAt));
   return {
     text: config.lastTestResult === "SUCCESS" ? `Verified ${when}` : `Failed ${when}`,
     ok: config.lastTestResult === "SUCCESS",

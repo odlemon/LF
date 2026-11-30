@@ -29,6 +29,7 @@ import {
 import { RATE_TYPE_LABELS, type RateImportResult, type RatebookAgreement, type RatebookHistoryEvent } from "./ratebook.types";
 import { PersonName } from "./PersonName";
 import { formatDate, formatDateTime } from "@/lib/utils/format";
+import { formatDate as fmtDate } from "@/lib/utils/format";
 
 const SOURCE_LABELS: Partial<Record<RatebookAgreement["source"], string>> = { RATE_IMPORT: "Rate schedule import" };
 const HISTORY_ACTION_LABELS: Partial<Record<RatebookHistoryEvent["action"], string>> = {
@@ -102,7 +103,7 @@ export function RatebookPanel({ agreementUid, negotiationUid }: { agreementUid?:
                   <span className="flex flex-wrap items-center gap-2 text-xs text-ink/70">
                     <StatusBadge status={agreement.status} />
                     <span>{agreement.currency}</span>
-                    <span className="tabular-nums">{agreement.effectiveFrom ? `from ${agreement.effectiveFrom}` : "No start date"}</span>
+                    <span className="tabular-nums">{agreement.effectiveFrom ? `from ${fmtDate(agreement.effectiveFrom)}` : "No start date"}</span>
                   </span>
                 </Link>
               </li>
@@ -125,7 +126,7 @@ export function RatebookPanel({ agreementUid, negotiationUid }: { agreementUid?:
                     </td>
                     <td className={tdClassName}><StatusBadge status={agreement.status} /></td>
                     <td className={`${tdClassName} text-ink/80`}>{agreement.currency}</td>
-                    <td className={`${tdClassName} tabular-nums text-ink/80`}>{agreement.effectiveFrom ?? "—"}</td>
+                    <td className={`${tdClassName} tabular-nums text-ink/80`}>{agreement.effectiveFrom ? fmtDate(agreement.effectiveFrom) : "—"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -258,14 +259,14 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
       {agreement.status === "ACTIVE" && agreement.ratesStale && agreement.ratesLoadedAt && (
         <p role="status" className="text-sm font-semibold text-ink">Rates were last confirmed loaded on {formatDate(agreement.ratesLoadedAt)}, more than 45 days ago. Confirm they are still current in the billing system.</p>
       )}
-      {agreement.status === "EXPIRED" && <p className={helpClassName}>Expired{agreement.expiredAt ? ` on ${formatDate(agreement.expiredAt)}` : ""}. It still governs work dated before {agreement.effectiveTo}.</p>}
+      {agreement.status === "EXPIRED" && <p className={helpClassName}>Expired{agreement.expiredAt ? ` on ${formatDate(agreement.expiredAt)}` : ""}. It still governs work dated before {fmtDate(agreement.effectiveTo)}.</p>}
       {agreement.status === "WITHDRAWN" && <p className={helpClassName}>Withdrawn{agreement.withdrawnAt ? ` on ${formatDate(agreement.withdrawnAt)}` : ""}{agreement.withdrawalReason ? `: ${agreement.withdrawalReason}` : ""}.</p>}
       {canWrite && agreement.status === "AGREED" && <p className={helpClassName}>Return to draft to correct this agreement. It must be agreed again before activation.</p>}
       {returnedToDraft && agreement.status === "PROPOSED" && <p role="status" className="text-sm text-ink/65">Agreement returned to draft. Update the terms as needed, then mark it agreed again before activation.</p>}
       <dl className={`${gridClassName} lg:grid-cols-4`}>
         <Detail label="Client">{clientName ?? <Uid>{agreement.clientProfileUid}</Uid>}{agreement.externalClientNumber ? ` · ${agreement.externalClientNumber}` : ""}{clientName && <Uid className="block">{agreement.clientProfileUid}</Uid>}</Detail>
         <Detail label="Matter reference">{agreement.matterReference ?? "Pending"}</Detail>
-        <Detail label="Currency and effective period">{agreement.currency} · {agreement.effectiveFrom ?? "Start date pending"}{agreement.effectiveTo ? ` to ${agreement.effectiveTo}` : ""}{agreement.supersededFrom ? ` · superseded from ${agreement.supersededFrom}` : ""}</Detail>
+        <Detail label="Currency and effective period">{agreement.currency} · {agreement.effectiveFrom ? fmtDate(agreement.effectiveFrom) : "Start date pending"}{agreement.effectiveTo ? ` to ${fmtDate(agreement.effectiveTo)}` : ""}{agreement.supersededFrom ? ` · superseded from ${fmtDate(agreement.supersededFrom)}` : ""}</Detail>
         <Detail label="Source">{agreement.negotiationUid ? <Link href={`/negotiations/${encodeURIComponent(agreement.negotiationUid)}/engagement-pack`} className={linkClassName}>Engagement pack</Link> : SOURCE_LABELS[agreement.source] ?? humanLabel(agreement.source)}</Detail>
         <Detail label="Rate type">{agreement.rateType ? RATE_TYPE_LABELS[agreement.rateType] : "Not chosen"}</Detail>
         {agreement.agreedBy && <Detail label={agreement.agreedVia === "CLIENT_ACKNOWLEDGEMENT" ? "Agreed by client acknowledgement, imported by" : "Agreed by"}><PersonName uid={agreement.agreedBy} />{agreement.agreedAt ? ` · ${formatDateTime(agreement.agreedAt)}` : ""}</Detail>}
@@ -318,11 +319,11 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
               {event.termsSnapshot && <details className="pt-1">
                 <summary className={`w-fit cursor-pointer rounded-md text-xs font-bold text-ink/70 hover:text-ink ${focusRingClassName}`}>Terms at this decision · {event.termsSnapshot.currency}</summary>
                 <div className="mt-2 space-y-1.5 text-xs text-ink/75">
-                  <p>{event.termsSnapshot.externalClientNumber || "No external client number"} · {event.termsSnapshot.matterReference || "No matter reference"} · {event.termsSnapshot.effectiveFrom || "No start date"}{event.termsSnapshot.effectiveTo ? ` to ${event.termsSnapshot.effectiveTo}` : " onward"}</p>
+                  <p>{event.termsSnapshot.externalClientNumber || "No external client number"} · {event.termsSnapshot.matterReference || "No matter reference"} · {event.termsSnapshot.effectiveFrom ? fmtDate(event.termsSnapshot.effectiveFrom) : "No start date"}{event.termsSnapshot.effectiveTo ? ` to ${fmtDate(event.termsSnapshot.effectiveTo)}` : " onward"}</p>
                   {!!Object.keys(event.termsSnapshot.gradeRates ?? {}).length && <p>Grade rates: {Object.entries(event.termsSnapshot.gradeRates).map(([key, rate]) => `${key} ${rate}`).join(" · ")}</p>}
                   {!!Object.keys(event.termsSnapshot.timekeeperRates ?? {}).length && <p>Named rates: {Object.entries(event.termsSnapshot.timekeeperRates).map(([key, rate]) => `${key} ${rate}`).join(" · ")}</p>}
                   <p>Approved timekeepers: {event.termsSnapshot.approvedTimekeeperIds?.join(", ") || "None"}</p>
-                  {!!event.termsSnapshot.rateTerms?.length && <p className="wrap-anywhere">Overrides and discounts: {event.termsSnapshot.rateTerms.map((term) => `${term.subjectType === "ALL" ? "All grades" : term.subject} ${term.termType === "OVERRIDE" ? term.rate : `${term.discountPercent}% off standard`} from ${term.effectiveFrom}`).join(" · ")}</p>}
+                  {!!event.termsSnapshot.rateTerms?.length && <p className="wrap-anywhere">Overrides and discounts: {event.termsSnapshot.rateTerms.map((term) => `${term.subjectType === "ALL" ? "All grades" : term.subject} ${term.termType === "OVERRIDE" ? term.rate : `${term.discountPercent}% off standard`} from ${fmtDate(term.effectiveFrom)}`).join(" · ")}</p>}
                 </div>
               </details>}
             </TimelineItem>

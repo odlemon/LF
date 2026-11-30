@@ -22,6 +22,7 @@ import { Pagination } from "@/components/ui/Pagination";
 import toast from "react-hot-toast";
 import { HiOutlinePlus, HiOutlineCheckCircle, HiOutlineShieldCheck, HiOutlineClock } from "react-icons/hi";
 import { Alert } from "@/components/ui/Alert";
+import { formatDate as sharedFormatDate } from "@/lib/utils/format";
 
 const ROWS_PAGE_SIZE = 10;
 
@@ -168,11 +169,7 @@ export default function VolumeDiscountDetailPage() {
     if (!date) return "—";
     const parsed = new Date(date.includes("T") ? date : date + "T00:00:00");
     if (Number.isNaN(parsed.getTime())) return "—";
-    return parsed.toLocaleDateString("en-US", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    });
+    return sharedFormatDate(parsed);
   };
 
   if (isLoading) {

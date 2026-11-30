@@ -18,6 +18,7 @@ import type { DiscrepancyDetail, ItemEvent, ResolutionKind } from "./rate-varian
 import {
   ItemStatusBadge, KindBadge, RESOLUTION_LABELS, RecurringBadge, amount, dateTime, hours, subjectLabel,
 } from "./variance-ui";
+import { formatDate as fmtDate } from "@/lib/utils/format";
 
 const RESOLUTION_HELP: Record<ResolutionKind, string> = {
   CORRECTED_IN_PMS: "The billed rate was wrong and has been fixed in the practice management system.",
@@ -98,7 +99,7 @@ function ResolutionBody({ itemUid, canWrite, onChanged }: { itemUid: string; can
               {current.lines.map((line) => (
                 <tr key={line.uid} className={line.current ? "" : "text-ink/45 line-through"}>
                   <td className={tdClassName}><span className="font-semibold">{line.invoiceReference}</span><span className="block text-xs text-ink/50">Row {line.sourceRowId}</span></td>
-                  <td className={`${tdClassName} whitespace-nowrap tabular-nums`}>{line.serviceDate}</td>
+                  <td className={`${tdClassName} whitespace-nowrap tabular-nums`}>{fmtDate(line.serviceDate)}</td>
                   <td className={numericTdClassName}>{hours(line.hours)}</td>
                   <td className={numericTdClassName}>{amount(line.billedRate, line.currency)}</td>
                   <td className={numericTdClassName} title={line.explanation ?? undefined}>{amount(line.agreedRate, line.currency)}</td>

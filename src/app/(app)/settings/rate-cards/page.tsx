@@ -16,6 +16,7 @@ import { RateCard } from "@/modules/firm/types";
 import toast from "react-hot-toast";
 import { HiPlus, HiOutlineDatabase } from "react-icons/hi";
 import { Alert } from "@/components/ui/Alert";
+import { formatDate as fmtDate } from "@/lib/utils/format";
 
 const STATUS_OPTIONS = [
   { value: "DRAFT", label: "Draft" },
@@ -194,8 +195,8 @@ export default function RateCardsPage() {
                       </Badge>
                     </td>
                     <td className="px-6 py-4.5 text-ink/70 text-xs">
-                      {card.effectiveDate}
-                      {card.expiryDate ? ` – ${card.expiryDate}` : ""}
+                      {fmtDate(card.effectiveDate)}
+                      {card.expiryDate ? ` – ${fmtDate(card.expiryDate)}` : ""}
                     </td>
                     <td className="px-6 py-4.5 text-right">
                       <div className="flex items-center justify-end gap-2.5">

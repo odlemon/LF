@@ -16,6 +16,7 @@ import {
 import { PersonName } from "./PersonName";
 import type { RateSourceType, RateSubjectType, RateTerm, RateTermType, RatebookAgreement } from "./ratebook.types";
 import { formatDateTime } from "@/lib/utils/format";
+import { formatDate as fmtDate } from "@/lib/utils/format";
 
 /** Mirrors the backend RateResolver.PRECEDENCE ladder. */
 export const RATE_PRECEDENCE = [
@@ -217,9 +218,9 @@ function AddRateTermForm({ agreement, onClose, onDone }: { agreement: RatebookAg
     if (termType === "OVERRIDE" && !/^\d{1,15}(?:\.\d{1,4})?$/.test(amount)) next.amount = "Enter a non-negative rate with up to four decimals.";
     if (termType === "DISCOUNT" && !(Number(amount) > 0 && Number(amount) < 100)) next.amount = "Enter a percentage above 0 and below 100.";
     if (!from) next.from = "Choose the first day the term applies.";
-    else if (agreement.effectiveFrom && from < agreement.effectiveFrom) next.from = `Must be on or after the agreement start, ${agreement.effectiveFrom}.`;
+    else if (agreement.effectiveFrom && from < agreement.effectiveFrom) next.from = `Must be on or after the agreement start, ${fmtDate(agreement.effectiveFrom)}.`;
     if (to && from && to < from) next.to = "Must be on or after the start date.";
-    else if (to && agreement.effectiveTo && to > agreement.effectiveTo) next.to = `Must be on or before the agreement end, ${agreement.effectiveTo}.`;
+    else if (to && agreement.effectiveTo && to > agreement.effectiveTo) next.to = `Must be on or before the agreement end, ${fmtDate(agreement.effectiveTo)}.`;
     if (sourceType !== "MANUAL" && !sourceReference) next.sourceReference = "Cite the file, negotiation or rate card the rate came from.";
     setErrors(next);
     if (Object.keys(next).length) return;
@@ -237,7 +238,7 @@ function AddRateTermForm({ agreement, onClose, onDone }: { agreement: RatebookAg
         sourceReference: sourceReference || null,
         note: String(data.get("note") ?? "").trim() || null,
       });
-      onDone(`Added ${term.termType === "OVERRIDE" ? "matter override" : "discount"} for ${subjectText(term).toLowerCase()} from ${term.effectiveFrom}.`);
+      onDone(`Added ${term.termType === "OVERRIDE" ? "matter override" : "discount"} for ${subjectText(term).toLowerCase()} from ${fmtDate(term.effectiveFrom)}.`);
     });
   }
 

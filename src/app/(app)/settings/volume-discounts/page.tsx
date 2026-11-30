@@ -20,6 +20,7 @@ import { Pagination } from "@/components/ui/Pagination";
 import toast from "react-hot-toast";
 import { HiPlus, HiOutlineTrendingDown, HiOutlineClock, HiCheckCircle } from "react-icons/hi";
 import { Alert } from "@/components/ui/Alert";
+import { formatDate as sharedFormatDate } from "@/lib/utils/format";
 
 const PAGE_SIZE = 10;
 
@@ -123,11 +124,7 @@ export default function VolumeDiscountsPage() {
     // renders "Invalid Date".
     const parsed = new Date(date.includes("T") ? date : date + "T00:00:00");
     if (Number.isNaN(parsed.getTime())) return "—";
-    return parsed.toLocaleDateString("en-US", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    });
+    return sharedFormatDate(parsed);
   };
 
   const activePrograms = programs.filter((p) => p.status === "ACTIVE");

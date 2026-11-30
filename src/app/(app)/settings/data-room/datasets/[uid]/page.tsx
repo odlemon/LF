@@ -30,6 +30,7 @@ import {
   HiLightningBolt,
   HiRefresh,
 } from "react-icons/hi";
+import { formatDate as sharedFormatDate } from "@/lib/utils/format";
 
 export default function DatasetDetailPage() {
   const params = useParams();
@@ -115,11 +116,7 @@ export default function DatasetDetailPage() {
     if (!dateString) return "";
     const parsed = new Date(dateString);
     if (isNaN(parsed.getTime())) return "";
-    return parsed.toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
+    return sharedFormatDate(parsed);
   };
 
   const renderPeriod = (start?: string, end?: string) => {

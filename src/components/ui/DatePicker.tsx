@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { HiCalendar, HiChevronLeft, HiChevronRight } from "react-icons/hi";
+import { formatDate as sharedFormatDate } from "@/lib/utils/format";
 
 export interface DatePickerProps {
   value?: string; // Format: "YYYY-MM-DD"
@@ -117,11 +118,7 @@ export function DatePicker({
     if (isNaN(parsed.getTime())) return placeholder;
     
     // Smooth localized or clean ISO formatting
-    return parsed.toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
+    return sharedFormatDate(parsed);
   };
 
   const handleSelectDay = (date: Date) => {

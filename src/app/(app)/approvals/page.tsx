@@ -11,6 +11,7 @@ import { Pagination } from "@/components/ui/Pagination";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Alert } from "@/components/ui/Alert";
 import { ScenarioStatusBadge } from "@/modules/pricing/components/ScenarioStatusBadge";
+import { formatDate as sharedFormatDate } from "@/lib/utils/format";
 
 type ApprovalItem = {
   scenarioUid: string;
@@ -204,7 +205,7 @@ export default function ApprovalsPage() {
                         {item.submittedAt && (
                           <>
                             <br />
-                            {new Date(item.submittedAt).toLocaleDateString()}
+                            {sharedFormatDate(new Date(item.submittedAt))}
                           </>
                         )}
                       </td>

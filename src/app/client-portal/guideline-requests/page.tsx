@@ -9,6 +9,7 @@ import {
   answerPortalGuidelineRequest, listPortalGuidelineRequests, uploadPortalGuidelineDocument,
 } from "@/lib/api/modules/clientApprovals.api";
 import type { PortalGuidelineRequest } from "@/lib/api/modules/clientApprovals.api";
+import { formatDate as sharedFormatDate } from "@/lib/utils/format";
 
 const card = "min-w-0 rounded-[2rem] border border-border/70 bg-surface p-5 sm:p-6";
 const label = "text-[10px] font-bold uppercase tracking-[0.12em] text-ink/60";
@@ -99,13 +100,13 @@ function RequestCard({ request, onChanged }: { request: PortalGuidelineRequest; 
           <h2 className="mt-1 text-base font-semibold text-ink">Billing guidelines request</h2>
         </div>
         <p className="text-xs tabular-nums text-ink/60">
-          Requested {new Date(request.requestedAt).toLocaleDateString()}{request.dueOn ? ` · due ${request.dueOn}` : ""}
+          Requested {sharedFormatDate(request.requestedAt)}{request.dueOn ? ` · due ${sharedFormatDate(request.dueOn)}` : ""}
         </p>
       </div>
       {request.clientResponse && <p className="mt-4 text-sm text-ink/80">Your answer: {request.clientResponse}</p>}
       {request.documentReceived && (
         <p className="mt-2 text-sm text-ink/80">
-          Guidelines received{request.coverageFrom ? `, covering ${request.coverageFrom} to ${request.coverageTo ?? "no end date"}` : ""}.
+          Guidelines received{request.coverageFrom ? `, covering ${sharedFormatDate(request.coverageFrom)} to ${request.coverageTo ? sharedFormatDate(request.coverageTo) : "no end date"}` : ""}.
         </p>
       )}
       {error && <p role="alert" className="mt-4 text-sm text-red-600">{error}</p>}

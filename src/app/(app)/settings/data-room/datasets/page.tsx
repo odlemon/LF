@@ -12,6 +12,7 @@ import { Pagination } from "@/components/ui/Pagination";
 import toast from "react-hot-toast";
 import { HiPlus, HiDatabase, HiTrash, HiFolderOpen } from "react-icons/hi";
 import { Select } from "@/components/ui/Select";
+import { formatDate as sharedFormatDate } from "@/lib/utils/format";
 
 export default function DatasetsIndexPage() {
   const [page, setPage] = useState(0);
@@ -53,11 +54,7 @@ export default function DatasetsIndexPage() {
     if (!dateString) return "";
     const parsed = new Date(dateString);
     if (isNaN(parsed.getTime())) return "";
-    return parsed.toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
+    return sharedFormatDate(parsed);
   };
 
   const renderPeriod = (start?: string, end?: string) => {

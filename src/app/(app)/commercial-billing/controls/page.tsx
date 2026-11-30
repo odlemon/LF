@@ -32,6 +32,8 @@ import {
 } from "@/lib/api/modules/billing-controls.api";
 import { listChecks, listGuidelineSourceDocuments } from "@/lib/api/modules/preflight.api";
 import { listIngestionRuns } from "@/lib/api/modules/guideline-ingestion.api";
+import { formatDate as sharedFormatDate } from "@/lib/utils/format";
+import { formatDate as fmtDate } from "@/lib/utils/format";
 
 type CheckPage = Awaited<ReturnType<typeof listChecks>>;
 
@@ -124,7 +126,7 @@ function RateLookup({ client }: { client: string }) {
                 <li key={a.agreementUid} className="py-2.5 text-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-ink">Version <span className="tabular-nums">{a.version}</span> · {a.currency} · {a.matterReference ?? "all matters"}</span>
-                    <span className="text-xs text-ink/60 tabular-nums">{words(a.status)} · {a.effectiveFrom ?? "open"} – {a.effectiveTo ?? "open"}</span>
+                    <span className="text-xs text-ink/60 tabular-nums">{words(a.status)} · {a.effectiveFrom ? fmtDate(a.effectiveFrom) : "open"} – {a.effectiveTo ? fmtDate(a.effectiveTo) : "open"}</span>
                   </div>
                   {Object.keys(a.gradeRates).length > 0 && (
                     <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink/70">
@@ -192,7 +194,7 @@ function Renewals() {
               <div className="min-w-0 text-sm">
                 <div className="truncate text-ink">{t.clientName ?? t.clientProfileUid}</div>
                 <div className="text-xs text-ink/55 tabular-nums">
-                  {t.window === "SIX_MONTHS" ? "Six-month" : "Three-month"} notice · ends {t.effectiveTo} · {t.daysToExpiry} days
+                  {t.window === "SIX_MONTHS" ? "Six-month" : "Three-month"} notice · ends {fmtDate(t.effectiveTo)} · {t.daysToExpiry} days
                 </div>
               </div>
               {t.status === "OPEN" ? (
@@ -258,7 +260,7 @@ function LetterReader({ client }: { client: string }) {
       {reading && (
         <div className="flex flex-col gap-2 text-sm">
           <p className="text-xs text-ink/60">
-            {reading.currency ?? "No currency"} · from {reading.effectiveFrom ?? "not found"} · to {reading.effectiveTo ?? "not stated"} · matter {reading.matterReference ?? "all"}
+            {reading.currency ?? "No currency"} · from {reading.effectiveFrom ? fmtDate(reading.effectiveFrom) : "not found"} · to {reading.effectiveTo ? fmtDate(reading.effectiveTo) : "not stated"} · matter {reading.matterReference ?? "all"}
           </p>
           {Object.keys(reading.gradeRates).length > 0 && (
             <ul className="divide-y divide-border/60">
@@ -404,7 +406,7 @@ function Notices({ client }: { client: string }) {
                 <li key={n.uid} className="flex flex-col gap-2 py-2.5 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0 text-sm">
                     <div className="text-ink">{words(n.noticeType)} · {words(n.status)}</div>
-                    <div className="text-xs text-ink/55 tabular-nums">{n.effectiveFrom} – {n.effectiveTo ?? "open"}{n.matterReference ? ` · ${n.matterReference}` : ""}</div>
+                    <div className="text-xs text-ink/55 tabular-nums">{fmtDate(n.effectiveFrom)} – {n.effectiveTo ? fmtDate(n.effectiveTo) : "open"}{n.matterReference ? ` · ${n.matterReference}` : ""}</div>
                     <div className="truncate text-xs text-ink/50">{n.sourceNote}</div>
                   </div>
                   <div className="flex gap-2">
@@ -530,7 +532,7 @@ function RejectionLogs({ client }: { client: string }) {
           {imports.map((i) => (
             <li key={i.uid} className="flex flex-col gap-2 py-2.5 text-sm">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <span className="min-w-0 truncate text-ink">{i.sourceFormat} · <span className="tabular-nums">{i.rowCount}</span> rows · {new Date(i.importedAt).toLocaleDateString()}</span>
+                <span className="min-w-0 truncate text-ink">{i.sourceFormat} · <span className="tabular-nums">{i.rowCount}</span> rows · {sharedFormatDate(new Date(i.importedAt))}</span>
                 <div className="flex flex-wrap gap-2">
                   <button type="button" className={button} disabled={busy || rechecking !== null} onClick={() => recheck(i.uid)}>
                     {rechecking === i.uid ? "Re-checking…" : "Re-check affected bills"}
@@ -599,7 +601,7 @@ function RuleScorecardCard({ client }: { client: string }) {
       {!card && !error && <State text="Loading scorecard…" />}
       {card && (
         <>
-          <p className="text-xs text-ink/60 tabular-nums">{card.from} – {card.to} · {card.decidedInvoices} decided invoices · {card.readyThenRejected} marked ready then rejected</p>
+          <p className="text-xs text-ink/60 tabular-nums">{fmtDate(card.from)} – {fmtDate(card.to)} · {card.decidedInvoices} decided invoices · {card.readyThenRejected} marked ready then rejected</p>
           {card.rules.length === 0 ? (
             <State text="No outcomes recorded in this period." />
           ) : (
@@ -680,7 +682,7 @@ function RiskRegisterLinks({ client }: { client: string }) {
         (await listIngestionRuns(d.uid, client, controller.signal)).map((r) => ({
           uid: r.uid,
           label: d.originalFileName,
-          detail: new Date(r.startedAt).toLocaleDateString(),
+          detail: sharedFormatDate(new Date(r.startedAt)),
         }))));
       return runs.flat().slice(0, 10);
     })()

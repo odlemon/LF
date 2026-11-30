@@ -7,6 +7,7 @@ import type { BadgeVariant } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { NEED_LABELS, decidePortalItem, formatMoney, getPortalApprovals } from "@/lib/api/modules/clientApprovals.api";
 import type { ItemStatus, PortalItem, PortalRequest } from "@/lib/api/modules/clientApprovals.api";
+import { formatDate } from "@/lib/utils/format";
 
 const card = "min-w-0 rounded-[2rem] border border-border/70 bg-surface p-5 sm:p-6";
 const VARIANT: Record<ItemStatus, BadgeVariant> = { SENT: "info", APPROVED: "success", DECLINED: "error", EXPIRED: "warning" };
@@ -33,7 +34,7 @@ export default function PortalApprovalsPage() {
           <section key={r.uid} className={card}>
             <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-2">
               <h2 className="min-w-0 truncate text-base font-semibold text-ink">Matter {r.matterReference}</h2>
-              <p className="text-xs tabular-nums text-ink/60">Answer by {r.dueOn}</p>
+              <p className="text-xs tabular-nums text-ink/60">Answer by {formatDate(r.dueOn)}</p>
             </div>
             {r.messageFromFirm && <p className="mt-2 break-words text-sm text-ink/70">{r.messageFromFirm}</p>}
             <ul className="mt-4 flex min-w-0 flex-col gap-3">
@@ -78,7 +79,7 @@ function ItemCard({ item, onAnswered }: { item: PortalItem; onAnswered: () => vo
         <div className="min-w-0"><dt className="text-[10px] uppercase text-ink/55">Proposed rate</dt><dd className="font-semibold tabular-nums">{formatMoney(item.proposedRate, item.currency)}</dd></div>
         <div className="min-w-0"><dt className="text-[10px] uppercase text-ink/55">Agreed rate</dt><dd className="tabular-nums">{formatMoney(item.agreedRate, item.currency)}</dd></div>
         <div className="min-w-0"><dt className="text-[10px] uppercase text-ink/55">Hours</dt><dd className="tabular-nums">{item.hours}</dd></div>
-        <div className="min-w-0"><dt className="text-[10px] uppercase text-ink/55">Work dates</dt><dd className="tabular-nums">{item.workFrom === item.workTo ? item.workFrom : `${item.workFrom} – ${item.workTo}`}</dd></div>
+        <div className="min-w-0"><dt className="text-[10px] uppercase text-ink/55">Work dates</dt><dd className="tabular-nums">{item.workFrom === item.workTo ? formatDate(item.workFrom) : `${formatDate(item.workFrom)} – ${formatDate(item.workTo)}`}</dd></div>
       </dl>
       {item.clientComment && <p className="mt-2 break-words text-xs text-ink/70">Your comment: {item.clientComment}</p>}
       {item.status === "SENT" && (

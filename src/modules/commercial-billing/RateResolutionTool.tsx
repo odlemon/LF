@@ -15,6 +15,7 @@ import { PersonName } from "./PersonName";
 import { SOURCE_TYPE_LABELS } from "./RateTermsSection";
 import type { RateCandidate, RateLayer, RateResolutionPreview, RatebookAgreement, ResolutionStatus } from "./ratebook.types";
 import { formatDateTime } from "@/lib/utils/format";
+import { formatDate as fmtDate } from "@/lib/utils/format";
 
 const LAYER_LABELS: Record<RateLayer, string> = {
   MATTER_OVERRIDE: "Matter override",
@@ -114,7 +115,7 @@ export function RateResolutionTool({ agreement }: { agreement: RatebookAgreement
             {resolution.proposed.length > 0 && <CandidateTable title="Proposed rates (context only, never used)" candidates={resolution.proposed} />}
             {result.agreements.length > 0 && (
               <div className="min-w-0">
-                <h4 className={labelClassName}>Agreement versions dated over {result.request.serviceDate}</h4>
+                <h4 className={labelClassName}>Agreement versions dated over {fmtDate(result.request.serviceDate)}</h4>
                 <ul className="mt-2 space-y-1 text-sm text-ink/80">
                   {result.agreements.map((item) => <li key={item.agreementUid} className="wrap-anywhere">v{item.version} · {humanLabel(item.status)} · {item.currency} · {item.reason}</li>)}
                 </ul>
@@ -149,7 +150,7 @@ function CandidateTable({ title, candidates }: { title: string; candidates: Rate
                 <td className={`${tdClassName} whitespace-nowrap font-semibold text-ink`}>{LAYER_LABELS[candidate.layer]}{candidate.agreementVersion != null ? ` · v${candidate.agreementVersion}` : ""}</td>
                 <td className={`${tdClassName} min-w-0 wrap-anywhere text-ink/80`}>{candidate.description}{candidate.discountPercent != null ? ` (${candidate.discountPercent}% off ${rateText(candidate.standardRate, candidate.currency)})` : ""}</td>
                 <td className={`${numericTdClassName} font-semibold text-ink`}>{rateText(candidate.rate, candidate.currency)}</td>
-                <td className={`${tdClassName} whitespace-nowrap tabular-nums text-ink/80`}>{candidate.effectiveFrom ? `${candidate.effectiveFrom}${candidate.effectiveTo ? ` to ${candidate.effectiveTo}` : " onward"}` : "—"}</td>
+                <td className={`${tdClassName} whitespace-nowrap tabular-nums text-ink/80`}>{candidate.effectiveFrom ? `${fmtDate(candidate.effectiveFrom)}${candidate.effectiveTo ? ` to ${fmtDate(candidate.effectiveTo)}` : " onward"}` : "—"}</td>
                 <td className={`${tdClassName} min-w-0 text-ink/80`}>
                   <span className="block">{candidate.sourceType ? SOURCE_TYPE_LABELS[candidate.sourceType] : "—"}</span>
                   {candidate.sourceReference && <span className={`block wrap-anywhere ${helpClassName}`}>{candidate.sourceReference}</span>}

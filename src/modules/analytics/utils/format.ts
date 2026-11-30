@@ -1,3 +1,4 @@
+import { formatDate as sharedFormatDate } from "@/lib/utils/format";
 /**
  * Analytics display formatting.
  * The firm platform renders money in USD by default (matches dashboard charts'
@@ -74,11 +75,7 @@ export function formatDateTime(dateString: string | null | undefined): string {
   if (!dateString) return "—";
   const date = new Date(dateString);
   if (isNaN(date.getTime())) return dateString;
-  return date.toLocaleDateString("en-US", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  return sharedFormatDate(date);
 }
 
 /** Signed delta display, e.g. +12.4% / −3.1 pts. */

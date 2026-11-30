@@ -17,6 +17,7 @@ import {
   checkboxClassName, fieldText, focusRingClassName, gridClassName, helpClassName, humanLabel, insetClassName, useBillingAction, useBillingQuery,
 } from "./billing-ui";
 import { formatDate, formatDateTime } from "@/lib/utils/format";
+import { formatDate as fmtDate } from "@/lib/utils/format";
 
 const nextStatuses: Record<GuidelineRequestStatus, GuidelineRequestStatus[]> = {
   REQUESTED: ["SENT", "CANCELLED"],
@@ -150,13 +151,13 @@ function CoverageGapRow({ gap, canWrite, onRequest }: {
     <div className="min-w-0">
       <p className="text-sm font-semibold text-ink">{gap.clientName}</p>
       <p className="text-xs text-ink/60">{gap.coverageStatus === "EXPIRED"
-        ? `Expired${gap.lastCoverageTo ? ` on ${gap.lastCoverageTo}` : ""}`
+        ? `Expired${gap.lastCoverageTo ? ` on ${fmtDate(gap.lastCoverageTo)}` : ""}`
         : "No published guideline is effective today"}</p>
     </div>
     <div className="flex flex-wrap items-center gap-2">
       <StatusBadge status={gap.coverageStatus} />
       {gap.activeRequestUid
-        ? <span className="text-xs text-ink/65">Request {humanLabel(gap.activeRequestStatus ?? "REQUESTED")}{gap.activeRequestDueOn ? ` · due ${gap.activeRequestDueOn}` : ""}</span>
+        ? <span className="text-xs text-ink/65">Request {humanLabel(gap.activeRequestStatus ?? "REQUESTED")}{gap.activeRequestDueOn ? ` · due ${fmtDate(gap.activeRequestDueOn)}` : ""}</span>
         : canWrite && <Button variant="secondary" onClick={onRequest}>Start guideline request</Button>}
     </div>
   </li>;
@@ -229,7 +230,7 @@ function RequestCard({ request, clientName, canWrite, onSaved, onDraftGuideline 
         <div className="min-w-0">
           <p className="text-sm font-bold text-ink">{clientName}{request.entityProfileUid ? ` · entity ${request.entityProfileUid}` : ""}{request.matterReference ? ` · matter ${request.matterReference}` : ""}</p>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink/60">
-            <span>Owner {request.ownerUid}{request.dueOn ? ` · Due ${request.dueOn}` : " · No due date"}</span>
+            <span>Owner {request.ownerUid}{request.dueOn ? ` · Due ${fmtDate(request.dueOn)}` : " · No due date"}</span>
             {request.dueOn && request.dueOn < new Date().toISOString().slice(0, 10)
               && !["CLOSED", "CANCELLED"].includes(request.status) && <Badge variant="warning">Overdue</Badge>}
           </div>
@@ -239,7 +240,7 @@ function RequestCard({ request, clientName, canWrite, onSaved, onDraftGuideline 
           {canWrite && request.status === "DOCUMENT_RECEIVED"
             && <p className={`mt-1 ${helpClassName}`}>To abandon this request, select Cancelled and record the reason. A linked draft remains available for separate review.</p>}
           {request.clientResponse && <p className="mt-2 max-w-3xl text-sm text-ink/75">Client response: {request.clientResponse}</p>}
-          {request.coverageFrom && <p className="mt-1 text-xs text-ink/60">Coverage {request.coverageFrom} to {request.coverageTo}</p>}
+          {request.coverageFrom && <p className="mt-1 text-xs text-ink/60">Coverage {fmtDate(request.coverageFrom)} to {fmtDate(request.coverageTo)}</p>}
         </div>
         <Badge className="shrink-0" variant={request.status === "CLOSED" ? "success" : request.status === "CANCELLED" ? "neutral" : "warning"}>
           {humanLabel(request.status)}
@@ -305,7 +306,7 @@ function RequestCard({ request, clientName, canWrite, onSaved, onDraftGuideline 
           {history.length > 0 && <Timeline>
             {history.map((event) => <TimelineItem key={event.uid} title={humanLabel(event.toStatus)} meta={<>{formatDateTime(event.changedAt)} · {event.changedBy}</>}>
               {event.note && <p>{event.note}</p>}
-              {event.sourceDocumentUid && <p>Guideline source attached · coverage {event.coverageFrom ?? "not recorded"} to {event.coverageTo ?? "not recorded"}</p>}
+              {event.sourceDocumentUid && <p>Guideline source attached · coverage {event.coverageFrom ? fmtDate(event.coverageFrom) : "not recorded"} to {event.coverageTo ? fmtDate(event.coverageTo) : "not recorded"}</p>}
               {event.coverageDatesUnavailableReason === noEndDateReason
                 ? <p>The source explicitly states no end date.</p>
                 : event.coverageDatesUnavailableReason && <p>Coverage dates unavailable: {event.coverageDatesUnavailableReason}</p>}

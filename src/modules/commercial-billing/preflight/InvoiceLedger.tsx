@@ -18,6 +18,7 @@ import type {
   FxRateSource, InvoiceLedger as Ledger, LedgerEvent, LedgerEventType, LedgerRevision, LedgerStatus,
   RecordLedgerEvent, ReductionKind, SourceNamespace,
 } from "./ledger.types";
+import { formatDate as fmtDate } from "@/lib/utils/format";
 
 /*
  * R21/R22: the invoice ledger. Submissions, e-billing responses, reductions, resubmissions and money
@@ -140,7 +141,7 @@ function Timeline({ ledger }: { ledger: Ledger }) {
         <tbody className="divide-y divide-border">
           {ledger.events.map((event) => (
             <tr key={event.uid}>
-              <td className={`${tdClassName} whitespace-nowrap tabular-nums`}>{event.occurredOn}</td>
+              <td className={`${tdClassName} whitespace-nowrap tabular-nums`}>{fmtDate(event.occurredOn)}</td>
               <td className={`${tdClassName} min-w-[12rem]`}>
                 <Badge variant={EVENT_VARIANT[event.type] ?? "neutral"}>{humanLabel(event.type)}</Badge>
                 <EventNotes event={event} reversed={event.reversesEventUid ? byUid.get(event.reversesEventUid) : undefined} />
@@ -171,8 +172,8 @@ function EventNotes({ event, reversed }: { event: LedgerEvent; reversed?: Ledger
   const notes: ReactNode[] = [];
   if (event.reductionKind && event.reductionKind !== "CLIENT_REDUCTION") notes.push(humanLabel(event.reductionKind));
   if (event.reasonCode || event.reasonText) notes.push([event.reasonCode && humanLabel(event.reasonCode), event.reasonText].filter(Boolean).join(" · "));
-  if (reversed) notes.push(`Reverses payment of ${reversed.occurredOn}`);
-  if (event.fxRate != null) notes.push(`FX ${event.fxRate} (${event.fxRateSource}, ${event.fxRateDate})`);
+  if (reversed) notes.push(`Reverses payment of ${fmtDate(reversed.occurredOn)}`);
+  if (event.fxRate != null) notes.push(`FX ${event.fxRate} (${event.fxRateSource}, ${fmtDate(event.fxRateDate)})`);
   if (event.allocation) notes.push(`Part of receipt ${event.allocation.receiptTransactionId}${event.allocation.receiptInvoiceCount > 1 ? ` across ${event.allocation.receiptInvoiceCount} invoices` : ""}`);
   if (notes.length === 0) return null;
   return <ul className="mt-1.5 space-y-0.5 text-xs text-ink/60">{notes.map((note, index) => <li key={index} className="wrap-anywhere">{note}</li>)}</ul>;
@@ -280,7 +281,7 @@ function LedgerEventForm({ ledger, invoiceUid, onSaved, onCancel }: { ledger: Le
           {ledger.revisions.length > 1 && <SelectField label="Revision" value={checkUid} onChange={setCheckUid}
             options={[...ledger.revisions].reverse().map((revision) => ({ value: revision.checkUid, label: `Revision ${revision.revision}${revision.latest ? " (latest)" : ""}` }))} />}
           {type === "PAYMENT_REVERSED" && <SelectField label="Payment reversed" value={reverses} onChange={setReverses} required name="reverses" placeholder="Select payment"
-            options={payments.map((payment) => ({ value: payment.uid, label: `${payment.occurredOn} · ${money(payment.amount ?? 0, payment.currency)}` }))} />}
+            options={payments.map((payment) => ({ value: payment.uid, label: `${fmtDate(payment.occurredOn)} · ${money(payment.amount ?? 0, payment.currency)}` }))} />}
           {hasAmount && <Field label={type === "REDUCED" ? `Reduction (${invoiceCurrency})` : "Amount"}>
             <Input name="amount" inputMode="decimal" required pattern="[0-9]+([.][0-9]+)?" placeholder="0.00" className="text-right tabular-nums" />
           </Field>}

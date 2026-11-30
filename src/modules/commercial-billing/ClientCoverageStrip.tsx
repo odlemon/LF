@@ -8,6 +8,7 @@ import { today } from "./ClientCoverageForms";
 import { ClientGapBadges, MISSING_REASON_LABELS, approvalRequirementText, guidelineRequestLabel } from "./ClientTermsSection";
 import { QueryFeedback, helpClassName, humanLabel, labelClassName, linkClassName, useBillingQuery } from "./billing-ui";
 import type { ClientCoverageDetail } from "./client-coverage.types";
+import { formatDate as fmtDate } from "@/lib/utils/format";
 
 export function clientCoverageHref(clientProfileUid: string) {
   return { pathname: "/commercial-billing", query: { view: "clients", client: clientProfileUid } };
@@ -45,7 +46,7 @@ export function ClientCoverageStrip({ clientProfileUid }: { clientProfileUid: st
         <StripItem label="E-billing">{ebillingText(record)}</StripItem>
         <StripItem label="Guidelines">
           {guidelineText(record)}
-          {record.guidelineCoverageStatus !== "PUBLISHED" && record.latestGuidelineRequest && <span className="mt-0.5 block text-xs text-ink/55">Request: {guidelineRequestLabel(record.latestGuidelineRequest.status)}{record.latestGuidelineRequest.dueOn ? ` · due ${record.latestGuidelineRequest.dueOn}` : ""}</span>}
+          {record.guidelineCoverageStatus !== "PUBLISHED" && record.latestGuidelineRequest && <span className="mt-0.5 block text-xs text-ink/55">Request: {guidelineRequestLabel(record.latestGuidelineRequest.status)}{record.latestGuidelineRequest.dueOn ? ` · due ${fmtDate(record.latestGuidelineRequest.dueOn)}` : ""}</span>}
         </StripItem>
         <StripItem label="Approval requirements">
           {approvalRequirementText(record.approvalRequirement)}

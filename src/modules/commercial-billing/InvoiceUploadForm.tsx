@@ -12,6 +12,7 @@ import {
 import { IntakeBadge } from "./IntakeEvidence";
 import { mergeFileValue, sameIgnoringCase, type FileFillableField } from "./invoiceFileFields";
 import type { BillingRoute, InvoiceCheck, InvoiceCheckDetail, InvoiceIdentity, InvoiceIdentityPreview, InvoiceUploadInput } from "./preflight.types";
+import { formatDate as fmtDate } from "@/lib/utils/format";
 
 /** Inline messages for the required fields, keyed by field name. */
 const REQUIRED_MESSAGES: Record<string, string> = {
@@ -388,7 +389,7 @@ function InvoiceIdentityPreviewCard({ preview }: { preview: InvoiceIdentityPrevi
           const matterStatus = date.matterStatus ?? "NOT_PROVIDED";
           const matterCandidates = date.matterCandidates ?? [];
           return <li key={date.serviceDate} className="grid gap-3 p-3 md:grid-cols-[100px_1fr_1fr_1.25fr]">
-            <div className="text-sm font-bold tabular-nums">{date.serviceDate}</div>
+            <div className="text-sm font-bold tabular-nums">{fmtDate(date.serviceDate)}</div>
             <div className="min-w-0 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2"><span className={labelClassName}>Client</span><Badge variant={variant(date.clientStatus)}>{humanLabel(date.clientStatus)}</Badge></div>
               {date.clientCandidates.map((candidate) => <p key={candidate.clientProfileUid} className="text-xs text-ink/75">{candidate.clientName} <Uid className="block">{candidate.clientProfileUid}</Uid></p>)}

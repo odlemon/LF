@@ -6,6 +6,7 @@ import { formatDate } from "@/lib/utils/format";
 import { humanLabel } from "@/modules/commercial-billing/billing-ui";
 import { listClientCoverage } from "@/lib/api/modules/client-coverage.api";
 import { getMatterView, listMatters, type MatterRef, type MatterView } from "@/lib/api/modules/client-access.api";
+import { formatDate as fmtDate } from "@/lib/utils/format";
 
 function message(error: unknown, fallback: string) {
   return (error as { response?: { data?: { message?: string } } })?.response?.data?.message ?? fallback;
@@ -158,7 +159,7 @@ export default function MatterViewPage() {
                     Version {a.version} · {a.currency}
                   </a>}
                   sub={a.matterReference ? "This matter only" : "All matters for the client"}
-                  right={<>{humanLabel(a.status)} · {a.effectiveFrom ?? "open"} – {a.effectiveTo ?? "open"}</>}
+                  right={<>{humanLabel(a.status)} · {a.effectiveFrom ? fmtDate(a.effectiveFrom) : "open"} – {a.effectiveTo ? fmtDate(a.effectiveTo) : "open"}</>}
                 />
               ))}
             </ul>

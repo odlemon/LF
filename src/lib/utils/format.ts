@@ -26,26 +26,25 @@ function toDate(value: string | Date | null | undefined): Date | null {
 /** An em dash, not "Invalid Date" — a missing timestamp should read as absent, not as broken. */
 export const NO_DATE = "—";
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/**
+ * The one date style used across the firm app and the client portal: "30 Nov 2026".
+ * Built by hand rather than through Intl so every browser and locale renders the same text.
+ */
 export function formatDate(dateString: string | Date | null | undefined): string {
   const date = toDate(dateString);
   if (!date) return NO_DATE;
-  return new Intl.DateTimeFormat("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  }).format(date);
+  return `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
 }
 
+/** "30 Nov 2026, 14:05" — the shared date style plus a 24-hour local time. */
 export function formatDateTime(dateString: string | Date | null | undefined): string {
   const date = toDate(dateString);
   if (!date) return NO_DATE;
-  return new Intl.DateTimeFormat("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(date);
+  const hh = String(date.getHours()).padStart(2, "0");
+  const mm = String(date.getMinutes()).padStart(2, "0");
+  return `${formatDate(date)}, ${hh}:${mm}`;
 }
 
 export function formatPercentage(value: number): string {
@@ -72,9 +71,5 @@ export function formatRelativeTime(dateString: string | Date | null | undefined)
   if (diffDays === 1) return "Yesterday";
   if (diffDays < 30) return `${diffDays} days ago`;
 
-  return d.toLocaleDateString("en-US", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  return formatDate(d);
 }

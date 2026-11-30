@@ -21,6 +21,7 @@ import {
   HiExclamation,
   HiCloudUpload,
 } from "react-icons/hi";
+import { formatDateTime as sharedFormatDateTime } from "@/lib/utils/format";
 
 export default function FileStoragePage() {
   const [files, setFiles] = useState<FileMetadata[]>([]);
@@ -141,13 +142,7 @@ export default function FileStoragePage() {
     if (!dateString) return "N/A";
     const parsed = new Date(dateString);
     if (isNaN(parsed.getTime())) return "N/A";
-    return parsed.toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    return sharedFormatDateTime(parsed);
   };
 
   const getStatusBadge = (status: FileStorageStatus) => {

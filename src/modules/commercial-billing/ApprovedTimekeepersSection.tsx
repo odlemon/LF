@@ -14,6 +14,7 @@ import {
   linkClassName, money, tableHeadRowClassName, tdClassName, thClassName, useBillingAction, useBillingQuery,
 } from "./billing-ui";
 import type { ApprovedTimekeeper, EndApprovedTimekeeperInput, EndReason, RatebookAgreement } from "./ratebook.types";
+import { formatDate as fmtDate } from "@/lib/utils/format";
 
 const END_REASON_LABELS: Record<EndReason, string> = { LEFT_FIRM: "Left firm", ROLE_CHANGED: "Role changed", REPLACED: "Replaced", OTHER: "Other" };
 const END_REASON_OPTIONS: { value: EndApprovedTimekeeperInput["reason"]; label: string }[] = [
@@ -58,7 +59,7 @@ function isEnded(record: ApprovedTimekeeper) {
 }
 
 function RecordStatus({ record, asOf }: { record: ApprovedTimekeeper; asOf: string }) {
-  if (record.effectiveFrom > asOf) return <Badge>Starts {record.effectiveFrom}</Badge>;
+  if (record.effectiveFrom > asOf) return <Badge>Starts {fmtDate(record.effectiveFrom)}</Badge>;
   if (record.effectiveTo && record.effectiveTo < asOf) return <Badge>Ended{record.endReason ? ` · ${END_REASON_LABELS[record.endReason]}` : ""}</Badge>;
   return <Badge variant="success">Approved</Badge>;
 }
@@ -153,8 +154,8 @@ export function ApprovedTimekeepersSection({ agreement, canWrite, onChanged }: {
                     <td className={`${tdClassName} text-ink/60`}>{record.displayName || "—"}</td>
                     <td className={`${tdClassName} text-ink/80`}>{record.grade || "—"}</td>
                     <td className={`${tdClassName} whitespace-nowrap tabular-nums`}><RateCell record={record} agreement={agreement} /></td>
-                    <td className={`${tdClassName} whitespace-nowrap tabular-nums text-ink/80`}>{record.effectiveFrom}</td>
-                    <td className={`${tdClassName} whitespace-nowrap tabular-nums text-ink/80`}>{record.effectiveTo ?? "Open"}</td>
+                    <td className={`${tdClassName} whitespace-nowrap tabular-nums text-ink/80`}>{fmtDate(record.effectiveFrom)}</td>
+                    <td className={`${tdClassName} whitespace-nowrap tabular-nums text-ink/80`}>{record.effectiveTo ? fmtDate(record.effectiveTo) : "Open"}</td>
                     <td className={`${tdClassName} whitespace-nowrap`}><RecordStatus record={record} asOf={asOf} /></td>
                     {canWrite && <td className={`${tdClassName} whitespace-nowrap text-right`}>
                       {!isEnded(record) && <span className="inline-flex gap-4 text-xs">
@@ -299,8 +300,8 @@ function AddTimekeeperForm({ agreement, sourceRequired, onClose, onDone }: { agr
     if (!timekeeperId) next.timekeeperId = "Enter the ID exactly as it appears on invoices.";
     if (rateText && !(Number(rateText) > 0)) next.agreedRate = "Enter a rate above zero.";
     if (!effectiveFrom) next.effectiveFrom = "Choose the first approved day.";
-    else if (agreement.effectiveFrom && effectiveFrom < agreement.effectiveFrom) next.effectiveFrom = `Must be on or after the agreement start, ${agreement.effectiveFrom}.`;
-    else if (agreement.effectiveTo && effectiveFrom > agreement.effectiveTo) next.effectiveFrom = `Must be on or before the agreement end, ${agreement.effectiveTo}.`;
+    else if (agreement.effectiveFrom && effectiveFrom < agreement.effectiveFrom) next.effectiveFrom = `Must be on or after the agreement start, ${fmtDate(agreement.effectiveFrom)}.`;
+    else if (agreement.effectiveTo && effectiveFrom > agreement.effectiveTo) next.effectiveFrom = `Must be on or before the agreement end, ${fmtDate(agreement.effectiveTo)}.`;
     if (effectiveTo && effectiveFrom && effectiveTo < effectiveFrom) next.effectiveTo = "Must be on or after the approved-from date.";
     if (sourceRequired && !sourceReference) next.sourceReference = SOURCE_REQUIRED_MESSAGE;
     if (reject(form, next)) return;
@@ -314,7 +315,7 @@ function AddTimekeeperForm({ agreement, sourceRequired, onClose, onDone }: { agr
         effectiveTo: effectiveTo || null,
         sourceReference: sourceReference || null,
       });
-      onDone(`Timekeeper ${timekeeperId} approved from ${effectiveFrom}.`);
+      onDone(`Timekeeper ${timekeeperId} approved from ${fmtDate(effectiveFrom)}.`);
     });
   }
 
@@ -359,13 +360,13 @@ function EndApprovalForm({ agreementUid, record, today, sourceRequired, onClose,
     const sourceReference = fieldText(data, "sourceReference");
     const next: Errors = {};
     if (!effectiveTo) next.effectiveTo = "Choose the last approved day.";
-    else if (effectiveTo < record.effectiveFrom) next.effectiveTo = `Must be on or after the approved-from date, ${record.effectiveFrom}.`;
+    else if (effectiveTo < record.effectiveFrom) next.effectiveTo = `Must be on or after the approved-from date, ${fmtDate(record.effectiveFrom)}.`;
     if (noteRequired && !note) next.note = "Add a note explaining the reason.";
     if (sourceRequired && !sourceReference) next.sourceReference = SOURCE_REQUIRED_MESSAGE;
     if (reject(form, next)) return;
     void action.run(async () => {
       await endApprovedTimekeeper(agreementUid, record.uid, { effectiveTo, reason, note: note || null, sourceReference: sourceReference || null });
-      onDone(`Approval for ${record.timekeeperId} ends on ${effectiveTo}.`);
+      onDone(`Approval for ${record.timekeeperId} ends on ${fmtDate(effectiveTo)}.`);
     });
   }
 
@@ -406,12 +407,12 @@ function ReplaceIdForm({ agreementUid, record, today, sourceRequired, onClose, o
     if (!newTimekeeperId) next.newTimekeeperId = "Enter the new ID exactly as it appears on invoices.";
     else if (newTimekeeperId.toLowerCase() === record.timekeeperId.toLowerCase()) next.newTimekeeperId = "The new ID must be different from the current ID.";
     if (!effectiveFrom) next.effectiveFrom = "Choose the first day the new ID applies.";
-    else if (effectiveFrom <= record.effectiveFrom) next.effectiveFrom = `Must be after the current approved-from date, ${record.effectiveFrom}.`;
+    else if (effectiveFrom <= record.effectiveFrom) next.effectiveFrom = `Must be after the current approved-from date, ${fmtDate(record.effectiveFrom)}.`;
     if (sourceRequired && !sourceReference) next.sourceReference = SOURCE_REQUIRED_MESSAGE;
     if (reject(form, next)) return;
     void action.run(async () => {
       await replaceApprovedTimekeeperId(agreementUid, record.uid, { newTimekeeperId, effectiveFrom, note: fieldText(data, "note") || null, sourceReference: sourceReference || null });
-      onDone(`ID ${record.timekeeperId} replaced by ${newTimekeeperId} from ${effectiveFrom}.`);
+      onDone(`ID ${record.timekeeperId} replaced by ${newTimekeeperId} from ${fmtDate(effectiveFrom)}.`);
     });
   }
 
@@ -433,7 +434,7 @@ function RecordSummary({ record }: { record: ApprovedTimekeeper }) {
   return (
     <dl className={gridClassName}>
       <Detail label="Current ID"><span className="break-all font-mono">{record.timekeeperId}</span>{record.displayName ? <span className="font-normal text-ink/60"> · {record.displayName}</span> : null}</Detail>
-      <Detail label="Approved from">{record.effectiveFrom}{record.effectiveTo ? ` to ${record.effectiveTo}` : ""}</Detail>
+      <Detail label="Approved from">{fmtDate(record.effectiveFrom)}{record.effectiveTo ? ` to ${fmtDate(record.effectiveTo)}` : ""}</Detail>
     </dl>
   );
 }

@@ -12,6 +12,7 @@ import { ExchangeRate } from "@/modules/firm/types";
 import toast from "react-hot-toast";
 import { HiPlus, HiOutlineSwitchHorizontal, HiPencil, HiTrash, HiInformationCircle } from "react-icons/hi";
 import { Alert } from "@/components/ui/Alert";
+import { formatDate as fmtDate } from "@/lib/utils/format";
 
 const PAGE_SIZE = 10;
 
@@ -139,7 +140,7 @@ export default function FxRatesPage() {
                     <td className="px-6 py-4.5 text-xs font-bold text-ink/80 tabular-nums">
                       1 {rate.baseCurrency} = {rate.rate} {rate.quoteCurrency}
                     </td>
-                    <td className="px-6 py-4.5 text-xs font-medium text-ink/70">{rate.asOfDate}</td>
+                    <td className="px-6 py-4.5 text-xs font-medium text-ink/70">{fmtDate(rate.asOfDate)}</td>
                     <td className="px-6 py-4.5">
                       <Badge variant={rate.source === "ECB" ? "info" : "neutral"}>
                         {rate.source === "ECB" ? "ECB" : "Manual"}

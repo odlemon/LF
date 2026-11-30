@@ -16,6 +16,7 @@ import {
   panelClassName, useBillingAction, useBillingQuery,
 } from "../billing-ui";
 import { formatDateTime } from "@/lib/utils/format";
+import { formatDate as fmtDate } from "@/lib/utils/format";
 
 const STATUS_VARIANT: Record<ItemStatus, BadgeVariant> = {
   SENT: "info", APPROVED: "success", DECLINED: "error", EXPIRED: "warning",
@@ -111,7 +112,7 @@ export function ApprovalsNeededPanel() {
             <div key={r.uid} className="min-w-0 rounded-2xl border border-border p-4">
               <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-2">
                 <p className="min-w-0 truncate text-sm font-bold text-ink">{r.clientName ?? r.clientProfileUid} · {r.matterReference}</p>
-                <p className="text-xs tabular-nums text-ink/60">Due {r.dueOn}</p>
+                <p className="text-xs tabular-nums text-ink/60">Due {fmtDate(r.dueOn)}</p>
               </div>
               <ul className="mt-3 flex min-w-0 flex-col gap-2">
                 {r.items.map((item) => (

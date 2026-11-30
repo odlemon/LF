@@ -38,6 +38,7 @@ import { PersonName } from "./PersonName";
 import { PairedPdfPanel } from "./PairedPdfPanel";
 import { InvoiceLedger } from "./preflight/InvoiceLedger";
 import { formatDateTime } from "@/lib/utils/format";
+import { formatDate as fmtDate } from "@/lib/utils/format";
 
 const PAGE_SIZE = 25;
 
@@ -390,7 +391,7 @@ function CheckDetails({ uid, canWrite, canReview, currentUserUid, reviewers, cli
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge status={outcome.type} />
-                    <span className="font-semibold tabular-nums">{outcome.occurredOn}{outcome.reductionAmount != null ? ` · ${money(outcome.reductionAmount, outcome.currency)}` : outcome.paymentAmount != null ? ` · ${money(outcome.paymentAmount, outcome.currency)}` : ""}</span>
+                    <span className="font-semibold tabular-nums">{fmtDate(outcome.occurredOn)}{outcome.reductionAmount != null ? ` · ${money(outcome.reductionAmount, outcome.currency)}` : outcome.paymentAmount != null ? ` · ${money(outcome.paymentAmount, outcome.currency)}` : ""}</span>
                   </div>
                   <p className="mt-1 text-xs text-ink/60">Recorded by <PersonName uid={outcome.recordedBy} /> · {formatDateTime(outcome.recordedAt)}</p>
                 </div>

@@ -24,6 +24,7 @@ import type {
 } from "./client-coverage.types";
 import { PersonName } from "./PersonName";
 import { formatDateTime } from "@/lib/utils/format";
+import { formatDate as fmtDate } from "@/lib/utils/format";
 
 /* ---------- Shared labels (also used by the Ratebook coverage strip) ---------- */
 
@@ -136,7 +137,7 @@ export function ClientTermsSection({ clientProfileUid, record, asOf, canWrite, o
           onRecord={() => setReasonScope("GUIDELINES")}
         >
           {record.latestGuidelineRequest
-            ? <p className="text-xs text-ink/65">Latest guideline request: <strong className="text-ink">{guidelineRequestLabel(record.latestGuidelineRequest.status)}</strong>{record.latestGuidelineRequest.dueOn ? ` · due ${record.latestGuidelineRequest.dueOn}` : ""}{record.latestGuidelineRequest.open ? "" : " · closed"}</p>
+            ? <p className="text-xs text-ink/65">Latest guideline request: <strong className="text-ink">{guidelineRequestLabel(record.latestGuidelineRequest.status)}</strong>{record.latestGuidelineRequest.dueOn ? ` · due ${fmtDate(record.latestGuidelineRequest.dueOn)}` : ""}{record.latestGuidelineRequest.open ? "" : " · closed"}</p>
             : <p className="text-xs text-ink/55">No guideline request on record.</p>}
         </MissingTermRow>
         <MissingTermRow

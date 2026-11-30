@@ -12,6 +12,7 @@ import {
 import { RequestRevisionBadges, RequestRevisionNotes } from "./RequestRevisionNotes";
 import type { ExceptionEvent, FindingException, PreflightReviewer, RequestLifecycle } from "./preflight.types";
 import { formatDate, formatDateTime } from "@/lib/utils/format";
+import { formatDate as fmtDate } from "@/lib/utils/format";
 
 type Decision = "EXCEPTION_ACCEPTED" | "EXCEPTION_DECLINED";
 
@@ -162,7 +163,7 @@ export function FindingExceptionBlock({ findingKey, exception, events, currency,
         <p className="font-semibold text-ink">Accepted as a firm exception{decidedBy ? ` by ${decidedBy}` : ""}{decidedOn ? ` · ${formatDate(decidedOn)}` : ""}</p>
         {exception.reason && <p className="text-ink/80">{exception.reason}</p>}
         {exception.conditions && <p className="text-ink/80">Conditions: {exception.conditions}</p>}
-        {exception.expiresOn && <p className="text-ink/80">Expires on {exception.expiresOn}</p>}
+        {exception.expiresOn && <p className="text-ink/80">Expires on {fmtDate(exception.expiresOn)}</p>}
         <p className="text-ink/80">Expected write-down <span className="font-semibold tabular-nums text-ink">{money(exception.acceptedExposure ?? exception.exposure, currency)}</span></p>
         {exception.carriedFromCheckUid && <p className={helpClassName}>Carried forward from an earlier revision</p>}
         <p className={helpClassName}>The finding stays on record. This is the firm&apos;s internal decision and does not record client approval.</p>
@@ -173,7 +174,7 @@ export function FindingExceptionBlock({ findingKey, exception, events, currency,
         {exception.nextAction && <p className="text-ink/80">Next action: {exception.nextAction}</p>}
       </div>}
 
-      {expired && exception && <p role="status" className="text-ink/80">The accepted exception{exception.expiresOn ? ` expired on ${exception.expiresOn}` : " has expired"}. The finding counts again.</p>}
+      {expired && exception && <p role="status" className="text-ink/80">The accepted exception{exception.expiresOn ? ` expired on ${fmtDate(exception.expiresOn)}` : " has expired"}. The finding counts again.</p>}
 
       {assignedToCurrentUser && canReview && checkIsLatest && <form className="space-y-4 border-t border-border pt-4" onSubmit={submitDecision}>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -246,7 +247,7 @@ export function FindingExceptionBlock({ findingKey, exception, events, currency,
           {events.map((event) => <TimelineItem key={event.uid} title={<>{eventTitle(event)} · {formatDateTime(event.recordedAt)}</>}>
             <p>{event.reason}</p>
             {event.conditions && <p>Conditions: {event.conditions}</p>}
-            {event.expiresOn && <p>Expires on {event.expiresOn}</p>}
+            {event.expiresOn && <p>Expires on {fmtDate(event.expiresOn)}</p>}
             {event.nextAction && <p>Next action: {event.nextAction}</p>}
           </TimelineItem>)}
         </Timeline>

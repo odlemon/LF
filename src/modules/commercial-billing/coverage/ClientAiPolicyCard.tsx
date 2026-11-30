@@ -16,6 +16,7 @@ import {
   useBillingAction, useBillingQuery,
 } from "../billing-ui";
 import { PersonName } from "../PersonName";
+import { formatDate as sharedFormatDate } from "@/lib/utils/format";
 
 /*
  * R10: the client's AI policy, captured before any model or RAG workflow touches its data.
@@ -49,7 +50,7 @@ const DEFAULT_RULES: AiRedactionRule[] = ["CLIENT_NAMES", "PERSON_NAMES", "MATTE
 function formatDate(value: string | null) {
   if (!value) return null;
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? null : date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  return Number.isNaN(date.getTime()) ? null : sharedFormatDate(date);
 }
 
 export function ClientAiPolicyCard({ clientProfileUid }: { clientProfileUid: string }) {

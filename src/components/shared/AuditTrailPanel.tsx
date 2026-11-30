@@ -6,6 +6,7 @@ import { usePermission } from "@/hooks/usePermission";
 import { useEntityAuditTrail } from "@/modules/audit-trail/hooks/useAuditTrail";
 import { ACTION_SENTENCE_MAP, ACTION_COLOR_MAP } from "@/modules/audit-trail/types";
 import { HiOutlineClock, HiChevronRight } from "react-icons/hi";
+import { formatDate as sharedFormatDate } from "@/lib/utils/format";
 
 interface AuditTrailPanelProps {
   entityUid: string;
@@ -45,7 +46,7 @@ export function AuditTrailPanel({
     if (diffDays === 1) return "Yesterday";
     if (diffDays < 30) return `${diffDays} days ago`;
     
-    return d.toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" });
+    return sharedFormatDate(d);
   };
 
   // Determine if we exceed maxRows

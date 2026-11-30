@@ -25,6 +25,7 @@ import {
   HiLightningBolt,
   HiRefresh,
 } from "react-icons/hi";
+import { formatDate as sharedFormatDate } from "@/lib/utils/format";
 
 interface DatasetDetailDrawerContentProps {
   datasetUid: string;
@@ -101,11 +102,7 @@ export function DatasetDetailDrawerContent({ datasetUid }: DatasetDetailDrawerCo
     if (!dateString) return "";
     const parsed = new Date(dateString);
     if (isNaN(parsed.getTime())) return "";
-    return parsed.toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
+    return sharedFormatDate(parsed);
   };
 
   const renderPeriod = (start?: string, end?: string) => {

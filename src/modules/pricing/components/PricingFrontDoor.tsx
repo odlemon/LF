@@ -34,6 +34,7 @@ import {
   panelClassName,
   useBillingQuery,
 } from "@/modules/commercial-billing/billing-ui";
+import { formatDate as fmtDate } from "@/lib/utils/format";
 
 /*
  * R07 pricing front door: one tracker from the request to its Ratebook agreement, with the client's guideline
@@ -348,7 +349,7 @@ function GuidelineTermsCard({ terms, clientUid }: { terms: FrontDoorGuidelineTer
           <h2 id="front-door-terms" className="mt-1 text-lg font-bold tracking-tight text-ink">Client guideline</h2>
           <p className={`${helpClassName} mt-1`}>
             {terms.coverage === "PUBLISHED"
-              ? `Version ${terms.version}, effective ${terms.effectiveFrom}${terms.effectiveTo ? ` to ${terms.effectiveTo}` : ""}.`
+              ? `Version ${terms.version}, effective ${fmtDate(terms.effectiveFrom)}${terms.effectiveTo ? ` to ${fmtDate(terms.effectiveTo)}` : ""}.`
               : terms.coverage === "AMBIGUOUS"
                 ? "More than one published version applies today, so caps are not checked."
                 : "No published guideline applies today."}
