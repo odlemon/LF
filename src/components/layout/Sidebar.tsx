@@ -17,6 +17,7 @@ import {
   HiUsers,
   HiLockClosed,
   HiDatabase,
+  HiOutlineArchive,
   HiFolder,
   HiShieldCheck,
   HiChevronDown,
@@ -129,6 +130,7 @@ export function Sidebar({ isMobileOpen = false, onMobileClose }: SidebarProps = 
         { label: "Data Warehouse", route: "/settings/data-room", permission: "DATAROOM_READ", icon: HiDatabase },
         { label: "PMS Connectors", route: "/settings/data-room/pms-connectors", permission: "DATAROOM_READ", icon: HiOutlineCloudUpload },
         { label: "AI Configuration", route: "/settings/ai-config", permission: "AI_CONFIG_READ", icon: HiChip },
+        { label: "Usage & Retention", route: "/settings/billing-governance", permission: ["COMMERCIAL_USAGE_READ", "COMMERCIAL_RETENTION_MANAGE"], icon: HiOutlineArchive },
       ],
     },
     {
@@ -137,9 +139,7 @@ export function Sidebar({ isMobileOpen = false, onMobileClose }: SidebarProps = 
         { label: "Users", route: "/settings/users", permission: PERMISSIONS.USER_READ, icon: HiUsers },
         { label: "Roles", route: "/settings/roles", permission: PERMISSIONS.ROLE_READ, icon: HiLockClosed },
         { label: "SSO Admin", route: "/settings/sso", permission: PERMISSIONS.FIRM_READ, icon: HiOutlineKey },
-        { label: "Client Access Lists", route: "/settings/client-access", permission: "CLIENT_WALL_MANAGE", icon: HiLockClosed },
-        { label: "Billing Usage & Retention", route: "/settings/billing-governance", permission: ["COMMERCIAL_USAGE_READ", "COMMERCIAL_RETENTION_MANAGE"], icon: HiDatabase },
-      ],
+        { label: "Client Access Lists", route: "/settings/client-access", permission: "CLIENT_WALL_MANAGE", icon: HiLockClosed },      ],
     },
   ];
 
@@ -176,7 +176,7 @@ export function Sidebar({ isMobileOpen = false, onMobileClose }: SidebarProps = 
         }`}
       >
         <Icon className="w-5 h-5 shrink-0" />
-        {!isCollapsed && item.label}
+        {!isCollapsed && <span className="min-w-0 truncate" title={item.label}>{item.label}</span>}
       </Link>
     );
   };
