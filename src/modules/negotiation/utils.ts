@@ -184,6 +184,13 @@ export function engagementSendPlan(
   return current ? "send" : "save-then-send";
 }
 
+/** Why an engagement pack could not be loaded. Only a 404 means there is no pack yet. */
+export function packLoadFailure(status: number | null): "missing" | "forbidden" | "error" {
+  if (status === 404) return "missing";
+  if (status === 403) return "forbidden";
+  return "error";
+}
+
 /** Collapse phase lines into one editable row per fee-earner level. */
 export function aggregateRateLevels(
   lines: NegotiationRateLine[] | null | undefined

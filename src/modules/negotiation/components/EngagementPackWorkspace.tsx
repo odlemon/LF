@@ -11,14 +11,14 @@ import { formatDateTime } from "@/lib/utils/format";
 import { PERMISSIONS } from "@/lib/utils/permissions";
 import * as negotiationApi from "../api";
 import type { EngagementPack } from "../types";
-import { engagementSendPlan } from "../utils";
+import { engagementSendPlan, packLoadFailure } from "../utils";
 import { EngagementPackTeam } from "./EngagementPackTeam";
 import {
   EngagementPackDocument,
   EngagementPackStatusBadge,
 } from "./EngagementPackDocument";
 import { useDialog } from "@/components/ui/useDialog";
-import { apiErrorMessage } from "@/lib/apiError";
+import { apiErrorMessage, apiErrorStatus } from "@/lib/apiError";
 
 interface Props {
   negotiationUid: string;
@@ -57,6 +57,8 @@ export function EngagementPackWorkspace({
   const [acting, setActing] = useState(false);
   const [section, setSection] = useState<"letter" | "schedule" | "team">("letter");
   const [missing, setMissing] = useState(false);
+  // Set when the pack could not be read for a reason other than "there is none yet" (403, 500…).
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [governingLaw, setGoverningLaw] = useState("");
   const [firmAddress, setFirmAddress] = useState("");
 
@@ -75,6 +77,7 @@ export function EngagementPackWorkspace({
     if (loadKey) {
       setLoading(true);
       setMissing(false);
+      setLoadError(null);
     }
   }
 
@@ -89,9 +92,20 @@ export function EngagementPackWorkspace({
         setGoverningLaw(p.governingLaw || "");
         setFirmAddress(p.firmAddress || "");
       })
-      .catch(() => {
+      .catch((err: unknown) => {
         setPack(null);
-        setMissing(true);
+        const failure = packLoadFailure(apiErrorStatus(err));
+        if (failure === "missing") {
+          setMissing(true);
+        } else if (failure === "forbidden") {
+          setLoadError(
+            mode === "firm"
+              ? "You do not have access to this engagement pack. Ask an administrator for negotiation access."
+              : "You do not have access to this engagement pack."
+          );
+        } else {
+          setLoadError(apiErrorMessage(err, "The engagement pack could not be loaded."));
+        }
       })
       .finally(() => setLoading(false));
   }, [open, negotiationUid, mode]);
@@ -205,7 +219,7 @@ export function EngagementPackWorkspace({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {mode === "firm" && (missing || !pack) && (
+          {mode === "firm" && !loadError && (missing || !pack) && (
             <Button variant="cta" loading={acting} onClick={generate}>
               Generate pack
             </Button>
@@ -312,6 +326,11 @@ export function EngagementPackWorkspace({
         {loading ? (
           <div className="flex justify-center py-24">
             <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-ink" />
+          </div>
+        ) : loadError ? (
+          <div role="alert" className="mx-auto flex max-w-md flex-col items-center gap-2 py-24 text-center">
+            <p className="text-sm font-semibold text-ink">Engagement pack unavailable</p>
+            <p className="text-sm text-ink/60">{loadError}</p>
           </div>
         ) : pack ? (
           <div className="print:block">

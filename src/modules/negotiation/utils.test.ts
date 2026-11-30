@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { engagementSendPlan, offerActionLabel, offerTitle } from "./utils.ts";
+import { engagementSendPlan, offerActionLabel, offerTitle, packLoadFailure } from "./utils.ts";
 
 test("a client acceptance reads as an acceptance, not a counter", () => {
   assert.equal(offerTitle("ACCEPT", "CLIENT", false, "FIRM"), "Client accepted");
@@ -27,4 +27,11 @@ test("Send works in one click whether or not the reviewed terms were saved first
   assert.equal(engagementSendPlan(saved, "Delaware", "1177 Avenue of the Americas"), "save-then-send");
   assert.equal(engagementSendPlan({ ...saved, termsReviewedAt: null }, "New York", "1177 Avenue of the Americas"), "save-then-send");
   assert.equal(engagementSendPlan(saved, "  ", "1177 Avenue of the Americas"), "blocked");
+});
+
+test("only a 404 means there is no engagement pack yet", () => {
+  assert.equal(packLoadFailure(404), "missing");
+  assert.equal(packLoadFailure(403), "forbidden");
+  assert.equal(packLoadFailure(500), "error");
+  assert.equal(packLoadFailure(null), "error");
 });
