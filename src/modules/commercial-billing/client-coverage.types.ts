@@ -168,6 +168,19 @@ export interface ClientExternalIdentifier {
 }
 
 export type MatterIdentifierNamespace = "PMS" | "EBILLING";
+/** Mirrors ClientCoverageModels.IdentifierType on the backend; any other value is rejected. */
+export type ExternalIdentifierType = "CLIENT" | "ENTITY";
+
+/** Mirrors ClientCoverageModels.IdentifierNamespace. */
+export const IDENTIFIER_NAMESPACE_OPTIONS: { value: MatterIdentifierNamespace; label: string }[] = [
+  { value: "PMS", label: "Practice management (PMS)" },
+  { value: "EBILLING", label: "E-billing" },
+];
+
+export const EXTERNAL_IDENTIFIER_TYPE_OPTIONS: { value: ExternalIdentifierType; label: string }[] = [
+  { value: "CLIENT", label: "Client ID" },
+  { value: "ENTITY", label: "Billing entity ID" },
+];
 
 /** Exact external matter ID linked to an existing Ratebook client/matter pair. */
 export interface ClientMatterIdentifier {
@@ -262,9 +275,9 @@ export interface CreateClientHierarchy {
 }
 
 export interface CreateClientExternalIdentifier {
-  systemNamespace: string;
+  systemNamespace: MatterIdentifierNamespace;
   sourceSystem: string;
-  identifierType: string;
+  identifierType: ExternalIdentifierType;
   identifierValue: string;
   effectiveFrom: string;
   effectiveTo: string | null;

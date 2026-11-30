@@ -23,6 +23,7 @@ import type {
   CreateClientHierarchy,
   CreateClientMatterIdentifier,
 } from "./client-coverage.types";
+import { EXTERNAL_IDENTIFIER_TYPE_OPTIONS, IDENTIFIER_NAMESPACE_OPTIONS } from "./client-coverage.types";
 import { PersonName } from "./PersonName";
 import { formatDateTime } from "@/lib/utils/format";
 
@@ -105,7 +106,7 @@ export function MatterIdentifierManagement({ clientProfileUid, canWrite, formOpe
         <form key={correctionUid || "new-matter-mapping"} id="matter-identifier-editor" onSubmit={submit} className="space-y-5">
           <ActionError message={action.error} />
           <fieldset disabled={action.busy} className={gridClassName}>
-            <SelectField label="System namespace" name="matterNamespace" defaultValue={selectedMapping?.systemNamespace ?? "PMS"} disabled={Boolean(selectedMapping)} options={[{ value: "PMS", label: "Practice management (PMS)" }, { value: "EBILLING", label: "E-billing" }]} />
+            <SelectField label="System namespace" name="matterNamespace" defaultValue={selectedMapping?.systemNamespace ?? "PMS"} disabled={Boolean(selectedMapping)} options={IDENTIFIER_NAMESPACE_OPTIONS} />
             <Field label="Source system"><Input name="matterSourceSystem" required maxLength={100} placeholder="e.g. Clio Manage" readOnly={Boolean(selectedMapping)} defaultValue={selectedMapping?.sourceSystem ?? ""} /></Field>
             <Field label="Exact source matter ID"><Input name="matterIdentifierValue" required maxLength={255} autoComplete="off" placeholder="e.g. 00012345" readOnly={Boolean(selectedMapping)} defaultValue={selectedMapping?.identifierValue ?? ""} /></Field>
             <Field label="Configured canonical Ratebook reference"><Input name="canonicalMatterReference" required maxLength={255} autoComplete="off" placeholder="e.g. MAT-2026-014" defaultValue={selectedMapping?.matterReference ?? ""} /></Field>
@@ -160,9 +161,9 @@ export function CoverageEditor({ type, clientProfileUid, onCancel, onSaved }: { 
         await addClientHierarchy(clientProfileUid, input);
       } else if (type === "identifier") {
         const input: CreateClientExternalIdentifier = {
-          systemNamespace: fieldText(form, "systemNamespace"),
+          systemNamespace: fieldText(form, "systemNamespace") as CreateClientExternalIdentifier["systemNamespace"],
           sourceSystem: fieldText(form, "sourceSystem"),
-          identifierType: fieldText(form, "identifierType"),
+          identifierType: fieldText(form, "identifierType") as CreateClientExternalIdentifier["identifierType"],
           identifierValue: fieldText(form, "identifierValue"),
           effectiveFrom: fieldText(form, "effectiveFrom"),
           effectiveTo,
@@ -191,9 +192,9 @@ export function CoverageEditor({ type, clientProfileUid, onCancel, onSaved }: { 
         <Input name="parentClientProfileUid" required autoComplete="off" placeholder="Enter an existing client profile ID" />
       </Field>}
       {type === "identifier" && <div className={gridClassName}>
-        <Field label="System namespace"><Input name="systemNamespace" required maxLength={160} /></Field>
-        <Field label="Source system"><Input name="sourceSystem" required maxLength={160} /></Field>
-        <Field label="Identifier type"><Input name="identifierType" required maxLength={100} /></Field>
+        <SelectField label="System namespace" name="systemNamespace" required defaultValue="PMS" options={IDENTIFIER_NAMESPACE_OPTIONS} />
+        <Field label="Source system"><Input name="sourceSystem" required maxLength={160} placeholder="e.g. Clio Manage" /></Field>
+        <SelectField label="Identifier type" name="identifierType" required defaultValue="CLIENT" options={EXTERNAL_IDENTIFIER_TYPE_OPTIONS} />
         <Field label="Identifier value"><Input name="identifierValue" required maxLength={500} /></Field>
       </div>}
       {type === "billing" && <div className={gridClassName}>
