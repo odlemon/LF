@@ -46,7 +46,7 @@ function periodLabel(days: number) {
 }
 
 const eyebrow = "text-[10px] font-bold uppercase tracking-[0.18em] text-ink/50";
-const surface = "rounded-2xl border border-border bg-surface shadow-[0_1px_2px_rgba(10,10,10,0.04)]";
+const surface = "rounded-[2rem] border border-border/70 bg-surface";
 
 const RETENTION_EVENT_LABEL: Record<string, string> = {
   POLICY_CHANGED: "Retention changed",
@@ -170,11 +170,14 @@ export default function BillingGovernancePage() {
           <SkeletonTiles label="Loading usage" tiles={7} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" />
         ) : (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="flex flex-col justify-between rounded-2xl bg-ink p-5 text-on-primary sm:row-span-2">
-              <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] opacity-70"><HiOutlineUserGroup aria-hidden className="size-4" /> Active people</div>
+            <div className={`${surface} flex flex-col justify-between p-4 sm:row-span-2`}>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">Active people</span>
+                <span aria-hidden className="flex size-7 items-center justify-center rounded-full border border-border/70 bg-field text-ink/60"><HiOutlineUserGroup className="size-3.5" /></span>
+              </div>
               <div>
-                <div className="mt-6 text-5xl font-bold tracking-tight tabular-nums">{usage.activeUsers}</div>
-                <p className="mt-2 text-xs opacity-70">Used Ratebook or Preflight in the {PERIODS.find((p) => p.days === days)?.long ?? `last ${days} days`}.</p>
+                <div className="mt-6 text-4xl font-semibold tracking-tight text-ink tabular-nums">{usage.activeUsers}</div>
+                <p className="mt-1 text-[10px] leading-snug text-ink/60">Used Ratebook or Preflight in the {PERIODS.find((p) => p.days === days)?.long ?? `last ${days} days`}.</p>
               </div>
             </div>
             {USAGE_TYPES.map(({ type, label, icon: Icon }) => {
@@ -184,15 +187,15 @@ export default function BillingGovernancePage() {
               return (
                 <div key={type} className={`${surface} flex flex-col gap-3 p-4`}>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-ink/50">{label}</span>
-                    <span aria-hidden className="flex size-7 items-center justify-center rounded-lg border border-border bg-field text-ink/60"><Icon className="size-3.5" /></span>
+                    <span className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">{label}</span>
+                    <span aria-hidden className="flex size-7 items-center justify-center rounded-full border border-border/70 bg-field text-ink/60"><Icon className="size-3.5" /></span>
                   </div>
-                  <div className={`text-3xl font-bold tracking-tight tabular-nums ${events > 0 ? "text-ink" : "text-ink/30"}`}>{events}</div>
+                  <div className={`text-xl font-semibold tracking-tight tabular-nums sm:text-2xl ${events > 0 ? "text-ink" : "text-ink/30"}`}>{events}</div>
                   <div>
                     <div className="h-1 overflow-hidden rounded-full bg-field" aria-hidden>
                       <div className="h-full rounded-full bg-ink" style={{ width: `${Math.round((people / maxPeople) * 100)}%` }} />
                     </div>
-                    <p className="mt-1.5 text-[11px] text-ink/50 tabular-nums">{people} of {usage.activeUsers} {usage.activeUsers === 1 ? "person" : "people"}</p>
+                    <p className="mt-1.5 text-[10px] leading-snug text-ink/60 tabular-nums">{people} of {usage.activeUsers} {usage.activeUsers === 1 ? "person" : "people"}</p>
                   </div>
                 </div>
               );

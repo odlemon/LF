@@ -1,6 +1,7 @@
 "use client";
 
 import { PermissionGate } from "@/components/shared/PermissionGate";
+import { StatCard } from "@/components/ui/StatCard";
 import React, { useCallback, useEffect, useState } from "react";
 import { Select } from "@/components/ui/Select";
 import { humanLabel } from "@/modules/commercial-billing/billing-ui";
@@ -59,7 +60,7 @@ function Card({ title, note, icon, aside, children }: {
   title: string; note?: string; icon?: React.ReactNode; aside?: React.ReactNode; children: React.ReactNode;
 }) {
   return (
-    <section aria-label={title} className="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_1px_2px_rgba(10,10,10,0.04)]">
+    <section aria-label={title} className="flex h-full min-w-0 flex-col overflow-hidden rounded-[2rem] border border-border/70 bg-surface">
       <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 border-b border-border/70 px-5 py-4">
         <div className="flex min-w-[14rem] flex-1 items-start gap-3">
           {icon && <span aria-hidden className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl border border-border bg-field text-ink/75 [&>svg]:size-4">{icon}</span>}
@@ -120,13 +121,8 @@ function Segmented<T extends string>({ label, value, options, onChange }: { labe
   );
 }
 
-function Stat({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div className="rounded-xl border border-border bg-field/40 px-4 py-3">
-      <div className="text-[10px] font-bold uppercase tracking-wider text-ink/50">{label}</div>
-      <div className="mt-1 text-2xl font-bold tracking-tight text-ink tabular-nums">{value}</div>
-    </div>
-  );
+function Stat({ label, value, caption }: { label: string; value: React.ReactNode; caption?: React.ReactNode }) {
+  return <StatCard label={label} value={value} caption={caption} />;
 }
 
 function Section({ id, index, title, note, children }: { id: string; index: string; title: string; note: string; children: React.ReactNode }) {
@@ -814,7 +810,7 @@ export default function BillingControlsPage() {
             <h1 className="mt-1 text-3xl font-bold tracking-tight text-ink">Billing controls</h1>
             <p className="mt-2 max-w-xl text-sm leading-6 text-ink/60">Rate lookups, renewals, client notices, rejection history and how well the checks are doing.</p>
           </div>
-          <div className="w-full rounded-2xl border border-border bg-surface p-3 shadow-[0_1px_2px_rgba(10,10,10,0.04)] lg:w-80">
+          <div className="w-full rounded-[2rem] border border-border/70 bg-surface p-3 lg:w-80">
             <p className="px-1 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-ink/50">Client</p>
             <Select ariaLabel="Client" value={client} onChange={setClient}
               options={[{ value: "", label: "All clients" }, ...clients.map((c) => ({ value: c.uid, label: c.name }))]} />

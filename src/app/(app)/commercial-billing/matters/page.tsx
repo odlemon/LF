@@ -1,6 +1,7 @@
 "use client";
 
 import React, { Suspense, useEffect, useMemo, useState } from "react";
+import { StatCard } from "@/components/ui/StatCard";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
@@ -25,7 +26,7 @@ function message(error: unknown, fallback: string) {
 }
 
 const eyebrow = "text-[10px] font-bold uppercase tracking-[0.18em] text-ink/50";
-const surface = "rounded-2xl border border-border bg-surface shadow-[0_1px_2px_rgba(10,10,10,0.04)]";
+const surface = "rounded-[2rem] border border-border/70 bg-surface";
 const linkClass = "font-semibold text-ink underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink rounded-sm";
 
 function Pill({ children, strong = false }: { children: React.ReactNode; strong?: boolean }) {
@@ -41,13 +42,8 @@ function verdictStrong(verdict: string | null | undefined) {
   return Boolean(verdict && /BLOCK|HOLD|FAIL|REJECT|NEEDS/i.test(verdict));
 }
 
-function Stat({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div className="min-w-0 rounded-xl border border-border bg-field/40 px-4 py-3">
-      <div className="truncate text-[10px] font-bold uppercase tracking-wider text-ink/50">{label}</div>
-      <div className="mt-1 text-2xl font-bold tracking-tight text-ink tabular-nums">{value}</div>
-    </div>
-  );
+function Stat({ label, value, caption }: { label: string; value: React.ReactNode; caption?: React.ReactNode }) {
+  return <StatCard label={label} value={value} caption={caption} />;
 }
 
 function SkeletonBlock({ className }: { className: string }) {

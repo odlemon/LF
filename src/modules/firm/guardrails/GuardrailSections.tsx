@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { StatCard } from "@/components/ui/StatCard";
 import Link from "next/link";
 import { HiArrowRight, HiOutlineBookOpen, HiOutlineClipboardCheck, HiOutlineGlobe } from "react-icons/hi";
 import { Input } from "@/components/ui/Input";
@@ -12,7 +13,7 @@ import { CATEGORY_LABELS, OWNER_ROLE_LABELS, type CatalogueCategory, type CheckC
 /* ------------------------------------------------------------------ shared look */
 
 export const eyebrow = "text-[10px] font-bold uppercase tracking-[0.18em] text-ink/50";
-export const surface = "rounded-2xl border border-border bg-surface shadow-[0_1px_2px_rgba(10,10,10,0.04)]";
+export const surface = "rounded-[2rem] border border-border/70 bg-surface";
 export const label = "text-[10px] font-bold uppercase tracking-wider text-ink/50";
 
 export function Panel({ title, note, icon, aside, children, className = "" }: {
@@ -35,13 +36,8 @@ export function Panel({ title, note, icon, aside, children, className = "" }: {
   );
 }
 
-export function Stat({ label: text, value, strong = false }: { label: string; value: React.ReactNode; strong?: boolean }) {
-  return (
-    <div className={`min-w-0 rounded-xl px-4 py-3 ${strong ? "bg-ink text-on-primary" : "border border-border bg-field/40"}`}>
-      <div className={`truncate text-[10px] font-bold uppercase tracking-wider ${strong ? "opacity-70" : "text-ink/50"}`}>{text}</div>
-      <div className="mt-1 text-2xl font-bold tracking-tight tabular-nums">{value}</div>
-    </div>
-  );
+export function Stat({ label, value, caption }: { label: string; value: React.ReactNode; caption?: React.ReactNode }) {
+  return <StatCard label={label} value={value} caption={caption} />;
 }
 
 export function Pill({ children, strong = false }: { children: React.ReactNode; strong?: boolean }) {
@@ -147,7 +143,7 @@ export function ClientGuidelinesSection() {
         <Stat label="Clients" value={summary.total} />
         <Stat label="Guidelines published" value={summary.published} />
         <Stat label="Client has none" value={summary.noGuidelines} />
-        <Stat label="Need attention" value={summary.attention.length} strong={summary.attention.length > 0} />
+        <Stat label="Need attention" value={summary.attention.length} />
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
@@ -251,7 +247,7 @@ export function BillChecksSection() {
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Checks" value={catalogue.checks.length} />
-        <Stat label="Hold the bill" value={holds} strong />
+        <Stat label="Hold the bill" value={holds} />
         <Stat label="Flag for review" value={reviews} />
         <Stat label="Catalogue version" value={`v${catalogue.version}`} />
       </div>
@@ -324,7 +320,7 @@ export function PlatformsSection() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Platforms" value={packs.length} />
         <Stat label="Platform rules" value={rules} />
-        <Stat label="Hold the bill" value={packs.reduce((n, p) => n + p.rules.filter((r) => r.verdict === "HOLD").length, 0)} strong />
+        <Stat label="Hold the bill" value={packs.reduce((n, p) => n + p.rules.filter((r) => r.verdict === "HOLD").length, 0)} />
         <Stat label="Unconfirmed rules" value={packs.reduce((n, p) => n + p.rules.filter((r) => r.confirmation === "UNCONFIRMED").length, 0)} />
       </div>
       {packs.length === 0 ? (
