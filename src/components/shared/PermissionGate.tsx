@@ -2,14 +2,16 @@
 
 import React from "react";
 import { usePermission } from "@/hooks/usePermission";
-import { Permission } from "@/lib/utils/permissions";
+import type { Permission } from "@/lib/utils/permissions";
 
 export interface PermissionGateProps {
-  permission: Permission;
+  /** A permission, or a list of which any one grants access. */
+  permission: Permission | string | readonly (Permission | string)[];
   children: React.ReactNode;
   fallback?: React.ReactNode;
 }
 
+/** Renders its children only for a user holding the permission (from /auth/me); otherwise the fallback. */
 export function PermissionGate({
   permission,
   children,

@@ -63,3 +63,13 @@ export type Permission = typeof PERMISSIONS[keyof typeof PERMISSIONS];
 export function hasPermission(userPermissions: string[], requiredPermission: string): boolean {
   return userPermissions.includes(requiredPermission);
 }
+
+/** Whether the user holds the permission, or any one of a list of them. */
+export function hasAnyPermission(
+  userPermissions: readonly string[] | null | undefined,
+  required: string | readonly string[],
+): boolean {
+  if (!userPermissions || userPermissions.length === 0) return false;
+  const list: readonly string[] = typeof required === "string" ? [required] : required;
+  return list.some((permission) => userPermissions.includes(permission));
+}

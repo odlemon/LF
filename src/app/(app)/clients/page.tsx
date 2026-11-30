@@ -1,5 +1,6 @@
 "use client";
 
+import { PermissionGate } from "@/components/shared/PermissionGate";
 import React, { useMemo, useState } from "react";
 import { useClients } from "@/modules/firm/hooks/useFirm";
 import { Alert } from "@/components/ui/Alert";
@@ -41,14 +42,16 @@ export default function ClientsPage() {
           <h1 className="text-2xl font-bold text-ink tracking-tight">Clients</h1>
           <p className="text-sm text-ink/60 mt-1">Manage institutional and corporate client profiles and configure client portal parameters.</p>
         </div>
-        <Button
-          variant="primary"
-          onClick={() => setIsModalOpen(true)}
-          className="self-start sm:self-center"
-        >
-          <HiPlus className="w-4 h-4" />
-          Add Client
-        </Button>
+        <PermissionGate permission="CLIENT_CREATE">
+          <Button
+            variant="primary"
+            onClick={() => setIsModalOpen(true)}
+            className="self-start sm:self-center"
+          >
+            <HiPlus className="w-4 h-4" />
+            Add Client
+          </Button>
+        </PermissionGate>
       </div>
 
       <div className="relative max-w-md w-full">

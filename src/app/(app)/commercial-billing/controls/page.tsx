@@ -1,5 +1,6 @@
 "use client";
 
+import { PermissionGate } from "@/components/shared/PermissionGate";
 import React, { useCallback, useEffect, useState } from "react";
 import { Select } from "@/components/ui/Select";
 import { humanLabel } from "@/modules/commercial-billing/billing-ui";
@@ -742,8 +743,12 @@ export default function BillingControlsPage() {
         <RateLookup key={`rates-${client}`} client={client} />
         <Renewals />
         <Notices key={`notices-${client}`} client={client} />
-        <LetterReader client={client} />
-        <div className="lg:col-span-2"><RejectionLogs key={`logs-${client}`} client={client} /></div>
+        {/* Drafting an agreement from a letter writes to the Ratebook; rejection logs need their own permission.
+            Read-only roles such as Auditor do not see controls that would only fail with a 403. */}
+        <PermissionGate permission="RATEBOOK_WRITE"><LetterReader client={client} /></PermissionGate>
+        <PermissionGate permission="REJECTION_LOG_MANAGE">
+          <div className="lg:col-span-2"><RejectionLogs key={`logs-${client}`} client={client} /></div>
+        </PermissionGate>
         <div className="lg:col-span-2"><RuleScorecardCard key={`card-${client}`} client={client} /></div>
         <PairedPdfLinks key={`pdf-${client}`} client={client} />
         <RiskRegisterLinks key={`risk-${client}`} client={client} />

@@ -1,5 +1,6 @@
 "use client";
 
+import { PermissionGate } from "@/components/shared/PermissionGate";
 import type { ApiError } from "@/lib/apiError";
 
 import React, { useState, useEffect, useCallback } from "react";
@@ -139,14 +140,16 @@ export default function VolumeDiscountsPage() {
           <h1 className="text-2xl font-bold text-ink tracking-tight">Volume Discounts</h1>
           <p className="text-sm text-ink/60 mt-1">Manage tiered discount programs and client spend tracking.</p>
         </div>
-        <Button
-          variant="primary"
-          onClick={() => setIsCreateOpen(true)}
-          className="self-start sm:self-center"
-        >
-          <HiPlus className="w-4 h-4" />
-          New Program
-        </Button>
+        <PermissionGate permission="VOLUME_DISCOUNT_PROGRAM_CREATE">
+          <Button
+            variant="primary"
+            onClick={() => setIsCreateOpen(true)}
+            className="self-start sm:self-center"
+          >
+            <HiPlus className="w-4 h-4" />
+            New Program
+          </Button>
+        </PermissionGate>
       </div>
 
       {error && (

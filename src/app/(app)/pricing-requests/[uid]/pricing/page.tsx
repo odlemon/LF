@@ -1,5 +1,7 @@
 "use client";
 
+import { hasAnyPermission } from "@/lib/utils/permissions";
+import { PermissionGate } from "@/components/shared/PermissionGate";
 import { opensReviewView, reviewTarget } from "@/modules/pricing/reviewAccess";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -113,6 +115,7 @@ export default function PricingWorkspacePage() {
     scenarioId ? negotiations.find((n) => n.scenarioUid === scenarioId) : undefined;
 
   const roles = user?.roles || [];
+  const canWriteScenario = hasAnyPermission(user?.permissions, ["SCENARIO_UPDATE", "REQUEST_UPDATE"]);
 
   useEffect(() => {
     let cancelled = false;
@@ -341,12 +344,14 @@ export default function PricingWorkspacePage() {
             Front door
           </Link>
           {!workspace.isEmpty && !workspace.isGenerating && (
-            <Button
-              variant="secondary"
-              onClick={() => void workspace.generate()}
-            >
-              Regenerate
-            </Button>
+            <PermissionGate permission={["SCENARIO_CREATE", "REQUEST_UPDATE"]}>
+              <Button
+                variant="secondary"
+                onClick={() => void workspace.generate()}
+              >
+                Regenerate
+              </Button>
+            </PermissionGate>
           )}
         </div>
       </div>
@@ -522,7 +527,7 @@ export default function PricingWorkspacePage() {
                       Set as preferred
                     </Button>
                   )}
-                  {canSubmit && (
+                  {canSubmit && canWriteScenario && (
                     <Button
                       variant="cta"
                       loading={workspace.isSubmitting}
