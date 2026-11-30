@@ -100,11 +100,7 @@ export function useLazyBillingQuery<T>(enabled: boolean, fetcher: (signal: Abort
   return query;
 }
 
-/** "Line 3 · A" for a line finding, "Invoice level" for a finding with no line. */
-export function findingLineLabel(lineNumber: number | null | undefined, lineReference: string | null | undefined) {
-  if (lineNumber && lineNumber > 0) return `Line ${lineNumber}${lineReference ? ` · ${lineReference}` : ""}`;
-  return lineReference ? `Line ${lineReference}` : "Invoice level";
-}
+export { findingLineLabel } from "./findingLineLabel";
 
 export function useBillingAction() {
   const inFlight = useRef(false);

@@ -14,6 +14,7 @@ import {
   ActionError, Button, Field, SelectField, StatusBadge, Timeline, TimelineItem, Uid, helpClassName, humanLabel, labelClassName,
   linkClassName, money, useBillingAction,
 } from "./billing-ui";
+import { findingLineLabel } from "./findingLineLabel";
 import type { ExceptionEvent, Finding, FindingException, ManualReviewEvent, ManualReviewEventType, PreflightReviewer, RequestLifecycle } from "./preflight.types";
 import { OWNER_ROLE_LABELS, ownerRoleOf } from "./check-catalogue.types";
 import { formatDateTime } from "@/lib/utils/format";
@@ -128,7 +129,7 @@ export function FindingRow({ finding, currency, clientProfileUid, canReadRateboo
         <StatusBadge status={finding.severity} className="shrink-0 sm:mt-0.5" />
         <div className="min-w-0 space-y-1 wrap-anywhere">
           <p><strong className="font-bold text-ink">{finding.message}</strong></p>
-          <p className="text-xs text-ink/60">{finding.lineNumber > 0 ? `Line ${finding.lineNumber}${finding.lineReference ? ` · ${finding.lineReference}` : ""}` : "Invoice level"} · Owner {OWNER_ROLE_LABELS[ownerRoleOf(finding.owner)]}{finding.checkSource ? ` · Source ${finding.checkSource}` : ""}</p>
+          <p className="text-xs text-ink/60">{findingLineLabel(finding.lineNumber, finding.lineReference)} · Owner {OWNER_ROLE_LABELS[ownerRoleOf(finding.owner)]}{finding.checkSource ? ` · Source ${finding.checkSource}` : ""}</p>
           <p className="text-ink/80"><span className="font-semibold text-ink">Next action:</span> {finding.suggestedAction}</p>
         </div>
       </div>
