@@ -1,7 +1,8 @@
 "use client";
 
 import { billingRouteHelp } from "./billingRouteHelp";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getClientCoverage } from "@/lib/api/modules/client-coverage.api";
 import type { ChangeEvent, FormEvent, ReactNode } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Input } from "@/components/ui/Input";
@@ -45,6 +46,9 @@ export function InvoiceUpload({ clients, previous, previousIdentity, onChecked }
     ? previousIdentity?.sourceSystem ?? previous.billingPlatform ?? ""
     : previous?.billingPlatform ?? "");
   const [identitySourceSystem, setIdentitySourceSystem] = useState(previousIdentity?.sourceSystem ?? (previous?.billingRoute === "EBILLING" ? previous.billingPlatform ?? "" : ""));
+  // The route the client's coverage records ("Legal Tracker, covered"), offered until the user picks a route.
+  const [routeChosen, setRouteChosen] = useState(Boolean(previous));
+  const [routeFromCoverage, setRouteFromCoverage] = useState<string | null>(null);
   const [clientIdentifier, setClientIdentifier] = useState(previousIdentity?.clientIdentifier ?? "");
   const [entityIdentifier, setEntityIdentifier] = useState(previousIdentity?.entityIdentifier ?? "");
   const [matterIdentifier, setMatterIdentifier] = useState("");
@@ -60,6 +64,28 @@ export function InvoiceUpload({ clients, previous, previousIdentity, onChecked }
   const [typedFields, setTypedFields] = useState<ReadonlySet<FileFillableField>>(() => new Set());
   // "File says X" notes under typed values that differ from the chosen file.
   const [fileNotes, setFileNotes] = useState<Partial<Record<FileFillableField, string>>>({});
+
+  useEffect(() => {
+    if (routeChosen || !clientProfileUid) return;
+    const controller = new AbortController();
+    const today = new Date().toISOString().slice(0, 10);
+    getClientCoverage(clientProfileUid, today, controller.signal).then((coverage) => {
+      const covered = coverage.billingCoverage.filter((item) => item.status === "COVERED" && item.platform
+        && item.effectiveFrom <= today && (!item.effectiveTo || item.effectiveTo >= today));
+      const platforms = [...new Set(covered.map((item) => item.platform as string))];
+      if (platforms.length !== 1) {
+        setRouteFromCoverage(null);
+        return;
+      }
+      setBillingRoute("EBILLING");
+      setBillingPlatform(platforms[0]);
+      setIdentitySourceSystem(platforms[0]);
+      setRouteFromCoverage(platforms[0]);
+    }).catch(() => {
+      // Without coverage access or data the user states the route, as before.
+    });
+    return () => controller.abort();
+  }, [clientProfileUid, routeChosen]);
 
   /** Records a hand edit: the field now belongs to the user and its file note no longer applies. */
   function typedBy(field: FileFillableField) {
@@ -281,6 +307,8 @@ export function InvoiceUpload({ clients, previous, previousIdentity, onChecked }
           <div className={gridClassName}>
             <SelectField label="Billing route" name="billingRoute" value={billingRoute} options={BILLING_ROUTE_OPTIONS} onChange={(value) => {
               const route = value as BillingRoute;
+              setRouteChosen(true);
+              setRouteFromCoverage(null);
               setBillingRoute(route);
               setIdentityPreview(undefined);
               setIdentityConfirmed(false);
@@ -293,7 +321,8 @@ export function InvoiceUpload({ clients, previous, previousIdentity, onChecked }
                 setIdentitySourceSystem(platform);
               }
             }} />
-            {billingRoute === "EBILLING" && <Field label="Billing platform" error={fieldErrors.billingPlatform}><Input error={Boolean(fieldErrors.billingPlatform)} name="billingPlatform" value={billingPlatform} onChange={(event) => {
+            {billingRoute === "EBILLING" && <Field label="Billing platform" error={fieldErrors.billingPlatform} hint={routeFromCoverage === billingPlatform && routeFromCoverage ? "From the client's recorded billing coverage" : undefined}><Input error={Boolean(fieldErrors.billingPlatform)} name="billingPlatform" value={billingPlatform} onChange={(event) => {
+              setRouteChosen(true);
               setBillingPlatform(event.target.value);
               setIdentitySourceSystem(event.target.value);
               setIdentityPreview(undefined);

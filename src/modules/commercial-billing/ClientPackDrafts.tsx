@@ -160,7 +160,7 @@ function GuidelineFillNote({ proposal }: { proposal: GuidelineTermsProposal }) {
       {proposal.manual.length > 0 && <details>
         <summary className="cursor-pointer font-semibold text-ink">{proposal.manual.length} obligations stay manual review</summary>
         <ul className="mt-2 space-y-1">
-          {proposal.manual.map((item, index) => <li key={index} className="wrap-anywhere">{item.clause ? <span className="font-semibold text-ink">cl. {item.clause} </span> : null}{item.text}</li>)}
+          {proposal.manual.map((item, index) => <li key={index} className="wrap-anywhere">{item.clause ? <span className="font-semibold text-ink">cl. {item.clause} </span> : null}{item.clause && item.text.startsWith(`${item.clause} `) ? item.text.slice(item.clause.length + 1) : item.text}</li>)}
         </ul>
       </details>}
     </div>
