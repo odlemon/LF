@@ -14,6 +14,7 @@ import { Modal } from "@/components/ui/Modal";
 import { Select } from "@/components/ui/Select";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { useAuditTrail } from "@/modules/audit-trail/hooks/useAuditTrail";
+import { AuditTrailViews } from "@/modules/audit-trail/system-access/AuditTrailViews";
 import { AuditEvent, ACTION_LABEL_MAP } from "@/modules/audit-trail/types";
 import { HiClipboardCopy, HiEye, HiClipboardList, HiOutlineFilter, HiOutlineDownload, HiX } from "react-icons/hi";
 import { auditApi } from "@/lib/api/modules/audit.api";
@@ -496,7 +497,7 @@ export default function AuditTrailPage() {
           </div>
         }
       >
-        <AuditTrailContent />
+        <AuditTrailViews activity={<AuditTrailContent />} />
       </Suspense>
     </PermissionGate>
   );

@@ -453,6 +453,12 @@
   ],
   "recentUpdates": [
     {
+      "at": "2026-11-30T01:00:00.000Z",
+      "id": "SYSTEM-ACCESS-AUDIT",
+      "status": "done",
+      "text": "New \"System access\" tab in the Audit trail. Admins with AUDIT_READ can now see sign-ins, failed sign-ins, sign-outs, expired sessions, token refreshes, SSO sign-ins, password resets and every page opened, in both the firm app and the client portal. Each entry shows the time, user, location (from a local GeoLite2 file only), device and IP. The list has filters, a per-person session timeline and a CSV export. IPs are masked in the list, and records are kept for 400 days. Five failed sign-ins on one account, or a sign-in from a new country, alerts the admins."
+    },
+    {
       "at": "2026-11-30T01:10:00.000Z",
       "id": "QA-DATES-AND-DAYS-WAITING",
       "status": "done",

@@ -9,6 +9,7 @@ import { Sidebar } from "@/components/layout/Sidebar";
 import { Navbar } from "@/components/layout/Navbar";
 import { AppToaster } from "@/components/ui/AppToaster";
 import { ConnectionBanner } from "@/components/layout/ConnectionBanner";
+import { PageViewTracker } from "@/components/shared/PageViewTracker";
 
 function FirmShell({ children }: { children: React.ReactNode }) {
   const { theme } = useTheme();
@@ -48,6 +49,7 @@ function FirmShell({ children }: { children: React.ReactNode }) {
         </main>
       </div>
       <AppToaster />
+      <PageViewTracker />
     </div>
   );
 }

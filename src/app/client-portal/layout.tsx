@@ -10,6 +10,7 @@ import { AppToaster } from "@/components/ui/AppToaster";
 import { ClientPortalTopBar } from "@/modules/client-portal/components/ClientPortalTopBar";
 import { MustChangePasswordBanner } from "@/modules/client-portal/components/MustChangePasswordBanner";
 import { ConnectionBanner } from "@/components/layout/ConnectionBanner";
+import { PageViewTracker } from "@/components/shared/PageViewTracker";
 
 function ClientShell({ children }: { children: React.ReactNode }) {
   const { theme } = useTheme();
@@ -58,6 +59,7 @@ function ClientShell({ children }: { children: React.ReactNode }) {
         </main>
       </div>
       <AppToaster />
+      <PageViewTracker />
     </div>
   );
 }

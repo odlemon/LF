@@ -4,6 +4,7 @@ import React, { createContext, useState, useEffect, useCallback } from "react";
 import { User } from "@/types/api";
 import { apiClient } from "@/lib/api/client";
 import { ENDPOINTS } from "@/lib/api/endpoints";
+import { recordSignOut } from "@/lib/access/accessTracking";
 
 interface BackendPermission {
   name: string;
@@ -173,6 +174,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = async () => {
     setIsLoading(true);
     try {
+      // Recorded while the token still works; never holds sign-out up for long.
+      await recordSignOut();
       if (typeof window !== "undefined") {
         localStorage.removeItem("token");
       }

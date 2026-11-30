@@ -3,6 +3,7 @@
 import React, { createContext, useState, useEffect, useCallback } from "react";
 import { ClientUser } from "@/types/api";
 import { apiClient } from "@/lib/api/client";
+import { recordSignOut } from "@/lib/access/accessTracking";
 import { getPortalMe, type PortalMe } from "@/modules/client-portal/api";
 
 export interface ClientAuthContextType {
@@ -161,6 +162,8 @@ export function ClientAuthProvider({ children }: { children: React.ReactNode }) 
   const logout = async () => {
     setIsLoading(true);
     try {
+      // Recorded while the token still works; never holds sign-out up for long.
+      await recordSignOut();
       clearClientSession();
       setUser(null);
       try {
