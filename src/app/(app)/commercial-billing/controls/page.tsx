@@ -36,6 +36,7 @@ import { listIngestionRuns } from "@/lib/api/modules/guideline-ingestion.api";
 import { formatDate as sharedFormatDate } from "@/lib/utils/format";
 import { formatDate as fmtDate } from "@/lib/utils/format";
 import { SkeletonLines } from "@/components/ui/Skeleton";
+import { HiOutlineBell, HiOutlineCalendar, HiOutlineChartBar, HiOutlineDocumentSearch, HiOutlineDocumentText, HiOutlineExclamationCircle, HiOutlineScale, HiOutlineShieldCheck, HiOutlineUpload } from "react-icons/hi";
 
 type CheckPage = Awaited<ReturnType<typeof listChecks>>;
 
@@ -43,43 +44,102 @@ function message(error: unknown, fallback: string) {
   return (error as { response?: { data?: { message?: string } } })?.response?.data?.message ?? fallback;
 }
 
-const field = "h-9 min-w-0 rounded-full border border-border bg-field px-3 text-sm text-ink";
+const field = "h-10 min-w-0 rounded-xl border border-border bg-surface px-3.5 text-sm text-ink placeholder:text-ink/35 transition focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10";
 const button =
-  "h-9 shrink-0 rounded-full border border-ink bg-ink px-4 text-sm font-medium text-surface transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/40 disabled:opacity-40";
+  "inline-flex h-9 shrink-0 items-center justify-center rounded-full bg-ink px-4 text-xs font-bold text-on-primary transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-35";
 const ghost =
-  "h-9 shrink-0 rounded-full border border-border px-4 text-sm text-ink transition hover:bg-ink/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/40 disabled:opacity-40";
+  "inline-flex h-9 shrink-0 items-center justify-center rounded-full border border-border bg-surface px-4 text-xs font-bold text-ink transition hover:border-ink/40 hover:bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-35";
+const fieldLabel = "flex min-w-0 flex-col gap-1.5 text-[10px] font-bold uppercase tracking-wider text-ink/55";
+const th = "whitespace-nowrap px-4 py-2.5 text-[10px] font-bold uppercase tracking-wider text-ink/50";
+const td = "px-4 py-2.5";
+const eyebrow = "text-[10px] font-bold uppercase tracking-[0.18em] text-ink/50";
 
-function Card({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
+function Card({ title, note, icon, aside, children }: {
+  title: string; note?: string; icon?: React.ReactNode; aside?: React.ReactNode; children: React.ReactNode;
+}) {
   return (
-    <section className="rounded-[2rem] border border-border/60 bg-surface p-5 shadow-sm">
-      <h2 className="text-sm font-semibold text-ink">{title}</h2>
-      {note && <p className="mt-1 text-xs text-ink/50">{note}</p>}
-      <div className="mt-4 flex flex-col gap-3">{children}</div>
+    <section aria-label={title} className="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_1px_2px_rgba(10,10,10,0.04)]">
+      <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 border-b border-border/70 px-5 py-4">
+        <div className="flex min-w-[14rem] flex-1 items-start gap-3">
+          {icon && <span aria-hidden className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl border border-border bg-field text-ink/75 [&>svg]:size-4">{icon}</span>}
+          <div className="min-w-0">
+            <h3 className="text-[15px] font-bold tracking-tight text-ink">{title}</h3>
+            {note && <p className="mt-0.5 text-xs leading-5 text-ink/55">{note}</p>}
+          </div>
+        </div>
+        {aside && <div className="shrink-0">{aside}</div>}
+      </header>
+      <div className="flex flex-1 flex-col gap-4 p-5">{children}</div>
     </section>
   );
 }
 
 function State({ text }: { text: string }) {
-  return <p className="rounded-2xl border border-dashed border-border/70 px-4 py-3 text-xs text-ink/55">{text}</p>;
+  return <p className="flex min-h-[3.25rem] items-center rounded-xl bg-field/70 px-4 py-3 text-xs leading-5 text-ink/55">{text}</p>;
 }
 
 function Problem({ text }: { text: string | null }) {
   if (!text) return null;
-  return <p role="alert" className="rounded-2xl border border-ink/30 px-4 py-3 text-xs text-ink">{text}</p>;
+  return <p role="alert" className="rounded-xl border border-ink/25 bg-field/60 px-4 py-3 text-xs font-medium leading-5 text-ink">{text}</p>;
 }
 
-function FileInput({ id, label, accept, onFile }: { id: string; label: string; accept: string; onFile: (f: File | null) => void }) {
+function FileInput({ id, label, accept, hint, onFile }: { id: string; label: string; accept: string; hint: string; onFile: (f: File | null) => void }) {
+  const [name, setName] = useState<string | null>(null);
   return (
-    <label htmlFor={id} className="flex min-w-0 flex-1 flex-col gap-1 text-xs text-ink/60">
-      {label}
-      <input
-        id={id}
-        type="file"
-        accept={accept}
-        className="text-sm text-ink file:mr-3 file:h-9 file:rounded-full file:border file:border-border file:bg-field file:px-4 file:text-sm file:text-ink"
-        onChange={(e) => onFile(e.target.files?.[0] ?? null)}
-      />
-    </label>
+    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+      <span className="text-[10px] font-bold uppercase tracking-wider text-ink/55">{label}</span>
+      <label htmlFor={id} className="flex min-h-[3.25rem] cursor-pointer items-center gap-3 rounded-xl border border-dashed border-border bg-field/50 px-3.5 py-2.5 transition hover:border-ink/40 hover:bg-field has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink">
+        <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-ink/70"><HiOutlineUpload className="size-4" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-semibold text-ink">{name ?? "Choose a file"}</span>
+          <span className="block text-xs text-ink/50">{name ? "Click to choose another" : hint}</span>
+        </span>
+        <input
+          id={id}
+          type="file"
+          accept={accept}
+          className="sr-only"
+          onChange={(e) => { const f = e.target.files?.[0] ?? null; setName(f?.name ?? null); onFile(f); }}
+        />
+      </label>
+    </div>
+  );
+}
+
+function Segmented<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
+  return (
+    <div role="radiogroup" aria-label={label} className="inline-flex rounded-full border border-border bg-field p-0.5">
+      {options.map((o) => (
+        <button key={o.value} type="button" role="radio" aria-checked={value === o.value} onClick={() => onChange(o.value)}
+          className={`h-7 rounded-full px-3 text-[11px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink ${value === o.value ? "bg-ink text-on-primary" : "text-ink/60 hover:text-ink"}`}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: React.ReactNode }) {
+  return (
+    <div className="rounded-xl border border-border bg-field/40 px-4 py-3">
+      <div className="text-[10px] font-bold uppercase tracking-wider text-ink/50">{label}</div>
+      <div className="mt-1 text-2xl font-bold tracking-tight text-ink tabular-nums">{value}</div>
+    </div>
+  );
+}
+
+function Section({ id, index, title, note, children }: { id: string; index: string; title: string; note: string; children: React.ReactNode }) {
+  return (
+    <section id={id} aria-labelledby={`${id}-title`} className="flex scroll-mt-24 flex-col gap-4">
+      <div className="flex items-end justify-between gap-4 border-b border-border pb-3">
+        <div>
+          <p className={`${eyebrow} tabular-nums`}>{index}</p>
+          <h2 id={`${id}-title`} className="mt-1 text-lg font-bold tracking-tight text-ink">{title}</h2>
+        </div>
+        <p className="hidden max-w-sm text-right text-xs leading-5 text-ink/55 md:block">{note}</p>
+      </div>
+      {children}
+    </section>
   );
 }
 
@@ -103,18 +163,18 @@ function RateLookup({ client }: { client: string }) {
   }, [client]);
 
   return (
-    <Card title="Rate lookup" note="What you see follows your role: full, rate card, or summary. Strategic and G30 clients route to Pricing.">
+    <Card title="Rate lookup" icon={<HiOutlineScale />} note="Agreed rates for the client. What you see follows your role; strategic and G30 clients route to Pricing.">
       {!client && <State text="Choose a client to look up its agreed rates." />}
       {loading && <SkeletonLines label="Looking up rates" className="py-1" />}
       <Problem text={error} />
       {result && (
         <>
-          <p className="text-xs text-ink/60">
-            Your view: <span className="font-medium text-ink">{words(result.view)}</span>
-            {result.strategic && " · strategic client"}
-            {result.g30 && " · G30 client"}
-          </p>
-          {result.message && <p className="rounded-2xl border border-ink/30 px-4 py-3 text-xs text-ink">{result.message}</p>}
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+            <span className="rounded-full border border-border px-2.5 py-1 text-ink/70">{words(result.view)} view</span>
+            {result.strategic && <span className="rounded-full bg-ink px-2.5 py-1 text-on-primary">Strategic</span>}
+            {result.g30 && <span className="rounded-full bg-ink px-2.5 py-1 text-on-primary">G30</span>}
+          </div>
+          {result.message && <Problem text={result.message} />}
           {result.routedToPricing && result.pricingRequest && (
             <a className={`${button} inline-flex w-fit items-center`} href={`/pricing-requests?new=1&client=${encodeURIComponent(result.pricingRequest.clientProfileUid)}`}>
               Open a pricing request
@@ -123,19 +183,25 @@ function RateLookup({ client }: { client: string }) {
           {result.agreements.length === 0 ? (
             <State text="No agreement is recorded for this client." />
           ) : (
-            <ul className="divide-y divide-border/60">
+            <ul className="flex flex-col gap-3">
               {result.agreements.map((a) => (
-                <li key={a.agreementUid} className="py-2.5 text-sm">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-ink">Version <span className="tabular-nums">{a.version}</span> · {a.currency} · {a.matterReference ?? "all matters"}</span>
-                    <span className="text-xs text-ink/60 tabular-nums">{words(a.status)} · {a.effectiveFrom ? fmtDate(a.effectiveFrom) : "open"} – {a.effectiveTo ? fmtDate(a.effectiveTo) : "open"}</span>
+                <li key={a.agreementUid} className="rounded-xl border border-border p-4 text-sm">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-bold text-ink">Version <span className="tabular-nums">{a.version}</span> <span className="font-normal text-ink/55">· {a.matterReference ?? "All matters"}</span></div>
+                      <div className="mt-0.5 text-xs text-ink/55 tabular-nums">{a.effectiveFrom ? fmtDate(a.effectiveFrom) : "Open"} – {a.effectiveTo ? fmtDate(a.effectiveTo) : "open"}</div>
+                    </div>
+                    <span className="rounded-full border border-border px-2.5 py-0.5 text-[11px] font-bold text-ink/70">{words(a.status)}</span>
                   </div>
                   {Object.keys(a.gradeRates).length > 0 && (
-                    <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink/70">
+                    <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-1.5 border-t border-border/70 pt-3 text-xs sm:grid-cols-2">
                       {Object.entries(a.gradeRates).map(([g, r]) => (
-                        <span key={g}>{words(g)} <span className="tabular-nums text-ink">{money(r)}</span></span>
+                        <div key={g} className="flex items-baseline justify-between gap-2">
+                          <dt className="truncate text-ink/55">{words(g)}</dt>
+                          <dd className="font-semibold tabular-nums text-ink">{a.currency} {money(r)}</dd>
+                        </div>
                       ))}
-                    </div>
+                    </dl>
                   )}
                 </li>
               ))}
@@ -178,14 +244,10 @@ function Renewals() {
   };
 
   return (
-    <Card title="Renewals" note="Raised six and three months before an agreement ends.">
-      <Select
-        className="sm:max-w-[12rem]"
-        ariaLabel="Show renewal tasks"
-        value={status}
-        onChange={(value) => { setTasks(null); setError(null); setStatus(value as "OPEN" | "DONE" | "ALL"); }}
-        options={[{ value: "OPEN", label: "Open" }, { value: "DONE", label: "Done" }, { value: "ALL", label: "All" }]}
-      />
+    <Card title="Renewals" icon={<HiOutlineCalendar />} note="Raised six and three months before an agreement ends."
+      aside={<Segmented label="Show renewal tasks" value={status}
+        onChange={(value) => { if (value === status) return; setTasks(null); setError(null); setStatus(value); }}
+        options={[{ value: "OPEN", label: "Open" }, { value: "DONE", label: "Done" }, { value: "ALL", label: "All" }]} />}>
       <Problem text={error} />
       {tasks === null && !error && <SkeletonLines label="Loading renewal tasks" className="py-1" />}
       {tasks?.length === 0 && <State text="No renewal tasks." />}
@@ -193,10 +255,16 @@ function Renewals() {
         <ul className="divide-y divide-border/60">
           {tasks.map((t) => (
             <li key={t.uid} className="flex flex-col gap-2 py-2.5 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0 text-sm">
-                <div className="truncate text-ink">{t.clientName ?? t.clientProfileUid}</div>
-                <div className="text-xs text-ink/55 tabular-nums">
-                  {t.window === "SIX_MONTHS" ? "Six-month" : "Three-month"} notice · ends {fmtDate(t.effectiveTo)} · {t.daysToExpiry} days
+              <div className="flex min-w-0 items-center gap-3 text-sm">
+                <span className="flex size-11 shrink-0 flex-col items-center justify-center rounded-xl border border-border bg-field/60 leading-none">
+                  <span className="text-sm font-bold tabular-nums text-ink">{t.daysToExpiry}</span>
+                  <span className="mt-0.5 text-[9px] font-bold uppercase tracking-wider text-ink/45">days</span>
+                </span>
+                <div className="min-w-0">
+                  <div className="truncate font-semibold text-ink">{t.clientName ?? t.clientProfileUid}</div>
+                  <div className="text-xs text-ink/55 tabular-nums">
+                    {t.window === "SIX_MONTHS" ? "Six-month" : "Three-month"} notice · ends {fmtDate(t.effectiveTo)}
+                  </div>
                 </div>
               </div>
               {t.status === "OPEN" ? (
@@ -204,7 +272,7 @@ function Renewals() {
                   {busy === t.uid ? "Saving…" : "Mark done"}
                 </button>
               ) : (
-                <span className="text-xs text-ink/55">Done</span>
+                <span className="w-fit rounded-full border border-border px-2.5 py-0.5 text-[11px] font-bold text-ink/55">Done</span>
               )}
             </li>
           ))}
@@ -248,8 +316,8 @@ function LetterReader({ client }: { client: string }) {
   };
 
   return (
-    <Card title="Read an engagement letter" note="For matters not priced in Lysp. Text PDF or .docx. A draft goes through the usual agree and live confirmation.">
-      <FileInput id="letter-file" label="Engagement letter" accept=".pdf,.docx" onFile={setFile} />
+    <Card title="Read an engagement letter" icon={<HiOutlineDocumentText />} note="For matters not priced in Lysp. The draft goes through the usual agree and live confirmation.">
+      <FileInput id="letter-file" label="Engagement letter" hint="Text PDF or .docx" accept=".pdf,.docx" onFile={setFile} />
       <div className="flex flex-wrap gap-2">
         <button type="button" className={ghost} disabled={!file || !client || busy} onClick={() => run(false)}>Read</button>
         <button type="button" className={button} disabled={!file || !client || busy || !reading || !mappingReady || Boolean(reading.draft)} onClick={() => run(true)}>
@@ -257,7 +325,7 @@ function LetterReader({ client }: { client: string }) {
         </button>
       </div>
       {!client && <State text="Choose a client first." />}
-      {busy && <State text="Reading the letter…" />}
+      {busy && <SkeletonLines label="Reading the letter" className="py-1" />}
       <Problem text={error} />
       {reading && (
         <div className="flex flex-col gap-2 text-sm">
@@ -275,7 +343,7 @@ function LetterReader({ client }: { client: string }) {
             </ul>
           )}
           {letterGrades.length > 0 && !reading.draft && (
-            <fieldset className="flex flex-col gap-2 rounded-2xl border border-border/60 px-3 py-3">
+            <fieldset className="flex flex-col gap-3 rounded-xl border border-border bg-field/30 px-4 py-4">
               <legend className="px-1 text-xs font-semibold text-ink">Map letter grades to firm grades</legend>
               <p className="text-xs text-ink/55">Lysp suggests a grade where it can. Confirm or change each one; the draft uses your firm grades.</p>
               {(reading.firmGrades ?? []).length === 0 ? (
@@ -307,7 +375,7 @@ function LetterReader({ client }: { client: string }) {
           {reading.notFound.length > 0 && <p className="text-xs text-ink/60">Not found: {reading.notFound.join(", ")}.</p>}
           {reading.warnings.map((w) => <p key={w} className="text-xs text-ink">{w}</p>)}
           {reading.draft && (
-            <a className="text-xs underline underline-offset-2" href={`/commercial-billing?view=ratebook&agreement=${encodeURIComponent(reading.draft.agreementUid)}`}>
+            <a className={`${button} w-fit`} href={`/commercial-billing?view=ratebook&agreement=${encodeURIComponent(reading.draft.agreementUid)}`}>
               Draft agreement created — open it
             </a>
           )}
@@ -369,36 +437,39 @@ function Notices({ client }: { client: string }) {
   };
 
   return (
-    <Card title="Client notices" note="Blackouts, accruals, entity or address changes. A different person publishes; published notices apply to every bill check.">
+    <Card title="Client notices" icon={<HiOutlineBell />} note="Blackouts, accruals, entity or address changes. A different person publishes; published notices apply to every bill check.">
       {!client ? (
         <State text="Choose a client to see its notices." />
       ) : (
-        <>
-          <form onSubmit={submit} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <div className="flex flex-col gap-1 text-xs text-ink/60">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <form onSubmit={submit} className="grid grid-cols-1 content-start gap-3 rounded-xl border border-border bg-field/30 p-4 sm:grid-cols-2">
+            <p className={`${eyebrow} sm:col-span-2`}>New notice</p>
+            <div className={fieldLabel}>
               <span>Type</span>
               <Select ariaLabel="Notice type" value={form.noticeType} onChange={(value) => setForm({ ...form, noticeType: value })}
                 options={NOTICE_TYPES.map((t) => ({ value: t, label: words(t) }))} />
             </div>
-            <label className="flex flex-col gap-1 text-xs text-ink/60">Matter (optional)
+            <label className={fieldLabel}>Matter (optional)
               <input className={field} value={form.matterReference} onChange={(e) => setForm({ ...form, matterReference: e.target.value })} />
             </label>
-            <label className="flex flex-col gap-1 text-xs text-ink/60">From
+            <label className={fieldLabel}>From
               <input type="date" required className={field} value={form.effectiveFrom} onChange={(e) => setForm({ ...form, effectiveFrom: e.target.value })} />
             </label>
-            <label className="flex flex-col gap-1 text-xs text-ink/60">To (optional)
+            <label className={fieldLabel}>To (optional)
               <input type="date" className={field} value={form.effectiveTo} onChange={(e) => setForm({ ...form, effectiveTo: e.target.value })} />
             </label>
-            <label className="flex flex-col gap-1 text-xs text-ink/60 sm:col-span-2">Detail (new entity, address or currency)
+            <label className={`${fieldLabel} sm:col-span-2`}>Detail (new entity, address or currency)
               <input className={field} value={form.detail} onChange={(e) => setForm({ ...form, detail: e.target.value })} />
             </label>
-            <label className="flex flex-col gap-1 text-xs text-ink/60 sm:col-span-2">Source (who told you, and how)
+            <label className={`${fieldLabel} sm:col-span-2`}>Source (who told you, and how)
               <input required className={field} value={form.sourceNote} onChange={(e) => setForm({ ...form, sourceNote: e.target.value })} />
             </label>
             <div className="sm:col-span-2">
               <button type="submit" className={button} disabled={busy}>Save draft</button>
             </div>
           </form>
+          <div className="flex min-w-0 flex-col gap-3">
+          <p className={eyebrow}>Recorded notices</p>
           <Problem text={error} />
           {notices === null && !error && <SkeletonLines label="Loading notices" className="py-1" />}
           {notices?.length === 0 && <State text="No notices recorded for this client." />}
@@ -407,7 +478,7 @@ function Notices({ client }: { client: string }) {
               {notices.map((n) => (
                 <li key={n.uid} className="flex flex-col gap-2 py-2.5 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0 text-sm">
-                    <div className="text-ink">{words(n.noticeType)} · {words(n.status)}</div>
+                    <div className="flex flex-wrap items-center gap-2"><span className="font-semibold text-ink">{words(n.noticeType)}</span><span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${n.status === "PUBLISHED" ? "bg-ink text-on-primary" : "border border-border text-ink/60"}`}>{words(n.status)}</span></div>
                     <div className="text-xs text-ink/55 tabular-nums">{fmtDate(n.effectiveFrom)} – {n.effectiveTo ? fmtDate(n.effectiveTo) : "open"}{n.matterReference ? ` · ${n.matterReference}` : ""}</div>
                     <div className="truncate text-xs text-ink/50">{n.sourceNote}</div>
                   </div>
@@ -423,7 +494,8 @@ function Notices({ client }: { client: string }) {
               ))}
             </ul>
           )}
-        </>
+          </div>
+        </div>
       )}
     </Card>
   );
@@ -485,10 +557,10 @@ function RejectionLogs({ client }: { client: string }) {
   };
 
   return (
-    <Card title="Rejection logs" note="Import an e-billing rejection export (CSV or Excel) to set a baseline and see which rejections Lysp would have caught.">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-        <FileInput id="rejection-file" label="Rejection log" accept=".csv,.xlsx" onFile={setFile} />
-        <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs text-ink/60">Column mapping (optional)
+    <Card title="Rejection logs" icon={<HiOutlineExclamationCircle />} note="Import an e-billing rejection export to set a baseline and see which rejections Lysp would have caught.">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <FileInput id="rejection-file" label="Rejection log" hint="CSV or Excel export" accept=".csv,.xlsx" onFile={setFile} />
+        <label className={`${fieldLabel} flex-1`}>Column mapping (optional)
           <input className={field} placeholder="reason=Status Reasons" value={mapping} onChange={(e) => setMapping(e.target.value)} />
         </label>
         <button type="button" className={button} disabled={!file || busy} onClick={() => file && act(() => importRejectionLog(file, mapping || undefined), "The log could not be imported.")}>
@@ -498,30 +570,27 @@ function RejectionLogs({ client }: { client: string }) {
       <Problem text={error} />
       {imports === null && !error && <SkeletonLines label="Loading rejection logs" className="py-1" />}
       {coverage && (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {(["CAUGHT", "CATCHABLE", "NOT_PREVENTABLE", "NOT_CLASSIFIED"] as const).map((g) => (
-            <div key={g} className="rounded-2xl border border-border/60 px-3 py-2">
-              <div className="text-xs text-ink/55">{words(g)}</div>
-              <div className="text-lg font-semibold text-ink tabular-nums">{coverage.byGroup[g] ?? 0}</div>
-            </div>
+            <Stat key={g} label={words(g)} value={coverage.byGroup[g] ?? 0} />
           ))}
         </div>
       )}
       {coverage?.classificationNote && <p className="text-xs text-ink/50">{coverage.classificationNote}</p>}
       {baseline && baseline.length > 0 && (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto rounded-xl border border-border">
           <table className="w-full text-left text-xs">
-            <thead className="text-ink/55">
-              <tr><th className="py-1 pr-3 font-medium">Client</th><th className="py-1 pr-3 font-medium">Month</th><th className="py-1 pr-3 text-right font-medium">Bills</th><th className="py-1 pr-3 text-right font-medium">Rejected</th><th className="py-1 text-right font-medium">Per 100</th></tr>
+            <thead className="bg-field/60">
+              <tr><th className={th}>Client</th><th className={th}>Month</th><th className={`${th} text-right`}>Bills</th><th className={`${th} text-right`}>Rejected</th><th className={`${th} text-right`}>Per 100</th></tr>
             </thead>
             <tbody className="divide-y divide-border/60 tabular-nums">
               {baseline.map((b) => (
                 <tr key={`${b.clientProfileUid}-${b.month}`}>
-                  <td className="py-1.5 pr-3 text-ink">{b.clientName ?? b.clientProfileUid}</td>
-                  <td className="py-1.5 pr-3">{b.month}</td>
-                  <td className="py-1.5 pr-3 text-right">{b.bills}</td>
-                  <td className="py-1.5 pr-3 text-right">{b.rejected}</td>
-                  <td className="py-1.5 text-right">{b.rejectionsPer100}</td>
+                  <td className={`${td} font-semibold text-ink`}>{b.clientName ?? b.clientProfileUid}</td>
+                  <td className={td}>{b.month}</td>
+                  <td className={`${td} text-right`}>{b.bills}</td>
+                  <td className={`${td} text-right`}>{b.rejected}</td>
+                  <td className={`${td} text-right font-semibold text-ink`}>{b.rejectionsPer100}</td>
                 </tr>
               ))}
             </tbody>
@@ -530,11 +599,11 @@ function RejectionLogs({ client }: { client: string }) {
       )}
       {imports?.length === 0 && <State text="No rejection logs imported." />}
       {imports && imports.length > 0 && (
-        <ul className="divide-y divide-border/60">
+        <ul className="divide-y divide-border/70 rounded-xl border border-border px-4">
           {imports.map((i) => (
             <li key={i.uid} className="flex flex-col gap-2 py-2.5 text-sm">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <span className="min-w-0 truncate text-ink">{i.sourceFormat} · <span className="tabular-nums">{i.rowCount}</span> rows · {sharedFormatDate(new Date(i.importedAt))}</span>
+                <span className="min-w-0 truncate text-ink"><span className="font-semibold">{i.sourceFormat}</span> <span className="text-ink/55">· <span className="tabular-nums">{i.rowCount}</span> rows · {sharedFormatDate(new Date(i.importedAt))}</span></span>
                 <div className="flex flex-wrap gap-2">
                   <button type="button" className={button} disabled={busy || rechecking !== null} onClick={() => recheck(i.uid)}>
                     {rechecking === i.uid ? "Re-checking…" : "Re-check affected bills"}
@@ -547,7 +616,7 @@ function RejectionLogs({ client }: { client: string }) {
           ))}
         </ul>
       )}
-      <p className="text-xs text-ink/50">Re-checking runs today&apos;s rates, guidelines and notices against the stored lines of each bill named in the log that Lysp has checked, as a new revision. LEDES and Word bills need their file uploaded again.</p>
+      <p className="border-t border-border/70 pt-3 text-xs leading-5 text-ink/50">Re-checking runs today&apos;s rates, guidelines and notices against the stored lines of each bill named in the log that Lysp has checked, as a new revision. LEDES and Word bills need their file uploaded again.</p>
     </Card>
   );
 }
@@ -561,12 +630,12 @@ function RecheckSummary({ result }: { result: RejectionRecheck }) {
     ["Failed", result.failed],
   ];
   return (
-    <div role="status" className="flex flex-col gap-2 rounded-2xl border border-border/60 px-3 py-2.5">
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:grid-cols-5">
+    <div role="status" className="flex flex-col gap-3 rounded-xl bg-field/60 px-4 py-3">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs sm:grid-cols-5">
         {counts.map(([label, value]) => (
           <div key={label}>
-            <dt className="text-ink/55">{label}</dt>
-            <dd className="text-base font-semibold tabular-nums text-ink">{value}</dd>
+            <dt className="text-[10px] font-bold uppercase tracking-wider text-ink/50">{label}</dt>
+            <dd className="mt-0.5 text-lg font-bold tabular-nums text-ink">{value}</dd>
           </div>
         ))}
       </dl>
@@ -598,29 +667,33 @@ function RuleScorecardCard({ client }: { client: string }) {
   }, [client]);
 
   return (
-    <Card title="Rule scorecard" note="What each check predicted against what the client did. Only invoices with a recorded outcome count.">
+    <Card title="Rule scorecard" icon={<HiOutlineChartBar />} note="What each check predicted against what the client did. Only invoices with a recorded outcome count.">
       <Problem text={error} />
       {!card && !error && <SkeletonLines label="Loading scorecard" className="py-1" />}
       {card && (
         <>
-          <p className="text-xs text-ink/60 tabular-nums">{fmtDate(card.from)} – {fmtDate(card.to)} · {card.decidedInvoices} decided invoices · {card.readyThenRejected} marked ready then rejected</p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <Stat label="Period" value={<span className="text-base">{fmtDate(card.from)} – {fmtDate(card.to)}</span>} />
+            <Stat label="Decided invoices" value={card.decidedInvoices} />
+            <Stat label="Ready, then rejected" value={card.readyThenRejected} />
+          </div>
           {card.rules.length === 0 ? (
             <State text="No outcomes recorded in this period." />
           ) : (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto rounded-xl border border-border">
               <table className="w-full text-left text-xs">
-                <thead className="text-ink/55">
-                  <tr><th className="py-1 pr-3 font-medium">Rule</th><th className="py-1 pr-3 text-right font-medium">Flagged</th><th className="py-1 pr-3 text-right font-medium">Confirmed</th><th className="py-1 pr-3 text-right font-medium">False alarms</th><th className="py-1 pr-3 text-right font-medium">Missed</th><th className="py-1 text-right font-medium">Precision</th></tr>
+                <thead className="bg-field/60">
+                  <tr><th className={th}>Rule</th><th className={`${th} text-right`}>Flagged</th><th className={`${th} text-right`}>Confirmed</th><th className={`${th} text-right`}>False alarms</th><th className={`${th} text-right`}>Missed</th><th className={`${th} text-right`}>Precision</th></tr>
                 </thead>
                 <tbody className="divide-y divide-border/60 tabular-nums">
                   {card.rules.map((r) => (
                     <tr key={r.code}>
-                      <td className="py-1.5 pr-3 text-ink">{r.title}{r.keepsMissing && <span className="ml-1 text-ink/60">· keeps missing</span>}</td>
-                      <td className="py-1.5 pr-3 text-right">{r.flagged}</td>
-                      <td className="py-1.5 pr-3 text-right">{r.confirmed}</td>
-                      <td className="py-1.5 pr-3 text-right">{r.falseAlarms}</td>
-                      <td className="py-1.5 pr-3 text-right">{r.missed}</td>
-                      <td className="py-1.5 text-right">{r.precisionPercent == null ? "—" : `${r.precisionPercent}%`}</td>
+                      <td className={`${td} font-semibold text-ink`}>{r.title}{r.keepsMissing && <span className="ml-2 whitespace-nowrap rounded-full border border-ink/40 px-2 py-0.5 text-[10px] font-bold text-ink">Keeps missing</span>}</td>
+                      <td className={`${td} text-right`}>{r.flagged}</td>
+                      <td className={`${td} text-right`}>{r.confirmed}</td>
+                      <td className={`${td} text-right`}>{r.falseAlarms}</td>
+                      <td className={`${td} text-right`}>{r.missed}</td>
+                      <td className={`${td} text-right font-semibold text-ink`}>{r.precisionPercent == null ? "—" : `${r.precisionPercent}%`}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -649,7 +722,7 @@ function PairedPdfLinks({ client }: { client: string }) {
   }, [client]);
 
   return (
-    <Card title="Compare the bill PDF" note="Done in the check itself: open a check and use Bill PDF comparison. A difference holds the bill until a corrected PDF matches or a partner accepts it.">
+    <Card title="Compare the bill PDF" icon={<HiOutlineDocumentSearch />} note="Done in the check itself: open a check and use Bill PDF comparison. A difference holds the bill until a corrected PDF matches or a partner accepts it.">
       {!client && <State text="Choose a client to list its latest checks." />}
       {client && checks === null && !error && <SkeletonLines label="Loading checks" className="py-1" />}
       <Problem text={error} />
@@ -658,13 +731,13 @@ function PairedPdfLinks({ client }: { client: string }) {
         <ul className="divide-y divide-border/60">
           {checks.items.map((c) => (
             <li key={c.uid} className="flex items-center justify-between gap-3 py-2 text-sm">
-              <span className="min-w-0 truncate text-ink">{c.invoiceReference} <span className="text-xs text-ink/55">· revision {c.revision} · {words(checks.effectiveVerdicts?.[c.uid] ?? c.verdict)}</span></span>
+              <span className="min-w-0 truncate font-semibold text-ink">{c.invoiceReference} <span className="text-xs font-normal text-ink/55">· revision {c.revision} · {words(checks.effectiveVerdicts?.[c.uid] ?? c.verdict)}</span></span>
               <a className={ghost + " inline-flex items-center"} href={`/commercial-billing?view=preflight&check=${encodeURIComponent(c.uid)}`}>Open check</a>
             </li>
           ))}
         </ul>
       )}
-      <a className="w-fit text-xs underline underline-offset-2" href="/commercial-billing?view=preflight">All checks in Preflight</a>
+      <a className="mt-auto w-fit text-xs font-bold text-ink underline underline-offset-4 hover:text-ink/70" href="/commercial-billing?view=preflight">All checks in Preflight</a>
     </Card>
   );
 }
@@ -694,7 +767,7 @@ function RiskRegisterLinks({ client }: { client: string }) {
   }, [client]);
 
   return (
-    <Card title="Guideline risk register" note="Done in the guideline reading: open a reading and use Risk register to review, dismiss and export to Word or Excel. A first review, not legal advice.">
+    <Card title="Guideline risk register" icon={<HiOutlineShieldCheck />} note="Done in the guideline reading: open a reading and use Risk register to review, dismiss and export to Word or Excel. A first review, not legal advice.">
       {!client && <State text="Choose a client to list its guideline readings." />}
       {client && readings === null && !error && <SkeletonLines label="Loading guideline readings" className="py-1" />}
       <Problem text={error} />
@@ -703,7 +776,7 @@ function RiskRegisterLinks({ client }: { client: string }) {
         <ul className="divide-y divide-border/60">
           {readings.map((r) => (
             <li key={r.uid} className="flex items-center justify-between gap-3 py-2 text-sm">
-              <span className="min-w-0 truncate text-ink">{r.label} <span className="text-xs text-ink/55">· read {r.detail}</span></span>
+              <span className="min-w-0 truncate font-semibold text-ink">{r.label} <span className="text-xs font-normal text-ink/55">· read {r.detail}</span></span>
               <a className={ghost + " inline-flex items-center"} href={`/commercial-billing?view=preflight&guidelineRun=${encodeURIComponent(r.uid)}`}>Open register</a>
             </li>
           ))}
@@ -728,32 +801,62 @@ export default function BillingControlsPage() {
     return () => controller.abort();
   }, []);
 
+  const clientName = clients.find((c) => c.uid === client)?.name;
+  const sections = [["rates", "Rates and agreements"], ["notices", "Client notices"], ["outcomes", "Outcomes"], ["shortcuts", "Checks and guidelines"]];
+
   return (
-    <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-6 px-4 py-8 text-ink/90 sm:px-8">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-ink">Billing controls</h1>
-        <p className="mt-1 text-sm text-ink/60">Rate lookups, renewals, client notices, rejection history and how well the checks are doing.</p>
+    <div className="mx-auto flex w-full min-w-0 max-w-[1200px] flex-col gap-10 px-4 py-8 text-ink/90 sm:px-8">
+      <div className="flex flex-col gap-5">
+        <header className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0">
+            <p className={eyebrow}>Commercial Billing</p>
+            <h1 className="mt-1 text-3xl font-bold tracking-tight text-ink">Billing controls</h1>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-ink/60">Rate lookups, renewals, client notices, rejection history and how well the checks are doing.</p>
+          </div>
+          <div className="w-full rounded-2xl border border-border bg-surface p-3 shadow-[0_1px_2px_rgba(10,10,10,0.04)] lg:w-80">
+            <p className="px-1 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-ink/50">Client</p>
+            <Select ariaLabel="Client" value={client} onChange={setClient}
+              options={[{ value: "", label: "All clients" }, ...clients.map((c) => ({ value: c.uid, label: c.name }))]} />
+          </div>
+        </header>
+        <nav aria-label="Billing controls sections" className="scrollbar-none flex w-fit max-w-full flex-nowrap gap-1 overflow-x-auto rounded-full border border-border bg-field p-1">
+          {sections.map(([id, label]) => (
+            <a key={id} href={`#${id}`} className="inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full px-4 text-xs font-bold text-ink/65 transition-colors hover:bg-surface hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">{label}</a>
+          ))}
+        </nav>
+        <Problem text={error} />
+        {!client && (
+          <p className="rounded-2xl border border-dashed border-border px-5 py-4 text-sm leading-6 text-ink/60">
+            Showing every client. <span className="font-semibold text-ink">Choose a client</span> to look up its rates, record notices and list its checks and guideline readings.
+          </p>
+        )}
       </div>
-      <div className="flex flex-col gap-1 text-xs text-ink/60 sm:max-w-sm">
-        <span>Client</span>
-        <Select ariaLabel="Client" value={client} onChange={setClient}
-          options={[{ value: "", label: "All clients" }, ...clients.map((c) => ({ value: c.uid, label: c.name }))]} />
-      </div>
-      <Problem text={error} />
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <RateLookup key={`rates-${client}`} client={client} />
-        <Renewals />
+
+      <Section id="rates" index="01" title="Rates and agreements" note={clientName ? `Agreed rates and letters for ${clientName}. Renewals cover every client.` : "Agreed rates, renewals coming up, and drafting rates from an engagement letter."}>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <RateLookup key={`rates-${client}`} client={client} />
+          <Renewals />
+          {/* Drafting an agreement from a letter writes to the Ratebook; read-only roles such as Auditor do not see it. */}
+          <PermissionGate permission="RATEBOOK_WRITE"><div className="lg:col-span-2"><LetterReader client={client} /></div></PermissionGate>
+        </div>
+      </Section>
+
+      <Section id="notices" index="02" title="Client notices" note="What the client has told you that changes how bills are checked.">
         <Notices key={`notices-${client}`} client={client} />
-        {/* Drafting an agreement from a letter writes to the Ratebook; rejection logs need their own permission.
-            Read-only roles such as Auditor do not see controls that would only fail with a 403. */}
-        <PermissionGate permission="RATEBOOK_WRITE"><LetterReader client={client} /></PermissionGate>
-        <PermissionGate permission="REJECTION_LOG_MANAGE">
-          <div className="lg:col-span-2"><RejectionLogs key={`logs-${client}`} client={client} /></div>
-        </PermissionGate>
-        <div className="lg:col-span-2"><RuleScorecardCard key={`card-${client}`} client={client} /></div>
-        <PairedPdfLinks key={`pdf-${client}`} client={client} />
-        <RiskRegisterLinks key={`risk-${client}`} client={client} />
-      </div>
+      </Section>
+
+      <Section id="outcomes" index="03" title="Outcomes" note="Rejection history, and how often each check was right.">
+        {/* Rejection logs need their own permission; roles without it do not see a control that would only fail. */}
+        <PermissionGate permission="REJECTION_LOG_MANAGE"><RejectionLogs key={`logs-${client}`} client={client} /></PermissionGate>
+        <RuleScorecardCard key={`card-${client}`} client={client} />
+      </Section>
+
+      <Section id="shortcuts" index="04" title="Checks and guidelines" note="Shortcuts into the check and the guideline reading, where this work is done.">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <PairedPdfLinks key={`pdf-${client}`} client={client} />
+          <RiskRegisterLinks key={`risk-${client}`} client={client} />
+        </div>
+      </Section>
     </div>
   );
 }
