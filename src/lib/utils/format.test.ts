@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { formatDate, formatDateTime, formatYearMonth, NO_DATE } from "./format.ts";
+import { formatCount, formatDate, formatDateTime, formatYearMonth, NO_DATE } from "./format.ts";
 
 test("a calendar date renders as day, short month, year without shifting a day", () => {
   assert.equal(formatDate("2026-11-30"), "30 Nov 2026");
@@ -30,4 +30,10 @@ test("a month key renders as short month and year", () => {
   assert.equal(formatYearMonth("2026-11"), "Nov 2026");
   assert.equal(formatYearMonth("2027-01"), "Jan 2027");
   assert.equal(formatYearMonth(null), NO_DATE);
+});
+
+test("counts take the singular for exactly one", () => {
+  assert.equal(formatCount(1, "page"), "1 page");
+  assert.equal(formatCount(0, "page"), "0 pages");
+  assert.equal(formatCount(12, "page"), "12 pages");
 });

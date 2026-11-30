@@ -84,3 +84,8 @@ export function formatRelativeTime(dateString: string | Date | null | undefined)
 
   return formatDate(d);
 }
+
+/** "1 page", "3 pages": a count with its noun, singular for exactly one. */
+export function formatCount(n: number, singular: string, plural = `${singular}s`): string {
+  return `${n} ${n === 1 ? singular : plural}`;
+}

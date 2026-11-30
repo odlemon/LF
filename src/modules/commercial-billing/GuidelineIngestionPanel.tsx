@@ -20,7 +20,7 @@ import { PersonName } from "./PersonName";
 import { RiskRegisterPanel } from "./RiskRegisterPanel";
 import { RULE_KINDS } from "./preflight.types";
 import type { RuleKind } from "./preflight.types";
-import { formatDateTime } from "@/lib/utils/format";
+import { formatDateTime, formatCount } from "@/lib/utils/format";
 
 /*
  * R11/R12: staged extraction of a retained guideline PDF into rule SUGGESTIONS. Nothing here is authoritative:
@@ -80,7 +80,7 @@ export function GuidelineIngestionPanel({ clients, canWrite, onDraftCreated, ini
       const uploaded = await uploadGuidelineSourceDocument(clientUid, file);
       setDocumentUid(uploaded.uid);
       setRunUid("");
-      setUploadedNotice(`${uploaded.originalFileName} PDF validated · ${uploaded.pageCount} pages. Run extraction to read it.`);
+      setUploadedNotice(`${uploaded.originalFileName} PDF validated · ${formatCount(uploaded.pageCount, "page")}. Run extraction to read it.`);
       reload();
     });
   }
@@ -106,7 +106,7 @@ export function GuidelineIngestionPanel({ clients, canWrite, onDraftCreated, ini
             placeholder={documents.data?.length === 0 ? "No PDFs uploaded for this client" : "Choose a retained PDF"}
             onChange={(next) => { setDocumentUid(next); setRunUid(""); }}
             options={(documents.data ?? []).map((document) => ({
-              value: document.uid, label: document.originalFileName, description: `${document.pageCount} pages · sha256 ${document.sha256.slice(0, 12)}`,
+              value: document.uid, label: document.originalFileName, description: `${formatCount(document.pageCount, "page")} · sha256 ${document.sha256.slice(0, 12)}`,
             }))}
           />
           <Field

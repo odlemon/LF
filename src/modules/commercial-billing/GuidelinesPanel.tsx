@@ -26,7 +26,7 @@ import {
 import { RULE_KINDS } from "./preflight.types";
 import type { GuidelineRequest, GuidelineRule, GuidelineSourceDocument, RuleKind } from "./preflight.types";
 import { saveGuidelinePdf } from "./preflight-download";
-import { formatDate } from "@/lib/utils/format";
+import { formatDate, formatCount } from "@/lib/utils/format";
 import { formatDate as fmtDate } from "@/lib/utils/format";
 
 export function GuidelinesPanel({ clients, initialRunUid }: { clients: ReturnType<typeof useBillingClients>; initialRunUid?: string }) {
@@ -231,7 +231,7 @@ function GuidelineForm({ clients, onSaved, initialClientUid, initialSourceDocume
             void sourceAction.run(async () => {
               const uploaded = await uploadGuidelineSourceDocument(clientUid.trim(), file);
               setDocuments((current) => [uploaded, ...current.filter((document) => document.uid !== uploaded.uid)]);
-              setUploadedNotice(`${uploaded.originalFileName} PDF validated · ${uploaded.pageCount} pages`);
+              setUploadedNotice(`${uploaded.originalFileName} PDF validated · ${formatCount(uploaded.pageCount, "page")}`);
             });
           }} /></Field>
           <ActionError message={sourceAction.error || documentsError} />
@@ -239,7 +239,7 @@ function GuidelineForm({ clients, onSaved, initialClientUid, initialSourceDocume
           {uploadedNotice && <p role="status" className="text-sm font-semibold text-ink/75">{uploadedNotice}</p>}
           {documents.length > 0 && <ul className="divide-y divide-border rounded-2xl border border-border bg-surface text-sm">
             {documents.map((document) => <li key={document.uid} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-              <span className="min-w-0"><strong className="break-all">{document.originalFileName}</strong><span className="block text-xs text-ink/60">{document.pageCount} pages · {formatBytes(document.sizeBytes)} · {formatDate(document.uploadedAt)}</span></span>
+              <span className="min-w-0"><strong className="break-all">{document.originalFileName}</strong><span className="block text-xs text-ink/60">{formatCount(document.pageCount, "page")} · {formatBytes(document.sizeBytes)} · {formatDate(document.uploadedAt)}</span></span>
               <Button type="button" variant="secondary" disabled={sourceAction.busy} onClick={() => void sourceAction.run(async () => {
                 await saveGuidelinePdf(document.uid, document.clientProfileUid, document.originalFileName);
               })}>Download PDF</Button>
@@ -262,7 +262,7 @@ function GuidelineForm({ clients, onSaved, initialClientUid, initialSourceDocume
                   name={`source-document-${id}`}
                   disabled={Boolean(requestUid) && id === 0}
                   value={row.sourceDocumentUid}
-                  options={[{ value: "", label: "Enter a document reference manually" }, ...documents.map((document) => ({ value: document.uid, label: `${document.originalFileName} · ${document.pageCount} pages` }))]}
+                  options={[{ value: "", label: "Enter a document reference manually" }, ...documents.map((document) => ({ value: document.uid, label: `${document.originalFileName} · ${formatCount(document.pageCount, "page")}` }))]}
                   onChange={(value) => setRows((current) => current.map((item) => item.id === id ? { ...item, sourceDocumentUid: value, pageNumber: "", excerpt: "" } : item))}
                 />
                 {kind === "MANUAL_REVIEW_REQUIRED" && <div role="note" className="rounded-2xl border border-border bg-surface p-3 text-sm text-ink/70 sm:col-span-2">
