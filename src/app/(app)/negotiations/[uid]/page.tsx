@@ -254,7 +254,13 @@ export default function NegotiationDetailPage() {
         <div className="relative z-10 flex shrink-0 flex-wrap items-center justify-between gap-3 bg-ink px-4 py-3 text-canvas shadow-[0_4px_14px_rgba(0,0,0,0.18)] sm:px-5">
           <div className="min-w-0">
             <p className="text-sm font-semibold tracking-tight">
-              Rates agreed: issue engagement pack
+              {pack?.status === "ACKNOWLEDGED"
+                ? "Engagement agreed"
+                : pack?.status === "SENT"
+                  ? "Rates agreed: engagement pack sent"
+                  : pack
+                    ? "Rates agreed: engagement pack drafted"
+                    : "Rates agreed: issue engagement pack"}
             </p>
             <p className="mt-0.5 text-xs text-canvas/55">
               {pack

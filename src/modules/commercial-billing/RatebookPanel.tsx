@@ -114,7 +114,7 @@ export function RatebookPanel({ agreementUid, negotiationUid }: { agreementUid?:
                   <span className="block font-semibold text-ink">{clients.find((client) => client.uid === agreement.clientProfileUid)?.name ?? agreement.externalClientNumber ?? agreement.clientProfileUid}</span>
                   <span className="block break-all text-xs text-ink/70">{matterLabel(agreement)} · v{agreement.version}</span>
                   <span className="flex flex-wrap items-center gap-2 text-xs text-ink/70">
-                    <StatusBadge status={agreement.status} />
+                    <StatusBadge status={agreement.status} label={agreementStatusLabel(agreement.status)} />
                     <span>{agreement.currency}</span>
                     <span className="tabular-nums">{agreement.effectiveFrom ? `from ${fmtDate(agreement.effectiveFrom)}` : "No start date"}</span>
                   </span>
@@ -137,7 +137,7 @@ export function RatebookPanel({ agreementUid, negotiationUid }: { agreementUid?:
                         {clients.find((client) => client.uid === agreement.clientProfileUid)?.name ?? agreement.externalClientNumber ?? agreement.clientProfileUid} · {matterLabel(agreement)} · v{agreement.version}
                       </Link>
                     </td>
-                    <td className={tdClassName}><StatusBadge status={agreement.status} /></td>
+                    <td className={tdClassName}><StatusBadge status={agreement.status} label={agreementStatusLabel(agreement.status)} /></td>
                     <td className={`${tdClassName} text-ink/80`}>{agreement.currency}</td>
                     <td className={`${tdClassName} tabular-nums text-ink/80`}>{agreement.effectiveFrom ? fmtDate(agreement.effectiveFrom) : "—"}</td>
                   </tr>
@@ -252,7 +252,7 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
           <p className={eyebrowClassName}>Ratebook agreement</p>
-          <div className="mt-1 flex flex-wrap items-center gap-3"><h2 className="text-xl font-bold tracking-tight text-ink">Agreement v{agreement.version}</h2><StatusBadge status={agreement.status} size="md" /></div>
+          <div className="mt-1 flex flex-wrap items-center gap-3"><h2 className="text-xl font-bold tracking-tight text-ink">Agreement v{agreement.version}</h2><StatusBadge status={agreement.status} label={agreementStatusLabel(agreement.status)} size="md" /></div>
         </div>
         <div className="flex flex-wrap gap-2">
           <RateCardExportButtons agreementUid={uid} version={agreement.version} />
@@ -354,7 +354,7 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
           {history.data.map((event) => (
             <TimelineItem
               key={event.eventUid}
-              title={<>{HISTORY_ACTION_LABELS[event.action] ?? humanLabel(event.action)}{event.previousStatus ? ` · ${humanLabel(event.previousStatus)} → ${humanLabel(event.newStatus)}` : ` · ${humanLabel(event.newStatus)}`}</>}
+              title={<>{HISTORY_ACTION_LABELS[event.action] ?? humanLabel(event.action)}{event.previousStatus ? ` · ${agreementStatusLabel(event.previousStatus)} → ${agreementStatusLabel(event.newStatus)}` : ` · ${agreementStatusLabel(event.newStatus)}`}</>}
               meta={<>{formatDateTime(event.occurredAt)} · <PersonName uid={event.actorUid} /></>}
             >
               {event.sourceReference && <p className="wrap-anywhere text-ink/65">Source reference: {event.sourceReference}</p>}
@@ -376,6 +376,12 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
       </section>
     </section>
   );
+}
+
+/** The agreement lifecycle as the firm says it: proposed -> agreed -> live (ACTIVE is the stored name for live). */
+export function agreementStatusLabel(status: string | null | undefined) {
+  if (!status) return "Not reported";
+  return status === "ACTIVE" ? "Live" : humanLabel(status);
 }
 
 /** How an agreement names its matter in a list: the matter's name when known, else its reference. */
