@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { dataRoomApi } from "@/lib/api/modules/dataroom.api";
 import { HiOutlineLink } from "react-icons/hi";
 import { Alert } from "@/components/ui/Alert";
@@ -9,6 +10,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Select } from "@/components/ui/Select";
+import { Skeleton } from "@/components/ui/Skeleton";
 import type { ClioSettingsView, Dataset, PmsConnectorConfig } from "../types";
 import { connectorCategoryLabel, connectorCategoryOf } from "../connectorCategories";
 import { ClioSyncHistory } from "./ClioSyncHistory";
@@ -153,7 +155,7 @@ export function ClioManageConnector({ settings, datasets, connectors, loading, r
     </div>
 
     <div className="mt-6 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
-      <Select
+      {loading ? <div role="status" aria-busy="true"><span className="sr-only">Loading datasets</span><Skeleton className="h-3 w-28" /><Skeleton className="mt-2.5 h-11 w-full rounded-xl" /></div> : <Select
         id="clio-dataset"
         label="Destination dataset"
         ariaLabel="Destination dataset"
@@ -161,10 +163,10 @@ export function ClioManageConnector({ settings, datasets, connectors, loading, r
         value={datasetUid}
         onChange={setDatasetUid}
         placeholder={eligible.length === 0 ? "No time entries dataset yet" : "Select a time entries dataset"}
-      />
+      />}
       <Button onClick={() => void connect()} disabled={!settings?.configured || !datasetUid || busy !== null} className="py-2.5">{busy === "connect" ? "Opening Clio…" : "Connect to Clio Manage"}</Button>
     </div>
-    <p className="mt-2 pl-1 text-xs text-ink/55">{!settings?.configured ? "Save your app credentials above first." : "Need one? Create a time entries dataset in the Data Warehouse."}</p>
+    <p className="mt-2 pl-1 text-xs text-ink/55">{!settings?.configured ? "Save your app credentials above first." : <>Need one? <Link href="/settings/data-room" className="font-semibold text-ink underline underline-offset-2 hover:text-ink/70">Create a time entries dataset in the Data Warehouse</Link>.</>}</p>
 
     {notice && <div role={notice.error ? "alert" : "status"} className="mt-5"><Alert variant={notice.error ? "error" : "success"} message={notice.text} /></div>}
 
