@@ -302,7 +302,9 @@ export function SystemAccessView() {
       ) : (
         <div className="bg-surface rounded-[2rem] border border-border/60 shadow-sm overflow-hidden flex flex-col">
           <div className="overflow-x-auto rates-scrollable">
-            <table className="w-full text-left text-sm border-collapse">
+            {/* A minimum width so narrow panes scroll the table instead of squeezing columns: at ~800px the
+                Page column wrapped a few characters per line and Device was cut off (PT-21). */}
+            <table className="w-full min-w-[980px] text-left text-sm border-collapse">
               <thead>
                 <tr className="bg-field/60 text-xs font-bold text-ink/60 border-b border-border">
                   <th className="px-5 py-4">Time</th>
@@ -363,9 +365,12 @@ export function SystemAccessView() {
                       <td className="px-5 py-4">
                         <EventPill type={event.eventType} />
                       </td>
-                      <td className="px-5 py-4 text-xs max-w-[14rem]">
+                      <td className="px-5 py-4 text-xs max-w-[16rem]">
                         {event.path ? (
-                          <span className="font-mono text-ink/75 break-all" title={event.pageTitle || undefined}>
+                          <span
+                            className="block truncate whitespace-nowrap font-mono text-ink/75"
+                            title={event.pageTitle ? `${event.path} (${event.pageTitle})` : event.path}
+                          >
                             {event.path}
                           </span>
                         ) : (
@@ -373,7 +378,7 @@ export function SystemAccessView() {
                         )}
                       </td>
                       <td className="px-5 py-4 text-xs text-ink/75 whitespace-nowrap">{event.location || "—"}</td>
-                      <td className="px-5 py-4 text-xs text-ink/75 min-w-[10rem]">{deviceLabel(event)}</td>
+                      <td className="px-5 py-4 text-xs text-ink/75 min-w-[10rem] whitespace-nowrap">{deviceLabel(event)}</td>
                       <td className="px-5 py-4 text-xs font-mono text-ink/60 whitespace-nowrap">
                         {event.ipAddress || "—"}
                       </td>
