@@ -64,7 +64,9 @@ export interface PortalAgreement {
   matterReference: string | null; currency: string; effectiveFrom: string | null; effectiveTo: string | null;
   gradeRates: Record<string, number>; team: PortalTimekeeper[]; terms: PortalRateTerm[];
 }
-export interface PortalRates { clientProfileUid: string; agreements: PortalAgreement[] }
+/** The firm's grade names in seniority order, keyed by the codes agreements store (ASSOC → Associate). */
+export interface PortalGrade { code: string; name: string }
+export interface PortalRates { clientProfileUid: string; agreements: PortalAgreement[]; grades?: PortalGrade[] }
 export interface BillingQuality {
   from: string; to: string; submittedInvoices: number; checkedBeforeSubmission: number; passedFirstTime: number;
   resolvedByPartnerException: number; respondedInvoices: number; acceptedFirstPass: number; statement: string;
