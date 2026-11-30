@@ -37,6 +37,8 @@ function formatMoney(amount: number, currency: string) {
 }
 
 interface PartnerReviewViewProps {
+  /** The approval stage under review, e.g. "Partner" or "Finance". */
+  stageName?: string;
   matterTitle: string;
   clientName: string;
   scenario: PricingScenario;
@@ -54,6 +56,7 @@ interface PartnerReviewViewProps {
 }
 
 export function PartnerReviewView({
+  stageName = "Partner",
   matterTitle,
   clientName,
   scenario,
@@ -97,7 +100,7 @@ export function PartnerReviewView({
       <div className="relative flex items-center justify-between px-6 py-3.5 border-b border-border bg-surface shrink-0">
         <div className="min-w-0">
           <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60">
-            Partner review
+            {stageName} review
           </p>
           <h1 className="text-base font-semibold text-ink truncate tracking-tight mt-0.5">
             {matterTitle}
@@ -282,7 +285,7 @@ export function PartnerReviewView({
                 Fee breakdown
               </p>
               <h2 className="mt-1 text-base font-semibold text-ink tracking-tight">
-                Read-only · no what-if on partner review
+                Read-only · no what-if during review
               </h2>
             </div>
             <div className="divide-y divide-border/50">

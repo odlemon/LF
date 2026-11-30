@@ -1,5 +1,6 @@
 "use client";
 
+import { stageOwnerLabel } from "../reviewAccess";
 import { PRICING_MODEL_LABELS, type PricingScenario } from "../types";
 import { ScenarioStatusBadge } from "./ScenarioStatusBadge";
 import { ConfidenceBreakdown } from "./ConfidenceBreakdown";
@@ -104,15 +105,15 @@ export function ScenarioCard({
               </span>
             )}
           </span>
-          {scenario.assignedPartnerName &&
+          {stageOwnerLabel(scenario) &&
             (isAwaitingDecision(scenario.status) ||
               scenario.status === "RETURNED_FOR_CORRECTION") && (
               <>
                 <span className="text-ink/20">·</span>
                 <span className="truncate">
                   {scenario.status === "RETURNED_FOR_CORRECTION"
-                    ? `Back to ${scenario.assignedPartnerName}`
-                    : `With ${scenario.assignedPartnerName}`}
+                    ? `Back to ${scenario.assignedPartnerName ?? "the team"}`
+                    : `With ${stageOwnerLabel(scenario)}`}
                 </span>
               </>
             )}

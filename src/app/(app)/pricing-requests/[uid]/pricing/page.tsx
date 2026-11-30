@@ -1,5 +1,6 @@
 "use client";
 
+import { opensReviewView, reviewTarget } from "@/modules/pricing/reviewAccess";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
@@ -112,10 +113,6 @@ export default function PricingWorkspacePage() {
     scenarioId ? negotiations.find((n) => n.scenarioUid === scenarioId) : undefined;
 
   const roles = user?.roles || [];
-  const isPartnerOnly =
-    roles.includes("PARTNER") &&
-    !roles.includes("SUPER_ADMIN") &&
-    !roles.includes("ADMIN");
 
   useEffect(() => {
     let cancelled = false;
@@ -141,20 +138,21 @@ export default function PricingWorkspacePage() {
     selectedUid,
     selectScenario,
   } = workspace;
+  // Partners review; so does anyone holding the permission of the stage the scenario waits at (Finance at the
+  // Finance stage). Gating on the PARTNER role alone left Finance with an editing workspace and no decision.
+  const reviewUidParam = searchParams.get("review");
+  const isReviewer = opensReviewView(
+    roles,
+    user?.permissions || [],
+    reviewTarget(scenarios, reviewUidParam),
+  );
   useEffect(() => {
-    if (!isPartnerOnly || workspaceLoading) return;
-    const reviewUid = searchParams.get("review");
-    const preferred = scenarios.find((s) => s.preferred);
-    const pending = scenarios.find((s) => isAwaitingDecision(s.status));
-    const target =
-      (reviewUid && scenarios.find((s) => s.id === reviewUid)?.id) ||
-      preferred?.id ||
-      pending?.id ||
-      scenarios[0]?.id;
+    if (!isReviewer || workspaceLoading) return;
+    const target = reviewTarget(scenarios, reviewUidParam)?.id;
     if (target && target !== selectedUid) {
       selectScenario(target);
     }
-  }, [isPartnerOnly, searchParams, workspaceLoading, scenarios, selectedUid, selectScenario]);
+  }, [isReviewer, reviewUidParam, workspaceLoading, scenarios, selectedUid, selectScenario]);
 
   if (requestLoading || workspace.isLoading) {
     return <PricingWorkspaceSkeleton />;
@@ -163,7 +161,7 @@ export default function PricingWorkspacePage() {
   const clientName = request?.clientName || "Client";
   const matterTitle = request?.matterTitle || "Pricing";
 
-  if (isPartnerOnly) {
+  if (isReviewer) {
     const review =
       workspace.detail ||
       workspace.preferredScenario ||
@@ -184,6 +182,7 @@ export default function PricingWorkspacePage() {
     return (
       <>
         <PartnerReviewView
+          stageName={review.currentStageName || "Partner"}
           matterTitle={matterTitle}
           clientName={clientName}
           scenario={review}

@@ -94,7 +94,7 @@ export function Sidebar({ isMobileOpen = false, onMobileClose }: SidebarProps = 
   const mainNavItems: NavItem[] = [
     { label: "Dashboard", route: "/dashboard", icon: HiHome },
     { label: "Pricing Requests", route: "/pricing-requests", permission: PERMISSIONS.REQUEST_READ, icon: HiDocumentText },
-    { label: "Approvals", route: "/approvals", permission: PERMISSIONS.SCENARIO_APPROVE, icon: HiCheckCircle },
+    { label: "Approvals", route: "/approvals", permission: [PERMISSIONS.SCENARIO_APPROVE, "SCENARIO_APPROVE_FINANCE"], icon: HiCheckCircle },
     { label: "Negotiations", route: "/negotiations", permission: PERMISSIONS.NEGOTIATION_READ, icon: HiScale },
     { label: "Analytics", route: "/analytics", permission: PERMISSIONS.ANALYTICS_READ, icon: HiChartBar },
     { label: "Clients", route: "/clients", permission: PERMISSIONS.CLIENT_READ, icon: HiUserGroup },

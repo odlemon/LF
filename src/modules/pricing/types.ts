@@ -87,6 +87,10 @@ export interface PricingScenario {
   marginPct: number;
   /** Approval stages after the first that this scenario's discount and fees do not trigger. */
   skippedStageNames?: string[];
+  currentStageSequence?: number | null;
+  currentStageName?: string | null;
+  /** The permission that clears the current stage, e.g. SCENARIO_APPROVE_FINANCE. */
+  currentStageApproverPermission?: string | null;
   /**
    * How estimatedCost was arrived at. COSTED means hours x per-level cost rates, so the margin
    * is real. RATIO means the firm has not supplied cost rates and the figure is an estimate -
