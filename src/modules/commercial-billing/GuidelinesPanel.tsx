@@ -40,9 +40,15 @@ export function GuidelinesPanel({ clients, initialRunUid }: { clients: ReturnTyp
   const [draftSeed, setDraftSeed] = useState<Pick<GuidelineRequest, "uid" | "clientProfileUid" | "sourceDocumentUid" | "coverageFrom" | "coverageTo">>();
   const [requestRefreshKey, setRequestRefreshKey] = useState(0);
   const clientName = (uid: string) => clients.find((client) => client.uid === uid)?.name ?? uid;
+  const sectionRef = useRef<HTMLElement>(null);
+
+  // The sidebar's "Guidelines" link opens Preflight at #guidelines; bring this section into view once it renders.
+  useEffect(() => {
+    if (window.location.hash === "#guidelines") sectionRef.current?.scrollIntoView({ block: "start" });
+  }, []);
 
   return (
-    <section className={`${panelClassName} space-y-5`}>
+    <section ref={sectionRef} id="guidelines" className={`${panelClassName} scroll-mt-6 space-y-5`}>
       <PanelHeader
         title="Client guidelines"
         description="Drafted and published billing guidelines, with the source citation for every rule."
