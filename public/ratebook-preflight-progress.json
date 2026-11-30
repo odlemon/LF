@@ -453,6 +453,12 @@
   ],
   "recentUpdates": [
     {
+      "at": "2026-11-30T01:10:00.000Z",
+      "id": "QA-DATES-AND-DAYS-WAITING",
+      "status": "done",
+      "text": "Agreed-not-live 'days waiting' is now whole calendar days in the firm's zone (UTC fallback), computed the same way in the report and the stuck-agreement alert; the Postgres test uses an injected Clock and passes just before and after midnight and 02:00 (backend e48bfcd). One shared date style, '30 Nov 2026', across the firm app and the portal, replacing ad-hoc toLocaleDateString and raw ISO dates (be686f4). Full backend suite on clean HEAD: 1391 tests, 0 failures."
+    },
+    {
       "at": "2026-11-30T00:15:00.000Z",
       "id": "QA-FIVE-FIXES",
       "status": "done",
