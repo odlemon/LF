@@ -41,6 +41,25 @@ const isMoney = (type: LedgerEventType) => MONEY_EVENT_TYPES.includes(type);
 /** Money leaving the firm's side of the balance is shown negative. */
 const isOutflow = (type: LedgerEventType) => type === "PAYMENT_REVERSED" || type === "REFUND_ISSUED";
 
+/** A manual payment whose save may not have reached the server: retried with the same key, never doubled. */
+type PendingPayment = { idempotencyKey: string; type: LedgerEventType; occurredOn: string; amount: string; currency: string };
+
+function pendingPaymentKey(invoiceUid: string) {
+  return `lysp.preflight.pending-payment.${invoiceUid}`;
+}
+
+function readPendingPayment(invoiceUid: string): PendingPayment | null {
+  try {
+    const value = JSON.parse(sessionStorage.getItem(pendingPaymentKey(invoiceUid)) ?? "null") as Partial<PendingPayment> | null;
+    if (!value || typeof value.idempotencyKey !== "string" || typeof value.occurredOn !== "string"
+      || typeof value.amount !== "string" || typeof value.currency !== "string" || !value.type) return null;
+    return value as PendingPayment;
+  } catch {
+    return null;
+  }
+}
+
+/** The one place to record what happened to an invoice: submissions, responses, reductions and payments. */
 export function InvoiceLedger({ invoiceUid, canWrite, onChanged }: { invoiceUid: string; canWrite: boolean; onChanged?: () => void }) {
   const load = useCallback((signal: AbortSignal) => getInvoiceLedger(invoiceUid, signal), [invoiceUid]);
   const ledger = useBillingQuery(load);
@@ -56,7 +75,7 @@ export function InvoiceLedger({ invoiceUid, canWrite, onChanged }: { invoiceUid:
         description="Every submission, response, reduction and payment on this invoice, linked to the revision it concerns."
         actions={data && <>
           <Badge size="md" variant={STATUS_VARIANT[data.reconciliation.status]}>{humanLabel(data.reconciliation.status)}</Badge>
-          {canWrite && <Button variant="primary" aria-haspopup="dialog" onClick={() => setFormOpen(true)}>Record event</Button>}
+          {canWrite && <Button variant="primary" aria-haspopup="dialog" onClick={() => setFormOpen(true)}>Record outcome</Button>}
         </>}
       />
       <QueryFeedback {...ledger} />
@@ -65,7 +84,7 @@ export function InvoiceLedger({ invoiceUid, canWrite, onChanged }: { invoiceUid:
         <Drawer
           isOpen={canWrite && formOpen}
           onClose={() => setFormOpen(false)}
-          title="Record ledger event"
+          title="Record invoice outcome"
           description="A submission, response, reduction or payment on this invoice."
           size="lg"
         >
@@ -215,23 +234,25 @@ function Revisions({ revisions, currency }: { revisions: LedgerRevision[]; curre
   );
 }
 
-/* ---------- Record event ---------- */
+/* ---------- Record outcome ---------- */
 
 function LedgerEventForm({ ledger, invoiceUid, onSaved, onCancel }: { ledger: Ledger; invoiceUid: string; onSaved: () => void; onCancel: () => void }) {
   const invoiceCurrency = ledger.invoice.currency;
   const latest = ledger.revisions.find((revision) => revision.latest) ?? ledger.revisions[ledger.revisions.length - 1];
   const hasSubmission = ledger.events.some((event) => event.type === "SUBMITTED" || event.type === "RESUBMITTED");
-  const [type, setType] = useState<LedgerEventType>(hasSubmission ? "PAYMENT_RECEIVED" : "SUBMITTED");
+  // A payment whose save never confirmed comes back pre-filled, with its original key.
+  const [pending] = useState(() => readPendingPayment(invoiceUid));
+  const [type, setType] = useState<LedgerEventType>(pending?.type ?? (hasSubmission ? "PAYMENT_RECEIVED" : "SUBMITTED"));
   const [checkUid, setCheckUid] = useState(latest?.checkUid ?? "");
-  const [occurredOn, setOccurredOn] = useState("");
-  const [currency, setCurrency] = useState(invoiceCurrency);
+  const [occurredOn, setOccurredOn] = useState(pending?.occurredOn ?? "");
+  const [currency, setCurrency] = useState(pending?.currency ?? invoiceCurrency);
   const [fxRateSource, setFxRateSource] = useState<FxRateSource>("ECB");
   const [fxRateDate, setFxRateDate] = useState("");
   const [reductionKind, setReductionKind] = useState<ReductionKind>("CLIENT_REDUCTION");
   const [namespace, setNamespace] = useState<SourceNamespace>("MANUAL");
   const [reverses, setReverses] = useState("");
-  // One key per open form, so a retried save of the same manual payment is recognised, not doubled.
-  const [idempotencyKey] = useState(() => crypto.randomUUID());
+  // One key per payment attempt, kept until the server confirms it, so a retried save is recognised, not doubled.
+  const [freshKey] = useState(() => crypto.randomUUID());
   const action = useBillingAction();
 
   const money_ = isMoney(type);
@@ -256,9 +277,16 @@ function LedgerEventForm({ ledger, invoiceUid, onSaved, onCancel }: { ledger: Le
     };
     if (hasAmount) input.amount = text("amount");
     if (type === "REDUCED") input.reductionKind = reductionKind;
+    let attempt: PendingPayment | null = null;
     if (money_) {
       input.currency = currency.trim().toUpperCase();
-      if (!input.sourceTransactionId) input.idempotencyKey = idempotencyKey;
+      if (!input.sourceTransactionId) {
+        const amountText = String(input.amount ?? "");
+        const same = pending && pending.type === type && pending.occurredOn === occurredOn && pending.amount === amountText
+          && pending.currency === input.currency;
+        attempt = { idempotencyKey: same ? pending.idempotencyKey : freshKey, type, occurredOn, amount: amountText, currency: input.currency };
+        input.idempotencyKey = attempt.idempotencyKey;
+      }
       if (foreign) {
         input.fxRate = text("fxRate");
         input.fxRateSource = fxRateSource;
@@ -267,8 +295,10 @@ function LedgerEventForm({ ledger, invoiceUid, onSaved, onCancel }: { ledger: Le
       }
     }
     if (type === "PAYMENT_REVERSED") input.reversesEventUid = reverses;
+    if (attempt) sessionStorage.setItem(pendingPaymentKey(invoiceUid), JSON.stringify(attempt));
     void action.run(async () => {
       await recordLedgerEvent(invoiceUid, input);
+      sessionStorage.removeItem(pendingPaymentKey(invoiceUid));
       onSaved();
     });
   }
@@ -283,14 +313,14 @@ function LedgerEventForm({ ledger, invoiceUid, onSaved, onCancel }: { ledger: Le
       <ActionError message={action.error} />
       <fieldset disabled={action.busy} className="min-w-0 space-y-4">
         <div className={gridClassName}>
-          <SelectField label="Event" value={type} onChange={(value) => setType(value as LedgerEventType)} options={typeOptions} />
-          <Field label="Date it happened"><DatePicker value={occurredOn} onChange={setOccurredOn} placeholder="Select date" /></Field>
+          <SelectField label="Outcome" value={type} onChange={(value) => setType(value as LedgerEventType)} options={typeOptions} />
+          <Field label="Date it happened"><Input type="date" name="occurredOn" value={occurredOn} onChange={(event) => setOccurredOn(event.target.value)} required /></Field>
           {ledger.revisions.length > 1 && <SelectField label="Revision" value={checkUid} onChange={setCheckUid}
             options={[...ledger.revisions].reverse().map((revision) => ({ value: revision.checkUid, label: `Revision ${revision.revision}${revision.latest ? " (latest)" : ""}` }))} />}
           {type === "PAYMENT_REVERSED" && <SelectField label="Payment reversed" value={reverses} onChange={setReverses} required name="reverses" placeholder="Select payment"
             options={payments.map((payment) => ({ value: payment.uid, label: `${fmtDate(payment.occurredOn)} · ${money(payment.amount ?? 0, payment.currency)}` }))} />}
           {hasAmount && <Field label={type === "REDUCED" ? `Reduction (${invoiceCurrency})` : "Amount"}>
-            <Input name="amount" inputMode="decimal" required pattern="[0-9]+([.][0-9]+)?" placeholder="0.00" className="text-right tabular-nums" />
+            <Input name="amount" defaultValue={pending && pending.type === type ? pending.amount : undefined} inputMode="decimal" required pattern="[0-9]+([.][0-9]+)?" placeholder="0.00" className="text-right tabular-nums" />
           </Field>}
           {money_ && <Field label="Currency" hint={foreign ? `Converted to ${invoiceCurrency} with the rate below` : undefined}>
             <Input value={currency} onChange={(event) => setCurrency(event.target.value.toUpperCase().slice(0, 3))} required pattern="[A-Za-z]{3}" aria-label="Currency (ISO code)" />
@@ -318,7 +348,7 @@ function LedgerEventForm({ ledger, invoiceUid, onSaved, onCancel }: { ledger: Le
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <Button type="submit" loading={action.busy} disabled={!occurredOn || (foreign && !fxRateDate)}>Save event</Button>
+          <Button type="submit" loading={action.busy} disabled={!occurredOn || (foreign && !fxRateDate)}>Save outcome</Button>
           <Button variant="secondary" onClick={onCancel}>Cancel</Button>
         </div>
       </fieldset>

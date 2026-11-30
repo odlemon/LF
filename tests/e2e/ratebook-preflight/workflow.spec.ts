@@ -408,12 +408,14 @@ const activated = await test.step("Complete Ratebook terms, agree, and independe
       await invoiceDetail.getByRole("button", { name: "Record outcome" }).click();
       await invoiceDetail.getByRole("combobox", { name: "Outcome", exact: true }).selectOption(accepted.type);
       await invoiceDetail.locator('input[type="date"]').fill(accepted.occurredOn);
-      const acceptance = await browserPost<Outcome>(page, `${publicBackend}${detailPath}/outcomes`,
+      // One "Record outcome" control: the invoice ledger's form, which posts ledger events.
+      const ledgerEventsPath = `${preflight}/invoices/${encodeURIComponent(revised.check.invoiceUid)}/ledger-events`;
+      const acceptance = await browserPost<Outcome>(page, `${publicBackend}${ledgerEventsPath}`,
         () => invoiceDetail.getByRole("button", { name: "Save outcome" }).click(), 201);
       expect(acceptance).toMatchObject({ ...accepted, checkUid: revised.check.uid, source: "MANUAL", currency: synthetic.currency });
       expect(acceptance.recordedBy).toBe(editor.user.uid);
       expect(Number.isFinite(Date.parse(acceptance.recordedAt))).toBe(true);
-      const replay = await api<Outcome>("POST", `${detailPath}/outcomes`, { data: accepted });
+      const replay = await api<Outcome>("POST", ledgerEventsPath, { data: { ...accepted, checkUid: revised.check.uid, sourceNamespace: "MANUAL" } });
       expect(replay.uid).toBe(acceptance.uid);
       const persisted = await api<CheckDetail>("GET", detailPath);
       expect(persisted.check).toMatchObject({ verdict: "READY", exposure: revised.check.exposure });

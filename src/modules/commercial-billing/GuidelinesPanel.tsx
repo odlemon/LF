@@ -23,7 +23,7 @@ import {
   ActionError, Button, ClientField, Field, PanelHeader, QueryFeedback, SelectField, StatusBadge, fieldText, fileInputClassName, focusRingClassName,
   gridClassName, helpClassName, humanLabel, insetClassName, labelClassName, panelClassName, useBillingAction, useBillingClients, useBillingQuery,
 } from "./billing-ui";
-import { RULE_KINDS } from "./preflight.types";
+import { RULE_KINDS, TIMEKEEPER_LEVELS, levelLabel } from "./preflight.types";
 import type { GuidelineRequest, GuidelineRule, GuidelineSourceDocument, RuleKind } from "./preflight.types";
 import { saveGuidelinePdf } from "./preflight-download";
 import { formatDate, formatCount } from "@/lib/utils/format";
@@ -100,7 +100,7 @@ export function GuidelinesPanel({ clients, initialRunUid }: { clients: ReturnTyp
               <summary className={`w-fit cursor-pointer rounded-md text-xs font-bold text-ink/70 hover:text-ink ${focusRingClassName}`}>Rules and sources</summary>
               <ul className="mt-3 space-y-3">
                 {guideline.rules.map((rule) => <li key={rule.uid} className={`${insetClassName} flex flex-wrap items-center gap-x-3 gap-y-2`}>
-                  <span className="min-w-0 wrap-anywhere">{humanLabel(rule.kind)}{rule.taskCode ? ` (${rule.taskCode})` : ""}{rule.rateCap != null ? ` (${rule.currency} ${rule.rateCap})` : ""} · {rule.sourceDocumentReference}{rule.sourcePageNumber != null ? ` · page ${rule.sourcePageNumber}` : ""} · {rule.sourceClause}</span>
+                  <span className="min-w-0 wrap-anywhere">{humanLabel(rule.kind)}{rule.taskCode ? ` (${rule.taskCode})` : ""}{rule.rateCap != null ? ` (${rule.timekeeperClass ? `${levelLabel(rule.timekeeperClass)}: ` : ""}${rule.currency} ${rule.rateCap})` : ""} · {rule.sourceDocumentReference}{rule.sourcePageNumber != null ? ` · page ${rule.sourcePageNumber}` : ""} · {rule.sourceClause}</span>
                   {rule.citationStatus && <Badge variant={rule.citationStatus === "QUOTE_FOUND_IN_PDF_TEXT" ? "success" : "warning"}>{rule.citationStatus === "QUOTE_FOUND_IN_PDF_TEXT" ? "Quote found in PDF text" : "Reference only · unverified"}</Badge>}
                   {rule.sourceDocumentUid && <CitedPdfReview key={rule.sourceDocumentUid} className="basis-full" sourceDocumentUid={rule.sourceDocumentUid} clientProfileUid={guideline.clientProfileUid} fileName={rule.sourceDocumentReference || "Guideline source PDF"} pageNumber={rule.sourcePageNumber} excerpt={rule.sourceExcerpt} />}
                   {rule.sourceDocumentUid && <Button variant="secondary" onClick={() => void action.run(async () => {
@@ -138,8 +138,8 @@ function GuidelineForm({ clients, onSaved, initialClientUid, initialSourceDocume
   initialEffectiveTo?: string;
   requestUid?: string;
 }) {
-  const [rows, setRows] = useState<{ id: number; kind: RuleKind; sourceDocumentUid: string; pageNumber: string; excerpt: string }[]>(() => [{
-    id: 0, kind: RULE_KINDS[0], sourceDocumentUid: initialSourceDocumentUid ?? "", pageNumber: "", excerpt: "",
+  const [rows, setRows] = useState<{ id: number; kind: RuleKind; sourceDocumentUid: string; pageNumber: string; excerpt: string; level: string }[]>(() => [{
+    id: 0, kind: RULE_KINDS[0], sourceDocumentUid: initialSourceDocumentUid ?? "", pageNumber: "", excerpt: "", level: "",
   }]);
   const nextId = useRef(1);
   const action = useBillingAction();
@@ -179,7 +179,7 @@ function GuidelineForm({ clients, onSaved, initialClientUid, initialSourceDocume
         } : { sourceDocumentReference: fieldText(data, `source-${id}`) }),
         sourceExcerpt: fieldText(data, "excerpt-" + id),
         ...(kind === "BLOCKED_TASK_CODE" ? { taskCode: fieldText(data, `task-${id}`) } : {}),
-        ...(kind === "HOURLY_RATE_CAP" ? { rateCap: Number(fieldText(data, `cap-${id}`)), currency: fieldText(data, `currency-${id}`).toUpperCase() } : {}),
+        ...(kind === "HOURLY_RATE_CAP" ? { rateCap: Number(fieldText(data, `cap-${id}`)), currency: fieldText(data, `currency-${id}`).toUpperCase(), timekeeperClass: rows.find((row) => row.id === id)?.level || null } : {}),
       }));
       const draft = savedDraftUid ? { uid: savedDraftUid } : await createGuideline({
         clientProfileUid: fieldText(data, "clientProfileUid"),
@@ -300,6 +300,9 @@ function GuidelineForm({ clients, onSaved, initialClientUid, initialSourceDocume
                 {kind === "HOURLY_RATE_CAP" && <>
                   <Field label="Hourly rate cap"><Input name={`cap-${id}`} type="number" min="0" step="any" required /></Field>
                   <Field label="Cap currency"><Input name={`currency-${id}`} pattern="[A-Za-z]{3}" maxLength={3} required /></Field>
+                  <SelectField label="Applies to" value={rows.find((row) => row.id === id)?.level ?? ""}
+                    options={[{ value: "", label: "Every timekeeper" }, ...TIMEKEEPER_LEVELS.map((level) => ({ value: level, label: levelLabel(level) }))]}
+                    onChange={(value) => setRows((current) => current.map((item) => item.id === id ? { ...item, level: value } : item))} />
                 </>}
               </div>
               {rows.length > 1 && <Button variant="secondary" onClick={() => setRows((current) => current.filter((item) => item.id !== id))}>Remove rule {index + 1}</Button>}
@@ -310,7 +313,7 @@ function GuidelineForm({ clients, onSaved, initialClientUid, initialSourceDocume
           <Button type="submit" loading={action.busy}>Save guideline draft</Button>
           <Button variant="secondary" onClick={() => {
             const id = nextId.current++;
-            setRows((current) => [...current, { id, kind: RULE_KINDS[0], sourceDocumentUid: "", pageNumber: "", excerpt: "" }]);
+            setRows((current) => [...current, { id, kind: RULE_KINDS[0], sourceDocumentUid: "", pageNumber: "", excerpt: "", level: "" }]);
           }}>Add rule</Button>
         </div>
       </fieldset>}

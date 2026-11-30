@@ -290,6 +290,8 @@ function ruleText(rule: Suggestion["proposed"]) {
   if (!rule) return "";
   const parts = [humanLabel(rule.ruleKind)];
   if (rule.taskCode) parts.push(rule.taskCode);
+  const level = rule.ruleKind === "HOURLY_RATE_CAP" ? rule.parameters?.timekeeperClass : undefined;
+  if (level && level !== "all") parts.push(level.charAt(0).toUpperCase() + level.slice(1));
   if (rule.rateCap != null) parts.push(`${rule.currency ?? ""} ${rule.rateCap}`.trim());
   return parts.join(" · ");
 }

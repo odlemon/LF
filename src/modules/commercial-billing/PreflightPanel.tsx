@@ -24,10 +24,8 @@ import { groupFindings } from "./groupFindings";
 import { RepeatedFindingRow } from "./RepeatedFindingRow";
 import { GuidelinesPanel } from "./GuidelinesPanel";
 import { InvoiceUpload } from "./InvoiceUploadForm";
-import { OutcomeForm, readPendingPayment } from "./OutcomeForm";
 import { PrebillApprovalQueue, PrebillApprovalsSection } from "./PrebillApprovals";
 import { RequestQueue } from "./RequestQueue";
-import type { PendingPaymentAttempt } from "./OutcomeForm";
 import { PreflightSummary } from "./PreflightSummary";
 import { RevisionDiffSection } from "./RevisionDiffSection";
 import {
@@ -254,9 +252,7 @@ function CheckDetails({ uid, canWrite, canReview, currentUserUid, reviewers, cli
   const requestLifecycle = useBillingQuery(loadLifecycle);
   const canReadRatebook = usePermission(PERMISSIONS.RATEBOOK_READ);
   const [showRevision, setShowRevision] = useState(false);
-  const [showOutcome, setShowOutcome] = useState(false);
   const [outcomesOpen, setOutcomesOpen] = useState(false);
-  const [pendingPayment, setPendingPayment] = useState<PendingPaymentAttempt | null>(null);
   const [reviewRefresh, setReviewRefresh] = useState(0);
 
   const check = detail.data?.check;
@@ -367,28 +363,9 @@ function CheckDetails({ uid, canWrite, canReview, currentUserUid, reviewers, cli
         title={`Recorded invoice outcomes (${outcomes.length})`}
         open={outcomesOpen}
         onOpenChange={setOutcomesOpen}
-        actions={canWrite && <Button variant="secondary" aria-haspopup="dialog" onClick={() => {
-          setShowOutcome(true);
-          setOutcomesOpen(true);
-          setPendingPayment(readPendingPayment(check.invoiceUid));
-        }}>Record outcome</Button>}
       >
-        <Drawer
-          isOpen={canWrite && showOutcome}
-          onClose={() => { setShowOutcome(false); setPendingPayment(null); }}
-          title="Record invoice outcome"
-          description="What the client or its e-billing platform did with this invoice."
-          size="lg"
-        >
-          {canWrite && <OutcomeForm
-            check={check}
-            pendingPayment={pendingPayment}
-            onCancel={() => { setShowOutcome(false); setPendingPayment(null); }}
-            onSaved={() => { setShowOutcome(false); detail.reload(); onOutcome(); }}
-          />}
-        </Drawer>
         <div className="space-y-4">
-          {outcomes.length === 0 && <EmptyNote>No manual outcomes recorded for this invoice.</EmptyNote>}
+          {outcomes.length === 0 && <EmptyNote>No outcomes recorded yet. Record one with Record outcome in the ledger below.</EmptyNote>}
           {outcomes.some((outcome) => outcome.type === "PAYMENT_RECEIVED") && <p className="text-xs text-ink/60">Paid and balance figures, net of reversals and refunds, are in the invoice ledger below.</p>}
           {outcomes.length > 0 && <ul className="divide-y divide-border rounded-2xl border border-border text-sm">
             {outcomes.map((outcome) => (

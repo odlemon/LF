@@ -254,6 +254,7 @@ const COVERAGE_GAP_LABELS: Record<string, string> = {
   GUIDELINES_MISSING: "No published guideline covers the service date",
   GUIDELINES_AMBIGUOUS: "Several published guidelines match",
   HOURLY_RATE_CAP_CURRENCY_MISSING: "Rate cap not published in the invoice currency",
+  HOURLY_RATE_CAP_LEVEL_UNMATCHED: "Grade not among the guideline's capped levels",
   GUIDELINE_MANUAL_REVIEW_REQUIRED: "A guideline rule is not machine-checkable",
   TASK_CODE_MISSING: "Task code missing",
   BILLING_ROUTE_UNKNOWN: "Billing route not confirmed",

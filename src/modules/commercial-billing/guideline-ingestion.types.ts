@@ -97,6 +97,7 @@ export interface FinalRule {
   currency: string | null;
   sourceClause: string;
   citation: Citation | null;
+  timekeeperClass?: string | null;
 }
 
 export interface SuggestionDecision {

@@ -104,6 +104,18 @@ export interface GuidelineRule {
   taskCode?: string | null;
   rateCap?: number | null;
   currency?: string | null;
+  /** Set when an hourly cap applies to one timekeeper level only, e.g. "partner". */
+  timekeeperClass?: string | null;
+}
+
+/** Timekeeper levels a guideline can cap separately; the backend maps invoice grades onto them. */
+export const TIMEKEEPER_LEVELS = [
+  "partner", "of counsel", "counsel", "senior associate", "associate", "junior associate", "paralegal", "trainee",
+  "legal assistant", "law clerk",
+] as const;
+
+export function levelLabel(level: string) {
+  return level.charAt(0).toUpperCase() + level.slice(1);
 }
 
 export interface CreateGuideline {

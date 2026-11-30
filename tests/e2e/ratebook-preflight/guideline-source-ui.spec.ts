@@ -84,7 +84,7 @@ test("authors can cite a reviewed guideline PDF page @guideline-source-ui", asyn
       } else if (url.pathname.endsWith("/preflight/summary")) {
         await route.fulfill({ status: 200, contentType: "application/json", json: {
           invoicesChecked: 0, checksRun: 0, currentHolds: 0, currentReviews: 0,
-          currentPasses: 0, invoicesAccepted: 0, invoicesRejected: 0, invoicesWithPayments: 0,
+          currentReady: 0, invoicesAccepted: 0, invoicesRejected: 0, invoicesWithPayments: 0,
         } });
       } else if (url.pathname.endsWith("/preflight/checks")) {
         await route.fulfill({ status: 200, contentType: "application/json", json: { items: [], limit: 25, offset: 0, total: 0 } });
@@ -183,7 +183,7 @@ test("a different publisher reviews the cited page before publishing @guideline-
       } else if (url.pathname.endsWith("/preflight/summary")) {
         await route.fulfill({ status: 200, contentType: "application/json", json: {
           invoicesChecked: 0, checksRun: 0, currentHolds: 0, currentReviews: 0,
-          currentPasses: 0, invoicesAccepted: 0, invoicesRejected: 0, invoicesWithPayments: 0,
+          currentReady: 0, invoicesAccepted: 0, invoicesRejected: 0, invoicesWithPayments: 0,
         } });
       } else if (url.pathname.endsWith("/preflight/checks")) {
         await route.fulfill({ status: 200, contentType: "application/json", json: { items: [], limit: 25, offset: 0, total: 0 } });
@@ -298,7 +298,7 @@ test("invoice findings show citation provenance and download the cited PDF @guid
       } else if (url.pathname.endsWith("/preflight/summary")) {
         await route.fulfill({ status: 200, contentType: "application/json", json: {
           invoicesChecked: 1, checksRun: 1, currentHolds: 1, currentReviews: 0,
-          currentPasses: 0, invoicesAccepted: 0, invoicesRejected: 0, invoicesWithPayments: 0,
+          currentReady: 0, invoicesAccepted: 0, invoicesRejected: 0, invoicesWithPayments: 0,
         } });
       } else if (url.pathname.endsWith("/preflight/checks") && method === "GET") {
         const visibleCheck = revisionTwoVisible ? revisionTwo : check;
@@ -329,10 +329,23 @@ test("invoice findings show citation provenance and download the cited PDF @guid
           check, lines: [], findings: [finding, manualFinding], outcomes: recordedPayments,
           effectiveVerdict: "HOLD", manualReviewEvents,
         } });
-      } else if (/\/preflight\/checks\/[^/]+\/outcomes$/.test(url.pathname) && method === "POST") {
-        const submittedCheckUid = url.pathname.match(/\/preflight\/checks\/([^/]+)\/outcomes$/)?.[1] ?? "";
-        submittedPaymentCheckUids.push(submittedCheckUid);
+      } else if (method === "GET" && /\/preflight\/invoices\/[^/]+\/ledger$/.test(url.pathname)) {
+        const paid = recordedPayments.reduce((total, payment) => total + Number(payment.amount ?? 0), 0);
+        await route.fulfill({ status: 200, contentType: "application/json", json: {
+          invoice: { uid: "qa-invoice-001", invoiceReference: "INV-QA-002", currency: "GBP", clientProfileUid: "qa-client-001", clientName: null },
+          events: recordedPayments,
+          revisions: [
+            { checkUid: check.uid, revision: 1, latest: !revisionTwoVisible, receivedAt: "2026-11-25T10:00:00Z", invoiceAmount: 1000, matterReference: null, entityProfileUid: null, agreements: [] },
+            ...(revisionTwoVisible ? [{ checkUid: revisionTwo.uid, revision: 2, latest: true, receivedAt: "2026-11-26T10:00:00Z", invoiceAmount: 1000, matterReference: null, entityProfileUid: null, agreements: [] }] : []),
+          ],
+          reconciliation: { currency: "GBP", billed: 1000, billedCheckUid: check.uid, reduced: 0, accepted: null, expected: 1000,
+            received: paid, reversed: 0, refunded: 0, paidNet: paid, realizedPaid: null, balance: 1000 - paid,
+            status: paid > 0 ? "PARTIALLY_PAID" : "UNSUBMITTED", realizationLabel: "UNVERIFIED", reasons: [] },
+        } });
+      } else if (/\/preflight\/invoices\/[^/]+\/ledger-events$/.test(url.pathname) && method === "POST") {
         const submittedPayment = route.request().postDataJSON() as Record<string, unknown>;
+        const submittedCheckUid = String(submittedPayment.checkUid ?? "");
+        submittedPaymentCheckUids.push(submittedCheckUid);
         submittedPayments.push(submittedPayment);
         const existingPayment = recordedPayments.find((payment) => payment.idempotencyKey === submittedPayment.idempotencyKey);
         if (existingPayment) {
@@ -340,8 +353,11 @@ test("invoice findings show citation provenance and download the cited PDF @guid
           return;
         }
         const recordedPayment = {
-          uid: `qa-payment-event-${recordedPayments.length + 1}`, checkUid: submittedCheckUid, ...submittedPayment,
-          reductionAmount: null, paymentAmount: submittedPayment.paymentAmount,
+          uid: `qa-payment-event-${recordedPayments.length + 1}`, checkRevision: submittedCheckUid === revisionTwo.uid ? 2 : 1,
+          settledAmountInvoiceCurrency: null, fxRate: null, fxRateSource: null, fxRateDate: null, reversesEventUid: null,
+          reasonCode: null, reasonText: null, reductionKind: null, sourceSystem: null, sourceTransactionId: null,
+          sourceReference: null, observedAt: null, importRunId: null, allocation: null,
+          ...submittedPayment, checkUid: submittedCheckUid, amount: Number(submittedPayment.amount),
           currency: "GBP", source: "MANUAL", recordedBy: "qa-user-001", recordedAt: "2026-11-26T02:00:00Z",
         };
         recordedPayments.push(recordedPayment);
@@ -374,7 +390,7 @@ test("invoice findings show citation provenance and download the cited PDF @guid
   });
 
   await page.goto(`${app}/commercial-billing?view=preflight`);
-  await page.getByRole("button", { name: "INV-QA-002 · rev 1", exact: true }).click();
+  await page.getByRole("button", { name: "INV-QA-002", exact: true }).click();
   const findingRow = page.getByRole("listitem").filter({ hasText: sourceExcerpt });
   await expect(findingRow.getByText("Quote found in PDF text", { exact: true })).toBeVisible();
   await expect(findingRow.getByText(sourceExcerpt)).toBeVisible();
@@ -399,7 +415,7 @@ test("invoice findings show citation provenance and download the cited PDF @guid
 
   partnerReviewMode = true;
   await page.reload();
-  await page.getByRole("button", { name: "INV-QA-002 · rev 1", exact: true }).click();
+  await page.getByRole("button", { name: "INV-QA-002", exact: true }).click();
   const partnerFindingRow = page.getByRole("listitem").filter({ hasText: manualFinding.message });
   await partnerFindingRow.getByLabel("Reason for this decision", { exact: true }).fill("The invoice record confirms that the required approval was obtained.");
   const decisionResponse = page.waitForResponse((response) => response.url().includes("/manual-review-requests/qa-manual-request-001/decision") && response.request().method() === "POST");
@@ -415,7 +431,7 @@ test("invoice findings show citation provenance and download the cited PDF @guid
   await partnerFindingRow.screenshot({ path: testInfo.outputPath("manual-guideline-partner-review-history.png"), animations: "disabled" });
   partnerReviewMode = false;
   await page.reload();
-  await page.getByRole("button", { name: "INV-QA-002 · rev 1", exact: true }).click();
+  await page.getByRole("button", { name: "INV-QA-002", exact: true }).click();
   const downloadReady = page.waitForEvent("download");
   await findingRow.getByRole("button", { name: "Download cited PDF", exact: true }).click();
   const download = await downloadReady;
@@ -425,37 +441,35 @@ test("invoice findings show citation provenance and download the cited PDF @guid
   const outcomeForm = page.getByRole("button", { name: "Save outcome", exact: true }).locator("xpath=ancestor::form");
   await outcomeForm.getByRole("combobox", { name: "Outcome", exact: true }).selectOption("PAYMENT_RECEIVED");
   await outcomeForm.locator('input[name="occurredOn"]').fill("2026-11-26");
-  await outcomeForm.locator('input[name="paymentAmount"]').fill("100.25");
-  const lostResponse = page.waitForResponse((response) => response.url().includes("/preflight/checks/qa-check-001/outcomes") && response.status() === 503);
+  await outcomeForm.locator('input[name="amount"]').fill("100.25");
+  const lostResponse = page.waitForResponse((response) => response.url().includes("/preflight/invoices/qa-invoice-001/ledger-events") && response.status() === 503);
   await outcomeForm.getByRole("button", { name: "Save outcome", exact: true }).click();
   await lostResponse;
   await expect.poll(() => submittedPayments[0]).toMatchObject({
-    type: "PAYMENT_RECEIVED", occurredOn: "2026-11-26", paymentAmount: 100.25,
+    type: "PAYMENT_RECEIVED", occurredOn: "2026-11-26", amount: "100.25", currency: "GBP",
     idempotencyKey: expect.stringMatching(/^[0-9a-f-]{36}$/i),
   });
   const firstIdempotencyKey = String(submittedPayments[0].idempotencyKey);
   await page.reload();
-  await page.getByRole("button", { name: "INV-QA-002 · rev 2", exact: true }).click();
+  await page.getByRole("button", { name: "INV-QA-002", exact: true }).click();
   await page.getByRole("button", { name: "Record outcome", exact: true }).click();
   const retryForm = page.getByRole("button", { name: "Save outcome", exact: true }).locator("xpath=ancestor::form");
   await expect(retryForm.locator('input[name="occurredOn"]')).toHaveValue("2026-11-26");
-  await expect(retryForm.locator('input[name="paymentAmount"]')).toHaveValue("100.25");
+  await expect(retryForm.locator('input[name="amount"]')).toHaveValue("100.25");
   await retryForm.getByRole("button", { name: "Save outcome", exact: true }).click();
   await expect.poll(() => submittedPayments).toHaveLength(2);
   expect(submittedPaymentCheckUids).toEqual(["qa-check-001", "qa-check-002"]);
   expect(submittedPayments[1].idempotencyKey).toBe(firstIdempotencyKey);
-  await expect(page.getByRole("listitem").filter({ hasText: "Payments recorded: £100.25" })).toBeVisible();
 
   await page.getByRole("button", { name: "Record outcome", exact: true }).click();
   const secondOutcomeForm = page.getByRole("button", { name: "Save outcome", exact: true }).locator("xpath=ancestor::form");
   await secondOutcomeForm.getByRole("combobox", { name: "Outcome", exact: true }).selectOption("PAYMENT_RECEIVED");
   await secondOutcomeForm.locator('input[name="occurredOn"]').fill("2026-11-26");
-  await secondOutcomeForm.locator('input[name="paymentAmount"]').fill("100.25");
+  await secondOutcomeForm.locator('input[name="amount"]').fill("100.25");
   await secondOutcomeForm.getByRole("button", { name: "Save outcome", exact: true }).click();
   await expect.poll(() => submittedPayments).toHaveLength(3);
   expect(submittedPayments[2].idempotencyKey).not.toBe(firstIdempotencyKey);
-  await expect(page.getByRole("listitem").filter({ hasText: "Payments recorded: £200.50" })).toBeVisible();
-  await expect(page.getByRole("listitem").filter({ hasText: "Payment received" })).toHaveCount(2);
+  await expect(page.getByRole("region", { name: "Invoice ledger" })).toContainText("200.50");
   await page.getByRole("region", { name: "Invoice check detail" })
     .screenshot({ path: testInfo.outputPath("payment-outcome-received.png"), animations: "disabled" });
 });
