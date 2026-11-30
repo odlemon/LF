@@ -65,8 +65,10 @@ export type FirmDashboard = {
  * <p>One request, not six: the panels are different views of the same period, and fetching
  * them separately lets one disagree with the next. It also means a single failure to handle
  * rather than six partial states to reason about.
+ *
+ * <p>{@code enabled} is false for a viewer who may not see firm metrics; nothing is requested.
  */
-export function useFirmDashboard() {
+export function useFirmDashboard(enabled: boolean) {
   const [data, setData] = useState<FirmDashboard | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -100,9 +102,10 @@ export function useFirmDashboard() {
     await fetchDashboard();
   }, [fetchDashboard]);
 
+  // Roles without firm metrics never ask for them: the server would refuse with a 403.
   useEffect(() => {
-    void fetchDashboard();
-  }, [fetchDashboard]);
+    if (enabled) void fetchDashboard();
+  }, [enabled, fetchDashboard]);
 
-  return { data, loading, error, reload: load };
+  return { data, loading: enabled && loading, error, reload: load };
 }

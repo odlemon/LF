@@ -9,6 +9,8 @@ import {
   PracticeMixChart,
 } from "@/modules/dashboard/charts";
 import { useFirmDashboard } from "@/modules/dashboard/useFirmDashboard";
+import { WorkspaceDashboard } from "@/modules/dashboard/WorkspaceDashboard";
+import { canViewFirmDashboard } from "@/lib/utils/dashboardAccess";
 import { HiOutlineArrowRight, HiOutlineScale } from "react-icons/hi";
 
 function greetingForHour(hour: number) {
@@ -33,9 +35,14 @@ export default function DashboardPage() {
     !roles.includes("ADMIN") &&
     !roles.includes("SUPER_ADMIN");
 
-  const { data, loading, error } = useFirmDashboard();
+  const firmMetrics = !!user && canViewFirmDashboard(user.roles, user.permissions);
+  const { data, loading, error } = useFirmDashboard(firmMetrics);
 
-  if (loading) {
+  if (user && !firmMetrics) {
+    return <WorkspaceDashboard firstName={firstName} greeting={greeting} today={today} permissions={user.permissions} />;
+  }
+
+  if (loading || !user) {
     return (
       <div className="relative mx-auto flex w-full max-w-[1400px] flex-col gap-6 px-5 pt-6 sm:gap-7 sm:px-8 sm:pt-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
