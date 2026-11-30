@@ -269,7 +269,7 @@ export default function NegotiationDetailPage() {
           <Button
             variant="cta"
             className="!bg-canvas !text-ink hover:!bg-canvas/90"
-            onClick={() => window.open(`/negotiations/${uid}/engagement-pack`, "_blank", "noopener,noreferrer")}
+            onClick={() => router.push(`/negotiations/${uid}/engagement-pack`)}
           >
             {pack ? "Open engagement pack" : "Generate engagement pack"}
           </Button>
