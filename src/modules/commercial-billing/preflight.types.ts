@@ -1009,6 +1009,8 @@ export interface InvoiceListItem {
   totalAmount: string | null;
   paidAmount: string | null;
   outstandingAmount: string | null;
+  /** Money received above the total; outstanding is then zero. Null when there is none. */
+  creditAmount?: string | null;
   /** PREFLIGHT: HOLD, REVIEW or READY. CLIO: PAID, PART_PAID, PARTIAL or OUTSTANDING. */
   status: string | null;
   /** YYYY-MM-DD */

@@ -1,5 +1,6 @@
 "use client";
 
+import { outstandingDisplay } from "./invoiceOutstanding";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { HiOutlineDocumentText } from "react-icons/hi";
@@ -46,6 +47,13 @@ function dateText(value: string | null) {
 }
 
 /** Money with the row's own currency. A missing amount or currency is an em dash, never zero. */
+/** The Outstanding cell: the amount owed, or "Credit £800.00" when more was received than invoiced. */
+function outstandingText(item: InvoiceListItem, withLabel: boolean) {
+  const shown = outstandingDisplay(item.outstandingAmount, item.creditAmount);
+  const amount = amountText(shown.amount, item.currency);
+  return shown.label === "Credit" || withLabel ? `${shown.label} ${amount}` : amount;
+}
+
 function amountText(amount: string | null, currency: string | null) {
   if (amount == null || currency == null || currency === "") return "—";
   const value = Number(amount);
@@ -169,7 +177,7 @@ export function InvoicesPanel() {
                 <StatusBadge status={item.status} />
               </span>
               <span className="block text-xs tabular-nums text-ink/70">
-                Outstanding {amountText(item.outstandingAmount, item.currency)} · Dated {dateText(item.invoiceDate)}
+                {outstandingText(item, true)} · Dated {dateText(item.invoiceDate)}
                 {item.dueDate ? ` · Due ${dateText(item.dueDate)}` : ""}
               </span>
             </li>
@@ -209,7 +217,7 @@ export function InvoicesPanel() {
                     <Badge>{item.sourceLabel}</Badge>
                   </td>
                   <td className={`${numericTdClassName} font-semibold text-ink`}>{amountText(item.totalAmount, item.currency)}</td>
-                  <td className={`${numericTdClassName} text-ink/80`}>{amountText(item.outstandingAmount, item.currency)}</td>
+                  <td className={`${numericTdClassName} text-ink/80`}>{outstandingText(item, false)}</td>
                   <td className={`${tdClassName} whitespace-nowrap`}>
                     <StatusBadge status={item.status} />
                   </td>
@@ -285,7 +293,7 @@ function ClioInvoiceDetail({ item }: { item: InvoiceListItem }) {
         <Detail label="Status"><StatusBadge status={item.status} /></Detail>
         <Detail label="Total">{amountText(item.totalAmount, item.currency)}</Detail>
         <Detail label="Paid">{amountText(item.paidAmount, item.currency)}</Detail>
-        <Detail label="Outstanding">{amountText(item.outstandingAmount, item.currency)}</Detail>
+        <Detail label={outstandingDisplay(item.outstandingAmount, item.creditAmount).label}>{amountText(outstandingDisplay(item.outstandingAmount, item.creditAmount).amount, item.currency)}</Detail>
         <Detail label="Invoice date">{dateText(item.invoiceDate)}</Detail>
         <Detail label="Due date">{dateText(item.dueDate)}</Detail>
       </dl>
