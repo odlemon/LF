@@ -5,6 +5,7 @@ import { Input, Textarea } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { saveAgreement } from "@/lib/api/modules/ratebook.api";
 import { ActionError, Button, ClientField, Field, fieldText, gridClassName, helpClassName, insetClassName, useBillingAction, useBillingClients } from "./billing-ui";
+import { gradeLabel, type GradeLabels } from "./gradeLabels";
 import { RATE_TYPE_LABELS, type RatebookAgreement, type RatebookRateType } from "./ratebook.types";
 
 const RATE_TYPE_OPTIONS = [
@@ -32,10 +33,13 @@ function displayRates(rates?: Record<string, number>) {
   return Object.entries(rates ?? {}).map(([id, amount]) => `${id}=${amount}`).join("\n");
 }
 
-export function AgreementForm({ agreement, clients, onSaved }: {
+const EMPTY_GRADE_LABELS: GradeLabels = new Map();
+
+export function AgreementForm({ agreement, clients, onSaved, gradeLabels = EMPTY_GRADE_LABELS }: {
   agreement?: RatebookAgreement;
   clients: ReturnType<typeof useBillingClients>;
   onSaved: (agreement: RatebookAgreement) => void;
+  gradeLabels?: GradeLabels;
 }) {
   const action = useBillingAction();
   const candidates = Object.entries(agreement?.gradeRateCandidates ?? {}).filter(([, values]) => values.length > 1);
@@ -81,7 +85,7 @@ export function AgreementForm({ agreement, clients, onSaved }: {
         {candidates.length > 0 && <div className={`${insetClassName} text-sm`}>
           <p className="font-bold text-ink">Imported grades with multiple rates</p>
           <p className={helpClassName}>Confirm one rate for each grade in the Grade rates field before marking the proposal agreed.</p>
-          <ul className="mt-2 space-y-1 font-semibold">{candidates.map(([grade, rates]) => <li key={grade}>{grade} · {rates.join(", ")} {agreement?.currency}</li>)}</ul>
+          <ul className="mt-2 space-y-1 font-semibold">{candidates.map(([grade, rates]) => <li key={grade}>{gradeLabel(grade, gradeLabels)} <span className="font-mono text-xs font-normal text-ink/55">{grade}</span> · {rates.join(", ")} {agreement?.currency}</li>)}</ul>
         </div>}
         <div className={gridClassName}>
           <Field label="Grade rates" hint="One per line, ID=rate."><Textarea name="gradeRates" rows={4} defaultValue={displayRates(agreement?.gradeRates)} placeholder="PARTNER=450" /></Field>

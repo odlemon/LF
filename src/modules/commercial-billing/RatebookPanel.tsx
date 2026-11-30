@@ -11,7 +11,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Textarea } from "@/components/ui/Input";
 import { useAuth } from "@/hooks/useAuth";
 import { usePermission } from "@/hooks/usePermission";
-import { activate, agree, amend, getAgreement, getAgreementHistory, importAgreement, listAgreements, returnToDraft, withdraw } from "@/lib/api/modules/ratebook.api";
+import { activate, agree, amend, getAgreement, getAgreementHistory, importAgreement, listAgreements, listRatebookGrades, returnToDraft, withdraw } from "@/lib/api/modules/ratebook.api";
 import { PERMISSIONS } from "@/lib/utils/permissions";
 import { AgreedNotLivePanel } from "./AgreedNotLivePanel";
 import { AwaitingImportPanel } from "./AwaitingImportPanel";
@@ -29,6 +29,7 @@ import {
 } from "./billing-ui";
 import { RATE_TYPE_LABELS, type RateImportResult, type RatebookAgreement, type RatebookHistoryEvent } from "./ratebook.types";
 import { PersonName } from "./PersonName";
+import { gradeLabel, gradeLabelMap, type GradeLabels } from "./gradeLabels";
 import { formatDate, formatDateTime } from "@/lib/utils/format";
 import { formatDate as fmtDate } from "@/lib/utils/format";
 
@@ -163,6 +164,8 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
   const loadHistory = useCallback((signal: AbortSignal) => getAgreementHistory(uid, signal), [uid]);
   const detail = useBillingQuery(load);
   const history = useBillingQuery(loadHistory);
+  const grades = useBillingQuery(listRatebookGrades);
+  const labels = gradeLabelMap(grades.data);
   const action = useBillingAction();
   // Activation reports its own errors inside its form, at the bottom of the drawer; the shared
   // error sits at the top, out of view, so a rejected activation looked like nothing happened.
@@ -277,7 +280,12 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
       {returnedToDraft && agreement.status === "PROPOSED" && <p role="status" className="text-sm text-ink/65">Agreement returned to draft. Update the terms as needed, then mark it agreed again before activation.</p>}
       <dl className={`${gridClassName} lg:grid-cols-4`}>
         <Detail label="Client">{clientName ?? <Uid>{agreement.clientProfileUid}</Uid>}{agreement.externalClientNumber ? ` · ${agreement.externalClientNumber}` : ""}{clientName && <Uid className="block">{agreement.clientProfileUid}</Uid>}</Detail>
-        <Detail label="Matter reference">{agreement.matterReference ?? "Pending"}</Detail>
+        <Detail label="Matter reference">
+          {agreement.matterReference ?? "Pending"}
+          {agreement.matterReference && agreement.matterReference === agreement.negotiationUid && (
+            <span className={`block ${helpClassName}`}>The negotiation ID, used because the pricing request has no matter number. Replace it with the firm&apos;s matter number while the agreement is a draft.</span>
+          )}
+        </Detail>
         <Detail label="Currency and effective period">{agreement.currency} · {agreement.effectiveFrom ? fmtDate(agreement.effectiveFrom) : "Start date pending"}{agreement.effectiveTo ? ` to ${fmtDate(agreement.effectiveTo)}` : ""}{agreement.supersededFrom ? ` · superseded from ${fmtDate(agreement.supersededFrom)}` : ""}</Detail>
         <Detail label="Source">{agreement.negotiationUid ? <Link href={`/negotiations/${encodeURIComponent(agreement.negotiationUid)}/engagement-pack`} className={linkClassName}>Engagement pack</Link> : SOURCE_LABELS[agreement.source] ?? humanLabel(agreement.source)}</Detail>
         <Detail label="Rate type">{agreement.rateType ? RATE_TYPE_LABELS[agreement.rateType] : "Not chosen"}</Detail>
@@ -292,14 +300,14 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
       </div>}
       {agreement.ratesHidden ? (
         <p role="note" className={`${insetClassName} text-sm text-ink/70`}>Rates are not shown in your view of this client. Ask the pricing team for rate detail.</p>
-      ) : canEdit && editing ? <div className={insetClassName}><AgreementForm agreement={agreement} clients={clients} onSaved={onSaved} /></div> : (
+      ) : canEdit && editing ? <div className={insetClassName}><AgreementForm agreement={agreement} clients={clients} onSaved={onSaved} gradeLabels={labels} /></div> : (
         <div className={`${insetClassName} ${gridClassName} text-sm`}>
-          <RateList title="Grade rates" rates={agreement.gradeRates} />
+          <RateList title="Grade rates" rates={agreement.gradeRates} labels={labels} />
           <RateList title="Named rates" rates={agreement.timekeeperRates} />
           <div><h3 className={labelClassName}>Approved timekeepers</h3><p className="mt-1.5 font-semibold">{agreement.approvedTimekeeperIds.join(", ") || "None recorded"}</p>{agreement.approvedTimekeeperCount > 0 && <p className={`mt-1 ${helpClassName}`}>Superseded by dated approvals below.</p>}</div>
           {!!Object.keys(agreement.gradeRateCandidates).length && <div>
             <h3 className={labelClassName}>Imported grade candidates</h3>
-            <ul className="mt-1.5 space-y-1">{Object.entries(agreement.gradeRateCandidates).map(([grade, values]) => <li key={grade}>{grade} · {values.join(", ")}</li>)}</ul>
+            <ul className="mt-1.5 space-y-1">{Object.entries(agreement.gradeRateCandidates).map(([grade, values]) => <li key={grade}>{gradeLabel(grade, labels)} · {values.join(", ")}</li>)}</ul>
           </div>}
         </div>
       )}
@@ -342,7 +350,7 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
                 <summary className={`w-fit cursor-pointer rounded-md text-xs font-bold text-ink/70 hover:text-ink ${focusRingClassName}`}>Terms at this decision · {event.termsSnapshot.currency}</summary>
                 <div className="mt-2 space-y-1.5 text-xs text-ink/75">
                   <p>{event.termsSnapshot.externalClientNumber || "No external client number"} · {event.termsSnapshot.matterReference || "No matter reference"} · {event.termsSnapshot.effectiveFrom ? fmtDate(event.termsSnapshot.effectiveFrom) : "No start date"}{event.termsSnapshot.effectiveTo ? ` to ${fmtDate(event.termsSnapshot.effectiveTo)}` : " onward"}</p>
-                  {!!Object.keys(event.termsSnapshot.gradeRates ?? {}).length && <p>Grade rates: {Object.entries(event.termsSnapshot.gradeRates).map(([key, rate]) => `${key} ${rate}`).join(" · ")}</p>}
+                  {!!Object.keys(event.termsSnapshot.gradeRates ?? {}).length && <p>Grade rates: {Object.entries(event.termsSnapshot.gradeRates).map(([key, rate]) => `${gradeLabel(key, labels)} ${rate}`).join(" · ")}</p>}
                   {!!Object.keys(event.termsSnapshot.timekeeperRates ?? {}).length && <p>Named rates: {Object.entries(event.termsSnapshot.timekeeperRates).map(([key, rate]) => `${key} ${rate}`).join(" · ")}</p>}
                   <p>Approved timekeepers: {event.termsSnapshot.approvedTimekeeperIds?.join(", ") || "None"}</p>
                   {!!event.termsSnapshot.rateTerms?.length && <p className="wrap-anywhere">Overrides and discounts: {event.termsSnapshot.rateTerms.map((term) => `${term.subjectType === "ALL" ? "All grades" : term.subject} ${term.termType === "OVERRIDE" ? term.rate : `${term.discountPercent}% off standard`} from ${fmtDate(term.effectiveFrom)}`).join(" · ")}</p>}
@@ -357,7 +365,7 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
   );
 }
 
-function RateList({ title, rates }: { title: string; rates: Record<string, number> }) {
+function RateList({ title, rates, labels }: { title: string; rates: Record<string, number>; labels?: GradeLabels }) {
   const entries = Object.entries(rates);
-  return <div><h3 className={labelClassName}>{title}</h3>{entries.length === 0 ? <p className="mt-1.5 text-ink/60">None recorded</p> : <ul className="mt-1.5 space-y-1">{entries.map(([id, amount]) => <li key={id} className="font-semibold tabular-nums">{id} · {amount}</li>)}</ul>}</div>;
+  return <div><h3 className={labelClassName}>{title}</h3>{entries.length === 0 ? <p className="mt-1.5 text-ink/60">None recorded</p> : <ul className="mt-1.5 space-y-1">{entries.map(([id, amount]) => <li key={id} className="font-semibold tabular-nums">{labels ? <>{gradeLabel(id, labels)} <span className="font-mono text-xs font-normal text-ink/55">{id}</span></> : id} · {amount}</li>)}</ul>}</div>;
 }

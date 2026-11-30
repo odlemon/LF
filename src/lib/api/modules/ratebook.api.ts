@@ -7,6 +7,8 @@ import type {
   RatebookAgreement, RatebookHistoryEvent,
 } from "@/modules/commercial-billing/ratebook.types";
 
+import type { GradeLabel } from "@/modules/commercial-billing/gradeLabels";
+
 const AGREEMENTS = "/api/v1/ratebook/agreements";
 const agreementPath = (uid: string) => `${AGREEMENTS}/${encodeURIComponent(uid)}`;
 
@@ -27,6 +29,10 @@ export async function saveAgreement(input: AgreementInput, uid?: string) {
     ? await apiClient.put<RatebookAgreement>(agreementPath(uid), input)
     : await apiClient.post<RatebookAgreement>(AGREEMENTS, input);
   return response.data;
+}
+
+export async function listRatebookGrades(signal?: AbortSignal) {
+  return (await apiClient.get<GradeLabel[]>("/api/v1/ratebook/grades", { signal })).data;
 }
 
 export async function listEngagementsAwaitingImport(signal?: AbortSignal) {
