@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { ComparableFeeWarning } from "./ComparableFeeWarning";
 import { useEffect, useState } from "react";
 import { HiOutlineExclamation } from "react-icons/hi";
 import { getFeeEarnerLevels } from "@/lib/api/modules/firm.api";
@@ -169,6 +170,10 @@ export function ScenarioDetail({
               />
             </div>
           </div>
+        </div>
+
+        <div className="mt-5 empty:hidden">
+          <ComparableFeeWarning drivers={scenario.confidenceDrivers} currency={scenario.currency} />
         </div>
 
         {scenario.generationMode === "AI_POLICY_FALLBACK" && (

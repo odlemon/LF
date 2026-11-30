@@ -1,5 +1,6 @@
 "use client";
 
+import { ComparableFeeWarning } from "./ComparableFeeWarning";
 import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
@@ -181,6 +182,10 @@ export function PartnerReviewView({
                   : ""}
               </p>
             )}
+          </div>
+
+          <div className="mt-5 empty:hidden">
+            <ComparableFeeWarning drivers={scenario.confidenceDrivers} currency={scenario.currency} />
           </div>
 
           {pack && (
