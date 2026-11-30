@@ -49,6 +49,8 @@ export function PhaseSection({
   const [taskLevelUid, setTaskLevelUid] = useState(feeEarnerLevels[0]?.uid ?? "");
   const [taskHours, setTaskHours] = useState("4");
   const [isAddingTask, setIsAddingTask] = useState(false);
+  // Levels can arrive after the first render; until one is picked, the first level is the selection shown.
+  const selectedLevelUid = taskLevelUid || feeEarnerLevels[0]?.uid || "";
 
   const phaseHours = phase.tasks.reduce((sum, t) => sum + (t.estimatedHours || 0), 0);
   const phaseNum = String(index + 1).padStart(2, "0");
@@ -69,12 +71,13 @@ export function PhaseSection({
   };
 
   const handleAddTask = async () => {
-    if (!taskDesc.trim() || !taskLevelUid || !phase.uid) return;
+    const levelCode = feeEarnerLevels.find((l) => l.uid === selectedLevelUid)?.code;
+    if (!taskDesc.trim() || !levelCode || !phase.uid) return;
     setIsAddingTask(true);
     try {
       await onAddTask(phase.uid, {
         description: taskDesc.trim(),
-        feeEarnerLevelUid: taskLevelUid,
+        feeEarnerLevelCode: levelCode,
         estimatedHours: parseFloat(taskHours) || 0,
       });
       setTaskDesc("");
@@ -229,7 +232,7 @@ export function PhaseSection({
                     <div className="flex gap-2">
                       <div className="flex-1">
                         <Select
-                          value={taskLevelUid}
+                          value={selectedLevelUid}
                           onChange={setTaskLevelUid}
                           options={feeEarnerLevels.map((l) => ({
                             value: l.uid,

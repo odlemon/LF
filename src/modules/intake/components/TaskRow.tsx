@@ -51,7 +51,7 @@ export function TaskRow({
     try {
       await onUpdate(phaseUid, task.uid, {
         description: description.trim(),
-        feeEarnerLevelUid,
+        feeEarnerLevelCode: feeEarnerLevels.find((l) => l.uid === feeEarnerLevelUid)?.code,
         estimatedHours: parseFloat(estimatedHours) || 0,
       });
       setIsEditing(false);

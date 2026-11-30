@@ -139,15 +139,16 @@ export interface UpdatePhaseCommand {
   clearPracticeAreaUid?: boolean;
 }
 
+/** The API identifies a fee earner level by its code (AddTaskCommand / UpdateTaskCommand), not its uid. */
 export interface CreateTaskCommand {
   description: string;
-  feeEarnerLevelUid: string;
+  feeEarnerLevelCode: string;
   estimatedHours: number;
 }
 
 export interface UpdateTaskCommand {
   description?: string;
-  feeEarnerLevelUid?: string;
+  feeEarnerLevelCode?: string;
   estimatedHours?: number;
 }
 

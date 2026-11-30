@@ -265,7 +265,10 @@ function PricingRequestWorkspaceLoaded({
     latestScopeRef.current = initialScope;
   }, [initialScope]);
 
-  const displayScope = chat.scope ?? scopeHook.scope;
+  // The scope panel's copy comes first: every chat scope update is handed to it (onScopeFromChat), and only it
+  // sees panel edits (add/edit/delete task or phase). The chat copy stops following the parent once this
+  // session has local messages, so preferring it showed a manual scope without the tasks just added.
+  const displayScope = scopeHook.scope ?? chat.scope;
   // A scope with no phases is not a real plan — show the empty state
   const hasActivePlan = Boolean(displayScope?.phases?.length);
   const displayChatMode =
