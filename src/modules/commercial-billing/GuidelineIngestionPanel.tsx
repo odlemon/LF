@@ -23,6 +23,8 @@ import { RULE_KINDS } from "./preflight.types";
 import type { RuleKind } from "./preflight.types";
 import { formatDateTime, formatCount } from "@/lib/utils/format";
 import { SkeletonInline } from "@/components/ui/Skeleton";
+import { useAuth } from "@/hooks/useAuth";
+import { PERMISSIONS, hasPermission } from "@/lib/utils/permissions";
 
 /*
  * R11/R12: staged extraction of a retained guideline PDF into rule SUGGESTIONS. Nothing here is authoritative:
@@ -123,7 +125,7 @@ export function GuidelineIngestionPanel({ clients, canWrite, onDraftCreated, ini
             placeholder={documents.data?.length === 0 ? "No PDFs uploaded for this client" : "Choose a retained PDF"}
             onChange={(next) => { setDocumentUid(next); setRunUid(""); }}
             options={(documents.data ?? []).map((document) => ({
-              value: document.uid, label: document.originalFileName, description: `${formatCount(document.pageCount, "page")} · sha256 ${document.sha256.slice(0, 12)}`,
+              value: document.uid, label: document.originalFileName, description: formatCount(document.pageCount, "page"),
             }))}
           />
           <Field
@@ -175,18 +177,39 @@ function RunDetail({ detail, canWrite, onChanged, onDraftCreated }: {
 }) {
   const { run, stages, pages, suggestions } = detail;
   const draftable = suggestions.filter((suggestion) => suggestion.decision?.finalRule && !suggestion.draftedGuidelineUid);
+  // Reviewers need the outcome and anything that went wrong; the pipeline's internals are for audit.
+  const outcome = [...stages].reverse().find((stage) => stage.name === "SUGGEST") ?? stages[stages.length - 1];
+  const failed = stages.filter((stage) => stage.status === "FAILED");
+  // Fingerprints, versions, engines and the stage-by-stage pipeline are for the Lysp team only.
+  const { user } = useAuth();
+  const lyspTeam = !!user && hasPermission(user.permissions, PERMISSIONS.USAGE_CROSS_FIRM_READ);
   return (
     <div className="space-y-4">
-      <div className={`${insetClassName} grid min-w-0 gap-3 text-sm sm:grid-cols-3`}>
-        <Detail label="Document">{run.sourceFileName}<span className="block text-xs text-ink/60 wrap-anywhere">sha256 {run.sourceSha256}{run.digestVerified ? " · verified" : " · NOT verified"}</span></Detail>
+      <div className={`${insetClassName} grid min-w-0 gap-3 text-sm sm:grid-cols-4`}>
+        <Detail label="Document">
+          {run.sourceFileName}
+          <span className="mt-1 block">
+            <StateBadge label={run.digestVerified ? "Original verified" : "Not verified"} variant={run.digestVerified ? "success" : "error"} />
+          </span>
+        </Detail>
         <Detail label="Text quality"><StateBadge label={humanLabel(run.documentQuality)} variant={run.documentQuality === "FULL_TEXT" ? "success" : run.documentQuality === "PARTIAL" ? "warning" : "error"} /></Detail>
-        <Detail label="AI policy">{humanLabel(run.aiPolicyOutcome)}{run.aiDenialReason ? ` (${humanLabel(run.aiDenialReason)})` : ""} · <span className="tabular-nums">{run.modelCalls}</span> model calls</Detail>
-        <Detail label="Versions"><span className="wrap-anywhere text-xs">{run.pipelineVersion} · {run.chunkerVersion} · {run.extractorVersion}</span></Detail>
-        <Detail label="OCR engine"><span className="wrap-anywhere text-xs">{run.ocrEngine}</span></Detail>
+        <Detail label="AI policy">{humanLabel(run.aiPolicyOutcome)}{run.aiDenialReason ? ` (${humanLabel(run.aiDenialReason)})` : ""}</Detail>
         <Detail label="Started by"><PersonName uid={run.startedBy} /></Detail>
       </div>
-      <StageList stages={stages} />
-      <PageList pages={pages} />
+      {outcome && <p className="text-sm text-ink"><span className="font-semibold">Outcome:</span> <span className="text-ink/75">{outcome.detail}</span></p>}
+      {failed.length > 0 && <StageList stages={failed} title="What failed" />}
+      {lyspTeam && <details className="group rounded-2xl border border-border/70 px-4 py-3">
+        <summary className="cursor-pointer text-xs font-bold text-ink/70 hover:text-ink">Technical details · Lysp team only</summary>
+        <div className="mt-3 space-y-4">
+          <div className="grid min-w-0 gap-3 text-sm sm:grid-cols-3">
+            <Detail label="SHA-256 of the original"><span className="font-mono text-xs wrap-anywhere">{run.sourceSha256}</span></Detail>
+            <Detail label="Versions"><span className="wrap-anywhere text-xs">{run.pipelineVersion} · {run.chunkerVersion} · {run.extractorVersion}</span></Detail>
+            <Detail label="OCR engine and model calls"><span className="wrap-anywhere text-xs">{run.ocrEngine} · <span className="tabular-nums">{run.modelCalls}</span> model calls</span></Detail>
+          </div>
+          <StageList stages={stages} />
+          <PageList pages={pages} />
+        </div>
+      </details>}
       <div className="space-y-3">
         <p className={labelClassName}>Suggestions ({suggestions.length})</p>
         {suggestions.length === 0 && <EmptyNote>No suggestions. Check the page states above: pages without usable text cannot produce rules.</EmptyNote>}
@@ -204,16 +227,21 @@ function StateBadge({ label, variant }: { label: string; variant: BadgeVariant }
   return <Badge variant={variant}>{label}</Badge>;
 }
 
-function StageList({ stages }: { stages: IngestionStage[] }) {
+/** A 64-character digest in a stage note reads as a short prefix; the full value stays in the title. */
+function shortenDigests(text: string) {
+  return text.replace(/\b(?:sha256 )?([0-9a-f]{64})\b/gi, (_, hex: string) => `fingerprint ${hex.slice(0, 12)}…`);
+}
+
+function StageList({ stages, title = "Stages" }: { stages: IngestionStage[]; title?: string }) {
   return (
     <div className="space-y-2">
-      <p className={labelClassName}>Stages</p>
+      <p className={labelClassName}>{title}</p>
       <ol className="space-y-2">
         {stages.map((stage, index) => (
           <li key={`${stage.name}-${index}`} className="flex min-w-0 flex-wrap items-start gap-x-3 gap-y-1 text-sm">
             <span className="w-36 shrink-0 font-semibold text-ink">{humanLabel(stage.name)}</span>
             <StateBadge label={humanLabel(stage.status)} variant={STAGE_VARIANTS[stage.status] ?? "neutral"} />
-            <span className="min-w-0 basis-full text-xs text-ink/70 wrap-anywhere sm:basis-auto sm:flex-1">{stage.detail}</span>
+            <span title={stage.detail} className="min-w-0 basis-full text-xs text-ink/70 wrap-anywhere sm:basis-auto sm:flex-1">{shortenDigests(stage.detail)}</span>
           </li>
         ))}
       </ol>
@@ -274,7 +302,7 @@ function SuggestionCard({ suggestion, canWrite, onDecided }: { suggestion: Sugge
         <Badge variant={suggestion.type === "CONFLICT" ? "error" : suggestion.type === "RULE" ? "primary" : "warning"}>{TYPE_LABELS[suggestion.type]}</Badge>
         {suggestion.category && <Badge>{humanLabel(suggestion.category)}</Badge>}
         <span className="text-xs tabular-nums text-ink/60">confidence {percent(suggestion.confidence)}</span>
-        <span className="text-xs text-ink/60">{suggestion.source === "MODEL" ? "AI model (unverified)" : "Deterministic"}</span>
+        <span className="text-xs text-ink/60">{suggestion.source === "MODEL" ? "Suggested by AI · check it" : "Read from the clause wording"}</span>
       </div>
       {suggestion.proposed && <div className="min-w-0">
         <p className="font-semibold text-ink wrap-anywhere">{suggestion.proposed.summary}</p>
@@ -423,8 +451,8 @@ export function GuidelineLineage({ guidelineUid }: { guidelineUid: string }) {
         <ul className="space-y-2">
           {lineage.data?.map((entry) => (
             <li key={entry.ruleUid} className={`${insetClassName} space-y-1 text-xs`}>
-              <p className="font-semibold text-ink">Rule {entry.ruleIndex + 1}: {humanLabel(entry.action)} by <PersonName uid={entry.reviewedBy} /> · {humanLabel(entry.extractorSource)} {entry.extractorVersion}</p>
-              <p className="wrap-anywhere text-ink/70">{entry.sourceFileName} · page {entry.pageNumber}{entry.clauseRef ? ` · clause ${entry.clauseRef}` : ""} · sha256 {entry.sourceSha256.slice(0, 16)}… · run {entry.pipelineVersion}</p>
+              <p className="font-semibold text-ink">Rule {entry.ruleIndex + 1}: {humanLabel(entry.action)} by <PersonName uid={entry.reviewedBy} /> · {entry.extractorSource === "MODEL" ? "suggested by AI" : "read from the clause wording"}</p>
+              <p className="wrap-anywhere text-ink/70">{entry.sourceFileName} · page {entry.pageNumber}{entry.clauseRef ? ` · clause ${entry.clauseRef}` : ""}</p>
               {entry.quote && <p className="wrap-anywhere text-ink/70">&ldquo;{entry.quote}&rdquo;</p>}
               {entry.decisionReason && <p className="wrap-anywhere text-ink/70">Reason: {entry.decisionReason}</p>}
             </li>
