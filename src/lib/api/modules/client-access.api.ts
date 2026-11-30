@@ -146,11 +146,16 @@ export async function purgeRetentionNow() {
   return (await apiClient.post<PurgeResult>(`${RETENTION}/purge`)).data;
 }
 
-export interface MatterRef {
+/** A matter anywhere in the firm the caller may see, most recently active first. */
+export interface MatterSummary {
+  clientProfileUid: string;
+  clientName: string | null;
   matterReference: string;
   checks: number;
   agreements: number;
   approvals: number;
+  lastActivityAt: string | null;
+  latestVerdict: string | null;
 }
 
 export interface MatterView {
@@ -213,8 +218,8 @@ export interface MatterView {
 
 const MATTERS = "/api/v1/commercial-billing/matters";
 
-export async function listMatters(clientProfileUid: string, signal?: AbortSignal) {
-  return (await apiClient.get<MatterRef[]>(MATTERS, { params: { clientProfileUid }, signal })).data;
+export async function listMatterDirectory(signal?: AbortSignal) {
+  return (await apiClient.get<MatterSummary[]>(`${MATTERS}/directory`, { signal })).data;
 }
 
 export async function getMatterView(clientProfileUid: string, matterReference: string, signal?: AbortSignal) {
