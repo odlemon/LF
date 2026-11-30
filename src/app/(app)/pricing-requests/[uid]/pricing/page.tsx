@@ -282,7 +282,7 @@ export default function PricingWorkspacePage() {
       : existingNegotiation
         ? negotiationStageHint(existingNegotiation.status)
         : canSendToClient
-          ? "Partner approved: send the rate card to the client to start negotiation"
+          ? `${preferred?.currentStageName || "Partner"} approved: send the rate card to the client to start negotiation`
     : preferred
       ? scenarioStatusMeta(preferred.status).hint ||
         scenarioStatusMeta(preferred.status).label
