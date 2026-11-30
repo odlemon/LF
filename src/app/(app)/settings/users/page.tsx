@@ -1,5 +1,6 @@
 "use client";
 
+import { Modal } from "@/components/ui/Modal";
 import React, { useId, useState } from "react";
 import { DialogFrame } from "@/components/ui/DialogFrame";
 import { useUsers } from "@/modules/users/hooks/useUsers";
@@ -63,6 +64,8 @@ function UsersPageContent() {
   const formTitleId = useId();
   const rolesTitleId = useId();
   const [processingAction, setProcessingAction] = useState<"deactivate" | "delete" | "reset" | null>(null);
+  // Deactivating or deleting a user used to happen on one click. Both now ask first, naming the user (PT-37).
+  const [pendingConfirm, setPendingConfirm] = useState<{ kind: "deactivate" | "activate" | "delete"; user: User } | null>(null);
 
   const openAddModal = () => {
     setEditingUserUid(null);
@@ -237,7 +240,8 @@ function UsersPageContent() {
                                 setActiveUserUid(user.uid);
                                 setIsRoleModalOpen(true);
                               }}
-                              aria-label="Manage roles"
+                              aria-label={`Manage roles for ${userDisplayName(user)}`}
+                              title="Manage roles"
                               className="inline-flex items-center justify-center p-1.5 text-ink/60 hover:text-primary hover:bg-primary/5 rounded-full transition-all cursor-pointer"
                             >
                               <HiUserGroup className="w-4.5 h-4.5" />
@@ -246,14 +250,15 @@ function UsersPageContent() {
                           <PermissionGate permission={PERMISSIONS.USER_UPDATE}>
                             <button
                               onClick={() => openEditModal(user)}
-                              aria-label="Edit user"
+                              aria-label={`Edit ${userDisplayName(user)}`}
+                              title="Edit user"
                               className="inline-flex items-center justify-center p-1.5 text-ink/60 hover:text-primary hover:bg-primary/5 rounded-full transition-all cursor-pointer"
                             >
                               <HiPencil className="w-4.5 h-4.5" />
                             </button>
                             <button
                               onClick={() => handleResetPassword(user.uid)}
-                              aria-label="Send password reset link"
+                              aria-label={`Send a password reset link to ${userDisplayName(user)}`}
                               title="Send password reset link"
                               className="inline-flex items-center justify-center p-1.5 text-ink/60 hover:text-primary hover:bg-primary/5 rounded-full transition-all cursor-pointer"
                             >
@@ -270,14 +275,15 @@ function UsersPageContent() {
                                   toast.error("You cannot deactivate your own account.");
                                   return;
                                 }
-                                handleToggleDeactivation(user.uid);
+                                setPendingConfirm({ kind: user.active ? "deactivate" : "activate", user });
                               }}
+                              aria-label={`${user.active ? "Deactivate" : "Reactivate"} ${userDisplayName(user)}`}
                               className={`inline-flex items-center justify-center p-1.5 rounded-full transition-all ${
                                 currentUser?.id === user.uid
                                   ? "text-ink/30 cursor-not-allowed opacity-40"
                                   : "text-ink/60 hover:text-primary hover:bg-primary/5 cursor-pointer"
                               }`}
-                              title={currentUser?.id === user.uid ? "Cannot deactivate own account" : undefined}
+                              title={currentUser?.id === user.uid ? "Cannot deactivate own account" : user.active ? "Deactivate user" : "Reactivate user"}
                             >
                               {processingUserUid === user.uid && processingAction === "deactivate" ? (
                                 <div className={`w-4.5 h-4.5 animate-spin rounded-full border-2 ${user.active ? "border-amber-600/20 border-b-amber-600" : "border-primary/20 border-b-primary"}`} />
@@ -296,14 +302,15 @@ function UsersPageContent() {
                                   toast.error("You cannot delete your own account.");
                                   return;
                                 }
-                                handleRemoveUser(user.uid);
+                                setPendingConfirm({ kind: "delete", user });
                               }}
+                              aria-label={`Delete ${userDisplayName(user)}`}
                               className={`inline-flex items-center justify-center p-1.5 rounded-full transition-all ${
                                 currentUser?.id === user.uid
                                   ? "text-ink/30 cursor-not-allowed opacity-40"
                                   : "text-ink/60 hover:text-red-700 hover:bg-red-50 cursor-pointer"
                               }`}
-                              title={currentUser?.id === user.uid ? "Cannot delete own account" : undefined}
+                              title={currentUser?.id === user.uid ? "Cannot delete own account" : "Delete user"}
                             >
                               {processingUserUid === user.uid && processingAction === "delete" ? (
                                 <div className="w-4.5 h-4.5 animate-spin rounded-full border-2 border-red-200 border-b-red-600" />
@@ -422,6 +429,47 @@ function UsersPageContent() {
               </form>
           </DialogFrame>
         )}
+
+        <Modal
+          isOpen={pendingConfirm !== null}
+          onClose={() => setPendingConfirm(null)}
+          title={
+            pendingConfirm?.kind === "delete"
+              ? "Delete user?"
+              : pendingConfirm?.kind === "activate"
+                ? "Reactivate user?"
+                : "Deactivate user?"
+          }
+          size="sm"
+        >
+          {pendingConfirm && (
+            <div className="flex flex-col gap-5">
+              <p className="text-sm text-ink/80">
+                {pendingConfirm.kind === "delete"
+                  ? `${userDisplayName(pendingConfirm.user)} (${pendingConfirm.user.email}) will be removed and can no longer sign in.`
+                  : pendingConfirm.kind === "activate"
+                    ? `${userDisplayName(pendingConfirm.user)} (${pendingConfirm.user.email}) will be able to sign in again.`
+                    : `${userDisplayName(pendingConfirm.user)} (${pendingConfirm.user.email}) will be signed out and unable to sign in until reactivated.`}
+              </p>
+              <div className="flex justify-end gap-2">
+                <Button variant="secondary" onClick={() => setPendingConfirm(null)}>
+                  Cancel
+                </Button>
+                <Button
+                  variant="primary"
+                  onClick={() => {
+                    const { kind, user } = pendingConfirm;
+                    setPendingConfirm(null);
+                    if (kind === "delete") void handleRemoveUser(user.uid);
+                    else void handleToggleDeactivation(user.uid);
+                  }}
+                >
+                  {pendingConfirm.kind === "delete" ? "Delete user" : pendingConfirm.kind === "activate" ? "Reactivate" : "Deactivate"}
+                </Button>
+              </div>
+            </div>
+          )}
+        </Modal>
 
         {isRoleModalOpen && activeUser && (
           <DialogFrame
@@ -549,4 +597,9 @@ export default function UsersPage() {
       <UsersPageContent />
     </PermissionGate>
   );
+}
+
+function userDisplayName(user: { firstName?: string | null; lastName?: string | null; email?: string | null }): string {
+  const name = [user.firstName, user.lastName].filter(Boolean).join(" ").trim();
+  return name || user.email || "this user";
 }
