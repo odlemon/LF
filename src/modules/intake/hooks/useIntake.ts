@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import toast from "react-hot-toast";
 import { intakeApi } from "@/lib/api/modules/intake.api";
 import { getClient } from "@/lib/api/modules/firm.api";
@@ -317,12 +317,29 @@ export function useScope(
     setScope(initialScope);
   }
 
+  // The latest scope, for edits that build on it. An edit tells the caller about the new scope, which sets
+  // the caller's state, so that call belongs here in the handler: made inside a setScope updater it ran
+  // while React was rendering and set another component's state mid-render.
+  const scopeRef = useRef(scope);
+  useEffect(() => {
+    scopeRef.current = scope;
+  }, [scope]);
+
   const updateScopeState = useCallback(
     (next: MatterScope | null) => {
+      scopeRef.current = next;
       setScope(next);
       onScopeChange?.(next);
     },
     [onScopeChange]
+  );
+
+  const editScope = useCallback(
+    (edit: (current: MatterScope) => MatterScope) => {
+      const current = scopeRef.current;
+      if (current) updateScopeState(edit(current));
+    },
+    [updateScopeState]
   );
 
   const reloadScope = useCallback(async () => {
@@ -339,133 +356,93 @@ export function useScope(
   const updatePhase = useCallback(
     async (phaseUid: string, command: UpdatePhaseCommand) => {
       const updated = await intakeApi.updatePhase(uid, phaseUid, command);
-      setScope((prev) => {
-        if (!prev) return prev;
-        const next = {
-          ...prev,
-          phases: prev.phases.map((p) => (p.uid === phaseUid ? { ...p, ...updated, tasks: p.tasks } : p)),
-        };
-        onScopeChange?.(next);
-        return next;
-      });
+      editScope((prev) => ({
+        ...prev,
+        phases: prev.phases.map((p) => (p.uid === phaseUid ? { ...p, ...updated, tasks: p.tasks } : p)),
+      }));
       return updated;
     },
-    [uid, onScopeChange]
+    [uid, editScope]
   );
 
   const addPhase = useCallback(
     async (command: CreatePhaseCommand) => {
       const created = await intakeApi.addPhase(uid, command);
-      setScope((prev) => {
-        if (!prev) return prev;
-        const next = { ...prev, phases: [...prev.phases, { ...created, tasks: created.tasks ?? [] }] };
-        onScopeChange?.(next);
-        return next;
-      });
+      editScope((prev) => ({ ...prev, phases: [...prev.phases, { ...created, tasks: created.tasks ?? [] }] }));
       return created;
     },
-    [uid, onScopeChange]
+    [uid, editScope]
   );
 
   const deletePhase = useCallback(
     async (phaseUid: string) => {
       await intakeApi.deletePhase(uid, phaseUid);
-      setScope((prev) => {
-        if (!prev) return prev;
-        const next = { ...prev, phases: prev.phases.filter((p) => p.uid !== phaseUid) };
-        onScopeChange?.(next);
-        return next;
-      });
+      editScope((prev) => ({ ...prev, phases: prev.phases.filter((p) => p.uid !== phaseUid) }));
     },
-    [uid, onScopeChange]
+    [uid, editScope]
   );
 
   const updateTask = useCallback(
     async (phaseUid: string, taskUid: string, command: UpdateTaskCommand) => {
       const updated = await intakeApi.updateTask(uid, phaseUid, taskUid, command);
-      setScope((prev) => {
-        if (!prev) return prev;
-        const next = {
-          ...prev,
-          phases: prev.phases.map((p) =>
-            p.uid === phaseUid
-              ? { ...p, tasks: p.tasks.map((t) => (t.uid === taskUid ? { ...t, ...updated } : t)) }
-              : p
-          ),
-        };
-        onScopeChange?.(next);
-        return next;
-      });
+      editScope((prev) => ({
+        ...prev,
+        phases: prev.phases.map((p) =>
+          p.uid === phaseUid
+            ? { ...p, tasks: p.tasks.map((t) => (t.uid === taskUid ? { ...t, ...updated } : t)) }
+            : p
+        ),
+      }));
       return updated;
     },
-    [uid, onScopeChange]
+    [uid, editScope]
   );
 
   const addTask = useCallback(
     async (phaseUid: string, command: CreateTaskCommand) => {
       const created = await intakeApi.addTask(uid, phaseUid, command);
-      setScope((prev) => {
-        if (!prev) return prev;
-        const next = {
-          ...prev,
-          phases: prev.phases.map((p) =>
-            p.uid === phaseUid ? { ...p, tasks: [...p.tasks, created] } : p
-          ),
-        };
-        onScopeChange?.(next);
-        return next;
-      });
+      editScope((prev) => ({
+        ...prev,
+        phases: prev.phases.map((p) =>
+          p.uid === phaseUid ? { ...p, tasks: [...p.tasks, created] } : p
+        ),
+      }));
       return created;
     },
-    [uid, onScopeChange]
+    [uid, editScope]
   );
 
   const deleteTask = useCallback(
     async (phaseUid: string, taskUid: string) => {
       await intakeApi.deleteTask(uid, phaseUid, taskUid);
-      setScope((prev) => {
-        if (!prev) return prev;
-        const next = {
-          ...prev,
-          phases: prev.phases.map((p) =>
-            p.uid === phaseUid ? { ...p, tasks: p.tasks.filter((t) => t.uid !== taskUid) } : p
-          ),
-        };
-        onScopeChange?.(next);
-        return next;
-      });
+      editScope((prev) => ({
+        ...prev,
+        phases: prev.phases.map((p) =>
+          p.uid === phaseUid ? { ...p, tasks: p.tasks.filter((t) => t.uid !== taskUid) } : p
+        ),
+      }));
     },
-    [uid, onScopeChange]
+    [uid, editScope]
   );
 
   const addAssumption = useCallback(
     async (command: CreateAssumptionCommand) => {
       const created = await intakeApi.addAssumption(uid, command);
-      setScope((prev) => {
-        if (!prev) return prev;
-        const next = { ...prev, assumptions: [...prev.assumptions, created] };
-        onScopeChange?.(next);
-        return next;
-      });
+      editScope((prev) => ({ ...prev, assumptions: [...prev.assumptions, created] }));
       return created;
     },
-    [uid, onScopeChange]
+    [uid, editScope]
   );
 
   const deleteAssumption = useCallback(
     async (assumptionUid: string) => {
       await intakeApi.deleteAssumption(uid, assumptionUid);
-      setScope((prev) => {
-        if (!prev) return prev;
-        const next = {
-          ...prev,
-          assumptions: prev.assumptions.filter((a) => a.uid !== assumptionUid),
-        };
-        onScopeChange?.(next);
-        return next;
-      });
+      editScope((prev) => ({
+        ...prev,
+        assumptions: prev.assumptions.filter((a) => a.uid !== assumptionUid),
+      }));
     },
-    [uid, onScopeChange]
+    [uid, editScope]
   );
 
   const confirmScope = useCallback(async () => {
