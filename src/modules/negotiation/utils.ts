@@ -168,6 +168,22 @@ export function offerTitle(
   return accepted ? "Firm accepted" : "Firm counter";
 }
 
+/**
+ * What one click on the engagement pack's Send does: nothing without both terms, save the edited
+ * terms as reviewed and then send, or send the already reviewed terms.
+ */
+export function engagementSendPlan(
+  saved: { termsReviewedAt?: string | null; governingLaw?: string | null; firmAddress?: string | null },
+  governingLaw: string,
+  firmAddress: string
+): "blocked" | "save-then-send" | "send" {
+  const law = governingLaw.trim();
+  const address = firmAddress.trim();
+  if (!law || !address) return "blocked";
+  const current = Boolean(saved.termsReviewedAt) && law === saved.governingLaw && address === saved.firmAddress;
+  return current ? "send" : "save-then-send";
+}
+
 /** Collapse phase lines into one editable row per fee-earner level. */
 export function aggregateRateLevels(
   lines: NegotiationRateLine[] | null | undefined

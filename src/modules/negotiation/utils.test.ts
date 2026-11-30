@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { offerActionLabel, offerTitle } from "./utils.ts";
+import { engagementSendPlan, offerActionLabel, offerTitle } from "./utils.ts";
 
 test("a client acceptance reads as an acceptance, not a counter", () => {
   assert.equal(offerTitle("ACCEPT", "CLIENT", false, "FIRM"), "Client accepted");
@@ -18,4 +18,13 @@ test("counters and the opening offer keep their titles", () => {
 test("a firm acceptance is titled from the viewer's side", () => {
   assert.equal(offerTitle("ACCEPT", "FIRM", false, "FIRM"), "You accepted");
   assert.equal(offerTitle("accept", "FIRM", false, "CLIENT"), "Firm accepted");
+});
+
+test("Send works in one click whether or not the reviewed terms were saved first", () => {
+  const saved = { termsReviewedAt: "2026-11-30T09:25:28", governingLaw: "New York", firmAddress: "1177 Avenue of the Americas" };
+  assert.equal(engagementSendPlan(saved, "New York", "1177 Avenue of the Americas"), "send");
+  assert.equal(engagementSendPlan(saved, "New York ", " 1177 Avenue of the Americas"), "send");
+  assert.equal(engagementSendPlan(saved, "Delaware", "1177 Avenue of the Americas"), "save-then-send");
+  assert.equal(engagementSendPlan({ ...saved, termsReviewedAt: null }, "New York", "1177 Avenue of the Americas"), "save-then-send");
+  assert.equal(engagementSendPlan(saved, "  ", "1177 Avenue of the Americas"), "blocked");
 });

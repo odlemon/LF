@@ -11,12 +11,14 @@ import { formatDateTime } from "@/lib/utils/format";
 import { PERMISSIONS } from "@/lib/utils/permissions";
 import * as negotiationApi from "../api";
 import type { EngagementPack } from "../types";
+import { engagementSendPlan } from "../utils";
 import { EngagementPackTeam } from "./EngagementPackTeam";
 import {
   EngagementPackDocument,
   EngagementPackStatusBadge,
 } from "./EngagementPackDocument";
 import { useDialog } from "@/components/ui/useDialog";
+import { apiErrorMessage } from "@/lib/apiError";
 
 interface Props {
   negotiationUid: string;
@@ -120,11 +122,7 @@ export function EngagementPackWorkspace({
     }
   };
 
-  const reviewedTermsAreCurrent = Boolean(
-    pack?.termsReviewedAt &&
-      governingLaw.trim() === pack.governingLaw &&
-      firmAddress.trim() === pack.firmAddress,
-  );
+  const sendPlan = engagementSendPlan(pack ?? {}, governingLaw, firmAddress);
 
   const saveReviewedTerms = async () => {
     setActing(true);
@@ -146,24 +144,27 @@ export function EngagementPackWorkspace({
     }
   };
 
+  // One click sends. Edits that are not saved yet are saved as reviewed first, so Send never
+  // depends on a re-render after "Save reviewed terms" to become usable.
   const send = async () => {
-    if (!reviewedTermsAreCurrent) {
-      toast.error("Review and save the governing law and firm address before sending");
+    if (sendPlan === "blocked") {
+      toast.error("Enter the governing law and firm address before sending");
       return;
     }
     setActing(true);
     try {
+      if (sendPlan === "save-then-send") {
+        const reviewed = await negotiationApi.updateEngagementPackTerms(negotiationUid, {
+          governingLaw: governingLaw.trim(),
+          firmAddress: firmAddress.trim(),
+        });
+        showPack(reviewed);
+      }
       const p = await negotiationApi.sendEngagementPack(negotiationUid);
       setPack(p);
       toast.success("Engagement pack sent to client");
     } catch (err: unknown) {
-      const e = err as {
-        response?: { data?: { message?: string } };
-        message?: string;
-      };
-      toast.error(
-        e.response?.data?.message || e.message || "Could not send pack"
-      );
+      toast.error(apiErrorMessage(err, "Could not send pack"));
     } finally {
       setActing(false);
     }
@@ -214,7 +215,7 @@ export function EngagementPackWorkspace({
               <Button variant="secondary" loading={acting} onClick={generate}>
                 Regenerate
               </Button>
-              <Button variant="cta" loading={acting} disabled={!reviewedTermsAreCurrent} onClick={send}>
+              <Button variant="cta" loading={acting} disabled={sendPlan === "blocked"} onClick={send}>
                 Send to client
               </Button>
             </>
@@ -292,7 +293,7 @@ export function EngagementPackWorkspace({
               <p className="text-xs text-ink/55">
                 {pack.termsReviewedAt
                   ? `Reviewed${pack.termsReviewedByEmail ? ` by ${pack.termsReviewedByEmail}` : ""} on ${formatDateTime(pack.termsReviewedAt)}. Save again after changing either field.`
-                  : "Save the reviewed values to enable sending."}
+                  : "Sending saves these values as reviewed. Check both before you send."}
               </p>
               <Button
                 variant="secondary"
