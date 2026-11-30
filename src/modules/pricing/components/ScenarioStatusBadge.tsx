@@ -125,11 +125,15 @@ const STAGE_ORDER: PricingScenarioStatus[] = [
 
 export function ScenarioStageRail({
   status,
+  skippedStageNames = [],
   className = "",
 }: {
   status: PricingScenarioStatus | string;
+  /** Stage names the approval matrix skips for this scenario; Finance then shows as not required. */
+  skippedStageNames?: string[];
   className?: string;
 }) {
+  const financeSkipped = skippedStageNames.some((name) => name.trim().toLowerCase() === "finance");
   const current = status as PricingScenarioStatus;
   const rejected = current === "REJECTED";
   const returned = current === "RETURNED_FOR_CORRECTION";
@@ -196,24 +200,33 @@ export function ScenarioStageRail({
       ) : (
         <ol className="flex items-center gap-1 sm:gap-1.5">
           {STAGE_ORDER.map((stage, i) => {
-            const done = activeIdx > i;
-            const active = activeIdx === i;
+            const skipped = financeSkipped && stage === "PENDING_FINANCE";
+            const done = !skipped && activeIdx > i;
+            const active = !skipped && activeIdx === i;
             const label =
               stage === "PENDING_PARTNER"
                 ? "Partner"
-                : stage === "PENDING_FINANCE"
-                  ? "Finance"
-                  : scenarioStatusMeta(stage).label;
+                : skipped
+                  ? "Finance · not required"
+                  : stage === "PENDING_FINANCE"
+                    ? "Finance"
+                    : scenarioStatusMeta(stage).label;
             return (
-              <li key={stage} className="flex-1 min-w-0 flex flex-col gap-1.5">
+              <li
+                key={stage}
+                className="flex-1 min-w-0 flex flex-col gap-1.5"
+                title={skipped ? "The approval matrix does not route this scenario to Finance: it meets none of the Finance triggers." : undefined}
+              >
                 <div
                   className={`h-1 rounded-full transition-colors ${
-                    done || active ? "bg-ink" : "bg-field"
+                    skipped
+                      ? "border-t border-dashed border-ink/30 bg-transparent"
+                      : done || active ? "bg-ink" : "bg-field"
                   } ${active ? "ring-2 ring-ink/15 ring-offset-1 ring-offset-canvas" : ""}`}
                 />
                 <span
                   className={`text-[9px] sm:text-[10px] font-semibold truncate ${
-                    active ? "text-ink" : done ? "text-ink/60" : "text-ink/60"
+                    skipped ? "text-ink/40 italic" : active ? "text-ink" : "text-ink/60"
                   }`}
                 >
                   {label}

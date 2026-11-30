@@ -355,7 +355,7 @@ export default function PricingWorkspacePage() {
       {stageScenario && !workspace.isGenerating && !workspace.isEmpty && (
         <div className="relative shrink-0 border-b border-border/70 bg-surface/90">
           <div className="px-6 py-3 space-y-2">
-            <ScenarioStageRail status={stageScenario.status} />
+            <ScenarioStageRail status={stageScenario.status} skippedStageNames={stageScenario.skippedStageNames} />
             {isAwaitingDecision(stageScenario.status) &&
               stageScenario.assignedPartnerName && (
                 <p className="text-[11px] text-ink/60">

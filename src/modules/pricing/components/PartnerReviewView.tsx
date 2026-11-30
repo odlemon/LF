@@ -188,7 +188,7 @@ export function PartnerReviewView({
 
           <div className="mt-5 rounded-[2rem] border border-border/70 bg-surface overflow-hidden">
             <div className="px-5 py-4">
-              <ScenarioStageRail status={scenario.status} />
+              <ScenarioStageRail status={scenario.status} skippedStageNames={scenario.skippedStageNames} />
             </div>
             {showNextStep && (
               <div className="border-t border-border/60 bg-gradient-to-r from-field/50 via-surface to-surface px-5 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
