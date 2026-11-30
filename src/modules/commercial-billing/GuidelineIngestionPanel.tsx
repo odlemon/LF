@@ -3,6 +3,7 @@
 import { useCallback, useState } from "react";
 import type { ChangeEvent } from "react";
 import { Badge } from "@/components/ui/Badge";
+import { Drawer } from "@/components/ui/Drawer";
 import type { BadgeVariant } from "@/components/ui/Badge";
 import { Input, Textarea } from "@/components/ui/Input";
 import {
@@ -10,7 +11,7 @@ import {
 } from "@/lib/api/modules/guideline-ingestion.api";
 import { listGuidelineSourceDocuments, uploadGuidelineSourceDocument } from "@/lib/api/modules/preflight.api";
 import {
-  ActionError, Button, ClientField, CollapsibleSection, Detail, EmptyNote, Field, QueryFeedback, SelectField, fileInputClassName, helpClassName, humanLabel,
+  ActionError, Button, ClientField, Detail, EmptyNote, Field, QueryFeedback, SelectField, fileInputClassName, helpClassName, humanLabel,
   insetClassName, labelClassName, useBillingAction, useBillingClients, useLazyBillingQuery,
 } from "./billing-ui";
 import type {
@@ -55,6 +56,7 @@ export function GuidelineIngestionPanel({ clients, canWrite, onDraftCreated, ini
   const [clientUid, setClientUid] = useState("");
   const [documentUid, setDocumentUid] = useState("");
   const [runUid, setRunUid] = useState(initialRunUid ?? "");
+  const [open, setOpen] = useState(!!initialRunUid);
   const [refreshKey, setRefreshKey] = useState(0);
   const action = useBillingAction();
   const uploadAction = useBillingAction();
@@ -87,7 +89,21 @@ export function GuidelineIngestionPanel({ clients, canWrite, onDraftCreated, ini
   }
 
   return (
-    <CollapsibleSection title="Extract rules from a guideline PDF" ariaLabel="Guideline rule extraction" defaultOpen={!!initialRunUid}>
+    <section aria-label="Guideline rule extraction" className="min-w-0 border-t border-border">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6">
+        <div className="min-w-0">
+          <h3 className="text-sm font-bold text-ink">Extract rules from a guideline PDF</h3>
+          <p className="mt-0.5 text-xs text-ink/60">Read a client&apos;s guideline PDF into suggested rules, each cited to its page and clause.</p>
+        </div>
+        <Button variant="secondary" aria-haspopup="dialog" onClick={() => setOpen(true)}>Extract rules</Button>
+      </div>
+      <Drawer
+        isOpen={open}
+        onClose={() => setOpen(false)}
+        title="Extract rules from a guideline PDF"
+        description="Suggestions are not rules until you decide them; another user publishes the draft."
+        size="2xl"
+      >
       <div className="space-y-4">
         <p className={helpClassName}>
           Lysp reads the retained PDF page by page, records which pages have a usable text layer, and proposes rules with a page, clause and verbatim quote.
@@ -149,7 +165,8 @@ export function GuidelineIngestionPanel({ clients, canWrite, onDraftCreated, ini
           <RunDetail detail={detail.data} canWrite={canWrite} onChanged={reload} onDraftCreated={() => { reload(); onDraftCreated(); }} />
         )}
       </div>
-    </CollapsibleSection>
+      </Drawer>
+    </section>
   );
 }
 

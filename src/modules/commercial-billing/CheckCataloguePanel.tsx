@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
+import { Drawer } from "@/components/ui/Drawer";
 import { getCheckCatalogue, getCheckPacks, getCheckRatesFreshness } from "@/lib/api/modules/check-catalogue.api";
 import { Button, EmptyNote, PanelHeader, QueryFeedback, StatusBadge, Uid, focusRingClassName, humanLabel, panelClassName, useBillingQuery } from "./billing-ui";
 import {
@@ -17,9 +18,17 @@ export function CheckCataloguePanel() {
       <PanelHeader
         title="Check catalogue"
         description="Every check Preflight runs, with the verdict it gives, who acts on it, which files it reads and where its rule comes from."
-        actions={<Button variant="secondary" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Hide catalogue" : "Show catalogue"}</Button>}
+        actions={<Button variant="secondary" aria-haspopup="dialog" onClick={() => setOpen(true)}>Show catalogue</Button>}
       />
-      {open && <CatalogueBody />}
+      <Drawer
+        isOpen={open}
+        onClose={() => setOpen(false)}
+        title="Check catalogue"
+        description="Every check Preflight runs, with the verdict it gives, who acts on it and where its rule comes from."
+        size="xl"
+      >
+        <CatalogueBody />
+      </Drawer>
     </section>
   );
 }

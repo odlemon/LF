@@ -369,20 +369,27 @@ function CheckDetails({ uid, canWrite, canReview, currentUserUid, reviewers, cli
         title={`Recorded invoice outcomes (${outcomes.length})`}
         open={outcomesOpen}
         onOpenChange={setOutcomesOpen}
-        actions={canWrite && <Button variant="secondary" aria-expanded={showOutcome} onClick={() => {
-          const nextShowOutcome = !showOutcome;
-          setShowOutcome(nextShowOutcome);
-          if (nextShowOutcome) setOutcomesOpen(true);
-          setPendingPayment(nextShowOutcome ? readPendingPayment(check.invoiceUid) : null);
-        }}>{showOutcome ? "Close outcome form" : "Record outcome"}</Button>}
+        actions={canWrite && <Button variant="secondary" aria-haspopup="dialog" onClick={() => {
+          setShowOutcome(true);
+          setOutcomesOpen(true);
+          setPendingPayment(readPendingPayment(check.invoiceUid));
+        }}>Record outcome</Button>}
       >
-        <div className="space-y-4">
-          {canWrite && showOutcome && <OutcomeForm
+        <Drawer
+          isOpen={canWrite && showOutcome}
+          onClose={() => { setShowOutcome(false); setPendingPayment(null); }}
+          title="Record invoice outcome"
+          description="What the client or its e-billing platform did with this invoice."
+          size="lg"
+        >
+          {canWrite && <OutcomeForm
             check={check}
             pendingPayment={pendingPayment}
             onCancel={() => { setShowOutcome(false); setPendingPayment(null); }}
             onSaved={() => { setShowOutcome(false); detail.reload(); onOutcome(); }}
           />}
+        </Drawer>
+        <div className="space-y-4">
           {outcomes.length === 0 && <EmptyNote>No manual outcomes recorded for this invoice.</EmptyNote>}
           {outcomes.some((outcome) => outcome.type === "PAYMENT_RECEIVED") && <p className="text-xs text-ink/60">Paid and balance figures, net of reversals and refunds, are in the invoice ledger below.</p>}
           {outcomes.length > 0 && <ul className="divide-y divide-border rounded-2xl border border-border text-sm">

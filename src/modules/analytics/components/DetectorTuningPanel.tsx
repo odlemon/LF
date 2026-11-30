@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import type { ApiError } from "@/lib/apiError";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/Button";
+import { Drawer } from "@/components/ui/Drawer";
 import { fieldClassName } from "@/components/ui/Input";
 import { analyticsApi } from "@/lib/api/modules/analytics.api";
 import { usePermission } from "@/hooks/usePermission";
@@ -176,8 +177,8 @@ export function DetectorTuningPanel() {
             </span>
           )}
           {canManage && (
-            <Button variant="secondary" onClick={() => setOpen((o) => !o)}>
-              {open ? "Hide tuning" : "Tune detectors"}
+            <Button variant="secondary" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+              Tune detectors
             </Button>
           )}
         </div>
@@ -240,12 +241,15 @@ export function DetectorTuningPanel() {
         </table>
       </div>
 
-      {open && canManage && (
-        <div className="mt-6 border-t border-border pt-5">
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60">
-            Tuning
-          </p>
-          <div className="mt-4 flex flex-col gap-5">
+      <Drawer
+        isOpen={open && canManage}
+        onClose={() => setOpen(false)}
+        title="Tune detectors"
+        description="Turn detectors on or off and set the thresholds they flag at."
+        size="lg"
+      >
+        <div>
+          <div className="flex flex-col gap-5">
             {DETECTORS.map((d) => {
               const stats = byType.get(d.type);
               const enabled = thresholds[d.key] as boolean;
@@ -311,7 +315,7 @@ export function DetectorTuningPanel() {
             silently re-judging past decisions would rewrite a record people have already acted on.
           </p>
         </div>
-      )}
+      </Drawer>
     </section>
   );
 }

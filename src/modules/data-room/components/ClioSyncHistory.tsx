@@ -5,6 +5,7 @@ import { dataRoomApi } from "@/lib/api/modules/dataroom.api";
 import { Alert } from "@/components/ui/Alert";
 import { Badge, type BadgeVariant } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { Drawer } from "@/components/ui/Drawer";
 import { Select } from "@/components/ui/Select";
 import { formatDateTime } from "@/lib/utils/format";
 import { humanLabel } from "@/modules/commercial-billing/billing-ui";
@@ -116,8 +117,8 @@ export function ClioSyncHistory({ connectorUid, refreshKey }: Props) {
                 <span className="text-xs text-ink/70">{formatDateTime(run.startedAt)}</span>
                 {run.finishedAt && <span className="text-xs text-ink/50">Finished {formatDateTime(run.finishedAt)}</span>}
               </div>
-              <Button variant="secondary" className="h-9" aria-expanded={expanded} onClick={() => setExpandedRun(expanded ? null : run.uid)}>
-                {expanded ? "Hide details" : "Details"}
+              <Button variant="secondary" className="h-9" aria-haspopup="dialog" onClick={() => setExpandedRun(run.uid)}>
+                Details
               </Button>
             </div>
             <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
@@ -147,7 +148,14 @@ export function ClioSyncHistory({ connectorUid, refreshKey }: Props) {
             {run.errorMessage && <p className="mt-2 break-words text-xs text-red-700 dark:text-red-300">
               {run.errorClass ? `${humanLabel(run.errorClass)}: ` : ""}{run.errorMessage}
             </p>}
-            {expanded && <div className="mt-3 overflow-x-auto">
+            <Drawer
+              isOpen={expanded}
+              onClose={() => setExpandedRun(null)}
+              title="Clio sync details"
+              description={`${humanLabel(run.status)} · started ${formatDateTime(run.startedAt)}`}
+              size="lg"
+            >
+            <div className="overflow-x-auto">
               <table className="w-full min-w-[30rem] text-left text-xs">
                 <caption className="sr-only">Records per Clio resource</caption>
                 <thead className="text-ink/50">
@@ -170,7 +178,8 @@ export function ClioSyncHistory({ connectorUid, refreshKey }: Props) {
               <p className="mt-2 text-[11px] text-ink/50">
                 <span className="tabular-nums">{run.pagesFetched}</span> pages read · <span className="tabular-nums">{run.httpRetries}</span> retries
               </p>
-            </div>}
+            </div>
+            </Drawer>
           </li>;
         })}</ol>}
     </section>

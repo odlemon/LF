@@ -1,15 +1,15 @@
 "use client";
 
-import { useCallback, useId, useState } from "react";
-import { HiChevronRight } from "react-icons/hi";
+import { useCallback, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
+import { Drawer } from "@/components/ui/Drawer";
 import { getDataHealth } from "@/lib/api/modules/preflight.api";
 import {
-  EmptyNote, QueryFeedback, TableCard, Uid, coverageGapLabel, focusRingClassName, helpClassName, humanLabel, labelClassName,
+  Button, EmptyNote, QueryFeedback, TableCard, Uid, coverageGapLabel, helpClassName, humanLabel, labelClassName,
   panelClassName, sectionTitleClassName, tableHeadRowClassName, tdClassName, thClassName, useBillingClients, useLazyBillingQuery,
 } from "./billing-ui";
 
-/** How many of the firm's invoices were fully checked, and what is stopping the rest. Loaded when first expanded. */
+/** How many of the firm's invoices were fully checked, and what is stopping the rest. Loaded when first opened. */
 export function DataHealthPanel({ clients, refreshKey }: {
   clients: ReturnType<typeof useBillingClients>;
   /** Bump to refetch (e.g. after a check, a batch or a partner ruling). */
@@ -19,7 +19,6 @@ export function DataHealthPanel({ clients, refreshKey }: {
   const [opened, setOpened] = useState(false);
   const fetcher = useCallback((signal: AbortSignal) => getDataHealth(undefined, signal), []);
   const query = useLazyBillingQuery(opened, fetcher, refreshKey);
-  const id = useId();
   const health = query.data;
   const percent = health && health.invoices > 0 ? Math.round((health.fullyChecked / health.invoices) * 100) : 0;
   const gapLabels = new Map(health?.gaps.map((gap) => [gap.code, gap.label]));
@@ -27,22 +26,18 @@ export function DataHealthPanel({ clients, refreshKey }: {
   return (
     <section aria-label="Data health" className={panelClassName}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className={sectionTitleClassName}>
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-controls={id}
-            onClick={() => { setOpen(!open); if (!open) setOpened(true); }}
-            className={`flex cursor-pointer items-center gap-2.5 rounded-lg py-1 pr-2 text-left hover:text-ink/70 ${focusRingClassName}`}
-          >
-            <HiChevronRight aria-hidden="true" className={`h-4 w-4 shrink-0 text-ink/50 transition-transform duration-200 ${open ? "rotate-90" : ""}`} />
-            Data health
-          </button>
-        </h2>
-        {health && health.invoices > 0 && <span className="text-xs tabular-nums text-ink/60">{health.fullyChecked.toLocaleString()} of {health.invoices.toLocaleString()} fully checked</span>}
+        <div className="min-w-0">
+          <h2 className={sectionTitleClassName}>Data health</h2>
+          <p className={`mt-1 ${helpClassName}`}>How many invoices were fully checked, and what is stopping the rest.</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          {health && health.invoices > 0 && <span className="text-xs tabular-nums text-ink/60">{health.fullyChecked.toLocaleString()} of {health.invoices.toLocaleString()} fully checked</span>}
+          <Button variant="secondary" aria-haspopup="dialog" onClick={() => { setOpen(true); setOpened(true); }}>Show data health</Button>
+        </div>
       </div>
 
-      <div id={id} hidden={!open} className="mt-4 space-y-5">
+      <Drawer isOpen={open} onClose={() => setOpen(false)} title="Data health" description="An invoice with a gap here was not fully checked. It is never reported as passed." size="xl">
+      <div className="space-y-5">
         {opened && <QueryFeedback {...query} />}
         {health && <>
           <div className="space-y-2">
@@ -50,7 +45,6 @@ export function DataHealthPanel({ clients, refreshKey }: {
             <div role="progressbar" aria-label="Invoices fully checked" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-valuetext={`${health.fullyChecked} of ${health.invoices} invoices`} className="h-1.5 w-full overflow-hidden rounded-full bg-hover">
               <div className="h-full rounded-full bg-ink" style={{ width: `${percent}%` }} />
             </div>
-            <p className={helpClassName}>An invoice with a gap here was not fully checked. It is never reported as passed.</p>
           </div>
 
           {health.invoices === 0 && health.notCheckedFiles.length === 0 && <EmptyNote>No invoices have been checked yet.</EmptyNote>}
@@ -124,6 +118,7 @@ export function DataHealthPanel({ clients, refreshKey }: {
           )}
         </>}
       </div>
+      </Drawer>
     </section>
   );
 }

@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { Badge } from "@/components/ui/Badge";
 import type { BadgeVariant } from "@/components/ui/Badge";
+import { Drawer } from "@/components/ui/Drawer";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { Input } from "@/components/ui/Input";
 import { getInvoiceLedger, recordLedgerEvent } from "@/lib/api/modules/preflight-ledger.api";
@@ -55,20 +56,26 @@ export function InvoiceLedger({ invoiceUid, canWrite, onChanged }: { invoiceUid:
         description="Every submission, response, reduction and payment on this invoice, linked to the revision it concerns."
         actions={data && <>
           <Badge size="md" variant={STATUS_VARIANT[data.reconciliation.status]}>{humanLabel(data.reconciliation.status)}</Badge>
-          {canWrite && <Button variant={formOpen ? "secondary" : "primary"} aria-expanded={formOpen} onClick={() => setFormOpen(!formOpen)}>
-            {formOpen ? "Close" : "Record event"}
-          </Button>}
+          {canWrite && <Button variant="primary" aria-haspopup="dialog" onClick={() => setFormOpen(true)}>Record event</Button>}
         </>}
       />
       <QueryFeedback {...ledger} />
       {data && <>
         <Summary ledger={data} />
-        {canWrite && formOpen && <LedgerEventForm
-          ledger={data}
-          invoiceUid={invoiceUid}
-          onCancel={() => setFormOpen(false)}
-          onSaved={() => { setFormOpen(false); ledger.reload(); onChanged?.(); }}
-        />}
+        <Drawer
+          isOpen={canWrite && formOpen}
+          onClose={() => setFormOpen(false)}
+          title="Record ledger event"
+          description="A submission, response, reduction or payment on this invoice."
+          size="lg"
+        >
+          {canWrite && <LedgerEventForm
+            ledger={data}
+            invoiceUid={invoiceUid}
+            onCancel={() => setFormOpen(false)}
+            onSaved={() => { setFormOpen(false); ledger.reload(); onChanged?.(); }}
+          />}
+        </Drawer>
         <Timeline ledger={data} />
         <Revisions revisions={data.revisions} currency={data.invoice.currency} />
       </>}
