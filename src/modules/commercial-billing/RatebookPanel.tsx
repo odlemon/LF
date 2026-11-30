@@ -278,7 +278,9 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
         {canReadPreflight && <Link href={{ pathname: "/commercial-billing", query: { view: "preflight", agreement: uid } }} className={linkClassName}>View related invoice checks</Link>}
         {agreement.previousAgreementUid && <Link href={agreementHref(agreement.previousAgreementUid)} scroll={false} className={linkClassName}>Open previous agreement version</Link>}
       </div>}
-      {canEdit && editing ? <div className={insetClassName}><AgreementForm agreement={agreement} clients={clients} onSaved={onSaved} /></div> : (
+      {agreement.ratesHidden ? (
+        <p role="note" className={`${insetClassName} text-sm text-ink/70`}>Rates are not shown in your view of this client. Ask the pricing team for rate detail.</p>
+      ) : canEdit && editing ? <div className={insetClassName}><AgreementForm agreement={agreement} clients={clients} onSaved={onSaved} /></div> : (
         <div className={`${insetClassName} ${gridClassName} text-sm`}>
           <RateList title="Grade rates" rates={agreement.gradeRates} />
           <RateList title="Named rates" rates={agreement.timekeeperRates} />
@@ -291,8 +293,10 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
       )}
       {timekeeperNotice && <p role="status" className="text-sm text-ink/65">{timekeeperNotice}</p>}
       <ApprovedTimekeepersSection agreement={agreement} canWrite={canWrite} onChanged={onTimekeepersChanged} />
-      <RateTermsSection agreement={agreement} canWrite={canWrite} onChanged={(message) => { onTimekeepersChanged(message); history.reload(); }} />
-      <RateResolutionTool key={agreement.agreementUid} agreement={agreement} />
+      {!agreement.ratesHidden && <>
+        <RateTermsSection agreement={agreement} canWrite={canWrite} onChanged={(message) => { onTimekeepersChanged(message); history.reload(); }} />
+        <RateResolutionTool key={agreement.agreementUid} agreement={agreement} />
+      </>}
       {agreement.status === "AGREED" && (agreedByCurrentUser || draftedByCurrentUser) && <p className={helpClassName}>Another authorised user must confirm the rates are loaded.</p>}
       {canConfirm && (
         <form onSubmit={submitActivation} className={`${insetClassName} space-y-4`}>

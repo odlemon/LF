@@ -56,6 +56,8 @@ export interface RatebookAgreement extends AgreementInput {
   ratesLoadedAt?: string | null;
   /** Live rates confirmed loaded more than 45 days ago. */
   ratesStale?: boolean;
+  /** True on the summary view (REQ-047): the agreement has rates this viewer may not see. */
+  ratesHidden?: boolean;
 }
 
 export type EndReason = "LEFT_FIRM" | "ROLE_CHANGED" | "REPLACED" | "OTHER";
