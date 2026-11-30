@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { PERMISSIONS, Permission } from "@/lib/utils/permissions";
 import { PlatformLogo } from "@/components/layout/PlatformLogo";
-import { CommercialBillingSubNav } from "@/components/layout/CommercialBillingSubNav";
 import {
   HiHome,
   HiClipboardList,
@@ -277,16 +276,7 @@ export function Sidebar({ isMobileOpen = false, onMobileClose }: SidebarProps = 
       <nav className="flex-1 flex flex-col gap-6 overflow-y-auto rates-scrollable">
         <div className="flex flex-col gap-0.5">
           {visibleMainItems.map((item) => (
-            <React.Fragment key={item.route}>
-              {renderItem(item)}
-              {item.route === "/commercial-billing" && !isCollapsed && (
-                <CommercialBillingSubNav
-                  canReadRatebook={checkNavPermission(PERMISSIONS.RATEBOOK_READ)}
-                  canReadPreflight={checkNavPermission(PERMISSIONS.PREFLIGHT_READ)}
-                  onNavigate={onMobileClose}
-                />
-              )}
-            </React.Fragment>
+            <React.Fragment key={item.route}>{renderItem(item)}</React.Fragment>
           ))}
         </div>
 

@@ -51,8 +51,9 @@ export async function returnToDraft(uid: string) {
   return (await apiClient.post<RatebookAgreement>(`${agreementPath(uid)}/return-to-draft`)).data;
 }
 
-export async function activate(uid: string, reason: string) {
-  return (await apiClient.post<RatebookAgreement>(`${agreementPath(uid)}/activate`, reason ? { reason } : undefined)).data;
+export async function activate(uid: string, reason: string, clientHasNoGuidelines = false) {
+  const body = reason || clientHasNoGuidelines ? { ...(reason ? { reason } : {}), ...(clientHasNoGuidelines ? { clientHasNoGuidelines } : {}) } : undefined;
+  return (await apiClient.post<RatebookAgreement>(`${agreementPath(uid)}/activate`, body)).data;
 }
 
 export async function amend(uid: string) {

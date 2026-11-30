@@ -25,8 +25,9 @@ const sizeClasses = {
 };
 
 /**
- * A panel that slides in from the right over the page, and slides back out when closed. It stays mounted for the
- * length of the exit animation; with reduced motion the animations last a millisecond, so it still unmounts.
+ * A panel on the right over the page. Panel and backdrop fade in together, in place, and fade out together when
+ * closed (the same motion as the rate card entries panel). It stays mounted for the length of the fade; with reduced
+ * motion the fade lasts a millisecond, so it still unmounts.
  */
 export function Drawer({ isOpen, onClose, title, description, children, size = "xl" }: DrawerProps) {
   const { titleId, dialogProps } = useDialog(isOpen, onClose);
@@ -51,11 +52,16 @@ export function Drawer({ isOpen, onClose, title, description, children, size = "
   const motionReduce = "motion-reduce:[animation-duration:1ms]";
 
   return (
-    <div className={`fixed inset-0 z-50 overflow-hidden flex justify-end ${closing ? "pointer-events-none" : ""}`}>
+    <div
+      className={`fixed inset-0 z-50 overflow-hidden flex justify-end ${closing ? "pointer-events-none animate-fade-out" : "animate-fade-in"} ${motionReduce}`}
+      onAnimationEnd={(event) => {
+        if (closing && event.target === event.currentTarget) setRendered(false);
+      }}
+    >
       {/* Overlay backdrop -- a plain div, never focusable or announced, so the accessible
           name for dismissing this drawer belongs on the button below instead. */}
       <div
-        className={`fixed inset-0 bg-black/40 backdrop-blur-sm ${closing ? "animate-fade-out" : "animate-fade-in"} ${motionReduce}`}
+        className="fixed inset-0 bg-black/40 backdrop-blur-sm"
         onClick={onClose}
       />
 
@@ -63,10 +69,7 @@ export function Drawer({ isOpen, onClose, title, description, children, size = "
       <div
         {...dialogProps}
         aria-hidden={closing || undefined}
-        onAnimationEnd={(event) => {
-          if (closing && event.target === event.currentTarget) setRendered(false);
-        }}
-        className={`relative ${widthClass} w-full bg-surface shadow-2xl flex flex-col h-full z-50 focus:outline-none border-l border-border/40 ${closing ? "animate-slide-out-right" : "animate-slide-in-right"} ${motionReduce}`}
+        className={`relative ${widthClass} w-full bg-surface shadow-2xl flex flex-col h-full z-50 focus:outline-none border-l border-border/40`}
       >
         {/* Header */}
         <div className="px-6 py-5 border-b border-border flex items-start justify-between gap-4 shrink-0 bg-surface">

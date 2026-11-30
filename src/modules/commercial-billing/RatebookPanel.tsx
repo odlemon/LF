@@ -240,7 +240,7 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     void activation.run(async () => {
-      await activate(uid, fieldText(data, "reason"));
+      await activate(uid, fieldText(data, "reason"), data.get("clientHasNoGuidelines") === "on");
       onSaved();
     });
   }
@@ -339,10 +339,11 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
             <label className="flex cursor-pointer items-start gap-3 text-sm font-semibold"><input type="checkbox" className={`mt-0.5 ${checkboxClassName}`} required />I confirm that these rates are loaded in the firm’s billing system.</label>
             <Field
               label="Reason for activating without a published guideline"
-              hint={`Required when no published billing guideline for this client covers the start date${agreement.effectiveFrom ? ` (${fmtDate(agreement.effectiveFrom)})` : ""}. Leave it blank when one is published.`}
+              hint={`Required when no published billing guideline for this client covers the start date, unless the client has none${agreement.effectiveFrom ? ` (${fmtDate(agreement.effectiveFrom)})` : ""}. Leave it blank when one is published.`}
             >
               <Textarea name="reason" rows={2} maxLength={2000} />
             </Field>
+            <label className="flex cursor-pointer items-start gap-3 text-sm"><input type="checkbox" name="clientHasNoGuidelines" className={`mt-0.5 ${checkboxClassName}`} /><span><span className="font-semibold text-ink">This client has no billing guidelines</span><span className="block text-ink/60">Records it on the client’s terms, so later activations and Preflight do not ask again. No reason needed.</span></span></label>
             <Button type="submit" loading={activation.busy}>Activate agreement</Button>
           </fieldset>
         </form>
