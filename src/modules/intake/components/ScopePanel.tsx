@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { AI_POLICY_MANUAL_EVENT } from "@/modules/ai-config/components/AiPolicyNotice";
 import { HiPlus, HiChevronDoubleRight, HiOutlineExclamation } from "react-icons/hi";
 import {
   MatterScope,
@@ -231,6 +232,17 @@ export function ScopePanel({
                   <span className="text-[13px] text-ink/70">{step}</span>
                 </div>
               ))}
+            </div>
+
+            <div className="mt-6 border-t border-border pt-5">
+              <p className="text-xs leading-5 text-ink/60">Rather not use the assistant, or it is unavailable?</p>
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent(AI_POLICY_MANUAL_EVENT, { detail: { surface: "intake" } }))}
+                className="mt-2 inline-flex items-center rounded-full border border-ink px-4 py-2 text-xs font-bold text-ink transition-colors hover:bg-ink hover:text-on-primary"
+              >
+                Build the scope by hand
+              </button>
             </div>
           </div>
         </div>

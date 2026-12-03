@@ -191,11 +191,11 @@ export function ScenarioDetail({
               <p className="text-sm font-medium text-ink/80">
                 Priced from your scope and rate card without the AI agent.
               </p>
-              {scenario.generationNote && (
-                <p className="mt-0.5 text-[12px] text-ink/60 leading-relaxed">
-                  {scenario.generationNote}
-                </p>
-              )}
+              <p className="mt-0.5 text-[12px] text-ink/60 leading-relaxed">
+                {scenario.generationMode === "PARTIAL_FALLBACK"
+                  ? "The AI assistant gave fewer options than usual, so Lysp added the rest from your scope and rate card."
+                  : "The AI assistant was not available for this run. Every figure below can be adjusted directly."}
+              </p>
             </div>
           </div>
         )}
@@ -237,7 +237,7 @@ export function ScenarioDetail({
         <ScenarioPolicyFlags
           requestUid={scenario.pricingRequestUid}
           scenarioUid={scenario.id}
-          refreshKey={`${scenario.status}-${scenario.grossFees}`}
+          refreshKey={`${scenario.status}-${scenario.grossFees}-${JSON.stringify(scenario.team ?? {})}-${JSON.stringify(scenario.lines ?? [])}`}
         />
 
         <ComparablesPanel requestUid={scenario.pricingRequestUid} scenarioUid={scenario.id} />

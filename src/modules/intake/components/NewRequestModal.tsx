@@ -110,7 +110,7 @@ export function NewRequestModal({ isOpen, onClose, onCreate }: NewRequestModalPr
     isSubmitting || clientsLoading || clients.length === 0;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="New Pricing Request" size="md">
+    <Modal isOpen={isOpen} onClose={onClose} title="New Pricing Request" size={clientProfileUid ? "3xl" : "md"}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         {submitError && <Alert variant="error" message={submitError} />}
 
@@ -233,5 +233,5 @@ function ClientGuidelineTerms({ clientProfileUid }: { clientProfileUid: string }
   }, [clientProfileUid]);
 
   if (terms === null) return <div className="h-16 animate-pulse rounded-xl bg-field" aria-busy="true" />;
-  return <div className="max-h-64 overflow-y-auto"><ClientTermsPanel terms={terms} /></div>;
+  return <div className="max-h-[50vh] overflow-y-auto"><ClientTermsPanel terms={terms} /></div>;
 }

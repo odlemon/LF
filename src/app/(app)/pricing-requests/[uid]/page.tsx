@@ -16,6 +16,7 @@ import { ChatPanel } from "@/modules/intake/components/ChatPanel";
 import { ScopePanel } from "@/modules/intake/components/ScopePanel";
 import { HouseViewCitation } from "@/modules/intake/components/HouseViewCitation";
 import { RequestAiCallLog } from "@/modules/ai-config/components/RequestAiCallLog";
+import { IntakeGuidelineTerms } from "@/modules/intake/components/IntakeGuidelineTerms";
 import {
   ClientAiPolicyBanner, isAiBlocked, useClientAiStanding,
 } from "@/modules/ai-config/components/ClientAiPolicyBanner";
@@ -457,6 +458,8 @@ function PricingRequestWorkspaceLoaded({
             className="mt-3 w-full max-w-3xl"
           />
           <div className="mt-2 w-full max-w-3xl"><RequestAiCallLog requestUid={uid} refreshKey={chat.messages.length} /></div>
+          {/* The client's guideline terms, before any scenario: caps by level, staffing, budget, approval, increment. */}
+          <IntakeGuidelineTerms clientProfileUid={request.clientProfileUid} className="mt-3 w-full max-w-3xl shrink-0" />
 
           <ChatPanel
             messages={chat.messages}
