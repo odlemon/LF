@@ -10,7 +10,7 @@ import { useBookDemo } from "@/components/landing/BookDemoModal";
 const TRUST_STRIP = [
   { label: "Encryption", value: "AES-256 · TLS 1.2+" },
   { label: "Training", value: "Never on your data" },
-  { label: "Residency", value: "US · EU/CH · AU" },
+  { label: "Residency", value: "EU (France)" },
   { label: "Assurance", value: "SOC 2 · ISO suite" },
 ] as const;
 
@@ -21,7 +21,7 @@ const PILLARS = [
   },
   {
     title: "Data sovereignty",
-    body: "You decide what enters Lysp, how long it stays, and when it is deleted. Keep processing in-region - US, EU / Switzerland, or Australia - including subprocessors where localization applies.",
+    body: "You decide what enters Lysp, how long it stays, and when it is deleted. Lysp is hosted on a dedicated server in the European Union (France). Other regions are not offered today.",
   },
   {
     title: "No model training",
@@ -90,19 +90,9 @@ const CONTROL_DOMAINS = [
 
 const REGIONS = [
   {
-    code: "US",
-    title: "United States",
-    body: "Primary enterprise cloud region for North American firms and US-localized workloads.",
-  },
-  {
-    code: "EU / CH",
-    title: "Europe & Switzerland",
-    body: "In-region processing for firms with European residency and transfer requirements.",
-  },
-  {
-    code: "AU",
-    title: "Australia",
-    body: "Localized processing for APAC firms that require Australian data residency.",
+    code: "EU",
+    title: "European Union (France)",
+    body: "Where Lysp is hosted today. No other region is offered yet.",
   },
 ] as const;
 
@@ -140,7 +130,7 @@ const DISCLOSURES = [
   },
   {
     q: "Where is data hosted and processed?",
-    a: "Lysp runs on enterprise cloud infrastructure. Firms with localization requirements can process in the US, EU / Switzerland, or Australia. The same regional posture extends to applicable subprocessors.",
+    a: "Lysp runs on a dedicated server in the European Union (France). Other regions are not offered today. Model providers are subprocessors; your firm’s AI settings show which provider is active.",
   },
   {
     q: "How do access controls work for sensitive pricing?",
@@ -402,14 +392,13 @@ export function SecurityPageContent() {
               Data residency
             </p>
             <h2 className="mt-3 text-2xl sm:text-3xl font-semibold tracking-tight text-balance">
-              Process where your firm requires.
+              Where your data is processed.
             </h2>
             <p className="mt-3 text-[15px] text-[#0a0a0a]/60 leading-relaxed">
-              Localization extends to applicable subprocessors so residency commitments hold across
-              the stack - not only the application tier.
+              Model providers act as subprocessors; your firm’s AI settings show which one is active.
             </p>
           </div>
-          <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="mt-10 grid grid-cols-1 md:max-w-md gap-4">
             {REGIONS.map((region) => (
               <div
                 key={region.code}
