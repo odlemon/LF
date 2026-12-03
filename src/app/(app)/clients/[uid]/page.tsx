@@ -332,6 +332,10 @@ export default function ClientDetailPage({ params }: ClientDetailPageProps) {
         onClose={() => setIsEditModalOpen(false)}
         onSave={handleSaveProfile}
         client={client}
+        onOpenRecords={() => {
+          setIsEditModalOpen(false);
+          requestAnimationFrame(() => document.getElementById("client-records")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+        }}
       />
     </div>
   );

@@ -41,6 +41,7 @@ import { formatDate as sharedFormatDate } from "@/lib/utils/format";
 import { formatDate as fmtDate } from "@/lib/utils/format";
 import { SkeletonLines } from "@/components/ui/Skeleton";
 import { fieldClassName } from "@/components/ui/Input";
+import { CheckboxCard } from "@/components/ui/CheckboxCard";
 import { HiOutlineBell, HiOutlineCalendar, HiOutlineChartBar, HiOutlineDocumentSearch, HiOutlineDocumentText, HiOutlineExclamationCircle, HiOutlineScale, HiOutlineShieldCheck, HiOutlineUpload } from "react-icons/hi";
 
 type CheckPage = Awaited<ReturnType<typeof listChecks>>;
@@ -180,9 +181,9 @@ function RoutingSettingCard({ routing, onSaved }: { routing: RoutingSetting | nu
       {routing && (
         <>
           <p className="rounded-xl bg-field/70 px-4 py-3 text-sm font-semibold text-ink">{routing.sentence}</p>
-          <div className="flex flex-wrap items-center gap-5 text-sm text-ink">
-            <label className="flex items-center gap-2"><input type="checkbox" checked={strategic} onChange={(e) => setStrategic(e.target.checked)} /> Strategic clients</label>
-            <label className="flex items-center gap-2"><input type="checkbox" checked={g30} onChange={(e) => setG30(e.target.checked)} /> G30 clients</label>
+          <div className="flex flex-wrap gap-3">
+            <CheckboxCard label="Strategic clients" description="Sent to a pricing request" checked={strategic} onChange={setStrategic} />
+            <CheckboxCard label="G30 clients" description="Sent to a pricing request" checked={g30} onChange={setG30} />
           </div>
           <label className={fieldLabel}>
             Team that handles them

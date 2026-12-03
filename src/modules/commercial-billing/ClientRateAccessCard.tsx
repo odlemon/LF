@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { CheckboxCard } from "@/components/ui/CheckboxCard";
 import { usePermission } from "@/hooks/usePermission";
 import {
   getClientRateAccess,
@@ -57,15 +58,9 @@ export function ClientRateAccessCard({ clientProfileUid }: { clientProfileUid: s
         <div className="flex flex-col gap-2" aria-label="Loading rate access"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-4 w-1/2" /></div>
       ) : (
         <div className="flex flex-col gap-3 text-sm text-ink">
-          <div className="flex flex-wrap items-center gap-6">
-            <label className="flex items-center gap-2">
-              <input type="checkbox" checked={access.strategic} disabled={!canEdit || busy} onChange={(e) => save({ strategic: e.target.checked, g30: access.g30 })} />
-              Strategic client
-            </label>
-            <label className="flex items-center gap-2">
-              <input type="checkbox" checked={access.g30} disabled={!canEdit || busy} onChange={(e) => save({ strategic: access.strategic, g30: e.target.checked })} />
-              G30 client
-            </label>
+          <div className="flex flex-wrap gap-3">
+            <CheckboxCard label="Strategic client" description="Rates are held by the pricing team" checked={access.strategic} disabled={!canEdit || busy} onChange={(checked) => save({ strategic: checked, g30: access.g30 })} />
+            <CheckboxCard label="G30 client" description="Rates are held by the pricing team" checked={access.g30} disabled={!canEdit || busy} onChange={(checked) => save({ strategic: access.strategic, g30: checked })} />
           </div>
           <p className="text-xs leading-5 text-ink/60">
             {routing?.sentence ?? ""} People without rate access who look this client up are sent to a pricing request.

@@ -14,6 +14,8 @@ interface ClientFormModalProps {
   onClose: () => void;
   onSave: (data: CreateClientProfileCommand) => Promise<unknown>;
   client?: ClientProfile | null;
+  /** On the client record page: closes this form and brings the dated records into view. */
+  onOpenRecords?: () => void;
 }
 
 // Older seed data stores the country as a spelled-out name rather than the ISO code this
@@ -38,6 +40,7 @@ export function ClientFormModal({
   onClose,
   onSave,
   client,
+  onOpenRecords,
 }: ClientFormModalProps) {
   const [name, setName] = useState("");
   const [type, setType] = useState<"CORPORATE" | "INDIVIDUAL" | "GOVERNMENT" | "FINANCIAL_INSTITUTION">("CORPORATE");
@@ -257,6 +260,22 @@ export function ClientFormModal({
               required
             />
           </div>
+
+          {client && onOpenRecords && (
+            <div className="flex items-center justify-between gap-4 rounded-2xl border border-border bg-field/60 px-4 py-3">
+              <p className="text-xs leading-5 text-ink/65">
+                Hierarchy, PMS and e-billing identifiers, billing coverage, approval requirements and AI policy are
+                dated records with a source, kept on the client record.
+              </p>
+              <button
+                type="button"
+                onClick={onOpenRecords}
+                className="shrink-0 text-xs font-bold text-ink underline underline-offset-2 hover:text-ink/70"
+              >
+                Open records
+              </button>
+            </div>
+          )}
 
           <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-border">
             <Button

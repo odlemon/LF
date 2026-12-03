@@ -263,7 +263,7 @@ export function SelectedClient({ clientProfileUid, asOf, canWrite, onChanged, li
 
   const record = detail.data;
   return (
-    <section aria-label={`Coverage detail for ${record.clientName || clientProfileUid}`} className={`${panelClassName} min-w-0 space-y-5`}>
+    <section id="client-records" aria-label={`Coverage detail for ${record.clientName || clientProfileUid}`} className={`${panelClassName} min-w-0 scroll-mt-6 space-y-5`}>
       <header className="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
           <p className={eyebrowClassName}>Client record</p>
@@ -286,7 +286,7 @@ export function SelectedClient({ clientProfileUid, asOf, canWrite, onChanged, li
         {form && <CoverageEditor type={form} clientProfileUid={clientProfileUid} onCancel={() => setForm(null)} onSaved={(message) => { setForm(null); onChanged(message); }} />}
       </Modal>
       <div className="grid min-w-0 gap-4 xl:grid-cols-3">
-        <HierarchySection records={record.hierarchy ?? []} />
+        <HierarchySection records={record.hierarchy ?? []} subEntities={record.subEntities ?? []} />
         <IdentifierSection records={record.externalIdentifiers ?? []} />
         <BillingCoverageSection clientProfileUid={clientProfileUid} records={record.billingCoverage ?? []} asOf={asOf} onChanged={() => onChanged("Second-user confirmation recorded.")} />
       </div>
@@ -305,13 +305,20 @@ function DataSection({ title, count, children }: { title: string; count: number;
   </section>;
 }
 
-function HierarchySection({ records }: { records: ClientCoverageDetail["hierarchy"] }) {
-  return <DataSection title="Hierarchy" count={records.length}>
-    {records.length === 0 ? <EmptyNote>No parent relationship recorded.</EmptyNote> : records.map((item, index) => <article key={`${item.parentClientProfileUid}:${item.effectiveFrom}:${index}`} className="rounded-2xl border border-border bg-surface p-3 text-sm">
-      <p className="font-semibold text-ink">{item.parentClientName || item.parentClientProfileUid}</p>
+function HierarchySection({ records, subEntities }: { records: ClientCoverageDetail["hierarchy"]; subEntities: ClientCoverageDetail["subEntities"] }) {
+  return <DataSection title="Hierarchy" count={records.length + subEntities.length}>
+    {records.length === 0 && subEntities.length === 0 && <EmptyNote>No parent or sub-entity recorded.</EmptyNote>}
+    {records.map((item, index) => <article key={`${item.parentClientProfileUid}:${item.effectiveFrom}:${index}`} className="rounded-2xl border border-border bg-surface p-3 text-sm">
+      <p className="text-xs font-bold uppercase tracking-wide text-ink/55">Parent</p>
+      <p className="font-semibold text-ink">{item.parentClientName || "A client no longer on record"}</p>
       <p className="mt-1 text-xs text-ink/60">{period(item.effectiveFrom, item.effectiveTo)}</p>
       {item.changeReason && <p className="mt-2 leading-5">{item.changeReason}</p>}
       {item.sourceReference && <p className="mt-1 wrap-anywhere text-xs text-ink/55">Source: {item.sourceReference}</p>}
+    </article>)}
+    {subEntities.map((item) => <article key={`sub:${item.clientProfileUid}`} className="rounded-2xl border border-border bg-surface p-3 text-sm">
+      <p className="text-xs font-bold uppercase tracking-wide text-ink/55">Sub-entity</p>
+      <Link href={`/clients/${encodeURIComponent(item.clientProfileUid)}`} className="font-semibold text-ink underline underline-offset-2">{item.clientName}</Link>
+      <p className="mt-1 text-xs text-ink/60">{period(item.effectiveFrom, item.effectiveTo)}</p>
     </article>)}
   </DataSection>;
 }

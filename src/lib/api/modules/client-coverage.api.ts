@@ -81,6 +81,7 @@ export function adaptClientCoverageDetail(dto: ClientCoverageDetailDto): ClientC
     missingTermReasonHistory: dto.missingTermReasonHistory ?? [],
     latestGuidelineRequest: dto.latestGuidelineRequest ?? null,
     coverageGaps: dto.coverageGaps ?? [],
+    subEntities: dto.subEntities ?? [],
   };
 }
 

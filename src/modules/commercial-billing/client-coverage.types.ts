@@ -247,6 +247,15 @@ export interface ClientCoverageDetailDto {
   missingTermReasonHistory?: ClientMissingTermReason[];
   latestGuidelineRequest?: GuidelineRequestStatusSummary | null;
   coverageGaps?: ClientCoverageGap[];
+  subEntities?: ClientSubEntity[];
+}
+
+/** A client whose recorded parent at the selected date is the client being read. */
+export interface ClientSubEntity {
+  clientProfileUid: string;
+  clientName: string;
+  effectiveFrom: string;
+  effectiveTo: string | null;
 }
 
 /** Raw billing record DTO uses uid, not coverageUid. */
@@ -272,6 +281,7 @@ export interface ClientCoverageDetail {
   missingTermReasonHistory: ClientMissingTermReason[];
   latestGuidelineRequest: GuidelineRequestStatusSummary | null;
   coverageGaps: ClientCoverageGap[];
+  subEntities: ClientSubEntity[];
 }
 
 export interface CreateClientHierarchy {

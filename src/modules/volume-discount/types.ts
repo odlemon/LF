@@ -24,7 +24,7 @@ export interface ClientSpendRecord {
   amount: number;
   currency: string;
   spendDate: string;
-  source: "MANUAL" | "AUTOMATED";
+  source: "MANUAL" | "AUTOMATED" | "INVOICE";
   basis?: "BILLED" | "CASH" | "MANUAL" | "DEMO";
 }
 

@@ -26,6 +26,22 @@ import { formatDate as sharedFormatDate } from "@/lib/utils/format";
 
 const ROWS_PAGE_SIZE = 10;
 
+/** What a spend row counts as, in words a firm reads; the stored source and basis are internal values. */
+function spendBasisLabel(basis: string | undefined, source: string): string {
+  switch (basis) {
+    case "BILLED":
+      return "Billed spend";
+    case "CASH":
+      return "Cash received (not counted)";
+    case "DEMO":
+      return "Sample data (not counted)";
+    case "MANUAL":
+      return "Entered by hand";
+    default:
+      return source === "MANUAL" ? "Entered by hand" : "Recorded by the system";
+  }
+}
+
 export default function VolumeDiscountDetailPage() {
   const params = useParams();
   const uid = params.uid as string;
@@ -433,7 +449,7 @@ export default function VolumeDiscountDetailPage() {
                     <th className="px-4 py-3">Date</th>
                     <th className="px-4 py-3">Invoice</th>
                     <th className="px-4 py-3">Amount</th>
-                    <th className="px-4 py-3">Source</th>
+                    <th className="px-4 py-3">Counts as</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100/60">
@@ -443,7 +459,7 @@ export default function VolumeDiscountDetailPage() {
                       <td className="px-4 py-3">{record.invoiceReference || "—"}</td>
                       <td className="px-4 py-3 tabular-nums">{formatMoney(record.amount, record.currency)}</td>
                       <td className="px-4 py-3">
-                        <Badge>{record.source}</Badge>
+                        <Badge>{spendBasisLabel(record.basis, record.source)}</Badge>
                       </td>
                     </tr>
                   ))}
