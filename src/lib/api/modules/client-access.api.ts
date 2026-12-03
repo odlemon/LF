@@ -156,6 +156,7 @@ export interface MatterSummary {
   approvals: number;
   lastActivityAt: string | null;
   latestVerdict: string | null;
+  matterTitle?: string | null;
 }
 
 export interface MatterView {

@@ -89,8 +89,16 @@ const getPermissionBadge = (action: string) => {
     case "CREATE":
     case "WRITE":
       return { label: "Create", variant: "success" as const };
-    default:
+    case "MANAGE":
+      return { label: "Manage", variant: "warning" as const };
+    case "READ":
+    case "":
       return { label: "Read", variant: "neutral" as const };
+    default: {
+      // An action this screen does not know is shown as itself, never passed off as a read.
+      const name = (action || "").toLowerCase();
+      return { label: name.charAt(0).toUpperCase() + name.slice(1), variant: "neutral" as const };
+    }
   }
 };
 
@@ -256,7 +264,7 @@ function RolesPageContent() {
                         </div>
                         <div className="flex-1">
                           <h4 className={`font-semibold text-sm transition-colors ${isSelected ? "text-primary" : "text-ink"}`}>
-                            {role.name}
+                            {role.name.replace(/_/g, " ")}
                           </h4>
                           <p className="text-xs text-ink/60 mt-1 line-clamp-2 leading-relaxed">
                             {role.description || "No specific description configured."}

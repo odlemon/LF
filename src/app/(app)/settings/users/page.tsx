@@ -220,7 +220,7 @@ function UsersPageContent() {
                             {user.roles && user.roles.length > 0 ? (
                               user.roles.map((role) => (
                                 <Badge key={role.uid} variant="primary">
-                                  {role.name}
+                                  {role.name.replace(/_/g, " ")}
                                 </Badge>
                               ))
                             ) : (
@@ -546,7 +546,7 @@ function UsersPageContent() {
                             >
                               <div className="flex-1 pr-4">
                                 <span className={`text-sm font-semibold block transition-colors ${hasRole ? "text-primary" : "text-ink"}`}>
-                                  {role.name}
+                                  {role.name.replace(/_/g, " ")}
                                 </span>
                                 <span className="text-xs text-ink/60 mt-1 block leading-normal">
                                   {role.description || "No description provided"}
