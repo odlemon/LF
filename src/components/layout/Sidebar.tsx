@@ -107,10 +107,17 @@ export function Sidebar({ isMobileOpen = false, onMobileClose }: SidebarProps = 
     { label: "Commercial Billing", route: "/commercial-billing", permission: [PERMISSIONS.RATEBOOK_READ, PERMISSIONS.PREFLIGHT_READ], icon: HiReceiptRefund },
     { label: "Matter View", route: "/commercial-billing/matters", permission: PERMISSIONS.PREFLIGHT_READ, icon: HiFolder },
     { label: "Billing Controls", route: "/commercial-billing/controls", permission: [PERMISSIONS.RATEBOOK_READ, PERMISSIONS.PREFLIGHT_READ], icon: HiReceiptRefund },
-    { label: "Notifications", route: "/notifications", icon: HiOutlineBell, badge: unreadNotifications },
   ];
 
+  // Notifications belong to the person, not the firm, so they sit first under Settings and stay
+  // visible to every role (partners have no firm-setup items).
+  const personalNavGroup = {
+    heading: "Personal",
+    items: [{ label: "Notifications", route: "/notifications", icon: HiOutlineBell, badge: unreadNotifications }] as NavItem[],
+  };
+
   const settingsNavGroups: { heading: string; items: NavItem[] }[] = [
+    personalNavGroup,
     {
       heading: "Firm Setup",
       items: [
@@ -240,7 +247,6 @@ export function Sidebar({ isMobileOpen = false, onMobileClose }: SidebarProps = 
     "/approvals",
     "/negotiations",
     "/clients",
-    "/notifications",
   ]);
 
   const checkNavPermission = (permission?: Permission | string | (Permission | string)[]) =>
@@ -254,7 +260,7 @@ export function Sidebar({ isMobileOpen = false, onMobileClose }: SidebarProps = 
     return checkNavPermission(i.permission);
   });
   const visibleSettingsGroups = isPartnerOnly
-    ? []
+    ? [personalNavGroup]
     : settingsNavGroups
         .map((group) => ({
           heading: group.heading,
@@ -315,7 +321,14 @@ export function Sidebar({ isMobileOpen = false, onMobileClose }: SidebarProps = 
                 onClick={() => setIsSettingsOpen(!isSettingsOpen)}
                 className="flex items-center justify-between px-4 py-2 text-[11px] font-semibold text-ink/60 uppercase tracking-[0.18em] hover:text-ink/70 transition-colors w-full text-left cursor-pointer"
               >
-                <span>Settings</span>
+                <span className="inline-flex items-center gap-2">
+                  Settings
+                  {!isSettingsOpen && unreadNotifications > 0 && (
+                    <span aria-label={`${unreadNotifications} unread notifications`} className="h-4 min-w-[16px] rounded-full bg-ink px-1 text-center text-[9px] font-bold normal-case leading-4 tracking-normal text-surface">
+                      {unreadNotifications > 99 ? "99+" : unreadNotifications}
+                    </span>
+                  )}
+                </span>
                 {isSettingsOpen ? (
                   <HiChevronUp className="w-3.5 h-3.5" />
                 ) : (
