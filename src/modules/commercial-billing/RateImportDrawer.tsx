@@ -56,7 +56,7 @@ export function RateImportDrawer({ isOpen, onClose, clients, onImported }: {
 }) {
   // The Drawer unmounts its children when closed, so every open starts from a clean form.
   return (
-    <Drawer isOpen={isOpen} onClose={onClose} title="Import rate schedule" size="xl">
+    <Drawer isOpen={isOpen} onClose={onClose} title="Import rates from a file" size="xl">
       <RateImportForm clients={clients} onImported={onImported} />
     </Drawer>
   );

@@ -59,7 +59,7 @@ export function AwaitingImportPanel({ clients, onImported, refreshKey = 0 }: {
       <PanelHeader
         eyebrow="Engagements"
         title={<span id="awaiting-import-title">Acknowledged, not yet imported</span>}
-        description="Engagement packs the client has acknowledged that have no Ratebook agreement yet. Import one to copy its rate schedule and approved team into a draft."
+        description="Engagement packs the client has acknowledged whose agreement could not be created automatically. Each stays here until it is brought in."
       />
       <QueryFeedback {...queue} />
       <ActionError message={action.error} />

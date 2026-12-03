@@ -21,6 +21,7 @@ import { RateCardEditor } from "@/modules/negotiation/components/RateCardEditor"
 import { RateIntelligencePanel } from "@/modules/negotiation/components/RateIntelligencePanel";
 import { analyticsApi } from "@/lib/api/modules/analytics.api";
 import type { NegotiationRateIntelligence } from "@/modules/analytics/types";
+import { AgreementStatusList } from "@/modules/commercial-billing/AgreementStatusList";
 import type {
   EngagementPack,
   NegotiationDetail,
@@ -279,6 +280,16 @@ export default function NegotiationDetailPage() {
           >
             {pack ? "Open engagement pack" : "Generate engagement pack"}
           </Button>
+        </div>
+      )}
+
+      {agreed && pack?.status === "ACKNOWLEDGED" && (
+        <div className="shrink-0 border-b border-border/60 bg-canvas px-4 py-3 sm:px-5">
+          <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-ink/60">Ratebook agreement</p>
+          <AgreementStatusList
+            negotiationUid={uid}
+            emptyText="The client has acknowledged the engagement, but no Ratebook agreement exists for it yet."
+          />
         </div>
       )}
 

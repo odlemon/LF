@@ -16,6 +16,11 @@ export async function listAgreements(signal?: AbortSignal) {
   return (await apiClient.get<RatebookAgreement[]>(AGREEMENTS, { signal })).data;
 }
 
+/** The agreements that came out of one negotiation, or belong to one client, newest version first. */
+export async function listAgreementsFor(filter: { negotiationUid?: string; clientProfileUid?: string }, signal?: AbortSignal) {
+  return (await apiClient.get<RatebookAgreement[]>(AGREEMENTS, { params: filter, signal })).data;
+}
+
 export async function getAgreement(uid: string, signal?: AbortSignal) {
   return (await apiClient.get<RatebookAgreement>(agreementPath(uid), { signal })).data;
 }

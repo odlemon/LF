@@ -20,6 +20,7 @@ import { PERMISSIONS } from "@/lib/utils/permissions";
 import { NegotiatedRatesCard } from "@/modules/commercial-billing/variance/NegotiatedRatesCard";
 import { ClientTierBadge } from "@/modules/firm/components/ClientTierBadge";
 import { ClientAiPolicyBanner } from "@/modules/ai-config/components/ClientAiPolicyBanner";
+import { AgreementStatusList } from "@/modules/commercial-billing/AgreementStatusList";
 import { ClientFormModal } from "@/modules/firm/components/ClientFormModal";
 
 interface ClientDetailPageProps {
@@ -114,6 +115,14 @@ export default function ClientDetailPage({ params }: ClientDetailPageProps) {
             Edit Profile
           </Button>
         </div>
+      </div>
+
+      <div className="bg-surface rounded-[2rem] border border-border/60 shadow-sm p-6">
+        <h2 className="text-sm font-bold text-ink mb-4 pb-2 border-b border-border">Ratebook agreements</h2>
+        <AgreementStatusList
+          clientProfileUid={client.uid}
+          emptyText="This client has no Ratebook agreement yet. One is created when the client acknowledges an engagement pack."
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">

@@ -85,17 +85,17 @@ export function RatebookPanel({ agreementUid, negotiationUid }: { agreementUid?:
     <div className="space-y-6">
       {negotiationUid && canWrite && canReadNegotiation && (
         <section className={`${panelClassName} space-y-4`}>
-          <PanelHeader title="Import acknowledged engagement" description="Copy the rate schedule into a Ratebook proposal, then complete the references, dates and approved timekeepers." />
+          <PanelHeader title="This engagement is not in the Ratebook yet" description="The agreement is created on its own when the client acknowledges the engagement. This one could not be, so it is brought in here; whatever is still missing is named on the agreement." />
           <ActionError message={action.error} />
-          <Button loading={action.busy} onClick={() => void action.run(async () => openAgreement(await importAgreement(negotiationUid)))}>Import engagement into Ratebook</Button>
+          <Button loading={action.busy} onClick={() => void action.run(async () => openAgreement(await importAgreement(negotiationUid)))}>Bring into Ratebook</Button>
         </section>
       )}
       <section className={`${panelClassName} space-y-4`}>
         <PanelHeader
           title="Ratebook agreements"
-          description="Agreed client rates by matter, with every version and decision recorded."
+          description="Agreed client rates by matter, with every version and decision recorded. Agreements negotiated in Lysp appear here on their own when the client acknowledges the engagement."
           actions={canWrite && <>
-            <Button variant="secondary" onClick={() => { setNotice(undefined); setShowImport(true); }}>Import rate schedule</Button>
+            <Button variant="secondary" onClick={() => { setNotice(undefined); setShowImport(true); }}>Import rates from a file</Button>
             <Button onClick={() => setShowCreate(true)}>Create manual agreement</Button>
           </>}
         />
@@ -105,7 +105,7 @@ export function RatebookPanel({ agreementUid, negotiationUid }: { agreementUid?:
           <AgreementForm clients={clients} onSaved={openAgreement} />
         </Drawer>
         <QueryFeedback {...agreements} />
-        {!agreements.loading && agreements.data?.length === 0 && <EmptyState title="No Ratebook agreements found." description={canWrite ? "Create a manual agreement or import an acknowledged engagement." : undefined} icon={<HiOutlineDocumentText className="h-5 w-5" />} />}
+        {!agreements.loading && agreements.data?.length === 0 && <EmptyState title="No Ratebook agreements found." description={canWrite ? "Agreements negotiated in Lysp appear here when the client acknowledges the engagement. Create one by hand, or import a file, for an agreement that was never negotiated here." : undefined} icon={<HiOutlineDocumentText className="h-5 w-5" />} />}
         {!!agreements.data?.length && (
           <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border sm:hidden" aria-label="Ratebook agreements">
             {agreements.data.map((agreement) => (
