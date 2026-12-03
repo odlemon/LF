@@ -10,6 +10,7 @@
     "test:unit": "node --test src/lib/utils/*.test.ts src/lib/notifications/*.test.ts src/modules/commercial-billing/*.test.ts src/modules/negotiation/*.test.ts src/modules/pricing/*.test.ts src/modules/analytics/*.test.ts",
     "dev:portal": "node scripts/dev-surface.mjs portal",
     "start:portal": "next start -p 3002",
+    "dev:landing": "node scripts/dev-surface.mjs landing",
     "dev:app": "node scripts/dev-surface.mjs app",
     "dev:all": "node scripts/dev-surface.mjs app portal",
     "start:app": "next start -p 3001",

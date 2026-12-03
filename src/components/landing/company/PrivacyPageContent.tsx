@@ -83,7 +83,7 @@ const SECTIONS = [
     title: "International transfers and residency",
     body: [
       "Lysp may process information in the United States and other regions where we or our subprocessors operate.",
-      "Firms with localization requirements may process in supported regions (including US, EU / Switzerland, and Australia) as described in our security documentation and customer agreement.",
+      "Ask us where your firm's data is hosted and we will confirm it in writing.",
     ],
   },
   {

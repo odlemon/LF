@@ -10,7 +10,6 @@ import { useBookDemo } from "@/components/landing/BookDemoModal";
 const TRUST_STRIP = [
   { label: "Encryption", value: "AES-256 · TLS 1.2+" },
   { label: "Training", value: "Never on your data" },
-  { label: "Residency", value: "EU (France)" },
 ] as const;
 
 const PILLARS = [
@@ -20,7 +19,7 @@ const PILLARS = [
   },
   {
     title: "Data sovereignty",
-    body: "You decide what enters Lysp, how long it stays, and when it is deleted. Lysp is hosted on a dedicated server in the European Union (France). Other regions are not offered today.",
+    body: "You decide what enters Lysp, how long it stays, and when it is deleted. Ask us where your firm's data is hosted and we will answer in writing.",
   },
   {
     title: "No model training",
@@ -86,14 +85,6 @@ const CONTROL_DOMAINS = [
   },
 ] as const;
 
-const REGIONS = [
-  {
-    code: "EU",
-    title: "European Union (France)",
-    body: "Where Lysp is hosted today. No other region is offered yet.",
-  },
-] as const;
-
 const ARCHITECTURE = [
   {
     step: "01",
@@ -128,7 +119,7 @@ const DISCLOSURES = [
   },
   {
     q: "Where is data hosted and processed?",
-    a: "Lysp runs on a dedicated server in the European Union (France). Other regions are not offered today. Model providers are subprocessors; your firm’s AI settings show which provider is active.",
+    a: "Ask us for the hosting location of your firm's data and we will confirm it in writing. Model providers are subprocessors; your firm’s AI settings show which provider is active.",
   },
   {
     q: "How do access controls work for sensitive pricing?",
@@ -389,29 +380,14 @@ export function SecurityPageContent() {
         <div className="mx-auto max-w-[1200px] px-4 sm:px-8 lg:px-10 py-16 sm:py-20">
           <div className="max-w-2xl">
             <p className="text-[11px] font-semibold tracking-[0.22em] uppercase text-[#0a0a0a]/60">
-              Data residency
+              Data processing
             </p>
             <h2 className="mt-3 text-2xl sm:text-3xl font-semibold tracking-tight text-balance">
-              Where your data is processed.
+              Who processes your data.
             </h2>
             <p className="mt-3 text-[15px] text-[#0a0a0a]/60 leading-relaxed">
               Model providers act as subprocessors; your firm’s AI settings show which one is active.
             </p>
-          </div>
-          <div className="mt-10 grid grid-cols-1 md:max-w-md gap-4">
-            {REGIONS.map((region) => (
-              <div
-                key={region.code}
-                className="rounded-[1.35rem] border border-black/[0.08] bg-white p-6 sm:p-7"
-              >
-                <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#0a0a0a]/60">
-                  Region
-                </p>
-                <h3 className="mt-3 text-xl font-semibold tracking-tight">{region.code}</h3>
-                <p className="mt-1 text-[14px] font-medium text-[#0a0a0a]/70">{region.title}</p>
-                <p className="mt-3 text-[14px] text-[#0a0a0a]/60 leading-relaxed">{region.body}</p>
-              </div>
-            ))}
           </div>
         </div>
       </section>
