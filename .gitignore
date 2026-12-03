@@ -60,3 +60,6 @@ frontend_dev*.log
 
 # Local one-off SQL helpers (may hold credential hashes)
 _*.sql
+
+playwright-report/
+test-results/
