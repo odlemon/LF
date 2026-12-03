@@ -52,7 +52,7 @@ export function AgreementForm({ agreement, clients, onSaved, gradeLabels = EMPTY
     void action.run(async () => {
       const result = await saveAgreement({
         clientProfileUid: fieldText(form, "clientProfileUid"),
-        externalClientNumber: fieldText(form, "externalClientNumber") || null,
+        externalClientNumber: null,
         matterReference: fieldText(form, "matterReference") || null,
         currency: fieldText(form, "currency").toUpperCase(),
         effectiveFrom: fieldText(form, "effectiveFrom") || null,
@@ -73,7 +73,7 @@ export function AgreementForm({ agreement, clients, onSaved, gradeLabels = EMPTY
       <fieldset disabled={action.busy} className="space-y-5">
         <div className={gridClassName}>
           <ClientField clients={clients} defaultValue={agreement?.clientProfileUid} readOnly={fixedScope || agreement?.source === "ENGAGEMENT_PACK"} />
-          <Field label="External client number"><Input name="externalClientNumber" defaultValue={agreement?.externalClientNumber ?? ""} placeholder="C-300" /></Field>
+          <Field label="External client number" hint="Taken from the client record."><Input value={agreement?.externalClientNumber ?? "From the client record"} readOnly disabled /></Field>
           <Field label="Matter reference"><Input name="matterReference" defaultValue={agreement?.matterReference ?? ""} readOnly={fixedScope} placeholder="M-007" /></Field>
           <Field label="Currency"><Input name="currency" pattern="[A-Za-z]{3}" maxLength={3} defaultValue={agreement?.currency} readOnly={fixedScope || agreement?.source === "ENGAGEMENT_PACK"} placeholder="GBP" required /></Field>
           <Field label="Effective from"><Input name="effectiveFrom" type="date" defaultValue={agreement?.effectiveFrom ?? ""} /></Field>

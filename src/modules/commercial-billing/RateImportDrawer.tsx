@@ -109,7 +109,7 @@ function RateImportForm({ clients, onImported }: Pick<Parameters<typeof RateImpo
         effectiveFrom: fieldText(form, "effectiveFrom"),
         effectiveTo: fieldText(form, "effectiveTo") || null,
         matterReference: fieldText(form, "matterReference") || null,
-        externalClientNumber: fieldText(form, "externalClientNumber") || null,
+        externalClientNumber: null,
         columnMapping: columns ? mapping : null,
       };
       if (input.effectiveTo && input.effectiveTo < input.effectiveFrom) throw new Error("Effective to must be on or after effective from.");
@@ -148,7 +148,6 @@ function RateImportForm({ clients, onImported }: Pick<Parameters<typeof RateImpo
             <Field label="Effective from"><Input name="effectiveFrom" type="date" required /></Field>
             <Field label="Effective to (optional)"><Input name="effectiveTo" type="date" /></Field>
             <Field label="Matter reference (optional)" hint="Needed before the draft can be agreed."><Input name="matterReference" placeholder="M-007" /></Field>
-            <Field label="External client number (optional)" hint="Needed before the draft can be agreed."><Input name="externalClientNumber" placeholder="C-300" /></Field>
           </div>
           <div className="space-y-1.5">
             <Field label="Rate schedule (CSV or XLSX)" hint={<>Use your own export: you match its columns below. Needed: timekeeper ID, grade and agreed rate. Optional: standard rate, timekeeper name. XLSX reads the first visible sheet.</>}>
