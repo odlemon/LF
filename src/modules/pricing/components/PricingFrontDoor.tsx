@@ -268,7 +268,7 @@ function StageStep({ stage, index, isCurrent, requestUid }: {
   );
 }
 
-function ClientTermsPanel({ terms }: { terms: NonNullable<FrontDoorView["clientTerms"]> }) {
+export function ClientTermsPanel({ terms }: { terms: NonNullable<FrontDoorView["clientTerms"]> }) {
   if (terms.length === 0) return null;
   return (
     <section className={panelClassName} aria-labelledby="front-door-client-terms">

@@ -8,6 +8,8 @@ import { Alert } from "@/components/ui/Alert";
 import { PermissionGate } from "@/components/shared/PermissionGate";
 import { PERMISSIONS } from "@/lib/utils/permissions";
 import { ClientSearchSelect } from "./ClientSearchSelect";
+import { getClientGuidelineTerms, type FrontDoorClientTerm } from "@/lib/api/modules/front-door.api";
+import { ClientTermsPanel } from "@/modules/pricing/components/PricingFrontDoor";
 import { ClientAiPolicyBanner } from "@/modules/ai-config/components/ClientAiPolicyBanner";
 import { listClients, getPracticeAreas, getRateCards } from "@/lib/api/modules/firm.api";
 import { PracticeArea } from "@/modules/firm/types";
@@ -145,6 +147,8 @@ export function NewRequestModal({ isOpen, onClose, onCreate }: NewRequestModalPr
           )}
         </PermissionGate>
 
+        {clientProfileUid && <ClientGuidelineTerms clientProfileUid={clientProfileUid} />}
+
         {clientProfileUid && (
           <ClientAiPolicyBanner
             clientProfileUid={clientProfileUid}
@@ -213,4 +217,21 @@ export function NewRequestModal({ isOpen, onClose, onCreate }: NewRequestModalPr
       </form>
     </Modal>
   );
+}
+
+/** The client's guideline terms, shown as soon as the client is chosen so pricing starts from what it must respect. */
+function ClientGuidelineTerms({ clientProfileUid }: { clientProfileUid: string }) {
+  const [terms, setTerms] = useState<FrontDoorClientTerm[] | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setTerms(null);
+    getClientGuidelineTerms(clientProfileUid, controller.signal).then(setTerms).catch(() => {
+      if (!controller.signal.aborted) setTerms([]);
+    });
+    return () => controller.abort();
+  }, [clientProfileUid]);
+
+  if (terms === null) return <div className="h-16 animate-pulse rounded-xl bg-field" aria-busy="true" />;
+  return <div className="max-h-64 overflow-y-auto"><ClientTermsPanel terms={terms} /></div>;
 }

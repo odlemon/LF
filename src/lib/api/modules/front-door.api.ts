@@ -202,6 +202,14 @@ export interface FrontDoorClientLimits {
   sourceReference: string | null;
 }
 
+export async function getClientGuidelineTerms(clientProfileUid: string, signal?: AbortSignal): Promise<FrontDoorClientTerm[]> {
+  const { data } = await apiClient.get<FrontDoorClientTerm[]>("/api/v1/pricing-requests/client-guideline-terms", {
+    params: { clientProfileUid },
+    signal,
+  });
+  return data;
+}
+
 export async function getFrontDoor(pricingRequestUid: string, signal?: AbortSignal): Promise<FrontDoorView> {
   const { data } = await apiClient.get<FrontDoorView>(
     `/api/v1/pricing-requests/${encodeURIComponent(pricingRequestUid)}/front-door`,

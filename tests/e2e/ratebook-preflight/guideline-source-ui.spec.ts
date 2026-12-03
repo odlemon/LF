@@ -59,7 +59,7 @@ test("authors can cite a reviewed guideline PDF page @guideline-source-ui", asyn
       if (url.pathname.endsWith("/auth/me")) {
         await route.fulfill({ status: 200, contentType: "application/json", json: {
           uid: "qa-user-001", email: "qa-ui@lysp.local", firstName: "QA", lastName: "Reviewer",
-          roles: [{ name: "ADMIN", permissions: [] }],
+          roles: [{ name: "FIRM_ADMIN", permissions: [{ name: "PREFLIGHT_READ" }, { name: "PREFLIGHT_WRITE" }, { name: "PREFLIGHT_PUBLISH" }] }],
         } });
       } else if (url.pathname.endsWith("/guideline-documents") && method === "GET") {
         await route.fulfill({ status: 200, contentType: "application/json", json: uploaded ? [sourceDocument] : [] });
@@ -105,7 +105,7 @@ test("authors can cite a reviewed guideline PDF page @guideline-source-ui", asyn
   await page.goto(`${app}/commercial-billing?view=preflight`);
   await expect(page.getByRole("heading", { name: "Client guidelines", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Draft guideline", exact: true }).click();
-  await page.getByRole("combobox", { name: "Client profile", exact: true }).fill("client-qa-001");
+  await page.getByRole("dialog", { name: "New client guideline" }).getByPlaceholder("Enter the client profile ID").fill("client-qa-001");
   await page.getByLabel("Upload a guideline PDF", { exact: true }).setInputFiles({
     name: sourceDocument.originalFileName,
     mimeType: "application/pdf",
@@ -171,7 +171,7 @@ test("a different publisher reviews the cited page before publishing @guideline-
       if (url.pathname.endsWith("/auth/me")) {
         await route.fulfill({ status: 200, contentType: "application/json", json: {
           uid: "qa-publisher-002", email: "publisher@lysp.local", firstName: "QA", lastName: "Publisher",
-          roles: [{ name: "ADMIN", permissions: [] }],
+          roles: [{ name: "FIRM_ADMIN", permissions: [{ name: "PREFLIGHT_READ" }, { name: "PREFLIGHT_WRITE" }, { name: "PREFLIGHT_PUBLISH" }] }],
         } });
       } else if (url.pathname.endsWith(`/guideline-documents/${sourceDocumentUid}/pages/2/preview`)) {
         await route.fulfill({ status: 200, contentType: "image/svg+xml", body: `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="920"><rect width="100%" height="100%" fill="white"/><text x="48" y="80" font-size="22">PDF viewer page 2</text><text x="48" y="150" font-size="16">${sourceExcerpt}</text></svg>` });
@@ -375,6 +375,8 @@ test("invoice findings show citation provenance and download the cited PDF @guid
           check: selectedCheck, lines: [], findings: [finding, manualFinding], outcomes: recordedPayments,
           effectiveVerdict: "HOLD", manualReviewEvents: selectedCheck.uid === check.uid ? manualReviewEvents : [],
         } });
+      } else if (method === "GET" && url.pathname.endsWith("/paired-pdf")) {
+        await route.fulfill({ status: 200, contentType: "application/json", body: "" });
       } else if (url.pathname.includes("/clients")) {
         await route.fulfill({ status: 200, contentType: "application/json", json: [] });
       } else {
@@ -400,7 +402,8 @@ test("invoice findings show citation provenance and download the cited PDF @guid
   await expect(sourcePage).toHaveJSProperty("naturalWidth", 720);
   await findingRow.screenshot({ path: testInfo.outputPath("guideline-finding-source.png"), animations: "disabled" });
   const manualFindingRow = page.getByRole("listitem").filter({ hasText: manualFinding.message });
-  await manualFindingRow.getByLabel("Assign partner reviewer", { exact: true }).selectOption("qa-partner-001");
+  await manualFindingRow.getByLabel("Assign partner reviewer", { exact: true }).click();
+  await page.getByRole("option").filter({ hasText: "Jordan Partner" }).first().click();
   await manualFindingRow.getByLabel("Context for the partner", { exact: true }).fill("Please check whether the invoice includes the client's required approval.");
   const requestResponse = page.waitForResponse((response) => response.url().includes("/preflight/checks/qa-check-001/manual-review-requests") && response.request().method() === "POST");
   await manualFindingRow.getByRole("button", { name: "Send for partner review", exact: true }).click();
