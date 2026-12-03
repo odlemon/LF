@@ -102,7 +102,7 @@ export function ScenarioStatusBadge({
   return (
     <span
       title={config.hint}
-      className={`inline-flex items-center gap-1.5 rounded-full border font-semibold tracking-tight ${VARIANT_STYLES[config.variant]} ${sizeClass} ${className}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border font-semibold tracking-tight ${VARIANT_STYLES[config.variant]} ${sizeClass} ${className}`}
     >
       {showDot && (
         <span
