@@ -1,4 +1,10 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+/** The app uses its own dropdown (a button that opens a listbox), not a native select. */
+async function choose(page: Page, trigger: Locator, option: RegExp | string) {
+  await trigger.click();
+  await page.getByText(option).last().click();
+}
 
 function pdfFixture(pages: string[]) {
   const objects: string[] = [];
@@ -113,12 +119,12 @@ test("authors can cite a reviewed guideline PDF page @guideline-source-ui", asyn
   });
   await expect(page.getByText("outside-counsel-guidelines.pdf PDF validated · 4 pages", { exact: true })).toBeVisible();
   await expect(page.getByText("4 pages · 1 KB")).toBeVisible();
-  await page.locator("fieldset select").first().selectOption("MANUAL_REVIEW_REQUIRED");
+  await choose(page, page.getByRole("button", { name: /^Rule kind/i }), /manual/i);
   await expect(page.getByRole("note")).toContainText("Manual rule · always REVIEW");
   await expect(page.getByRole("note")).toContainText("cannot become PASS here");
-  await page.locator("form").filter({ has: page.getByRole("heading", { name: "New client guideline" }) })
+  await page.getByRole("dialog", { name: "New client guideline" })
     .screenshot({ path: testInfo.outputPath("guideline-manual-rule-review.png"), animations: "disabled" });
-  await page.getByRole("combobox", { name: "Source document", exact: true }).selectOption(sourceDocument.uid);
+  await choose(page, page.getByRole("button", { name: /^Source document$/i }), /outside-counsel-guidelines/i);
   await page.getByLabel("Source page (1-based PDF viewer page)", { exact: true }).fill("2");
   await page.getByLabel("Source clause", { exact: true }).fill("§ 4.2");
   await page.getByLabel("Verbatim source excerpt", { exact: true }).fill(sourceExcerpt);
@@ -127,7 +133,7 @@ test("authors can cite a reviewed guideline PDF page @guideline-source-ui", asyn
   const sourcePage = page.getByRole("img", { name: "PDF viewer page 2 from outside-counsel-guidelines.pdf", exact: true });
   await expect(sourcePage).toBeVisible();
   await expect(sourcePage).toHaveJSProperty("naturalWidth", 720);
-  await page.locator("form").filter({ has: page.getByRole("heading", { name: "New client guideline" }) })
+  await page.getByRole("dialog", { name: "New client guideline" })
     .screenshot({ path: testInfo.outputPath("guideline-source-citation.png"), animations: "disabled" });
   await page.getByLabel("Effective from", { exact: true }).fill("2026-11-26");
   await page.getByRole("button", { name: "Save guideline draft", exact: true }).click();

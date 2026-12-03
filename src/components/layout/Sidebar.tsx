@@ -28,7 +28,6 @@ import {
   HiOutlineSwitchHorizontal,
   HiOutlineClipboardCheck,
   HiOutlineCloudUpload,
-  HiOutlineKey,
   HiOutlineIdentification,
   HiChevronDoubleLeft,
   HiChevronDoubleRight,
@@ -138,7 +137,7 @@ export function Sidebar({ isMobileOpen = false, onMobileClose }: SidebarProps = 
       items: [
         { label: "Users", route: "/settings/users", permission: PERMISSIONS.USER_READ, icon: HiUsers },
         { label: "Roles", route: "/settings/roles", permission: PERMISSIONS.ROLE_READ, icon: HiLockClosed },
-        { label: "SSO Admin", route: "/settings/sso", permission: PERMISSIONS.FIRM_READ, icon: HiOutlineKey },
+        // SSO Admin is hidden from the menu for now; the page at /settings/sso is unchanged.
         { label: "Client Access Lists", route: "/settings/client-access", permission: "CLIENT_WALL_MANAGE", icon: HiLockClosed },      ],
     },
   ];
