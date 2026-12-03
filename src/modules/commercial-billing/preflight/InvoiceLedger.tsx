@@ -241,7 +241,7 @@ function LedgerEventForm({ ledger, invoiceUid, onSaved, onCancel }: { ledger: Le
   const latest = ledger.revisions.find((revision) => revision.latest) ?? ledger.revisions[ledger.revisions.length - 1];
   const hasSubmission = ledger.events.some((event) => event.type === "SUBMITTED" || event.type === "RESUBMITTED");
   // A payment whose save never confirmed comes back pre-filled, with its original key.
-  const [pending] = useState(() => readPendingPayment(invoiceUid));
+  const [pending, setPending] = useState(() => readPendingPayment(invoiceUid));
   const [type, setType] = useState<LedgerEventType>(pending?.type ?? (hasSubmission ? "PAYMENT_RECEIVED" : "SUBMITTED"));
   const [checkUid, setCheckUid] = useState(latest?.checkUid ?? "");
   const [occurredOn, setOccurredOn] = useState(pending?.occurredOn ?? "");
@@ -252,7 +252,7 @@ function LedgerEventForm({ ledger, invoiceUid, onSaved, onCancel }: { ledger: Le
   const [namespace, setNamespace] = useState<SourceNamespace>("MANUAL");
   const [reverses, setReverses] = useState("");
   // One key per payment attempt, kept until the server confirms it, so a retried save is recognised, not doubled.
-  const [freshKey] = useState(() => crypto.randomUUID());
+  const [freshKey, setFreshKey] = useState(() => crypto.randomUUID());
   const action = useBillingAction();
 
   const money_ = isMoney(type);
@@ -299,6 +299,10 @@ function LedgerEventForm({ ledger, invoiceUid, onSaved, onCancel }: { ledger: Le
     void action.run(async () => {
       await recordLedgerEvent(invoiceUid, input);
       sessionStorage.removeItem(pendingPaymentKey(invoiceUid));
+      // The attempt is settled: the next payment, even for the same amount and date, is a new one and
+      // must carry a new key, or the server would treat it as a repeat of this one and drop it.
+      setPending(null);
+      setFreshKey(crypto.randomUUID());
       onSaved();
     });
   }

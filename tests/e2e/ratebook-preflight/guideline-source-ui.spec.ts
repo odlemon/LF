@@ -184,6 +184,11 @@ test("a different publisher reviews the cited page before publishing @guideline-
       } else if (url.pathname.endsWith("/preflight/guidelines/qa-guideline-001/publish") && method === "POST") {
         published = true;
         await route.fulfill({ status: 200, contentType: "application/json", json: guideline() });
+      } else if (url.pathname.endsWith("/preflight/guidelines/qa-guideline-001/diff") && method === "GET") {
+        await route.fulfill({ status: 200, contentType: "application/json", json: {
+          subject: "guideline", clientProfileUid: "client-qa-001", fromVersion: null, toVersion: 1,
+          added: [], removed: [], changed: [], unchanged: 0,
+        } });
       } else if (url.pathname.endsWith("/preflight/guidelines") && method === "GET") {
         await route.fulfill({ status: 200, contentType: "application/json", json: [guideline()] });
       } else if (url.pathname.endsWith("/preflight/summary")) {
@@ -448,7 +453,7 @@ test("invoice findings show citation provenance and download the cited PDF @guid
 
   await page.getByRole("button", { name: "Record outcome", exact: true }).click();
   const outcomeForm = page.getByRole("button", { name: "Save outcome", exact: true }).locator("xpath=ancestor::form");
-  await outcomeForm.getByRole("combobox", { name: "Outcome", exact: true }).selectOption("PAYMENT_RECEIVED");
+  await choose(page, outcomeForm.getByRole("button", { name: /^Outcome/i }), /payment received/i);
   await outcomeForm.locator('input[name="occurredOn"]').fill("2026-11-26");
   await outcomeForm.locator('input[name="amount"]').fill("100.25");
   const lostResponse = page.waitForResponse((response) => response.url().includes("/preflight/invoices/qa-invoice-001/ledger-events") && response.status() === 503);
@@ -472,7 +477,7 @@ test("invoice findings show citation provenance and download the cited PDF @guid
 
   await page.getByRole("button", { name: "Record outcome", exact: true }).click();
   const secondOutcomeForm = page.getByRole("button", { name: "Save outcome", exact: true }).locator("xpath=ancestor::form");
-  await secondOutcomeForm.getByRole("combobox", { name: "Outcome", exact: true }).selectOption("PAYMENT_RECEIVED");
+  await choose(page, secondOutcomeForm.getByRole("button", { name: /^Outcome/i }), /payment received/i);
   await secondOutcomeForm.locator('input[name="occurredOn"]').fill("2026-11-26");
   await secondOutcomeForm.locator('input[name="amount"]').fill("100.25");
   await secondOutcomeForm.getByRole("button", { name: "Save outcome", exact: true }).click();
