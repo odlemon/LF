@@ -47,6 +47,7 @@ function CatalogueBody() {
       <p className="text-sm text-ink/70">
         Catalogue <span className="font-semibold tabular-nums text-ink">v{data.version}</span> · <span className="tabular-nums">{data.checks.length}</span> checks · an invoice with no finding is <StatusBadge status="READY" />
       </p>
+      <p className="text-xs text-ink/60">Findings keep narrative excerpts of up to 80 characters only for the narrative checks (block billing, vague narrative, internal activity, several attendees). Every other check stores no narrative text.</p>
       <div role="group" aria-label="Filter by category" className="flex flex-wrap gap-2">
         {(["ALL", ...groups.map(([key]) => key)] as const).map((key) => (
           <button
@@ -108,6 +109,8 @@ function CheckRow({ check, packs }: { check: CheckDefinition; packs: PlatformPac
         <div className="min-w-0"><dt className="inline font-semibold">Applies to </dt><dd className="inline">{check.appliesTo.map((type) => SOURCE_TYPE_LABELS[type]).join(", ")}</dd></div>
         <div className="min-w-0"><dt className="inline font-semibold">Source </dt><dd className="inline">{RULE_BASIS_LABELS[check.basis]}{check.governingTerm ? ` · ${check.governingTerm}` : ""}</dd></div>
         <div className="min-w-0 wrap-anywhere"><dt className="inline font-semibold">Reads </dt><dd className="inline">{check.inputFields.join(", ")}</dd></div>
+        <div className="min-w-0 wrap-anywhere"><dt className="inline font-semibold">Does not read </dt><dd className="inline">{check.doesNotRead.join("; ")}</dd></div>
+        <div className="min-w-0 wrap-anywhere sm:col-span-2"><dt className="inline font-semibold">Narrative </dt><dd className="inline">A finding from this check {check.narrativeRetention}.</dd></div>
         <div className="min-w-0"><dt className="inline font-semibold">Risk </dt><dd className="inline">{check.currencyBearing ? "Amount in the invoice currency" : "No amount"}</dd></div>
       </dl>
       {platformRules.length > 0 && <ul className="space-y-1 border-t border-border pt-2 text-xs text-ink/70">

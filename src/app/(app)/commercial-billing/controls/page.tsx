@@ -12,6 +12,9 @@ import {
   draftNotice,
   getRejectionBaseline,
   getRejectionCoverage,
+  getRoutingSetting,
+  saveRoutingSetting,
+  type RoutingSetting,
   getRuleScorecard,
   importRejectionLog,
   listNotices,
@@ -145,7 +148,58 @@ const words = humanLabel;
 
 /* ------------------------------------------------------------------ Ratebook lookup, renewals, letter reading */
 
-function RateLookup({ client }: { client: string }) {
+function RoutingSettingCard({ routing, onSaved }: { routing: RoutingSetting | null; onSaved: (value: RoutingSetting) => void }) {
+  const [strategic, setStrategic] = useState(true);
+  const [g30, setG30] = useState(true);
+  const [team, setTeam] = useState("Pricing");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  useEffect(() => {
+    if (!routing) return;
+    setStrategic(routing.routeStrategic);
+    setG30(routing.routeG30);
+    setTeam(routing.teamName);
+  }, [routing]);
+  const save = async () => {
+    setBusy(true);
+    setError(null);
+    setSaved(false);
+    try {
+      onSaved(await saveRoutingSetting({ routeStrategic: strategic, routeG30: g30, teamName: team }));
+      setSaved(true);
+    } catch (e) {
+      setError(message(e, "The routing setting could not be saved."));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Card title="Who handles routed clients" icon={<HiOutlineShieldCheck />} note="Choose which client groups are sent to a pricing request when someone without rate access looks them up, and which team handles them.">
+      {!routing && <SkeletonLines label="Loading routing setting" className="py-1" />}
+      {routing && (
+        <>
+          <p className="rounded-xl bg-field/70 px-4 py-3 text-sm font-semibold text-ink">{routing.sentence}</p>
+          <div className="flex flex-wrap items-center gap-5 text-sm text-ink">
+            <label className="flex items-center gap-2"><input type="checkbox" checked={strategic} onChange={(e) => setStrategic(e.target.checked)} /> Strategic clients</label>
+            <label className="flex items-center gap-2"><input type="checkbox" checked={g30} onChange={(e) => setG30(e.target.checked)} /> G30 clients</label>
+          </div>
+          <label className={fieldLabel}>
+            Team that handles them
+            <input aria-label="Team that handles routed clients" className={field} value={team} maxLength={80} onChange={(e) => setTeam(e.target.value)} />
+          </label>
+          <Problem text={error} />
+          <div className="flex items-center gap-3">
+            <button type="button" className={button} disabled={busy || team.trim() === ""} onClick={save}>Save routing</button>
+            {saved && <span className="text-xs font-semibold text-ink/60" role="status">Saved</span>}
+          </div>
+        </>
+      )}
+    </Card>
+  );
+}
+
+function RateLookup({ client, routing }: { client: string; routing: RoutingSetting | null }) {
   const [result, setResult] = useState<RatebookLookup | null>(null);
   const [error, setError] = useState<string | null>(null);
   const loading = Boolean(client) && result === null && error === null;
@@ -160,7 +214,7 @@ function RateLookup({ client }: { client: string }) {
   }, [client]);
 
   return (
-    <Card title="Rate lookup" icon={<HiOutlineScale />} note="Agreed rates for the client. What you see follows your role; strategic and G30 clients route to Pricing.">
+    <Card title="Rate lookup" icon={<HiOutlineScale />} note={`Agreed rates for the client. What you see follows your role. ${routing?.sentence ?? ""}`.trim()}>
       {!client && <State text="Choose a client to look up its agreed rates." />}
       {loading && <SkeletonLines label="Looking up rates" className="py-1" />}
       <Problem text={error} />
@@ -554,7 +608,7 @@ function RejectionLogs({ client }: { client: string }) {
   };
 
   return (
-    <Card title="Rejection logs" icon={<HiOutlineExclamationCircle />} note="Import an e-billing rejection export to set a baseline and see which rejections Lysp would have caught.">
+    <Card title="Rejection logs" icon={<HiOutlineExclamationCircle />} note="Import an e-billing rejection export to set a baseline and see which rejections Lysp would have caught. Lysp keeps each row's invoice, client, matter, date, outcome, amount, vendor and the platform's reason text (up to 2,000 characters). A rejection log holds no bill narratives.">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <FileInput id="rejection-file" label="Rejection log" hint="CSV or Excel export" accept=".csv,.xlsx" onFile={setFile} />
         <label className={`${fieldLabel} flex-1`}>Column mapping (optional)
@@ -788,6 +842,13 @@ export default function BillingControlsPage() {
   const [clients, setClients] = useState<{ uid: string; name: string }[]>([]);
   const [client, setClient] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [routing, setRouting] = useState<RoutingSetting | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    getRoutingSetting(controller.signal).then(setRouting).catch(() => undefined);
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -831,8 +892,9 @@ export default function BillingControlsPage() {
 
       <Section id="rates" index="01" title="Rates and agreements" note={clientName ? `Agreed rates and letters for ${clientName}. Renewals cover every client.` : "Agreed rates, renewals coming up, and drafting rates from an engagement letter."}>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <RateLookup key={`rates-${client}`} client={client} />
+          <RateLookup key={`rates-${client}`} client={client} routing={routing} />
           <Renewals />
+          <PermissionGate permission="RATEBOOK_FULL_VIEW"><div className="lg:col-span-2"><RoutingSettingCard routing={routing} onSaved={setRouting} /></div></PermissionGate>
           {/* Drafting an agreement from a letter writes to the Ratebook; read-only roles such as Auditor do not see it. */}
           <PermissionGate permission="RATEBOOK_WRITE"><div className="lg:col-span-2"><LetterReader client={client} /></div></PermissionGate>
         </div>

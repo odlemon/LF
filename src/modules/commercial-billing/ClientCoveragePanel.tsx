@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { HiOutlineOfficeBuilding } from "react-icons/hi";
@@ -252,7 +253,8 @@ function SummaryMetric({ label, value, detail }: { label: string; value: string;
   return <div className="px-5 py-4 sm:px-6 sm:py-5"><p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">{label}</p><p className="mt-2 text-xl font-semibold tracking-tight text-ink tabular-nums sm:text-2xl">{value}</p>{detail && <p className="mt-1 text-[10px] leading-snug text-ink/60">{detail}</p>}</div>;
 }
 
-function SelectedClient({ clientProfileUid, asOf, canWrite, onChanged }: { clientProfileUid: string; asOf: string; canWrite: boolean; onChanged: (message?: string) => void }) {
+/** The client's billing record: hierarchy, identifiers, coverage, agreements, guideline, approvals and AI policy. The Clients page embeds this same section, so both routes show one record. */
+export function SelectedClient({ clientProfileUid, asOf, canWrite, onChanged, linkToRecord = true }: { clientProfileUid: string; asOf: string; canWrite: boolean; onChanged: (message?: string) => void; linkToRecord?: boolean }) {
   const load = useCallback((signal: AbortSignal) => getClientCoverage(clientProfileUid, asOf, signal), [clientProfileUid, asOf]);
   const detail = useBillingQuery(load);
   const [form, setForm] = useState<CoverageForm>(null);
@@ -267,6 +269,8 @@ function SelectedClient({ clientProfileUid, asOf, canWrite, onChanged }: { clien
           <p className={eyebrowClassName}>Client record</p>
           <h3 className="mt-1 wrap-anywhere text-xl font-bold tracking-tight text-ink">{record.clientName || clientProfileUid}</h3>
           <p className="mt-1"><Uid>{record.clientProfileUid} · as of {record.asOf || asOf}</Uid></p>
+          <p className="mt-2 text-xs text-ink/70"><span className="font-bold uppercase tracking-wider text-ink/60">External client number</span>{" "}{(record.externalIdentifiers ?? []).filter((item) => item.identifierType === "CLIENT").map((item) => `${item.identifierValue} (${item.systemNamespace})`).join(" · ") || "Not recorded"}</p>
+          {linkToRecord && <p className="mt-2"><Link href={`/clients/${clientProfileUid}`} className="text-xs font-bold text-ink underline underline-offset-2">Open the full client record</Link></p>}
           <div className="mt-3"><ClientGapBadges gaps={record.coverageGaps} /></div>
         </div>
         {canWrite && <div className="flex flex-wrap gap-2">

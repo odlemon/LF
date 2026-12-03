@@ -193,6 +193,37 @@ const PF = "/api/v1/preflight";
 export const lookupRates = async (clientProfileUid: string, signal?: AbortSignal) =>
   (await apiClient.get<RatebookLookup>(`${RB}/lookup`, { params: { clientProfileUid }, signal })).data;
 
+export interface RoutingSetting {
+  routeStrategic: boolean;
+  routeG30: boolean;
+  teamName: string;
+  /** Generated from the setting, so it always matches the rule. */
+  sentence: string;
+  updatedBy: string | null;
+  updatedAt: string | null;
+}
+
+export const getRoutingSetting = async (signal?: AbortSignal) =>
+  (await apiClient.get<RoutingSetting>(`${RB}/routing-setting`, { signal })).data;
+
+export const saveRoutingSetting = async (body: { routeStrategic: boolean; routeG30: boolean; teamName: string }) =>
+  (await apiClient.put<RoutingSetting>(`${RB}/routing-setting`, body)).data;
+
+export interface ClientRateAccess {
+  clientProfileUid: string;
+  strategic: boolean;
+  g30: boolean;
+  actingPartners: { userUid: string; name: string | null; relationshipPartner: boolean }[];
+  updatedBy: string | null;
+  updatedAt: string | null;
+}
+
+export const getClientRateAccess = async (clientProfileUid: string, signal?: AbortSignal) =>
+  (await apiClient.get<ClientRateAccess>(`${RB}/client-access/${encodeURIComponent(clientProfileUid)}`, { signal })).data;
+
+export const saveClientRateAccess = async (clientProfileUid: string, body: { strategic: boolean; g30: boolean; actingPartnerUserUids: string[]; relationshipPartnerUserUid?: string | null }) =>
+  (await apiClient.put<ClientRateAccess>(`${RB}/client-access/${encodeURIComponent(clientProfileUid)}`, body)).data;
+
 export const listRenewals = async (status: "OPEN" | "DONE" | "ALL", signal?: AbortSignal) =>
   (await apiClient.get<RenewalTask[]>(`${RB}/renewals`, { params: { status }, signal })).data;
 

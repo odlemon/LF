@@ -314,6 +314,7 @@ function CheckDetails({ uid, canWrite, canReview, currentUserUid, reviewers, cli
           </div>
           <CheckPacksApplied checkUid={check.uid} />
           <CheckRatesFreshnessNote checkUid={check.uid} />
+          <p className={helpClassName}>Narrative excerpts of up to 80 characters are kept only in narrative findings (block billing, vague narrative, internal activity and several attendees). No other finding stores narrative text.</p>
           {detail.data.findings.length === 0 && <EmptyNote>No findings were recorded for this revision.</EmptyNote>}
           {findingGroups.length < detail.data.findings.length && <p className={helpClassName}>A note that repeats on several lines is shown once, with the lines it covers. Holds are listed first.</p>}
           <ul className="space-y-3">

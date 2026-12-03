@@ -23,6 +23,10 @@ export interface CheckDefinition {
   basis: RuleBasis;
   governingTerm: string | null;
   coverageGap: boolean;
+  /** What the check does not read (other fields, attached documents, notes). */
+  doesNotRead: string[];
+  /** One sentence on what a finding of this check keeps of the narrative. */
+  narrativeRetention: string;
 }
 
 export interface PlatformRule {

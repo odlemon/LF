@@ -22,6 +22,9 @@ import { ClientTierBadge } from "@/modules/firm/components/ClientTierBadge";
 import { ClientAiPolicyBanner } from "@/modules/ai-config/components/ClientAiPolicyBanner";
 import { AgreementStatusList } from "@/modules/commercial-billing/AgreementStatusList";
 import { ClientFormModal } from "@/modules/firm/components/ClientFormModal";
+import { ClientRateAccessCard } from "@/modules/commercial-billing/ClientRateAccessCard";
+import { SelectedClient } from "@/modules/commercial-billing/ClientCoveragePanel";
+import { today } from "@/modules/commercial-billing/ClientCoverageForms";
 
 interface ClientDetailPageProps {
   params: Promise<{ uid: string }>;
@@ -33,6 +36,7 @@ export default function ClientDetailPage({ params }: ClientDetailPageProps) {
   const analyticsScope = useAnalyticsScope();
   const financeView = usePermission(PERMISSIONS.ANALYTICS_FINANCE_VIEW);
   const canSeeMeasured = analyticsScope.firmWide || financeView;
+  const canWriteBilling = usePermission(PERMISSIONS.RATEBOOK_WRITE);
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
@@ -124,6 +128,17 @@ export default function ClientDetailPage({ params }: ClientDetailPageProps) {
           emptyText="This client has no Ratebook agreement yet. One is created when the client acknowledges an engagement pack."
         />
       </div>
+
+      <ClientRateAccessCard clientProfileUid={uid} />
+
+      <SelectedClient
+        key={uid}
+        clientProfileUid={uid}
+        asOf={today()}
+        canWrite={canWriteBilling}
+        onChanged={(message) => { if (message) toast.success(message); }}
+        linkToRecord={false}
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         <div className="bg-surface rounded-[2rem] border border-border/60 shadow-sm p-6 lg:col-span-2">
