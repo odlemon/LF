@@ -129,7 +129,7 @@ function VolumeTiers({ tiers, note }: { tiers: VolumeTierProgress[]; note: strin
           <div key={tier.programUid} className="min-w-0 space-y-2">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
               <span className="font-semibold text-ink">{tier.currentTierName ?? "No tier reached"}{tier.nextTierName ? ` → ${tier.nextTierName}` : ""}</span>
-              <span className="tabular-nums text-ink/70">{amount(tier.cumulativeSpend, tier.currency)}{tier.nextThreshold != null ? ` of ${amount(tier.nextThreshold, tier.currency)}` : ""}</span>
+              <span className="tabular-nums text-ink/70">{Number(tier.cumulativeSpend) === 0 ? "No billed spend recorded" : amount(tier.cumulativeSpend, tier.currency)}{tier.nextThreshold != null ? ` of ${amount(tier.nextThreshold, tier.currency)}` : ""}</span>
             </div>
             <div role="img" aria-label={`${progress}% of the way to the next tier`} className="h-1.5 w-full overflow-hidden rounded-full bg-hover">
               <div className="h-full rounded-full bg-ink" style={{ width: `${progress}%` }} />

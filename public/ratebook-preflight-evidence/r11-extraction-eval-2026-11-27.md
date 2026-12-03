@@ -15,73 +15,73 @@
 
 Synthetic guideline PDFs and hand-curated rule YAML from the Preflight prototype (fictional Meridian Global Industries PLC, Northwind Therapeutics, Inc. and Orrinvale), copied as data into `commercial-billing/src/test/resources/guideline-eval/prototype/`. These documents were not written for Lysp's extractor.
 
-Scoring follows the prototype's eval: a golden rule is matched by a suggestion of the corresponding Lysp category citing the same clause (or its parent/child) or an overlapping quote; list items the prototype labels like `4 / Copying` share a clause with their siblings, so they match only on an overlapping quote (the parent clause still counts for reviewer visibility). `manual_attestation` golden rules are excluded from recall (as in the prototype) but a suggestion matching one is not a false positive. Golden rules sourced from e-billing platform validation documents rather than the guideline PDF are out of scope (listed below). Prototype check types with no Lysp rule category (e.g. vague narrative, budget cap, travel rate, billing period, max hours/day) stay in the recall denominator as misses.
+Scoring follows the prototype's eval: a golden rule is matched by a suggestion of the corresponding Lysp category citing the same clause (or its parent/child) or an overlapping quote; list items the prototype labels like `4 / Copying` share a clause with their siblings, so they match only on an overlapping quote (the parent clause still counts for reviewer visibility). `manual_attestation` golden rules are excluded from recall (as in the prototype) but a suggestion matching one is not a false positive. Golden rules sourced from e-billing platform validation documents rather than the guideline PDF are out of scope (listed below). Prototype check types with no Lysp rule category (e.g. billing period, receipts required, invoice currency, firm entity) stay in the recall denominator as misses.
 
 | Client | Golden (checkable, in PDF) | Matched | Recall | Recall on mappable types | Suggestions | Correct | Precision | Unmatched golden surfaced to reviewer | Reviewer visibility | Quotes verbatim |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| meridian | 21 | 7 | 33.3% | 43.8% (7/16) | 17 | 12 | 70.6% | 11/14 | 85.7% | 46/46 |
-| northwind | 23 | 11 | 47.8% | 73.3% (11/15) | 24 | 22 | 91.7% | 11/12 | 95.7% | 44/44 |
-| orrinvale | 19 | 9 | 47.4% | 60.0% (9/15) | 10 | 10 | 100.0% | 0/10 | 47.4% | 15/15 |
-| **All** | 63 | 27 | 42.9% | 58.7% (27/46) | 51 | 44 | 86.3% | 22/36 | 77.8% | 105/105 |
+| meridian | 21 | 7 | 33.3% | 35.0% (7/20) | 20 | 14 | 70.0% | 9/14 | 76.2% | 48/48 |
+| northwind | 23 | 15 | 65.2% | 71.4% (15/21) | 32 | 28 | 87.5% | 7/8 | 95.7% | 47/47 |
+| orrinvale | 19 | 9 | 47.4% | 50.0% (9/18) | 11 | 10 | 90.9% | 8/10 | 89.5% | 16/16 |
+| **All** | 63 | 31 | 49.2% | 52.5% (31/59) | 63 | 52 | 82.5% | 24/32 | 87.3% | 111/111 |
 
 Platform-validation golden rules out of scope (no page in the guideline PDF): 9.
 
-**Comparison with the prototype, stated plainly:** the prototype reports 100% / 95% recall using a local language model over these documents. Lysp's deterministic-first extractor reaches 42.9% recall at 86.3% precision with zero model calls. The gap is mostly obligations written in prose the patterns do not cover (spelled-out amounts, table rows, prototype check types Lysp has no category for). Those clauses are surfaced to the reviewer as unmapped rather than silently dropped (reviewer visibility 77.8%). The model-assisted stage behind the AI policy gate exists but was not evaluated here (no provider call in tests).
+**Comparison with the prototype, stated plainly:** the prototype reports 100% / 95% recall using a local language model over these documents. Lysp's deterministic-first extractor reaches 49.2% recall at 82.5% precision with zero model calls. The gap is mostly obligations written in prose the patterns do not cover (spelled-out amounts, table rows, prototype check types Lysp has no category for). Those clauses are surfaced to the reviewer as unmapped rather than silently dropped (reviewer visibility 87.3%). The model-assisted stage behind the AI policy gate exists but was not evaluated here (no provider call in tests).
 
 Page / chunk summary:
 
-- meridian_ocg_v4.1.pdf: FULL_TEXT, 19 pages, 68 chunks, 16 rule / 1 conflict / 29 unmapped-clause suggestions
-- northwind_ocg_2026.pdf: FULL_TEXT, 5 pages, 46 chunks, 24 rule / 0 conflict / 20 unmapped-clause suggestions
-- orrinvale_ocg_2026.pdf: FULL_TEXT, 3 pages, 18 chunks, 10 rule / 0 conflict / 5 unmapped-clause suggestions
+- meridian_ocg_v4.1.pdf: FULL_TEXT, 19 pages, 82 chunks, 19 rule / 1 conflict / 28 unmapped-clause suggestions
+- northwind_ocg_2026.pdf: FULL_TEXT, 5 pages, 46 chunks, 31 rule / 1 conflict / 15 unmapped-clause suggestions
+- orrinvale_ocg_2026.pdf: FULL_TEXT, 3 pages, 20 chunks, 11 rule / 0 conflict / 5 unmapped-clause suggestions
 
 Missed golden rules:
 
 - meridian: MGI-2.4-single-month (billing_period, clause 2.4, p5, no Lysp category, surfaced to reviewer)
 - meridian: MGI-2.5-rate (rate_cap, clause 2.5, p5, surfaced to reviewer)
-- meridian: MGI-2.5-discount (agreed_discount, clause 2.5, p5, no Lysp category, surfaced to reviewer)
+- meridian: MGI-2.5-discount (agreed_discount, clause 2.5, p5, surfaced to reviewer)
 - meridian: MGI-2.5-rate-change (rate_change_unapproved, clause 2.5, p5, surfaced to reviewer)
 - meridian: MGI-3.3-task-code (required_field, clause 3.3, p6, surfaced to reviewer)
-- meridian: MGI-3.4-block-billing (block_billing, clause 3.4, p6, surfaced to reviewer)
-- meridian: MGI-3.4-vague (vague_narrative, clause 3.4, p7, no Lysp category, surfaced to reviewer)
+- meridian: MGI-3.4-block-billing (block_billing, clause 3.4, p6, NOT surfaced)
+- meridian: MGI-3.4-vague (vague_narrative, clause 3.4, p7, NOT surfaced)
 - meridian: MGI-4.2-unapproved (approved_timekeeper, clause 4.2, p8, surfaced to reviewer)
-- meridian: MGI-4.5-staffing (staffing_ratio, clause 4.5, p9, surfaced to reviewer)
-- meridian: MGI-5.1-budget (budget_cap, clause 5.1, p10, no Lysp category, surfaced to reviewer)
+- meridian: MGI-4.5-staffing (staffing_ratio, clause 4.5, p9, NOT surfaced)
+- meridian: MGI-5.1-budget (budget_cap, clause 5.1, p10, surfaced to reviewer)
 - meridian: MGI-6.2-hotel (expense_cap, clause 6.2, p11, surfaced to reviewer)
 - meridian: MGI-7.1-internal (non_billable_activity, clause 7.1, p13, NOT surfaced)
 - meridian: MGI-7.1-attendees (multiple_attendees, clause 7.1, p13, NOT surfaced)
-- meridian: MGI-8-travel (travel_rate, clause 8, p14, no Lysp category, NOT surfaced)
+- meridian: MGI-8-travel (travel_rate, clause 8, p14, surfaced to reviewer)
 - northwind: NW-2.2-single-month (billing_period, clause 2.2, p1, no Lysp category, surfaced to reviewer)
 - northwind: NW-2.3-codes-present (required_field, clause 2.3, p1, surfaced to reviewer)
-- northwind: NW-2.3-codes-valid (utbms_code_valid, clause 2.3, p1, no Lysp category, surfaced to reviewer)
-- northwind: NW-3.2-daily-cap (max_hours_per_day, clause 3.2, p2, no Lysp category, surfaced to reviewer)
-- northwind: NW-3.4-vague (vague_narrative, clause 3.4, p2, no Lysp category, surfaced to reviewer)
 - northwind: NW-4.1-rate-freeze (rate_cap, clause 4.1, p3, surfaced to reviewer)
-- northwind: NW-4.1-discount (agreed_discount, clause 4.1, p3, no Lysp category, surfaced to reviewer)
+- northwind: NW-4.1-discount (agreed_discount, clause 4.1, p3, surfaced to reviewer)
 - northwind: NW-4.2-approved (approved_timekeeper, clause 4.2, p3, surfaced to reviewer)
 - northwind: NW-5.3-attendees (multiple_attendees, clause 5.3, p3, NOT surfaced)
-- northwind: NW-6.1-travel (travel_rate, clause 6.1, p3, no Lysp category, surfaced to reviewer)
+- northwind: NW-6.1-travel (travel_rate, clause 6.1, p3, surfaced to reviewer)
 - northwind: NW-7.2-receipts (receipt_required, clause 7.2, p4, no Lysp category, surfaced to reviewer)
-- northwind: NW-8.2-budget (budget_cap, clause 8.2, p4, no Lysp category, surfaced to reviewer)
 - orrinvale: OV-3.1-rate-cap (rate_cap, clause 3.1, p1, NOT surfaced)
-- orrinvale: OV-4-copying (expense_prohibited, clause 4 / Copying, p2, NOT surfaced)
-- orrinvale: OV-4-online-research (expense_prohibited, clause 4 / Online research, p2, NOT surfaced)
-- orrinvale: OV-4-meals (expense_prohibited, clause 4 / Meals, p2, NOT surfaced)
-- orrinvale: OV-4-courier-receipt (receipt_required, clause 4 / Courier, p2, no Lysp category, NOT surfaced)
-- orrinvale: OV-4-travel (travel_rate, clause 4 / Travel time, p2, no Lysp category, NOT surfaced)
-- orrinvale: OV-4-vague (vague_narrative, clause 4 / Vague narratives, p2, no Lysp category, NOT surfaced)
-- orrinvale: OV-4-block-billing (block_billing, clause 4 / Block billing, p2, NOT surfaced)
-- orrinvale: OV-4-increments (time_increment, clause 4 / Time increments, p2, NOT surfaced)
-- orrinvale: OV-4-daily-hours (max_hours_per_day, clause 4 / Daily hours, p2, no Lysp category, NOT surfaced)
+- orrinvale: OV-3.2-approved (approved_timekeeper, clause 3.2, p1, NOT surfaced)
+- orrinvale: OV-4-copying (expense_prohibited, clause 4 / Copying, p2, surfaced to reviewer)
+- orrinvale: OV-4-online-research (expense_prohibited, clause 4 / Online research, p2, surfaced to reviewer)
+- orrinvale: OV-4-meals (expense_prohibited, clause 4 / Meals, p2, surfaced to reviewer)
+- orrinvale: OV-4-courier-receipt (receipt_required, clause 4 / Courier, p2, no Lysp category, surfaced to reviewer)
+- orrinvale: OV-4-vague (vague_narrative, clause 4 / Vague narratives, p2, surfaced to reviewer)
+- orrinvale: OV-4-block-billing (block_billing, clause 4 / Block billing, p2, surfaced to reviewer)
+- orrinvale: OV-4-increments (time_increment, clause 4 / Time increments, p2, surfaced to reviewer)
+- orrinvale: OV-4-daily-hours (max_hours_per_day, clause 4 / Daily hours, p2, surfaced to reviewer)
 
 Suggestions not matching any golden rule (counted against precision):
 
 - meridian: EBILLING_FORMAT(format) p4 cl 2.2: "2.2 Invoice Format • All invoices must be submitted in LEDES 1998B, LEDES 1998BI, or LEDES..."
 - meridian: BLOCK_BILLING_PROHIBITED(general) p6 cl 3.1: "Block billing prevents Meridian from assessing the reasonableness of individual tasks, mas..."
 - meridian: EXPENSE_NOT_REIMBURSABLE(telephone) p6 cl 3.2: "3.2 Illustrative Examples of Prohibited Entries • "Review documents and correspondence, ca..."
+- meridian: TIME_ENTRY_NARRATIVE(task description) p6 cl 3.2: "3.2 Illustrative Examples of Prohibited Entries • "Review documents and correspondence, ca..."
 - meridian: ADMINISTRATIVE_WORK_NOT_BILLABLE(administrative tasks) p8 cl 4.3: "Their training is not the Client's responsibility, and their time is firm overhead. • Cont..."
 - meridian: ADMINISTRATIVE_WORK_NOT_BILLABLE(training) p8 cl 4.3: "Their training is not the Client's responsibility, and their time is firm overhead. • Cont..."
+- northwind: MATTER_REFERENCE_REQUIRED(separate invoice per matter) p1 cl 2.2: "2.2 A separate invoice must be submitted for each matter."
+- northwind: RATE_INCREASE_NOTICE(freeze) p3 cl 4.1: "Rates may not be increased during 2026 for any timekeeper, including on promotion, unless ..."
 - northwind: EXPENSE_NOT_REIMBURSABLE(local travel) p3 cl 6.1: "Local travel within 30 miles of the timekeeper's office is not billable."
 - northwind: EXPENSE_LIMIT(expenses) p4 cl 7.2: "7.2 Any single expense above USD 75 must be supported by an itemised receipt uploaded with..."
+- orrinvale: TIME_ENTRY_NARRATIVE(vague descriptions) p2 cl 4: "Item Treatment Notes Copying Not reimbursed In-house photocopying and printing are firm ov..."
 
 ## 2. Secondary set: Lysp-authored fixtures (optimistic upper bound)
 
@@ -89,11 +89,11 @@ Four short synthetic guidelines in `guideline-eval/*.txt` rendered to PDF in the
 
 | Document | Predicted | True pos. | Expected | Matched | Precision | Recall | Unmapped coverage | Citation accuracy |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| northwind-ocg-2026 | 20 | 20 | 20 | 20 | 100.0% | 100.0% | 100.0% (2/2) | 100.0% |
+| northwind-ocg-2026 | 20 | 19 | 20 | 19 | 95.0% | 95.0% | 100.0% (2/2) | 100.0% |
 | contoso-billing-terms | 8 | 8 | 9 | 8 | 100.0% | 88.9% | 100.0% (3/3) | 100.0% |
 | fabrikam-ocg | 9 | 9 | 9 | 9 | 100.0% | 100.0% | 100.0% (1/1) | 100.0% |
 | adventure-works-protocol | 10 | 10 | 10 | 10 | 100.0% | 100.0% | 100.0% (1/1) | 100.0% |
-| **All (micro-average)** | 47 | 47 | 48 | 47 | 100.0% | 97.9% | 100.0% (7/7) | 100.0% |
+| **All (micro-average)** | 47 | 46 | 48 | 46 | 97.9% | 95.8% | 100.0% (7/7) | 100.0% |
 
 Quotes verbatim on the cited page: 53/53.
 
@@ -102,20 +102,20 @@ Quotes verbatim on the cited page: 53/53.
 - fabrikam-ocg: FULL_TEXT, pages [1=TEXT_LAYER]
 - adventure-works-protocol: FULL_TEXT, pages [1=TEXT_LAYER]
 
-Missed: contoso-billing-terms: EXPENSE_NOT_REIMBURSABLE(meals) {} p3 cl 4
+Missed: northwind-ocg-2026: HOURLY_RATE_CAP(partner) {rateCap=950, currency=USD, ruleKind=MANUAL_REVIEW_REQUIRED} p1 cl 1.1; contoso-billing-terms: EXPENSE_NOT_REIMBURSABLE(meals) {} p3 cl 4
 
-False positives: none
+False positives: northwind-ocg-2026: RULE HOURLY_RATE_CAP(partner) Hourly rate cap (partner): USD 950 p1 cl 1.1
 
 ## Thresholds enforced by the test (regression floors)
 
 | Set | Metric | Floor | Measured | Result |
 |---|---|---:|---:|---|
-| Prototype | Precision | >= 80.0% | 86.3% | PASS |
-| Prototype | Recall | >= 40.0% | 42.9% | PASS |
-| Prototype | Reviewer visibility | >= 70.0% | 77.8% | PASS |
+| Prototype | Precision | >= 80.0% | 82.5% | PASS |
+| Prototype | Recall | >= 40.0% | 49.2% | PASS |
+| Prototype | Reviewer visibility | >= 70.0% | 87.3% | PASS |
 | Prototype | Quotes verbatim | >= 100.0% | 100.0% | PASS |
-| Lysp-authored | Precision | >= 90.0% | 100.0% | PASS |
-| Lysp-authored | Recall | >= 85.0% | 97.9% | PASS |
+| Lysp-authored | Precision | >= 90.0% | 97.9% | PASS |
+| Lysp-authored | Recall | >= 85.0% | 95.8% | PASS |
 | Lysp-authored | Unmapped-clause coverage | >= 90.0% | 100.0% | PASS |
 | Lysp-authored | Citation accuracy | >= 95.0% | 100.0% | PASS |
 | Both | Model calls without applicable AI policy | 0 | 0 | PASS |

@@ -41,8 +41,12 @@ export type DashboardSnapshot = {
   awaitingPartner: number;
   scenariosThisWeek: number;
   approvalsThisWeek: number;
+  /** Share of pricing scenarios partners approved without sending back. Not an invoice figure. */
   firstPassAccept: string;
   compsUsed: number;
+  /** Share of invoices accepted first time, from the outcome ledger; "--" below the minimum sample. */
+  invoiceFirstPass: string;
+  invoiceFirstPassNote: string;
 };
 
 export type FirmDashboard = {

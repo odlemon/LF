@@ -226,10 +226,15 @@ export default function VolumeDiscountDetailPage() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="min-w-0 rounded-[2rem] border border-border/70 bg-surface p-4">
-          <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">Cumulative Spend</p>
+          <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">Billed spend (net of reductions)</p>
           <p className="mt-2 text-xl font-semibold tracking-tight text-ink tabular-nums sm:text-2xl">
-            {formatMoney(dashboard.cumulativeSpend, program.currency)}
+            {dashboard.billedSpendRecords === 0
+              ? "No billed spend recorded"
+              : formatMoney(dashboard.cumulativeSpend, program.currency)}
           </p>
+          {dashboard.cashReceived != null && (
+            <p className="text-xs text-ink/60 mt-1">Cash received: {formatMoney(dashboard.cashReceived, program.currency)} (not counted towards tiers)</p>
+          )}
         </div>
         <div className="min-w-0 rounded-[2rem] border border-border/70 bg-surface p-4">
           <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">Current Tier</p>

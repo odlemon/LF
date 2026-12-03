@@ -25,6 +25,7 @@ export interface ClientSpendRecord {
   currency: string;
   spendDate: string;
   source: "MANUAL" | "AUTOMATED";
+  basis?: "BILLED" | "CASH" | "MANUAL" | "DEMO";
 }
 
 export interface TierChangeEvent {
@@ -57,7 +58,12 @@ export interface VolumeDiscountDashboard {
   currency: string;
   periodStart: string;
   periodEnd: string;
+  /** Billed spend of accepted invoices net of reductions, plus manual entries. Cash is not counted. */
   cumulativeSpend: number;
+  /** Payments received for this programme; shown beside the tier measure, never counted in it. */
+  cashReceived?: number;
+  /** Billed or manual spend records behind the tier measure; 0 means no billed spend is recorded. */
+  billedSpendRecords?: number;
   currentTierUid?: string;
   currentTierName?: string;
   currentDiscountPct: number;

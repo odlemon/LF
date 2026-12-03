@@ -179,5 +179,7 @@ export const FIRM_OVERVIEW = {
     approvalsThisWeek: 11,
     firstPassAccept: "62%",
     compsUsed: 218,
+    invoiceFirstPass: "--",
+    invoiceFirstPassNote: "Demo data: no invoice outcomes recorded",
   },
 };

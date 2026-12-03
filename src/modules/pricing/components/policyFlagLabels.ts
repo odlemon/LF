@@ -3,6 +3,7 @@ import type { FrontDoorFlagCode, FrontDoorPolicyFlag } from "@/lib/api/modules/f
 export const FLAG_LABELS: Record<FrontDoorFlagCode, string> = {
   RATE_ABOVE_GUIDELINE_CAP: "Above rate cap",
   RATE_CAP_CURRENCY_UNMATCHED: "Cap currency differs",
+  RATE_CAP_LEVEL_UNMATCHED: "Level has no cap",
   UNAPPROVED_GRADE: "Unapproved grade",
   PO_REQUIRED_MISSING: "PO missing",
   GRADE_NOT_ALLOWED: "Grade not allowed",

@@ -289,7 +289,8 @@ export default function DashboardPage() {
                   ["Awaiting partner", String(snapshot.awaitingPartner)],
                   ["Scenarios generated", String(snapshot.scenariosThisWeek)],
                   ["Partner decisions", String(snapshot.approvalsThisWeek)],
-                  ["First-pass accept", snapshot.firstPassAccept],
+                  ["Scenarios approved first time", snapshot.firstPassAccept],
+                  ["Invoices accepted first time", snapshot.invoiceFirstPass],
                   ["Comps used in pricing", String(snapshot.compsUsed)],
                 ] as const
               ).map(([label, value]) => (
@@ -302,7 +303,11 @@ export default function DashboardPage() {
                 </div>
               ))}
             </dl>
-            <p className="mt-5 text-[11px] leading-relaxed text-ink/60">
+            <p className="mt-4 text-[11px] leading-relaxed text-ink/60">
+              Invoices accepted first time: {snapshot.invoiceFirstPassNote}. It reads the same outcome ledger as
+              Analytics and the Preflight reports; a reduced invoice does not count as first time.
+            </p>
+            <p className="mt-3 text-[11px] leading-relaxed text-ink/60">
               Deep cuts by matter, client, and discount land in Analytics — this
               page stays the firm-wide pulse.
             </p>

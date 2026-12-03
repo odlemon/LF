@@ -40,6 +40,7 @@ export type FrontDoorActionCode =
 export type FrontDoorFlagCode =
   | "RATE_ABOVE_GUIDELINE_CAP"
   | "RATE_CAP_CURRENCY_UNMATCHED"
+  | "RATE_CAP_LEVEL_UNMATCHED"
   | "UNAPPROVED_GRADE"
   | "PO_REQUIRED_MISSING"
   | "GRADE_NOT_ALLOWED"

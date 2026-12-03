@@ -154,7 +154,9 @@ export default function ClientDiscountStatusPage() {
                         {dashboard.currentTierName || "No tier"} ({dashboard.currentDiscountPct}% off)
                       </span>
                       <span className="tabular-nums text-ink/60">
-                        {formatMoney(dashboard.cumulativeSpend, program.currency)} spent
+                        {dashboard.billedSpendRecords === 0
+                          ? "No billed spend recorded"
+                          : `${formatMoney(dashboard.cumulativeSpend, program.currency)} billed`}
                       </span>
                     </div>
                     <div className="h-3 overflow-hidden rounded-full bg-field">
