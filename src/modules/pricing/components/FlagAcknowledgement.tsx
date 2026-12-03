@@ -22,11 +22,14 @@ export function FlagAcknowledgementControl({
   flag,
   acknowledgement,
   onAcknowledged,
+  compact = false,
 }: {
   requestUid: string;
   flag: FrontDoorPolicyFlag;
   acknowledgement: FrontDoorFlagAcknowledgement | undefined;
   onAcknowledged: () => void;
+  /** Inside a group that already says "acknowledge before sending": show the action alone, not the sentence. */
+  compact?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
@@ -60,8 +63,22 @@ export function FlagAcknowledgementControl({
   if (!canAcknowledge) {
     return (
       <p className="mt-3 text-xs font-semibold text-ink">
-        Needs acknowledgement before sending. The partner sending the rates records it, with a reason.
+        {compact
+          ? "The partner sending the rates records this, with a reason."
+          : "Needs acknowledgement before sending. The partner sending the rates records it, with a reason."}
       </p>
+    );
+  }
+
+  if (!open && compact) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className={`mt-2.5 inline-flex items-center rounded-full border border-ink/25 bg-surface px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-surface ${focusRingClassName}`}
+      >
+        {automatic ? "Keep adjustment…" : "Acknowledge…"}
+      </button>
     );
   }
 

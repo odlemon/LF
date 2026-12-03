@@ -47,6 +47,30 @@ function formatMoney(amount: number, currency: string) {
   }
 }
 
+/** Why the scenario is priced as it is: three lines by default so the client terms below stay in view. */
+function ScenarioReasoning({ text, byAdvisor }: { text: string; byAdvisor: boolean }) {
+  const [expanded, setExpanded] = useState(false);
+  const long = text.length > 240;
+  return (
+    <div className="rounded-xl border border-border bg-field/50 px-4 py-3">
+      <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink/55">
+        {byAdvisor ? "Pricing advisor’s reasoning" : "How this was priced"}
+      </p>
+      <p className={`mt-1.5 text-[13px] leading-6 text-ink/85 ${long && !expanded ? "line-clamp-3" : ""}`}>{text}</p>
+      {long && (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((value) => !value)}
+          className="mt-1 text-xs font-semibold text-ink/70 underline-offset-2 hover:text-ink hover:underline"
+        >
+          {expanded ? "Show less" : "Read all"}
+        </button>
+      )}
+    </div>
+  );
+}
+
 interface ScenarioDetailProps {
   scenario: PricingScenario | null;
   savingWhatIf: boolean;
@@ -117,10 +141,11 @@ export function ScenarioDetail({
 
   return (
     <div className="h-full flex flex-col bg-surface min-h-0">
-      <div className="relative shrink-0 px-7 pt-7 pb-5 border-b border-border/50">
-        <div className="flex items-start justify-between gap-3">
+      {/* Compact summary: name and fee on one row, the figures in one line, so the terms and breakdown get the room. */}
+      <div className="relative shrink-0 border-b border-border/60 px-7 py-4">
+        <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex flex-wrap items-center gap-2">
               <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink/60">
                 {PRICING_MODEL_LABELS[scenario.pricingModel]}
               </p>
@@ -131,83 +156,77 @@ export function ScenarioDetail({
               )}
               <ScenarioStatusBadge status={scenario.status} size="sm" />
             </div>
-            <h2 className="mt-2 text-xl font-semibold text-ink tracking-tight leading-snug">
+            <h2 className="mt-1 truncate text-base font-semibold leading-snug tracking-tight text-ink" title={scenario.name}>
               {scenario.name}
             </h2>
           </div>
+          <p
+            key={`${scenario.id}-${scenario.grossFees}`}
+            className="pricing-fee-tick shrink-0 text-[1.75rem] font-semibold leading-none tabular-nums tracking-tight text-ink"
+          >
+            {formatMoney(Number(scenario.grossFees), scenario.currency)}
+          </p>
         </div>
 
-        <p
-          key={`${scenario.id}-${scenario.grossFees}`}
-          className="pricing-fee-tick mt-6 text-[2.35rem] font-semibold tabular-nums text-ink tracking-tight leading-none"
-        >
-          {formatMoney(Number(scenario.grossFees), scenario.currency)}
-        </p>
-
-        <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <dl className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs">
           {metrics.map((m) => (
-            <div
-              key={m.label}
-              className="rounded-xl border border-border/50 bg-canvas/60 px-3 py-2.5"
-            >
-              <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-ink/60">
-                {m.label}
-              </p>
-              <p className="mt-1 text-sm font-semibold tabular-nums text-ink tracking-tight">
-                {m.value}
-              </p>
+            <div key={m.label} className="flex items-baseline gap-1.5">
+              <dt className="text-ink/55">{m.label}</dt>
+              <dd className="font-semibold tabular-nums text-ink">{m.value}</dd>
             </div>
           ))}
-          <div className="rounded-xl border border-border/50 bg-canvas/60 px-3 py-2.5">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-ink/60">
-              Confidence
-            </p>
-            <div className="mt-1 text-sm font-semibold tabular-nums text-ink tracking-tight">
+          <div className="flex items-baseline gap-1.5">
+            <dt className="text-ink/55">Confidence</dt>
+            <dd className="font-semibold tabular-nums text-ink">
               <ConfidenceBreakdown
                 confidence={scenario.aiConfidence}
                 drivers={scenario.confidenceDrivers}
                 method={scenario.confidenceMethod}
               />
-            </div>
+            </dd>
           </div>
-        </div>
-
-        <div className="mt-5 empty:hidden">
-          <ComparableFeeWarning drivers={scenario.confidenceDrivers} currency={scenario.currency} />
-        </div>
-
-        {scenario.generationMode === "AI_POLICY_FALLBACK" && (
-          <AiPolicyNotice
-            className="mt-5"
-            denial={policyDenialFromNote(scenario.generationNote)}
-            manualPath="These options were priced by rules from your scope and rate card; adjust any figure directly."
-          />
-        )}
-
-        {scenario.generationMode && scenario.generationMode !== "AGENT" && scenario.generationMode !== "AI_POLICY_FALLBACK" && (
-          <div className="mt-5 rounded-xl border border-border bg-field px-4 py-3 flex items-start gap-2.5">
-            <HiOutlineExclamation className="w-4 h-4 text-ink/60 shrink-0 mt-0.5" />
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-ink/80">
-                Priced from your scope and rate card without the AI agent.
-              </p>
-              <p className="mt-0.5 text-[12px] text-ink/60 leading-relaxed">
-                {scenario.generationMode === "PARTIAL_FALLBACK"
-                  ? "The AI assistant gave fewer options than usual, so Lysp added the rest from your scope and rate card."
-                  : "The AI assistant was not available for this run. Every figure below can be adjusted directly."}
-              </p>
-            </div>
-          </div>
-        )}
-
-        {scenario.aiReasoning && (
-          <p className="mt-5 text-[13px] leading-relaxed text-ink/60 border-l-2 border-ink/15 pl-3">
-            {scenario.aiReasoning}
-          </p>
-        )}
+        </dl>
       </div>
 
       <div className="relative flex-1 overflow-y-auto rates-scrollable px-7 py-6 space-y-8 min-h-0">
+        <div className="space-y-4 empty:hidden">
+          <div className="empty:hidden">
+            <ComparableFeeWarning drivers={scenario.confidenceDrivers} currency={scenario.currency} />
+          </div>
+
+          {scenario.generationMode === "AI_POLICY_FALLBACK" && (
+            <AiPolicyNotice
+              
+              denial={policyDenialFromNote(scenario.generationNote)}
+              manualPath="These options were priced by rules from your scope and rate card; adjust any figure directly."
+            />
+          )}
+
+          {scenario.generationMode && scenario.generationMode !== "AGENT" && scenario.generationMode !== "AI_POLICY_FALLBACK" && (
+            <div className="rounded-xl border border-border bg-field px-4 py-3 flex items-start gap-2.5">
+              <HiOutlineExclamation className="w-4 h-4 text-ink/60 shrink-0 mt-0.5" />
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-ink/80">
+                  Priced from your scope and rate card without the AI agent.
+                </p>
+                <p className="mt-0.5 text-[12px] text-ink/60 leading-relaxed">
+                  {scenario.generationMode === "PARTIAL_FALLBACK"
+                    ? "The AI assistant gave fewer options than usual, so Lysp added the rest from your scope and rate card."
+                    : "The AI assistant was not available for this run. Every figure below can be adjusted directly."}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {scenario.aiReasoning && (
+            <ScenarioReasoning
+              key={scenario.id}
+              text={scenario.aiReasoning}
+              byAdvisor={scenario.generationMode === "AGENT"}
+            />
+          )}
+        </div>
+
         {(scenario.status === "RETURNED_FOR_CORRECTION" ||
           (isAwaitingDecision(scenario.status) && scenario.returnComment)) &&
           scenario.returnComment && (
@@ -232,13 +251,14 @@ export function ScenarioDetail({
           />
         )}
 
-        <MeasuredRealisationCard requestUid={scenario.pricingRequestUid} />
-
         <ScenarioPolicyFlags
           requestUid={scenario.pricingRequestUid}
           scenarioUid={scenario.id}
           refreshKey={`${scenario.status}-${scenario.grossFees}-${JSON.stringify(scenario.team ?? {})}-${JSON.stringify(scenario.lines ?? [])}`}
         />
+
+        <MeasuredRealisationCard requestUid={scenario.pricingRequestUid} />
+
 
         <ComparablesPanel requestUid={scenario.pricingRequestUid} scenarioUid={scenario.id} />
 
