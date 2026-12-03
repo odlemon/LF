@@ -6,7 +6,7 @@ import { SecurityPageContent } from "@/components/landing/security/SecurityPageC
 export const metadata: Metadata = {
   title: "Security - Lysp",
   description:
-    "How Lysp protects firm pricing data: SOC 2 Type II, ISO 27001 / 27701 / 42001, GDPR, CCPA, encryption, ethical walls, and no model training.",
+    "How Lysp protects firm pricing data: encryption, ethical walls, and no model training.",
 };
 
 export default function SecurityPage() {

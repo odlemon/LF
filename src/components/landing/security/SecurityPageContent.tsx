@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { HiArrowRight, HiCheck, HiChevronDown, HiLockClosed, HiShieldCheck } from "react-icons/hi";
-import { SECURITY_CERTIFICATIONS } from "@/components/landing/security/certifications";
+import { SECURITY_CERTIFICATIONS, SHOW_CERTIFICATIONS } from "@/components/landing/security/certifications";
 import { SecurityBadge } from "@/components/landing/security/SecurityBadge";
 import { MARKETING_SHELL, PageHeroHeader } from "@/components/landing/editorial";
 import { useBookDemo } from "@/components/landing/BookDemoModal";
@@ -11,7 +11,6 @@ const TRUST_STRIP = [
   { label: "Encryption", value: "AES-256 · TLS 1.2+" },
   { label: "Training", value: "Never on your data" },
   { label: "Residency", value: "EU (France)" },
-  { label: "Assurance", value: "SOC 2 · ISO suite" },
 ] as const;
 
 const PILLARS = [
@@ -33,11 +32,11 @@ const PILLARS = [
   },
   {
     title: "Enforceable commitments",
-    body: "Our Security Addendum binds data protection, access rules, and incident-response SLAs to SOC 2, ISO, GDPR, and related standards - auditable terms built to exceed generic vendor language.",
+    body: "Our Security Addendum binds data protection, access rules, and incident-response SLAs in writing - auditable terms built to exceed generic vendor language.",
   },
   {
     title: "Independently tested",
-    body: "Annual SOC 2 Type II and ISO audits, automated vulnerability scanning, third-party penetration tests, and continuous monitoring. External validation - not self-attestation alone.",
+    body: "Automated vulnerability scanning and continuous monitoring.",
   },
 ];
 
@@ -82,7 +81,6 @@ const CONTROL_DOMAINS = [
     points: [
       "No training on inputs, outputs, or uploaded files",
       "Zero data retention with model providers",
-      "ISO 42001-aligned AI management controls",
       "Optional firm-exclusive models only when you request them",
     ],
   },
@@ -115,7 +113,7 @@ const ARCHITECTURE = [
   {
     step: "04",
     title: "Assurance",
-    body: "SOC 2, ISO, continuous monitoring, and third-party penetration tests.",
+    body: "Continuous monitoring and vulnerability scanning.",
   },
 ] as const;
 
@@ -142,7 +140,7 @@ const DISCLOSURES = [
   },
   {
     q: "How often are security audits performed?",
-    a: "We run continuous security monitoring, automated vulnerability scans, and annual third-party penetration tests, alongside yearly SOC 2 Type II and ISO program audits.",
+    a: "We run continuous security monitoring, automated vulnerability scans, and .",
   },
 ];
 
@@ -183,13 +181,15 @@ export function SecurityPageContent() {
                 Request the security pack
                 <HiArrowRight className="h-4 w-4" />
               </button>
+              {SHOW_CERTIFICATIONS && (
               <a
                 href="#certifications"
                 className="inline-flex items-center justify-center rounded-full border border-black/15 bg-white px-6 py-3 text-[14px] font-semibold text-[#0a0a0a] hover:bg-black/[0.03] transition-colors cursor-pointer"
               >
                 View certifications
               </a>
-            </div>
+
+              )}            </div>
           </PageHeroHeader>
 
           <div className="mt-12 sm:mt-14 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -417,6 +417,7 @@ export function SecurityPageContent() {
       </section>
 
       {/* Certifications */}
+      {SHOW_CERTIFICATIONS && (
       <section id="certifications" className="relative scroll-mt-28 border-t border-black/[0.06]">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-8 lg:px-10 py-16 sm:py-20">
           <div className="max-w-2xl">
@@ -459,6 +460,7 @@ export function SecurityPageContent() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Pillars */}
       <section id="commitments" className="relative scroll-mt-28">

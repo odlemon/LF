@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { HiArrowRight } from "react-icons/hi";
-import { SECURITY_CERTIFICATIONS } from "@/components/landing/security/certifications";
+import { SECURITY_CERTIFICATIONS, SHOW_CERTIFICATIONS } from "@/components/landing/security/certifications";
 import { SecurityBadge } from "@/components/landing/security/SecurityBadge";
 import { MARKETING_SHELL, SectionHeader } from "@/components/landing/editorial";
 
@@ -26,6 +26,7 @@ export function SecuritySection() {
           description="Lysp is built on a non-negotiable principle: protecting the security and confidentiality of your firm’s pricing data. We’ve designed the platform from the ground up to safeguard the most sensitive information - rates, OCGs, realization, and negotiation history."
         />
 
+        {SHOW_CERTIFICATIONS && (
         <div className="mt-12 sm:mt-14 grid grid-cols-3 sm:grid-cols-3 lg:grid-cols-6 gap-x-4 gap-y-8 sm:gap-x-6 lg:gap-8 place-items-start sm:place-items-center">
           {SECURITY_CERTIFICATIONS.map((cert) => (
             <a
@@ -45,6 +46,7 @@ export function SecuritySection() {
             </a>
           ))}
         </div>
+        )}
 
         <div className="mt-12 sm:mt-14 flex flex-col items-start gap-4">
           <Link

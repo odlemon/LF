@@ -59,3 +59,6 @@ export const SECURITY_CERTIFICATIONS: SecurityCertification[] = [
     externalHref: "https://www.iso.org/standard/42001",
   },
 ];
+
+/** Certification badges and claims stay hidden until each one is evidenced. */
+export const SHOW_CERTIFICATIONS = false;
