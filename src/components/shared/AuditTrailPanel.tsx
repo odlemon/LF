@@ -14,6 +14,21 @@ interface AuditTrailPanelProps {
   maxRows?: number; // default: 10
 }
 
+/** "RatebookClientAccess" reads as "ratebook client access"; code names never reach the screen as one word. */
+function readableResourceName(name: string | null | undefined): string {
+  const text = (name ?? "").replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").trim();
+  if (text.toLowerCase() === "ratebook client access") return "client rate-access setting";
+  return text.replace(/\bai\b/gi, "AI");
+}
+
+/** The AI policy gate records each model call it decides on; say what happened, not "approved this gate". */
+function aiPolicyGateSentence(name: string | null | undefined, action: string): string | null {
+  if (!name || name.replace(/\s+/g, "").toLowerCase() !== "aipolicygate") return null;
+  if (action === "APPROVE") return "made an AI request that this client's policy allowed";
+  if (action === "REJECT") return "made an AI request that this client's policy refused";
+  return null;
+}
+
 export function AuditTrailPanel({
   entityUid,
   title = "Activity History",
@@ -77,10 +92,13 @@ export function AuditTrailPanel({
         <div className="flex flex-col gap-0.5 pl-2">
           <div className="relative border-l border-border/80 ml-2.5 pl-6 pb-2 flex flex-col gap-5.5">
             {displayedEvents.map((event) => {
+              const gateSentence = aiPolicyGateSentence(event.resourceName, event.actionType);
+              const readableResource = readableResourceName(event.resourceName);
               const sentenceTemplate = ACTION_SENTENCE_MAP[event.actionType];
-              const sentence = sentenceTemplate
-                ? sentenceTemplate(event.resourceName)
-                : `interacted with this ${event.resourceName || "resource"}`;
+              const sentence = gateSentence
+                ?? (sentenceTemplate
+                  ? sentenceTemplate(readableResource)
+                  : `interacted with this ${readableResource || "item"}`);
               
               const circleBgColor = ACTION_COLOR_MAP[event.actionType] || "bg-ink/35";
 

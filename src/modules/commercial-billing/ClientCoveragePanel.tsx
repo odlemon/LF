@@ -268,7 +268,7 @@ export function SelectedClient({ clientProfileUid, asOf, canWrite, onChanged, li
         <div className="min-w-0">
           <p className={eyebrowClassName}>Client record</p>
           <h3 className="mt-1 wrap-anywhere text-xl font-bold tracking-tight text-ink">{record.clientName || clientProfileUid}</h3>
-          <p className="mt-1"><Uid>{record.clientProfileUid} · as of {record.asOf || asOf}</Uid></p>
+          <p className="mt-1 text-sm text-ink/60">As of {record.asOf || asOf}</p>
           <p className="mt-2 text-xs text-ink/70"><span className="font-bold uppercase tracking-wider text-ink/60">External client number</span>{" "}{(record.externalIdentifiers ?? []).filter((item) => item.identifierType === "CLIENT").map((item) => `${item.identifierValue} (${item.systemNamespace})`).join(" · ") || "Not recorded"}</p>
           {linkToRecord && <p className="mt-2"><Link href={`/clients/${clientProfileUid}`} className="text-xs font-bold text-ink underline underline-offset-2">Open the full client record</Link></p>}
           <div className="mt-3"><ClientGapBadges gaps={record.coverageGaps} /></div>
