@@ -72,7 +72,7 @@ export default function ClientDashboardPage() {
   }, [items, open.length, agreed.length]);
 
   const firstName =
-    (user?.contactName || "").split(/[\s@]/)[0] ||
+    (user?.contactName || "").trim() ||
     (user?.email || "").split("@")[0] ||
     "there";
   const today = new Intl.DateTimeFormat("en-US", {

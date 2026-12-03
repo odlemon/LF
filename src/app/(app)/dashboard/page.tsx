@@ -21,7 +21,8 @@ function greetingForHour(hour: number) {
 
 export default function DashboardPage() {
   const { user } = useAuth();
-  const firstName = user?.firstName || "there";
+  // The greeting uses the person's full name, not only the first.
+  const firstName = [user?.firstName, user?.lastName].filter(Boolean).join(" ") || "there";
   const greeting = greetingForHour(new Date().getHours());
   const today = new Intl.DateTimeFormat("en-US", {
     weekday: "long",
