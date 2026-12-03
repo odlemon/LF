@@ -23,102 +23,107 @@ interface ScenarioCardProps {
   selected: boolean;
   index: number;
   onSelect: () => void;
+  /** The highest fee among the scenarios shown, so each row draws its fee against it. */
+  maxFee?: number;
+  /** True for the cheapest scenario. */
+  lowest?: boolean;
 }
 
+/**
+ * One scenario as a compact row in the compare list: model and name with the fee on the right, status, margin and
+ * confidence beneath, and a thin bar drawing the fee against the highest so the options compare at a glance.
+ */
 export function ScenarioCard({
   scenario,
   selected,
   index,
   onSelect,
+  maxFee,
+  lowest = false,
 }: ScenarioCardProps) {
+  const fee = Number(scenario.grossFees);
+  const share = maxFee && maxFee > 0 ? Math.max(0.04, Math.min(1, fee / maxFee)) : null;
+  const owner =
+    stageOwnerLabel(scenario) &&
+    (isAwaitingDecision(scenario.status) || scenario.status === "RETURNED_FOR_CORRECTION")
+      ? scenario.status === "RETURNED_FOR_CORRECTION"
+        ? `Back to ${scenario.assignedPartnerName ?? "the team"}`
+        : `With ${stageOwnerLabel(scenario)}`
+      : null;
+
   return (
+    // A focusable div, not a button: the confidence breakdown inside is its own button.
     <div
       role="button"
       tabIndex={0}
       onClick={onSelect}
       onKeyDown={(e) => {
+        if (e.target !== e.currentTarget) return;
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           onSelect();
         }
       }}
-      style={{ animationDelay: `${index * 80}ms` }}
-      className={`pricing-scenario-enter group relative w-full text-left overflow-hidden rounded-[2rem] border transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ink/30 ${
+      aria-pressed={selected}
+      style={{ animationDelay: `${index * 60}ms` }}
+      className={`pricing-scenario-enter group relative w-full cursor-pointer overflow-hidden rounded-2xl border text-left transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ink/30 ${
         selected
-          ? "border-ink/25 bg-surface shadow-[0_20px_50px_-32px_rgba(10,10,10,0.55)]"
-          : "border-border/80 bg-surface/70 hover:border-ink/15 hover:bg-surface"
+          ? "border-ink bg-surface shadow-[0_12px_30px_-24px_rgba(10,10,10,0.6)]"
+          : "border-border bg-surface/70 hover:border-ink/30 hover:bg-surface"
       }`}
     >
-      <span
-        className={`absolute inset-y-0 left-0 w-[3px] transition-colors ${
-          selected ? "bg-ink" : "bg-transparent group-hover:bg-ink/20"
-        }`}
-        aria-hidden
-      />
-
-      <div className="px-5 py-4 sm:px-6 sm:py-5">
+      <div className="px-4 py-3">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink/60">
-                {PRICING_MODEL_LABELS[scenario.pricingModel] ??
-                  scenario.pricingModel}
-              </p>
-              {scenario.preferred && (
-                <span className="text-[10px] font-bold uppercase tracking-wide text-ink/70">
-                  Preferred
-                </span>
-              )}
-            </div>
-            <h3 className="mt-1.5 text-[15px] font-semibold text-ink tracking-tight truncate">
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink/55">
+              {PRICING_MODEL_LABELS[scenario.pricingModel] ?? scenario.pricingModel}
+              {scenario.preferred && <span className="ml-2 text-ink">· Preferred</span>}
+              {lowest && !scenario.preferred && <span className="ml-2 text-ink/70">· Lowest</span>}
+            </p>
+            <h3 className="mt-0.5 truncate text-sm font-semibold tracking-tight text-ink" title={scenario.name}>
               {scenario.name}
             </h3>
-            <div className="mt-2.5">
-              <ScenarioStatusBadge status={scenario.status} size="sm" />
-            </div>
           </div>
+          <p className="shrink-0 text-lg font-semibold leading-tight tabular-nums tracking-tight text-ink">
+            {formatMoney(fee, scenario.currency)}
+          </p>
+        </div>
+
+        <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-ink/60">
+          <ScenarioStatusBadge status={scenario.status} size="sm" />
+          <span className="tabular-nums">
+            <span className="font-semibold text-ink">{Number(scenario.marginPct).toFixed(1)}%</span> margin
+            {scenario.costBasis === "RATIO" && (
+              <span
+                className="ml-1 text-[10px] font-bold uppercase tracking-wider text-ink/60"
+                title="Estimated from the firm's target cost ratio. Add cost rates to fee earner levels for a costed margin."
+              >
+                est.
+              </span>
+            )}
+          </span>
           {scenario.aiConfidence != null && (
-            <div className="shrink-0 pt-0.5">
+            <span className="inline-flex items-center gap-1">
               <ConfidenceBreakdown
                 confidence={scenario.aiConfidence}
                 drivers={scenario.confidenceDrivers}
                 method={scenario.confidenceMethod}
                 compact
               />
-            </div>
+              <span>confidence</span>
+            </span>
           )}
-        </div>
-
-        <p className="mt-5 text-[1.75rem] font-semibold tracking-tight text-ink tabular-nums leading-none">
-          {formatMoney(Number(scenario.grossFees), scenario.currency)}
-        </p>
-
-        <div className="mt-3 flex items-center gap-2 text-xs text-ink/60">
-          <span className="tabular-nums font-medium text-ink/60">
-            {Number(scenario.marginPct).toFixed(1)}% margin
-            {scenario.costBasis === "RATIO" && (
-              <span
-                className="ml-1.5 text-[10px] font-bold uppercase tracking-wider text-warning"
-                title="Estimated from the firm's target cost ratio — add cost rates to fee earner levels for a costed margin"
-              >
-                est.
-              </span>
-            )}
-          </span>
-          {stageOwnerLabel(scenario) &&
-            (isAwaitingDecision(scenario.status) ||
-              scenario.status === "RETURNED_FOR_CORRECTION") && (
-              <>
-                <span className="text-ink/20">·</span>
-                <span className="truncate">
-                  {scenario.status === "RETURNED_FOR_CORRECTION"
-                    ? `Back to ${scenario.assignedPartnerName ?? "the team"}`
-                    : `With ${stageOwnerLabel(scenario)}`}
-                </span>
-              </>
-            )}
+          {owner && <span className="truncate">{owner}</span>}
         </div>
       </div>
+      {share != null && (
+        <span aria-hidden className="block h-[3px] w-full bg-ink/[0.06]">
+          <span
+            className={`block h-full transition-all duration-500 ${selected ? "bg-ink" : "bg-ink/30 group-hover:bg-ink/50"}`}
+            style={{ width: `${share * 100}%` }}
+          />
+        </span>
+      )}
     </div>
   );
 }

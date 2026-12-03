@@ -6,7 +6,7 @@ import { opensReviewView, reviewTarget } from "@/modules/pricing/reviewAccess";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { HiArrowLeft } from "react-icons/hi";
+import { HiArrowLeft, HiCheck } from "react-icons/hi";
 import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/hooks/useAuth";
 import { intakeApi } from "@/lib/api/modules/intake.api";
@@ -18,11 +18,9 @@ import { GenerateProgress } from "@/modules/pricing/components/GenerateProgress"
 import { PartnerReviewView } from "@/modules/pricing/components/PartnerReviewView";
 import { PricingWorkspaceSkeleton } from "@/modules/pricing/components/PricingWorkspaceSkeleton";
 import { ScenarioCard } from "@/modules/pricing/components/ScenarioCard";
-import { Tabs } from "@/components/ui/Tabs";
 import { ScenarioDetail } from "@/modules/pricing/components/ScenarioDetail";
 import {
   ScenarioStageRail,
-  ScenarioStatusBadge,
   scenarioStatusMeta,
 } from "@/modules/pricing/components/ScenarioStatusBadge";
 import { SubmitPartnerModal } from "@/modules/pricing/components/SubmitPartnerModal";
@@ -30,7 +28,6 @@ import { SendToClientModal } from "@/modules/negotiation/components/SendToClient
 import * as negotiationApi from "@/modules/negotiation/api";
 import type { NegotiationListItem } from "@/modules/negotiation/types";
 import { usePricingWorkspace } from "@/modules/pricing/hooks/usePricingWorkspace";
-import { PRICING_MODEL_LABELS } from "@/modules/pricing/types";
 import { isAwaitingDecision } from "@/modules/pricing/types";
 import { formatDateTime } from "@/lib/utils/format";
 
@@ -332,10 +329,14 @@ export default function PricingWorkspacePage() {
           </div>
         </div>
         <div className="flex items-center gap-2.5 shrink-0 flex-wrap justify-end">
-          {stageScenario && (
-            <ScenarioStatusBadge status={stageScenario.status} />
+          {request?.chatMode === "SCOPE_CONFIRMED" ? (
+            <span className="inline-flex items-center gap-1.5 pr-1 text-xs font-semibold text-ink/70">
+              <HiCheck className="h-3.5 w-3.5 text-ink" aria-hidden />
+              Scope confirmed
+            </span>
+          ) : (
+            request?.chatMode && <ChatModeBadge chatMode={request.chatMode} />
           )}
-          {request?.chatMode && <ChatModeBadge chatMode={request.chatMode} />}
           {/* R07: request-to-Ratebook tracker with guideline terms and policy flags. */}
           <Link
             href={`/pricing-requests/${uid}/front-door`}
@@ -438,7 +439,7 @@ export default function PricingWorkspacePage() {
         <>
           <div className="relative flex-1 flex min-h-0 overflow-hidden">
             <div className="w-full lg:w-[46%] xl:w-[44%] overflow-y-auto rates-scrollable border-r border-border/60 p-5 sm:p-6">
-              <div className="mb-5">
+              <div className="mb-4">
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink/60">
                   Compare
                 </p>
@@ -452,24 +453,16 @@ export default function PricingWorkspacePage() {
                     </p>
                   )}
                 </div>
-                <Tabs
-                  scrollable
-                  className="mt-4"
-                  tabs={workspace.scenarios.map((s) => ({
-                    id: s.id,
-                    label: PRICING_MODEL_LABELS[s.pricingModel] ?? s.pricingModel,
-                  }))}
-                  activeId={workspace.selectedUid ?? ""}
-                  onChange={workspace.selectScenario}
-                />
               </div>
 
-              <div className="grid gap-3">
+              <div className="grid gap-2.5">
                 {workspace.scenarios.map((s, i) => (
                   <ScenarioCard
                     key={s.id}
                     scenario={s}
                     index={i}
+                    maxFee={Math.max(...workspace.scenarios.map((x) => Number(x.grossFees) || 0))}
+                    lowest={workspace.scenarios.length > 1 && lowestFee != null && Number(s.grossFees) === lowestFee}
                     selected={workspace.selectedUid === s.id}
                     onSelect={() => workspace.selectScenario(s.id)}
                   />
