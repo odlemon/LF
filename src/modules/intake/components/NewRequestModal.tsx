@@ -8,6 +8,7 @@ import { Alert } from "@/components/ui/Alert";
 import { PermissionGate } from "@/components/shared/PermissionGate";
 import { PERMISSIONS } from "@/lib/utils/permissions";
 import { ClientSearchSelect } from "./ClientSearchSelect";
+import { ClientAiPolicyBanner } from "@/modules/ai-config/components/ClientAiPolicyBanner";
 import { listClients, getPracticeAreas, getRateCards } from "@/lib/api/modules/firm.api";
 import { PracticeArea } from "@/modules/firm/types";
 import { CreatePricingRequestCommand } from "../types";
@@ -143,6 +144,13 @@ export function NewRequestModal({ isOpen, onClose, onCreate }: NewRequestModalPr
             />
           )}
         </PermissionGate>
+
+        {clientProfileUid && (
+          <ClientAiPolicyBanner
+            clientProfileUid={clientProfileUid}
+            manualPath="You can still create the request; the scope is built by hand and the chat stays off."
+          />
+        )}
 
         <div className="flex flex-col gap-1.5">
           <label className="text-xs font-semibold text-ink/80 uppercase tracking-wider">

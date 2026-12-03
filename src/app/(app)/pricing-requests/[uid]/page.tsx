@@ -15,6 +15,10 @@ import {
 import { ChatPanel } from "@/modules/intake/components/ChatPanel";
 import { ScopePanel } from "@/modules/intake/components/ScopePanel";
 import { HouseViewCitation } from "@/modules/intake/components/HouseViewCitation";
+import { RequestAiCallLog } from "@/modules/ai-config/components/RequestAiCallLog";
+import {
+  ClientAiPolicyBanner, isAiBlocked, useClientAiStanding,
+} from "@/modules/ai-config/components/ClientAiPolicyBanner";
 import { ChatModeBadge } from "@/modules/intake/components/IntakeStatusBadge";
 import { PricingRequestWorkspaceSkeleton } from "@/modules/intake/components/PricingRequestWorkspaceSkeleton";
 import {
@@ -329,6 +333,7 @@ function PricingRequestWorkspaceLoaded({
   };
 
   const isCancelled = request.status === "CANCELLED";
+  const aiBlocked = isAiBlocked(useClientAiStanding(request.clientProfileUid).standing);
   const isConfirmed =
     displayChatMode === "SCOPE_CONFIRMED" || request.status === "SCOPE_CONFIRMED";
   const showConfirmScope =
@@ -444,6 +449,15 @@ function PricingRequestWorkspaceLoaded({
           {/* Above the conversation: what the firm already believed, before the agent spoke. */}
           <HouseViewCitation requestUid={uid} />
 
+          {/* The client's AI policy, before anything is typed: blocked clients get the reason and a manual scope. */}
+          <ClientAiPolicyBanner
+            clientProfileUid={request.clientProfileUid}
+            manualSurface={hasActivePlan ? undefined : "intake"}
+            manualPath="Chat is off for this client. Build the scope by hand: add phases, tasks and hours in the scope panel."
+            className="mt-3 w-full max-w-3xl"
+          />
+          <div className="mt-2 w-full max-w-3xl"><RequestAiCallLog requestUid={uid} refreshKey={chat.messages.length} /></div>
+
           <ChatPanel
             messages={chat.messages}
             isAiThinking={chat.isAiThinking}
@@ -457,7 +471,7 @@ function PricingRequestWorkspaceLoaded({
             uploadingFiles={attachmentHook.uploadingFiles}
             onAttach={(file) => attachmentHook.attach(file)}
             onDeleteAttachment={attachmentHook.deleteAttachment}
-            disabled={isCancelled}
+            disabled={isCancelled || aiBlocked}
             isAttaching={attachmentHook.isAttaching}
             chatMode={displayChatMode}
             layout={scopeOpen ? "split" : "centered"}

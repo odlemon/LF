@@ -55,7 +55,7 @@ export const KIND_LABEL: Record<DeploymentKind, string> = {
 
 export const KIND_BLURB: Record<DeploymentKind, string> = {
   AZURE:
-    "Your own Azure OpenAI resource. Requests never leave your tenant's region, and the deployment is governed by your agreement with Microsoft.",
+    "Your own Azure OpenAI resource. Requests go to your resource under your agreement with Microsoft; the region and deployment type you chose there decide where they are processed.",
   PRIVATE:
     "Any endpoint speaking the OpenAI wire format — a gateway you operate, a proxy in front of a vendor, or a model you host yourself.",
   MANAGED:

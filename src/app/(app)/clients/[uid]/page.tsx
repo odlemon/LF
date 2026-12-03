@@ -19,6 +19,7 @@ import { usePermission } from "@/hooks/usePermission";
 import { PERMISSIONS } from "@/lib/utils/permissions";
 import { NegotiatedRatesCard } from "@/modules/commercial-billing/variance/NegotiatedRatesCard";
 import { ClientTierBadge } from "@/modules/firm/components/ClientTierBadge";
+import { ClientAiPolicyBanner } from "@/modules/ai-config/components/ClientAiPolicyBanner";
 import { ClientFormModal } from "@/modules/firm/components/ClientFormModal";
 
 interface ClientDetailPageProps {
@@ -102,6 +103,11 @@ export default function ClientDetailPage({ params }: ClientDetailPageProps) {
                 {client.type.toLowerCase().replace("_", " ")}
               </span>
             </div>
+            <ClientAiPolicyBanner
+              clientProfileUid={client.uid}
+              manualPath="Pricing for this client is scoped by hand; no model sees the brief."
+              className="mt-3 max-w-xl"
+            />
           </div>
           <Button variant="secondary" onClick={() => setIsEditModalOpen(true)}>
             <HiPencil className="w-4 h-4" />
