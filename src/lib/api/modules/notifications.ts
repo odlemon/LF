@@ -15,6 +15,13 @@ export interface AppNotification {
   createdAt?: string | null;
 }
 
+/** Fired in this tab whenever notifications are marked read, so the menu badge, bell and page stay in step. */
+export const NOTIFICATIONS_CHANGED_EVENT = "lysp:notifications-changed";
+
+function announceChange() {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED_EVENT));
+}
+
 export async function listNotifications(
   unreadOnly = false
 ): Promise<AppNotification[]> {
@@ -37,6 +44,7 @@ export async function markNotificationRead(
   const res = await apiClient.post<AppNotification>(
     ENDPOINTS.NOTIFICATIONS.MARK_READ(uid)
   );
+  announceChange();
   return res.data;
 }
 
@@ -44,6 +52,7 @@ export async function markAllNotificationsRead(): Promise<number> {
   const res = await apiClient.post<{ marked: number }>(
     ENDPOINTS.NOTIFICATIONS.MARK_ALL_READ
   );
+  announceChange();
   return res.data.marked ?? 0;
 }
 

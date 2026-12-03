@@ -31,7 +31,9 @@ import {
   HiOutlineIdentification,
   HiChevronDoubleLeft,
   HiChevronDoubleRight,
+  HiOutlineBell,
 } from "react-icons/hi";
+import { useUnreadNotificationCount } from "@/hooks/useUnreadNotificationCount";
 
 const COLLAPSE_STORAGE_KEY = "lysp.sidebar.collapsed";
 const COLLAPSE_EVENT = "lysp:sidebar-collapsed";
@@ -74,6 +76,8 @@ interface NavItem {
   route: string;
   permission?: Permission | string | (Permission | string)[];
   icon: React.ComponentType<{ className?: string }>;
+  /** A count shown beside the label (hidden when zero). */
+  badge?: number;
 }
 
 interface SidebarProps {
@@ -89,6 +93,8 @@ export function Sidebar({ isMobileOpen = false, onMobileClose }: SidebarProps = 
   // first client render in agreement, then React re-renders with the stored value without an effect.
   const isCollapsed = useSyncExternalStore(subscribeCollapsed, readCollapsed, () => false);
 
+  const unreadNotifications = useUnreadNotificationCount(!!user);
+
   const toggleCollapsed = () => writeCollapsed(!readCollapsed());
 
   const mainNavItems: NavItem[] = [
@@ -101,6 +107,7 @@ export function Sidebar({ isMobileOpen = false, onMobileClose }: SidebarProps = 
     { label: "Commercial Billing", route: "/commercial-billing", permission: [PERMISSIONS.RATEBOOK_READ, PERMISSIONS.PREFLIGHT_READ], icon: HiReceiptRefund },
     { label: "Matter View", route: "/commercial-billing/matters", permission: PERMISSIONS.PREFLIGHT_READ, icon: HiFolder },
     { label: "Billing Controls", route: "/commercial-billing/controls", permission: [PERMISSIONS.RATEBOOK_READ, PERMISSIONS.PREFLIGHT_READ], icon: HiReceiptRefund },
+    { label: "Notifications", route: "/notifications", icon: HiOutlineBell, badge: unreadNotifications },
   ];
 
   const settingsNavGroups: { heading: string; items: NavItem[] }[] = [
@@ -158,6 +165,8 @@ export function Sidebar({ isMobileOpen = false, onMobileClose }: SidebarProps = 
   const renderItem = (item: NavItem) => {
     const isActive = item.route === activeRoute;
     const Icon = item.icon;
+    const badge = item.badge ?? 0;
+    const badgeText = badge > 99 ? "99+" : String(badge);
 
     return (
       <Link
@@ -174,8 +183,25 @@ export function Sidebar({ isMobileOpen = false, onMobileClose }: SidebarProps = 
             : "text-ink/65 hover:bg-hover hover:text-ink"
         }`}
       >
-        <Icon className="w-5 h-5 shrink-0" />
-        {!isCollapsed && <span className="min-w-0 truncate" title={item.label}>{item.label}</span>}
+        <span className="relative shrink-0">
+          <Icon className="w-5 h-5" />
+          {isCollapsed && badge > 0 && (
+            <span aria-hidden="true" className="absolute -right-2 -top-2 h-4 min-w-[16px] rounded-full bg-ink px-1 text-center text-[9px] font-bold leading-4 text-surface">
+              {badgeText}
+            </span>
+          )}
+        </span>
+        {!isCollapsed && <span className="min-w-0 flex-1 truncate" title={item.label}>{item.label}</span>}
+        {!isCollapsed && badge > 0 && (
+          <span
+            aria-label={`${badge} unread`}
+            className={`ml-auto h-5 min-w-[20px] shrink-0 rounded-full px-1.5 text-center text-[11px] font-bold leading-5 ${
+              isActive ? "bg-on-primary text-primary" : "bg-ink text-surface"
+            }`}
+          >
+            {badgeText}
+          </span>
+        )}
       </Link>
     );
   };
@@ -214,6 +240,7 @@ export function Sidebar({ isMobileOpen = false, onMobileClose }: SidebarProps = 
     "/approvals",
     "/negotiations",
     "/clients",
+    "/notifications",
   ]);
 
   const checkNavPermission = (permission?: Permission | string | (Permission | string)[]) =>

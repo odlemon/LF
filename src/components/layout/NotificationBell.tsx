@@ -11,6 +11,7 @@ import {
   getUnreadNotificationCount,
   listNotifications,
   markAllNotificationsRead,
+  NOTIFICATIONS_CHANGED_EVENT,
   markNotificationRead,
   openNotificationStream,
 } from "@/lib/api/modules/notifications";
@@ -144,6 +145,13 @@ export function NotificationBell({
       closeStream();
     };
   }, [ingestNotification, refresh]);
+
+  // Marking read elsewhere (the notifications page) refreshes this list and count.
+  useEffect(() => {
+    const onChanged = () => void refresh({ silent: true });
+    window.addEventListener(NOTIFICATIONS_CHANGED_EVENT, onChanged);
+    return () => window.removeEventListener(NOTIFICATIONS_CHANGED_EVENT, onChanged);
+  }, [refresh]);
 
   useLayoutEffect(() => {
     if (!open || !triggerRef.current) {
@@ -403,6 +411,13 @@ export function NotificationBell({
             </ul>
           )}
         </div>
+        <Link
+          href="/notifications"
+          onClick={() => setOpen(false)}
+          className="block border-t border-border px-4 py-3 text-center text-xs font-semibold text-ink/70 hover:bg-hover hover:text-ink"
+        >
+          View all notifications
+        </Link>
       </div>,
       document.body
     );

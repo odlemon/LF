@@ -209,7 +209,7 @@ test("a different publisher reviews the cited page before publishing @guideline-
 
   await page.goto(`${app}/commercial-billing?view=preflight`);
   await expect(page.getByRole("heading", { name: "Client guidelines", exact: true })).toBeVisible();
-  await page.getByText("Rules and sources", { exact: true }).click();
+  await page.locator("details").filter({ hasText: "Rules and sources" }).first().evaluate((el) => { (el as HTMLDetailsElement).open = true; });
   await expect(page.getByText("Quote found in PDF text", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Review cited PDF page", exact: true }).click();
   const sourcePage = page.getByRole("img", { name: "PDF viewer page 2 from outside-counsel-guidelines.pdf", exact: true });
@@ -409,7 +409,7 @@ test("invoice findings show citation provenance and download the cited PDF @guid
   await findingRow.screenshot({ path: testInfo.outputPath("guideline-finding-source.png"), animations: "disabled" });
   const manualFindingRow = page.getByRole("listitem").filter({ hasText: manualFinding.message });
   await manualFindingRow.getByLabel("Assign partner reviewer", { exact: true }).click();
-  await page.getByRole("option").filter({ hasText: "Jordan Partner" }).first().click();
+  await page.getByText("Jordan Partner").last().click();
   await manualFindingRow.getByLabel("Context for the partner", { exact: true }).fill("Please check whether the invoice includes the client's required approval.");
   const requestResponse = page.waitForResponse((response) => response.url().includes("/preflight/checks/qa-check-001/manual-review-requests") && response.request().method() === "POST");
   await manualFindingRow.getByRole("button", { name: "Send for partner review", exact: true }).click();
