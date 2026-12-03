@@ -23,10 +23,12 @@ function announceChange() {
 }
 
 export async function listNotifications(
-  unreadOnly = false
+  unreadOnly = false,
+  limit = 50,
+  offset = 0
 ): Promise<AppNotification[]> {
   const res = await apiClient.get<AppNotification[]>(ENDPOINTS.NOTIFICATIONS.LIST, {
-    params: { unreadOnly },
+    params: { unreadOnly, limit, offset },
   });
   return res.data;
 }

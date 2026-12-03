@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { HiArrowUpRight, HiOutlineBell } from "react-icons/hi2";
 import { Button } from "@/components/ui/Button";
@@ -15,6 +15,9 @@ import {
   markNotificationRead,
 } from "@/lib/api/modules/notifications";
 import { formatDateTime } from "@/lib/utils/format";
+import { useUnreadNotificationCount } from "@/hooks/useUnreadNotificationCount";
+
+const PAGE_SIZE = 50;
 
 type Filter = "all" | "unread";
 
@@ -22,15 +25,34 @@ export default function NotificationsPage() {
   const [items, setItems] = useState<AppNotification[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
+  const shownCountRef = useRef(0);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const unread = useUnreadNotificationCount();
 
+  // Reloads everything shown so far (marking read changes rows in place), keeping the paging position.
   const load = useCallback(() => {
-    listNotifications(false)
+    listNotifications(false, Math.max(PAGE_SIZE, shownCountRef.current), 0)
       .then((list) => {
         setItems(list);
+        setHasMore(list.length >= Math.max(PAGE_SIZE, shownCountRef.current));
         setFailed(false);
       })
       .catch(() => setFailed(true));
   }, []);
+
+  const loadMore = async () => {
+    setLoadingMore(true);
+    try {
+      const next = await listNotifications(false, PAGE_SIZE, items?.length ?? 0);
+      setItems((prev) => [...(prev ?? []), ...next]);
+      setHasMore(next.length === PAGE_SIZE);
+    } catch {
+      toast.error("Could not load more notifications");
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   useEffect(() => {
     load();
@@ -38,7 +60,9 @@ export default function NotificationsPage() {
     return () => window.removeEventListener(NOTIFICATIONS_CHANGED_EVENT, load);
   }, [load]);
 
-  const unread = useMemo(() => (items ?? []).filter((n) => !n.read).length, [items]);
+  useEffect(() => {
+    shownCountRef.current = items?.length ?? 0;
+  }, [items]);
   const shown = useMemo(
     () => (items ?? []).filter((n) => (filter === "unread" ? !n.read : true)),
     [items, filter],
@@ -172,6 +196,14 @@ export default function NotificationsPage() {
             );
           })}
         </ul>
+      )}
+
+      {hasMore && items !== null && (
+        <div className="flex justify-center">
+          <Button variant="secondary" disabled={loadingMore} onClick={() => void loadMore()}>
+            {loadingMore ? "Loading" : "Load more"}
+          </Button>
+        </div>
       )}
     </div>
   );
