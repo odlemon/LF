@@ -142,7 +142,7 @@ function Directory({ matters, error, onOpen }: { matters: MatterSummary[] | null
                   <div className="min-w-0">
                     <p className={`${eyebrow} truncate`}>{m.clientName ?? m.clientProfileUid}</p>
                     <p className="mt-1 break-words text-base font-bold tracking-tight text-ink">{m.matterTitle || m.matterReference}</p>
-                    {m.matterTitle && <p className="mt-0.5 break-words font-mono text-[11px] text-ink/50">{m.matterReference}</p>}
+                    {m.matterTitle && !/^0[A-Z0-9]{11,}$/.test(m.matterReference) && <p className="mt-0.5 break-words font-mono text-[11px] text-ink/50">{m.matterReference}</p>}
                   </div>
                   {m.latestVerdict && <Pill strong={verdictStrong(m.latestVerdict)}>{humanLabel(m.latestVerdict)}</Pill>}
                 </div>
