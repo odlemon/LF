@@ -100,6 +100,8 @@ export interface PricingScenario {
   capAmount?: number | null;
   hoursMultiplier: number;
   discountPct: number;
+  /** People staffed at each timekeeper level ("partner": 2); empty until set, then one per staffed level is assumed. */
+  team?: Record<string, number> | null;
   aiConfidence?: number | null;
   aiReasoning?: string | null;
   preferred: boolean;
@@ -225,6 +227,8 @@ export interface UpdateScenarioCommand {
   name?: string;
   pricingModel?: PricingModel;
   lines?: ScenarioLineEdit[];
+  /** Headcount per timekeeper level; replaces the stored team. */
+  team?: Record<string, number>;
 }
 
 export interface SubmitPartnerResponse {

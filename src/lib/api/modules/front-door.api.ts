@@ -47,6 +47,10 @@ export type FrontDoorFlagCode =
   | "STAFFING_LIMIT_EXCEEDED"
   | "APPROVAL_THRESHOLD_EXCEEDED"
   | "BUDGET_EXCEEDED"
+  /** The guideline asks for a written budget above a fee level and this scenario is above it. */
+  | "WRITTEN_BUDGET_REQUIRED"
+  /** The guideline asks for the client's prior approval above a fee level and this scenario is above it. */
+  | "PRIOR_APPROVAL_REQUIRED"
   /** Lysp lowered a rate to the client's cap when it built the scenario. Shown, never silent (A-18). */
   | "RATE_LOWERED_TO_CAP"
   /** Lysp moved work from a grade the client does not allow to an allowed grade. */
@@ -176,6 +180,16 @@ export interface FrontDoorView {
   clientLimits?: FrontDoorClientLimits;
   /** Latest acknowledgement per flag key on this request. */
   flagAcknowledgements?: FrontDoorFlagAcknowledgement[];
+  /** What the client's published guideline requires of pricing, each with its clause and the sentence it comes from. */
+  clientTerms?: FrontDoorClientTerm[];
+}
+
+export interface FrontDoorClientTerm {
+  code: string;
+  title: string;
+  statement: string;
+  clause: string | null;
+  quote: string | null;
 }
 
 export interface FrontDoorClientLimits {

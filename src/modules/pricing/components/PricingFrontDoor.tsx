@@ -153,6 +153,7 @@ export function PricingFrontDoor({ requestUid }: { requestUid: string }) {
       {data.clientProfileUid && <div className="flex flex-wrap items-center gap-2"><span className="text-xs font-bold text-ink/60">Client AI use</span><ClientAiBadge clientProfileUid={data.clientProfileUid} /></div>}
       <StageTracker view={data} />
       <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <ClientTermsPanel terms={data.clientTerms ?? []} />
         <PolicyFlags view={data} onChanged={reload} />
         <GuidelineTermsCard terms={data.guidelineTerms} clientUid={data.clientProfileUid} />
       </div>
@@ -264,6 +265,31 @@ function StageStep({ stage, index, isCurrent, requestUid }: {
         </p>
       )}
     </li>
+  );
+}
+
+function ClientTermsPanel({ terms }: { terms: NonNullable<FrontDoorView["clientTerms"]> }) {
+  if (terms.length === 0) return null;
+  return (
+    <section className={panelClassName} aria-labelledby="front-door-client-terms">
+      <p className={eyebrowClassName}>The client&apos;s guideline</p>
+      <h2 id="front-door-client-terms" className="mt-1 text-lg font-bold tracking-tight text-ink">What pricing has to respect</h2>
+      <p className={`${helpClassName} mt-1`}>
+        Read from the client&apos;s published guideline. Each scenario is checked against these, and the pricing advisor is given the same terms.
+      </p>
+      <ul className="mt-4 divide-y divide-border border-y border-border">
+        {terms.map((term, index) => (
+          <li key={`${term.code}-${index}`} className="py-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <p className="text-sm font-semibold text-ink">{term.title}</p>
+              {term.clause && <span className="text-xs font-semibold text-ink/60">{term.clause}</span>}
+            </div>
+            <p className="mt-1 text-sm leading-6 text-ink">{term.statement}</p>
+            {term.quote && <p className="mt-1 text-xs leading-5 text-ink/60">&ldquo;{term.quote}&rdquo;</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

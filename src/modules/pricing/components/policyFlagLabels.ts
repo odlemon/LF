@@ -10,6 +10,8 @@ export const FLAG_LABELS: Record<FrontDoorFlagCode, string> = {
   STAFFING_LIMIT_EXCEEDED: "Over staffing limit",
   APPROVAL_THRESHOLD_EXCEEDED: "Client approval needed",
   BUDGET_EXCEEDED: "Over client budget",
+  WRITTEN_BUDGET_REQUIRED: "Written budget needed",
+  PRIOR_APPROVAL_REQUIRED: "Prior approval needed",
   RATE_LOWERED_TO_CAP: "Rate lowered to cap",
   GRADE_SUBSTITUTED: "Grade substituted",
 };

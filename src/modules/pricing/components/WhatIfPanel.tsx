@@ -20,6 +20,23 @@ interface WhatIfPanelProps {
   onApply: (command: UpdateScenarioCommand) => Promise<void>;
 }
 
+/** The timekeeper level a grade belongs to, matching the backend's canonical levels; null when it names none. */
+function levelOf(...names: (string | null | undefined)[]): string | null {
+  for (const raw of names) {
+    const text = (raw ?? "").toLowerCase().replace(/[_\-./]+/g, " ").replace(/\bsr\b|\bsnr\b/g, "senior")
+      .replace(/\bjr\b|\bjnr\b/g, "junior").replace(/\bassoc\b/g, "associate").replace(/\bptr\b/g, "partner").trim();
+    if (!text) continue;
+    if (text.includes("of counsel")) return "of counsel";
+    if (/\bpartner\b/.test(text)) return "partner";
+    for (const level of ["senior associate", "junior associate", "legal assistant", "law clerk", "paralegal", "trainee"]) {
+      if (text.includes(level)) return level;
+    }
+    if (/^(mid level )?associate$/.test(text)) return "associate";
+    if (text === "counsel") return "counsel";
+  }
+  return null;
+}
+
 type DraftLine = {
   key: string;
   id?: string;
@@ -129,6 +146,7 @@ export function WhatIfPanel({
   const [capAmount, setCapAmount] = useState("");
   const [draftLines, setDraftLines] = useState<DraftLine[]>([]);
   const [showBreakdown, setShowBreakdown] = useState(true);
+  const [teamEdits, setTeamEdits] = useState<Record<string, number>>({});
 
   // Re-seed the editor whenever the scenario's saved values change (adjusting state during render).
   const scenarioDeps = [
@@ -153,7 +171,20 @@ export function WhatIfPanel({
         : ""
     );
     setDraftLines(linesToDraft(scenario.lines ?? []));
+    setTeamEdits({});
   }
+
+  // People per level: what the user set, else what is saved, else one for each level the lines staff.
+  const staffedLevels = useMemo(() => {
+    const levels: string[] = [];
+    for (const line of draftLines) {
+      const level = levelOf(line.feeEarnerLevelCode, line.feeEarnerLevelName);
+      if (level && !levels.includes(level)) levels.push(level);
+    }
+    return levels;
+  }, [draftLines]);
+  const headcount = (level: string) => teamEdits[level] ?? scenario.team?.[level] ?? 1;
+  const teamDirty = staffedLevels.some((level) => headcount(level) !== (scenario.team?.[level] ?? 1));
 
   const showCap =
     pricingModel === "HOURLY_WITH_CAP" || pricingModel === "HYBRID";
@@ -194,7 +225,8 @@ export function WhatIfPanel({
       (capAmount === ""
         ? scenario.capAmount != null
         : Number(capAmount) !== Number(scenario.capAmount ?? NaN))) ||
-    linesDirty;
+    linesDirty ||
+    teamDirty;
 
   const nudgeEffort = (delta: number) => {
     setEffortX((v) => {
@@ -287,6 +319,9 @@ export function WhatIfPanel({
       name: name.trim() || scenario.name,
       pricingModel,
     };
+    if (staffedLevels.length > 0) {
+      command.team = Object.fromEntries(staffedLevels.map((level) => [level, headcount(level)]));
+    }
     if (showCap) {
       command.capAmount = capAmount === "" ? null : Number(capAmount);
     }
@@ -392,6 +427,43 @@ export function WhatIfPanel({
             canDec={discountPct > 0}
             canInc={discountPct < 40}
           />
+
+          {staffedLevels.length > 0 && (
+            <div className="rounded-[2rem] border border-border/50 bg-canvas/40 px-4 py-4 sm:col-span-2">
+              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink/60">Team</p>
+              <ul className="mt-2 space-y-2">
+                {staffedLevels.map((level) => (
+                  <li key={level} className="flex items-center justify-between gap-3">
+                    <span className="text-sm font-semibold capitalize text-ink">{level}</span>
+                    <span className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        aria-label={`Fewer ${level}s`}
+                        disabled={headcount(level) <= 1}
+                        onClick={() => setTeamEdits((t) => ({ ...t, [level]: Math.max(1, headcount(level) - 1) }))}
+                        className="rounded-full border border-border/70 p-1.5 text-ink/60 hover:text-ink disabled:opacity-40"
+                      >
+                        <HiMinus className="h-3.5 w-3.5" />
+                      </button>
+                      <span className="w-6 text-center text-sm font-semibold tabular-nums text-ink">{headcount(level)}</span>
+                      <button
+                        type="button"
+                        aria-label={`More ${level}s`}
+                        disabled={headcount(level) >= 50}
+                        onClick={() => setTeamEdits((t) => ({ ...t, [level]: Math.min(50, headcount(level) + 1) }))}
+                        className="rounded-full border border-border/70 p-1.5 text-ink/60 hover:text-ink disabled:opacity-40"
+                      >
+                        <HiPlus className="h-3.5 w-3.5" />
+                      </button>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-1.5 text-[11px] text-ink/60">
+                People at each level. The client&apos;s staffing limits are checked against these numbers.
+              </p>
+            </div>
+          )}
 
           {showCap && (
             <div className="rounded-[2rem] border border-border/50 bg-canvas/40 px-4 py-4">
