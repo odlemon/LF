@@ -156,6 +156,11 @@ function messagesFingerprint(messages: IntakeMessage[]): string {
     .join("|");
 }
 
+/** Who said what, in order, ignoring ids and timestamps. */
+function conversationKey(list: IntakeMessage[]): string {
+  return JSON.stringify(list.map((m) => [m.role, m.content ?? ""]));
+}
+
 export function useIntakeChat(
   uid: string,
   initialMessages: IntakeMessage[],
@@ -260,8 +265,14 @@ export function useIntakeChat(
     [reportToParent]
   );
 
+  const messagesRef = useRef(messages);
   useEffect(() => {
-    if (requestUidRef.current !== uid) {
+    messagesRef.current = messages;
+  }, [messages]);
+
+  useEffect(() => {
+    const uidChanged = requestUidRef.current !== uid;
+    if (uidChanged) {
       requestUidRef.current = uid;
       hasLocalMessagesRef.current = false;
       lastSyncedFingerprintRef.current = "";
@@ -275,6 +286,19 @@ export function useIntakeChat(
     if (
       fingerprint === lastSyncedFingerprintRef.current ||
       fingerprint === lastReportedFingerprintRef.current
+    ) {
+      lastSyncedFingerprintRef.current = fingerprint;
+      return;
+    }
+
+    // The parent's list only seeds the chat (first load, a new request, or messages added elsewhere).
+    // It echoes what this hook reported, sometimes a step behind, so it must never overwrite a
+    // conversation the chat already has: two copies replacing each other made the thread flicker.
+    const local = bubblesToIntakeMessages(messagesRef.current, uid);
+    if (
+      !uidChanged &&
+      (conversationKey(initialMessages) === conversationKey(local) ||
+        (local.length > 0 && initialMessages.length <= local.length))
     ) {
       lastSyncedFingerprintRef.current = fingerprint;
       return;
