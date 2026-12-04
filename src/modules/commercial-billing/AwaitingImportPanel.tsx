@@ -85,6 +85,13 @@ export function AwaitingImportPanel({ clients, onImported, refreshKey = 0 }: {
                       <Link href={`/negotiations/${encodeURIComponent(item.negotiationUid)}/engagement-pack`} className={`${linkClassName} text-xs`}>
                         {item.matterTitle || "Engagement pack"}
                       </Link>
+                      {(item.message || item.reason) && (
+                        <p className="mt-1 text-xs text-ink/70" role="note">
+                          {item.message}
+                          {item.reason && item.reason !== item.message ? `${item.message ? " " : ""}${item.reason}` : ""}
+                          {item.nextAttemptAt && item.attempts ? ` (attempt ${item.attempts}${item.maxAttempts ? ` of ${item.maxAttempts}` : ""}, will retry at ${formatDateTime(item.nextAttemptAt)})` : ""}
+                        </p>
+                      )}
                     </td>
                     <td className={`${tdClassName} text-ink/80`}>{item.currency}</td>
                     <td className={`${tdClassName} tabular-nums text-ink/80`}>{formatDateTime(item.acknowledgedAt)}</td>

@@ -131,6 +131,41 @@ export default function NegotiationDetailPage() {
       .finally(() => setLoading(false));
   }, [uid, applyDetail]);
 
+  // While the pack waits for the client, check it every 20 s (visible tab only) so the acknowledgement and the
+  // agreement block appear without a reload. Stops as soon as the pack is no longer SENT.
+  const packSent = detail?.status === "CLIENT_APPROVED" && pack?.status === "SENT";
+  useEffect(() => {
+    if (!packSent) return;
+    let stopped = false;
+    let inFlight = false;
+    const check = async () => {
+      if (stopped || inFlight || document.visibilityState === "hidden") return;
+      inFlight = true;
+      try {
+        const p = await negotiationApi.getEngagementPack(uid);
+        if (!stopped && p.status !== "SENT") setPack(p);
+      } catch {
+        // Keep what is on screen; the next tick tries again.
+      } finally {
+        inFlight = false;
+      }
+    };
+    const timer = window.setInterval(() => void check(), 20_000);
+    const onVisible = () => { if (document.visibilityState === "visible") void check(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      stopped = true;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [packSent, uid]);
+
+  const [ownAgreementShown, setOwnAgreementShown] = useState(false);
+  const onAgreements = useCallback(
+    (list: { status: string }[]) => setOwnAgreementShown(list.some((a) => a.status !== "WITHDRAWN")),
+    []
+  );
+
   const last = useMemo(() => latestRound(detail), [detail]);
   const lastClient = useMemo(() => latestClientRound(detail), [detail]);
   const offers = useMemo(
@@ -288,6 +323,7 @@ export default function NegotiationDetailPage() {
           <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-ink/60">Ratebook agreement</p>
           <AgreementStatusList
             negotiationUid={uid}
+            onAgreements={onAgreements}
             emptyText="Agreement is being created. The client has acknowledged the engagement pack."
           />
         </div>
@@ -516,6 +552,7 @@ export default function NegotiationDetailPage() {
 
                   <div className="mt-6">
                     <RateIntelligencePanel
+                      ownAgreementShown={ownAgreementShown}
                       intelligence={rateIntelligence}
                       isLoading={rateIntelligenceLoading}
                       drafts={drafts}

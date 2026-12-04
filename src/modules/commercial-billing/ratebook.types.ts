@@ -32,6 +32,12 @@ export interface EngagementAwaitingImport {
   currency: string;
   acknowledgedAt: string;
   acknowledgedBy: string | null;
+  /** Why the pack is still queued (assumed names: message, reason, attempts, maxAttempts, nextAttemptAt). */
+  message?: string | null;
+  reason?: string | null;
+  attempts?: number | null;
+  maxAttempts?: number | null;
+  nextAttemptAt?: string | null;
 }
 
 export interface RatebookAgreement extends AgreementInput {
@@ -67,6 +73,8 @@ export interface RatebookAgreement extends AgreementInput {
   expiredAt?: string | null;
   /** The draft's own fields still missing before it can be agreed. */
   missingForAgreement?: string[];
+  /** Grade levels that have no rate yet (flag name assumed: missingRateLevels). */
+  missingRateLevels?: string[];
   /** When the rates were confirmed loaded (activation). */
   ratesLoadedAt?: string | null;
   /** Live rates confirmed loaded more than 45 days ago. */

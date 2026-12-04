@@ -15,6 +15,8 @@ interface Props {
   /** The rates currently on screen, so the comparison is against what the partner is about to send. */
   drafts: RateLevelDraft[];
   currency: string;
+  /** True when the negotiation's own agreement is already shown on the page, so the "no agreement" note would mislead. */
+  ownAgreementShown?: boolean;
 }
 
 function money(value: number | null | undefined, currency: string): string {
@@ -88,7 +90,7 @@ function DeltaChip({ value }: { value: number | null }) {
  * that lived on separate analytics pages nobody opens mid-negotiation. This puts it next to
  * the field being edited, compared against the draft rather than against the sent offer.
  */
-export function RateIntelligencePanel({ intelligence, isLoading, drafts, currency }: Props) {
+export function RateIntelligencePanel({ intelligence, isLoading, drafts, currency, ownAgreementShown }: Props) {
   const draftByCode = useMemo(() => {
     const map = new Map<string, number>();
     drafts.forEach((d) => {
@@ -114,7 +116,7 @@ export function RateIntelligencePanel({ intelligence, isLoading, drafts, currenc
   const headerSource =
     intelligence.levels.map(sourceOf).find((s): s is AgreedRateSource => s !== null) ?? null;
 
-  const hasAnyReference = intelligence.levels.some(
+  const hasAnyReference = intelligence.ratesHidden || intelligence.levels.some(
     (l) =>
       l.recommendedRate !== null ||
       l.marketMedian !== null ||
@@ -141,7 +143,12 @@ export function RateIntelligencePanel({ intelligence, isLoading, drafts, currenc
         <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60">
           Rate intelligence
         </p>
-        <p className="text-xs text-ink/60">{intelligence.note}</p>
+        <p className="text-xs text-ink/60">
+          {ownAgreementShown && /no live or agreed agreement/i.test(intelligence.note)
+            ? "This matter's own agreement is shown above. This column lists the client's other matters."
+            : intelligence.note}
+          {intelligence.ratesHidden && " Rates hidden for your role."}
+        </p>
       </div>
 
       <div className="mt-4 overflow-x-auto">

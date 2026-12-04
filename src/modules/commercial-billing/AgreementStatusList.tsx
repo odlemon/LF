@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { listAgreementsFor, listEngagementsAwaitingImport } from "@/lib/api/modules/ratebook.api";
 import { usePermission } from "@/hooks/usePermission";
 import { PERMISSIONS } from "@/lib/utils/permissions";
@@ -22,7 +22,9 @@ const STATUS_NOTE: Record<string, string> = {
  * The Ratebook agreements of one negotiation or one client, with version and status. Reads the agreements
  * themselves, so it follows the rates team's confirmation without anyone copying a status across.
  */
-export function AgreementStatusList({ negotiationUid, clientProfileUid, emptyText, autoRefresh = true }: {
+export function AgreementStatusList({ negotiationUid, clientProfileUid, emptyText, autoRefresh = true, onAgreements }: {
+  /** Reports the agreements currently shown (for the page to adapt its wording). */
+  onAgreements?: (agreements: { status: string }[]) => void;
   negotiationUid?: string;
   clientProfileUid?: string;
   emptyText: string;
@@ -38,8 +40,10 @@ export function AgreementStatusList({ negotiationUid, clientProfileUid, emptyTex
   const query = useBillingQuery(load);
   // Silent refreshes land here so the list never flashes a loading state while the page is open.
   const [fresh, setFresh] = useState<{ load: typeof load; data: Awaited<ReturnType<typeof listAgreementsFor>> }>();
-  const [queued, setQueued] = useState(false);
-  const agreements = (fresh?.load === load ? fresh.data : undefined) ?? query.data ?? [];
+  const [queued, setQueued] = useState<{ message?: string | null } | null>(null);
+  const freshData = fresh?.load === load ? fresh.data : undefined;
+  const agreements = useMemo(() => freshData ?? query.data ?? [], [freshData, query.data]);
+  useEffect(() => { onAgreements?.(agreements); }, [agreements, onAgreements]);
   const waiting = (agreements.length === 0 && !!negotiationUid) || agreements.some((a) => a.status === "AGREED");
   const pollable = canRead && autoRefresh && waiting && !query.loading;
 
@@ -56,9 +60,9 @@ export function AgreementStatusList({ negotiationUid, clientProfileUid, emptyTex
         if (!stopped) setFresh({ load, data });
         if (!stopped && negotiationUid && canSeeQueue && data.length === 0) {
           const awaiting = await listEngagementsAwaitingImport(controller.signal);
-          if (!stopped) setQueued(awaiting.some((item) => item.negotiationUid === negotiationUid));
+          if (!stopped) setQueued(awaiting.find((item) => item.negotiationUid === negotiationUid) ?? null);
         } else if (!stopped) {
-          setQueued(false);
+          setQueued(null);
         }
       } catch {
         // A failed background refresh keeps what is on screen; the next tick tries again.
@@ -87,12 +91,15 @@ export function AgreementStatusList({ negotiationUid, clientProfileUid, emptyTex
       {!query.loading && !query.error && agreements.length === 0 && (
         <EmptyNote>
           {queued
-            ? <>Waiting for the rates team: Import rate schedule. <Link href="/commercial-billing?view=ratebook" className={linkClassName}>Open the import queue</Link></>
+            ? <>{queued.message || "Waiting for the rates team: Import rate schedule."} <Link href="/commercial-billing?view=ratebook" className={linkClassName}>Open the import queue</Link></>
             : emptyText}
           {negotiationUid && !queued && (
             <> <button type="button" className={linkClassName} onClick={query.reload}>Refresh</button></>
           )}
         </EmptyNote>
+      )}
+      {agreements.length > 0 && agreements.every((a) => a.status === "WITHDRAWN") && (
+        <EmptyNote>Agreement withdrawn: the rates team can re-create it at the agreed rates (Ratebook &gt; Import rate schedule).</EmptyNote>
       )}
       {agreements.length > 0 && (
         <ul className="divide-y divide-border rounded-2xl border border-border">
@@ -104,6 +111,11 @@ export function AgreementStatusList({ negotiationUid, clientProfileUid, emptyTex
                   {STATUS_NOTE[agreement.status] ?? ""}
                   {agreement.effectiveFrom ? ` From ${fmtDate(agreement.effectiveFrom)}.` : ""}
                 </p>
+                {agreement.status === "PROPOSED" && !!agreement.missingRateLevels?.length && (
+                  <p className="mt-0.5 text-xs font-semibold text-ink">
+                    Needs completing: {agreement.missingRateLevels.join(", ")} {agreement.missingRateLevels.length === 1 ? "has" : "have"} no rate
+                  </p>
+                )}
               </div>
               <div className="flex items-center gap-3">
                 <StatusBadge status={agreement.status} label={agreementStatusLabel(agreement.status)} />

@@ -460,6 +460,8 @@ export interface NegotiationRateIntelligence {
   clientMatterCount: number | null;
   practiceAreaMatterCount: number | null;
   note: string;
+  /** Set by the server when this role may not see rates (flag name assumed: ratesHidden). */
+  ratesHidden?: boolean;
 }
 
 /* ------------------------------------------------------------------ */
