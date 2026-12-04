@@ -58,7 +58,11 @@ export type FrontDoorFlagCode =
   /** The client limits staffing but the scenario records no team; cleared by entering the team. */
   | "TEAM_NOT_RECORDED"
   /** A budget or approval threshold is in another currency; the fee was not checked against it (never converted). */
-  | "LIMIT_CURRENCY_UNMATCHED";
+  | "LIMIT_CURRENCY_UNMATCHED"
+  /** A grade has no rate on the firm's card; Lysp used a same-level card rate or a default. */
+  | "RATE_NOT_ON_CARD"
+  /** A line has hours at a rate of zero. */
+  | "LINE_NOT_CHARGED";
 
 export type FrontDoorFixTarget = "SCENARIO" | "CLIENT_COVERAGE" | "GUIDELINES" | "RATEBOOK" | "CLIENT_PACK";
 

@@ -191,7 +191,7 @@ export function ScenarioDetail({
       <div className="relative flex-1 overflow-y-auto rates-scrollable px-7 py-6 space-y-8 min-h-0">
         <div className="space-y-4 empty:hidden">
           <div className="empty:hidden">
-            <ComparableFeeWarning drivers={scenario.confidenceDrivers} currency={scenario.currency} />
+            <ComparableFeeWarning drivers={scenario.confidenceDrivers} currency={scenario.currency} fee={scenario.grossFees} />
           </div>
 
           {scenario.generationMode === "AI_POLICY_FALLBACK" && (

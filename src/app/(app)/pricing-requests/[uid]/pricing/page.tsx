@@ -28,6 +28,7 @@ import { SendToClientModal } from "@/modules/negotiation/components/SendToClient
 import * as negotiationApi from "@/modules/negotiation/api";
 import type { NegotiationListItem } from "@/modules/negotiation/types";
 import { usePricingWorkspace } from "@/modules/pricing/hooks/usePricingWorkspace";
+import { getFrontDoor } from "@/lib/api/modules/front-door.api";
 import { isAwaitingDecision } from "@/modules/pricing/types";
 import { formatDateTime } from "@/lib/utils/format";
 
@@ -154,6 +155,26 @@ export default function PricingWorkspacePage() {
     }
   }, [isReviewer, reviewUidParam, workspaceLoading, scenarios, selectedUid, selectScenario]);
 
+  const preferredForSend = workspace.preferredScenario;
+  const approvedUid =
+    preferredForSend?.status === "APPROVED" && !negotiationForScenario(preferredForSend.id)
+      ? preferredForSend.id
+      : null;
+  // The send is refused while the approved scenario breaks the client's terms, so the page must not offer it.
+  const [blockerCheck, setBlockerCheck] = useState<{ uid: string; blockers: number } | null>(null);
+  useEffect(() => {
+    if (!approvedUid) return;
+    const controller = new AbortController();
+    getFrontDoor(uid, controller.signal)
+      .then((view) =>
+        setBlockerCheck({
+          uid: approvedUid,
+          blockers: view.policyFlags.filter((f) => f.scenarioUid === approvedUid && f.severity === "BLOCKER").length,
+        }),
+      )
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [uid, approvedUid, preferredForSend?.grossFees]);
   if (requestLoading || workspace.isLoading) {
     return <PricingWorkspaceSkeleton />;
   }
@@ -252,7 +273,8 @@ export default function PricingWorkspacePage() {
       preferred.status === "RETURNED_FOR_CORRECTION" ||
       isAwaitingDecision(preferred.status));
   const existingNegotiation = negotiationForScenario(preferred?.id);
-  const canSendToClient = !!preferred && preferred.status === "APPROVED" && !existingNegotiation;
+  const approvedBlockers = approvedUid && blockerCheck?.uid === approvedUid ? blockerCheck.blockers : 0;
+  const canSendToClient = !!approvedUid && approvedBlockers === 0;
 
   // Names the stage it is actually at. Saying "partner review" while a scenario sits at
   // finance is how the second stage came to look like a dead end in the first place.
@@ -391,6 +413,15 @@ export default function PricingWorkspacePage() {
                 </p>
               )}
           </div>
+          {approvedBlockers > 0 && preferred && (
+            <div className="border-t border-border/60 px-6 py-3">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink/60">Next step</p>
+              <p className="mt-0.5 text-sm font-semibold text-ink tracking-tight">
+                Fix {approvedBlockers === 1 ? "the flag" : `the ${approvedBlockers} flags`} that break the client&apos;s
+                terms before sending. Return the scenario for correction, or record the client&apos;s agreement.
+              </p>
+            </div>
+          )}
           {(canSendToClient || existingNegotiation) && preferred && (
             <div className="border-t border-border/60 bg-gradient-to-r from-field/40 via-surface to-surface px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
               <div className="min-w-0">

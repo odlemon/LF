@@ -185,7 +185,7 @@ export function PartnerReviewView({
           </div>
 
           <div className="mt-5 empty:hidden">
-            <ComparableFeeWarning drivers={scenario.confidenceDrivers} currency={scenario.currency} />
+            <ComparableFeeWarning drivers={scenario.confidenceDrivers} currency={scenario.currency} fee={scenario.grossFees} />
           </div>
 
           {pack && (

@@ -11,8 +11,17 @@ function money(amount: number, currency: string) {
 }
 
 /** Says plainly when a scenario is priced outside the range its own comparable matters ran to. */
-export function ComparableFeeWarning({ drivers, currency }: { drivers?: string | null; currency: string }) {
-  const check = comparableFeeWarning(drivers);
+export function ComparableFeeWarning({
+  drivers,
+  currency,
+  fee,
+}: {
+  drivers?: string | null;
+  currency: string;
+  /** The scenario's current fee; the stored check may predate later edits. */
+  fee?: number | null;
+}) {
+  const check = comparableFeeWarning(drivers, fee);
   if (!check) return null;
   const below = check.position === "BELOW";
   return (
@@ -25,6 +34,13 @@ export function ComparableFeeWarning({ drivers, currency }: { drivers?: string |
         {money(check.comparableMinFee, currency)} to {money(check.comparableMaxFee, currency)}.{" "}
         {below ? "Check the scope hours before approving." : "Check the scope and the rates before approving."}{" "}
         Confidence is capped while the fee sits outside that range.
+        {check.otherCurrencyLeftOut ? (
+          <>
+            {" "}
+            {check.otherCurrencyLeftOut} comparable {check.otherCurrencyLeftOut === 1 ? "matter was" : "matters were"} in
+            another currency and left out; fees are never converted.
+          </>
+        ) : null}
       </p>
     </div>
   );
