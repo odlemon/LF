@@ -18,6 +18,9 @@ export const FLAG_LABELS: Record<FrontDoorFlagCode, string> = {
   LIMIT_CURRENCY_UNMATCHED: "Limit in another currency",
   RATE_NOT_ON_CARD: "Rate not on the rate card",
   LINE_NOT_CHARGED: "Time at no charge",
+  RATE_ABOVE_CARD: "Rate above the firm's card",
+  RATE_OFF_CARD: "Rate set by hand",
+  RATE_CARD_EXPIRES: "Rate card expires",
 };
 
 export const SEVERITY_LABELS: Record<FrontDoorPolicyFlag["severity"], string> = {

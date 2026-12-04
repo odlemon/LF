@@ -402,7 +402,10 @@ export function WhatIfPanel({
               className="mt-2"
               value={pricingModel}
               onChange={(value) => setPricingModel(value as PricingModel)}
-              options={MODEL_OPTIONS.map((m) => ({
+              options={MODEL_OPTIONS.filter(
+                // Blended and retainer are set when scenarios are generated; the editor cannot switch to them.
+                (m) => (m !== "BLENDED" && m !== "RETAINER") || m === scenario.pricingModel
+              ).map((m) => ({
                 value: m,
                 label: PRICING_MODEL_LABELS[m],
               }))}

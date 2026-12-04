@@ -120,6 +120,9 @@ export function FlagAcknowledgementControl({
         className={`w-full rounded-xl border border-border bg-surface p-3 text-sm text-ink ${focusRingClassName}`}
         placeholder={automatic ? "e.g. Client confirmed the cap applies to this matter" : "e.g. Client agreed the fee level by email on 3 March"}
       />
+      {trimmed.length > 0 && (trimmed.length < 8 || trimmed.split(/\s+/).length < 2) && (
+        <p className="pl-1 text-[11px] text-ink/60">Write a short sentence: who agreed it, or why it stands.</p>
+      )}
       <ActionError message={error} />
       <div className="flex flex-wrap gap-2">
         <Button type="submit" loading={busy} disabled={busy || trimmed.length < 8 || trimmed.split(/\s+/).length < 2}>

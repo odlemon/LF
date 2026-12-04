@@ -62,7 +62,13 @@ export type FrontDoorFlagCode =
   /** A grade has no rate on the firm's card; Lysp used a same-level card rate or a default. */
   | "RATE_NOT_ON_CARD"
   /** A line has hours at a rate of zero. */
-  | "LINE_NOT_CHARGED";
+  | "LINE_NOT_CHARGED"
+  /** A rate typed above the firm's own card rate for the grade. */
+  | "RATE_ABOVE_CARD"
+  /** A grade with no rate on the firm's card was given a rate by hand. */
+  | "RATE_OFF_CARD"
+  /** The firm's rate card expires before the matter's terms date. */
+  | "RATE_CARD_EXPIRES";
 
 export type FrontDoorFixTarget = "SCENARIO" | "CLIENT_COVERAGE" | "GUIDELINES" | "RATEBOOK" | "CLIENT_PACK";
 

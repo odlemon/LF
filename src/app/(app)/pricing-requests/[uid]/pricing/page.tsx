@@ -403,14 +403,26 @@ export default function PricingWorkspacePage() {
                 </p>
               )}
           </div>
-          {(approvedBlockers > 0 || approvedUnacknowledged > 0) && preferred && (
-            <div className="border-t border-border/60 px-6 py-3">
-              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink/60">Next step</p>
-              <p className="mt-0.5 text-sm font-semibold text-ink tracking-tight">
-                {approvedBlockers > 0
-                  ? `Fix ${approvedBlockers === 1 ? "the flag" : `the ${approvedBlockers} flags`} that break the client's terms before sending. Return the scenario for correction, or record the client's agreement.`
-                  : `Acknowledge ${approvedUnacknowledged === 1 ? "the flag" : `the ${approvedUnacknowledged} flags`} on this scenario, with a reason, before sending it to ${clientName}.`}
-              </p>
+          {(approvedBlockers > 0 || approvedUnacknowledged > 0) && preferred && !existingNegotiation && (
+            <div className="border-t border-border/60 px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink/60">Next step</p>
+                <p className="mt-0.5 text-sm font-semibold text-ink tracking-tight">
+                  {approvedBlockers > 0
+                    ? `This approved scenario now breaks the client's terms (${approvedBlockers === 1 ? "1 flag" : `${approvedBlockers} flags`}). Return it for correction, fix the scenario, and resubmit it for approval.`
+                    : `Acknowledge ${approvedUnacknowledged === 1 ? "the flag" : `the ${approvedUnacknowledged} flags`} on this scenario, with a reason, before sending it to ${clientName}.`}
+                </p>
+              </div>
+              {approvedBlockers > 0 && (
+                <Button
+                  variant="secondary"
+                  className="shrink-0"
+                  loading={workspace.isDeciding}
+                  onClick={() => setDecision("return")}
+                >
+                  Return for correction
+                </Button>
+              )}
             </div>
           )}
           {(canSendToClient || existingNegotiation) && preferred && (
@@ -507,7 +519,11 @@ export default function PricingWorkspacePage() {
             <p className="text-xs text-ink/60 max-w-md">
               {blockers > 0 && preferred && preferred.status !== "APPROVED"
                 ? `This scenario breaks the client's terms (${blockers} ${blockers === 1 ? "flag" : "flags"} that must be fixed), so it cannot be submitted or approved until the scenario is corrected.`
-                : footerHint}
+                : preferred?.status === "APPROVED" && !existingNegotiation && (approvedBlockers > 0 || approvedUnacknowledged > 0)
+                  ? approvedBlockers > 0
+                    ? "Approved, but it now breaks the client's terms, so it cannot be sent. Return it for correction."
+                    : "Approved. Acknowledge the client-terms flags before sending."
+                  : footerHint}
             </p>
             <div className="flex items-center gap-2 flex-wrap justify-end">
               {canDecide && preferred ? (
