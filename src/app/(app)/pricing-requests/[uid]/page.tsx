@@ -440,13 +440,14 @@ function PricingRequestWorkspaceLoaded({
           <HouseViewCitation requestUid={uid} />
 
           {/* The client's AI policy, before anything is typed: blocked clients get the reason and a manual scope. */}
-          <ClientAiPolicyBanner
-            clientProfileUid={request.clientProfileUid}
-            manualSurface={hasActivePlan ? undefined : "intake"}
-            manualPath="Chat is off for this client. Build the scope by hand: add phases, tasks and hours in the scope panel."
-            className="mt-3 w-full max-w-3xl"
-          />
-          <div className="mt-2 w-full max-w-3xl"><RequestAiCallLog requestUid={uid} refreshKey={chat.messages.length} /></div>
+          <div className="mt-3 w-full max-w-3xl space-y-1">
+            <ClientAiPolicyBanner
+              clientProfileUid={request.clientProfileUid}
+              manualSurface={hasActivePlan ? undefined : "intake"}
+              manualPath="Chat is off for this client. Build the scope by hand: add phases, tasks and hours in the scope panel."
+            />
+            <RequestAiCallLog requestUid={uid} refreshKey={chat.messages.length} />
+          </div>
           {/* The client's guideline terms, before any scenario: caps by level, staffing, budget, approval, increment. */}
           <IntakeGuidelineTerms
             clientProfileUid={request.clientProfileUid}

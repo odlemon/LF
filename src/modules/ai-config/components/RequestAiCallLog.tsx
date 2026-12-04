@@ -23,7 +23,7 @@ export function RequestAiCallLog({ requestUid, refreshKey }: { requestUid: strin
   const calls = log.calls.length;
   const refusals = log.refusals.length;
   return (
-    <details className="w-full text-xs text-ink/70">
+    <details className="text-xs text-ink/70">
       <summary className="cursor-pointer font-semibold text-ink/80">
         Model log: {calls === 0 ? "no model calls" : `${calls} model call${calls === 1 ? "" : "s"}`}
         {refusals > 0 ? `, ${refusals} refused by the client's AI policy` : ""}

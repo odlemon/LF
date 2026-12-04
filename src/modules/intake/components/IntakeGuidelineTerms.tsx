@@ -27,7 +27,7 @@ export function IntakeGuidelineTerms({
   const loadKey = `${clientProfileUid}|${expectedStartDate ?? ""}`;
   const [loaded, setLoaded] = useState<{ key: string; terms: FrontDoorClientTerm[] } | null>(null);
   const terms = loaded?.key === loadKey ? loaded.terms : null;
-  const [open, setOpen] = useState(true);
+  const [openChoice, setOpenChoice] = useState<boolean | null>(null);
   const [quotes, setQuotes] = useState(false);
   const [saving, setSaving] = useState(false);
   const [dateError, setDateError] = useState<string | null>(null);
@@ -58,7 +58,7 @@ export function IntakeGuidelineTerms({
   };
 
   const startDate = requestUid ? (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border px-4 py-2 text-xs text-ink/70">
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border px-4 py-2 text-xs text-ink/60">
       <label htmlFor={`start-${requestUid}`} className="font-semibold text-ink">
         Matter starts
       </label>
@@ -73,9 +73,9 @@ export function IntakeGuidelineTerms({
       <span>
         {expectedStartDate
           ? expectedStartDate > new Date().toISOString().slice(0, 10)
-            ? `Terms shown are those in force on ${formatDay(expectedStartDate)}.`
-            : "That date has passed, so the terms in force today apply to the work from now on."
-          : "Not set, so today's terms are shown. Set it to check against the terms in force when work starts."}
+            ? `Terms in force on ${formatDay(expectedStartDate)}`
+            : "Date has passed, so today's terms apply"
+          : "Not set, so today's terms apply"}
       </span>
       {dateError && <span role="alert" className="font-semibold text-ink">{dateError}</span>}
     </div>
@@ -97,18 +97,22 @@ export function IntakeGuidelineTerms({
     );
   }
 
+  // A short guideline reads at a glance, so it stays open; a long one starts collapsed behind its header.
+  const open = openChoice ?? terms.length <= 3;
+  const setOpen = (update: (value: boolean) => boolean) => setOpenChoice(update(open));
+
   return (
     <section aria-labelledby="intake-guideline-terms" className={`rounded-2xl border border-border bg-surface ${className}`}>
-      <div className="flex items-center justify-between gap-3 px-4 py-3">
-        <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/55">The client&apos;s guideline</p>
-          <h2 id="intake-guideline-terms" className="text-sm font-bold text-ink">
-            What this pricing has to respect · {terms.length} {terms.length === 1 ? "term" : "terms"}
-          </h2>
-        </div>
+      <div className="flex items-center justify-between gap-3 px-4 py-2.5">
+        <h2 id="intake-guideline-terms" className="min-w-0 truncate text-sm font-bold text-ink">
+          Client guideline
+          <span className="ml-2 font-medium text-ink/50">
+            {terms.length} {terms.length === 1 ? "term" : "terms"}
+          </span>
+        </h2>
         <div className="flex shrink-0 items-center gap-3">
           {open && (
-            <button type="button" onClick={() => setQuotes((value) => !value)} className="text-xs font-semibold text-ink/60 underline-offset-2 hover:text-ink hover:underline">
+            <button type="button" onClick={() => setQuotes((value) => !value)} className="text-xs font-medium text-ink/55 underline-offset-2 hover:text-ink hover:underline">
               {quotes ? "Hide clause text" : "Show clause text"}
             </button>
           )}
