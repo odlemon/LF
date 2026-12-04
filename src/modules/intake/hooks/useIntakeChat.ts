@@ -543,6 +543,34 @@ export function useIntakeChat(
     [onScopeGenerated]
   );
 
+  const scopeRef = useRef(scope);
+  useEffect(() => {
+    scopeRef.current = scope;
+  }, [scope]);
+
+  /**
+   * After Stop (or a dropped stream) the server may still finish the change it was making, and the
+   * stream never delivers the result. Re-read the scope a few times so the panel matches what was
+   * actually applied, instead of staying stale until a reload.
+   */
+  const reconcileScopeAfterInterrupt = useCallback(async () => {
+    for (const waitMs of [1500, 3500, 6000]) {
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
+      if (requestUidRef.current !== uid) return;
+      try {
+        const latest = await intakeApi.getScope(uid);
+        if (
+          latest?.phases?.length &&
+          JSON.stringify(latest) !== JSON.stringify(scopeRef.current)
+        ) {
+          applyScopeUpdate(latest);
+        }
+      } catch {
+        // No scope yet, or a network blip: the next pass or a reload will catch up.
+      }
+    }
+  }, [uid, applyScopeUpdate]);
+
   const fallbackSendMessage = useCallback(
     async (content: string, optimisticUserId: string) => {
       try {
@@ -865,6 +893,7 @@ export function useIntakeChat(
             )
           );
           finalizeStream();
+          void reconcileScopeAfterInterrupt();
           toast("Stopped — next queued message will send");
           return;
         }
@@ -892,6 +921,7 @@ export function useIntakeChat(
               )
             );
             finalizeStream();
+            void reconcileScopeAfterInterrupt();
             try {
               await refreshMessagesFromServer();
             } catch {
@@ -933,6 +963,7 @@ export function useIntakeChat(
       refreshMessagesFromServer,
       freezeAiPlaceholderAndStartNew,
       applyScopeUpdate,
+      reconcileScopeAfterInterrupt,
       advanceScopeProgress,
     ]
   );
