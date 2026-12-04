@@ -321,7 +321,8 @@ function PricingRequestWorkspaceLoaded({
   };
 
   const isCancelled = request.status === "CANCELLED";
-  const aiBlocked = isAiBlocked(useClientAiStanding(request.clientProfileUid).standing);
+  const aiStanding = useClientAiStanding(request.clientProfileUid);
+  const aiBlocked = isAiBlocked(aiStanding.standing);
   const isConfirmed =
     displayChatMode === "SCOPE_CONFIRMED" || request.status === "SCOPE_CONFIRMED";
   const showConfirmScope =
@@ -462,6 +463,7 @@ function PricingRequestWorkspaceLoaded({
             disabled={isCancelled || aiBlocked}
             isAttaching={attachmentHook.isAttaching}
             chatMode={displayChatMode}
+            aiBlocked={aiStanding.standing ? aiBlocked : undefined}
             layout={scopeOpen ? "split" : "centered"}
           />
         </div>
@@ -481,6 +483,7 @@ function PricingRequestWorkspaceLoaded({
             feeEarnerLevels={feeEarnerLevels}
             practiceAreas={practiceAreas}
             onCollapse={() => setScopeOpen(false)}
+            aiBlocked={aiBlocked}
             isBuilding={Boolean(chat.scopeBuildActive && !scopeGenerated)}
             buildProgressStep={chat.scopeProgressStep}
             buildProgressLabel={chat.scopeProgressLabel}

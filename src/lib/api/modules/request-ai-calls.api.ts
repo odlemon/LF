@@ -13,6 +13,10 @@ export interface RequestAiCall {
 export interface RequestAiRefusal {
   at: string;
   detail: string;
+  /** Plain-language fields supplied by newer backends; absent on older ones. */
+  reason?: string | null;
+  purpose?: string | null;
+  purposeLabel?: string | null;
 }
 
 export interface RequestAiCallLog {

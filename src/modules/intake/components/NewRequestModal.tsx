@@ -147,14 +147,14 @@ export function NewRequestModal({ isOpen, onClose, onCreate }: NewRequestModalPr
           )}
         </PermissionGate>
 
-        {clientProfileUid && <ClientGuidelineTerms clientProfileUid={clientProfileUid} />}
-
         {clientProfileUid && (
           <ClientAiPolicyBanner
             clientProfileUid={clientProfileUid}
             manualPath="You can still create the request; the scope is built by hand and the chat stays off."
           />
         )}
+
+        {clientProfileUid && <ClientGuidelineTerms key={clientProfileUid} clientProfileUid={clientProfileUid} />}
 
         <div className="flex flex-col gap-1.5">
           <label className="text-xs font-semibold text-ink/80 uppercase tracking-wider">
@@ -225,7 +225,6 @@ function ClientGuidelineTerms({ clientProfileUid }: { clientProfileUid: string }
 
   useEffect(() => {
     const controller = new AbortController();
-    setTerms(null);
     getClientGuidelineTerms(clientProfileUid, controller.signal).then(setTerms).catch(() => {
       if (!controller.signal.aborted) setTerms([]);
     });

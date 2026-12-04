@@ -228,6 +228,7 @@ export function RateCoachWorkspace({
         {aiPolicyDenial && (
           <AiPolicyNotice
             className="mt-3"
+            neutral
             denial={aiPolicyDenial}
             manualPath="Adjust the proposed rates yourself in the editor, or message the firm directly."
             continueLabel="Continue without the coach"

@@ -33,6 +33,14 @@ export function useClientAiStanding(clientProfileUid: string | null | undefined)
   return { loading: Boolean(clientProfileUid) && current === null, standing: current?.standing ?? null };
 }
 
+/** The parent client a policy is inherited from, when the backend says so. */
+export function inheritedFromLabel(standing: ClientAiStanding | null): string | null {
+  if (!standing) return null;
+  const name = standing.inheritedFromName?.trim();
+  if (name) return name;
+  return standing.inheritedFrom || standing.inherited ? "a parent client" : null;
+}
+
 export function isAiBlocked(standing: ClientAiStanding | null): boolean {
   return standing?.aiUse === "BLOCKED";
 }
@@ -56,6 +64,7 @@ export function ClientAiPolicyBanner({
   if (!clientProfileUid) return null;
   if (loading) return <div className={`h-14 animate-pulse rounded-2xl bg-field ${className}`} aria-hidden="true" />;
   if (!standing) return null;
+  const inherited = inheritedFromLabel(standing);
   if (standing.aiUse === "BLOCKED") {
     const denial: AiPolicyDeniedError = {
       code: "AI_POLICY_DENIED",
@@ -66,15 +75,17 @@ export function ClientAiPolicyBanner({
       clientProfileUid,
     };
     return (
-      <AiPolicyNotice
-        denial={denial}
-        manualPath={manualPath}
-        className={className}
-        continueLabel="Scope manually"
-        onContinue={manualSurface
-          ? () => window.dispatchEvent(new CustomEvent(AI_POLICY_MANUAL_EVENT, { detail: { surface: manualSurface } }))
-          : undefined}
-      />
+      <div className={className}>
+        <AiPolicyNotice
+          denial={denial}
+          manualPath={manualPath}
+          continueLabel="Scope manually"
+          onContinue={manualSurface
+            ? () => window.dispatchEvent(new CustomEvent(AI_POLICY_MANUAL_EVENT, { detail: { surface: manualSurface } }))
+            : undefined}
+        />
+        {inherited && <InheritedPill name={inherited} />}
+      </div>
     );
   }
   return (
@@ -83,6 +94,15 @@ export function ClientAiPolicyBanner({
       {standing.aiUse === "LOCAL_ONLY"
         ? "only a model the firm has marked self-hosted may be used for this client."
         : "AI may be used for this client."}
+      {inherited && <InheritedPill name={inherited} />}
     </p>
+  );
+}
+
+function InheritedPill({ name }: { name: string }) {
+  return (
+    <span className="ml-1 mt-2 inline-flex items-center rounded-full border border-border bg-field px-2.5 py-0.5 text-[11px] font-semibold text-ink/70">
+      Inherited from {name}
+    </span>
   );
 }

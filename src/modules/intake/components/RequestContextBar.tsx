@@ -116,7 +116,7 @@ export function RequestContextBar({
         )}
         <Pill
           icon={<HiOutlineClipboardList className="h-3.5 w-3.5" />}
-          label={`Model log${log ? ` · ${calls}` : ""}`}
+          label={`Model log${log ? ` · ${calls} ${calls === 1 ? "call" : "calls"}${refusals > 0 ? ` · ${refusals} refused` : ""}` : ""}`}
           alert={refusals > 0}
           active={active === "log"}
           controls={`${panelId}-log`}

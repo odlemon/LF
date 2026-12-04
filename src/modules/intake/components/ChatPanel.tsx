@@ -24,6 +24,8 @@ interface ChatPanelProps {
   disabled?: boolean;
   isAttaching?: boolean;
   chatMode?: ChatMode;
+  /** Live client AI policy: true blocked, false permitted, undefined while unread. */
+  aiBlocked?: boolean;
   /** When scope is open: half width. When collapsed: centered ChatGPT-style column. */
   layout?: "split" | "centered";
 }
@@ -45,6 +47,7 @@ export function ChatPanel({
   disabled = false,
   isAttaching = false,
   chatMode,
+  aiBlocked,
   layout = "split",
 }: ChatPanelProps) {
   const streamingMessage = streamingMessageId
@@ -126,8 +129,9 @@ export function ChatPanel({
                 Hi, I&apos;m Lysp.
               </h3>
               <p className="text-sm text-ink/60 leading-relaxed">
-                Describe the matter, attach an RFP or brief, or ask for comparable
-                past scopes. When you&apos;re ready, ask me to generate the scope.
+                {aiBlocked
+                  ? "AI is switched off for this client, so I can't draft a scope. Open the scope panel and build it by hand: add phases, tasks and hours."
+                  : "Describe the matter, attach an RFP or brief, or ask for comparable past scopes. When you're ready, ask me to generate the scope."}
               </p>
             </div>
           </div>
@@ -169,6 +173,7 @@ export function ChatPanel({
                       : undefined
                   }
                   onRemoveQueued={onRemoveQueued}
+                  aiBlocked={aiBlocked}
                 />
               );
             })}
@@ -209,11 +214,17 @@ export function ChatPanel({
           </div>
         )}
 
-        {chatMode === "SCOPE_CONFIRMED" && (
+        {aiBlocked ? (
+          <p className="mb-2 text-center text-[11px] font-medium text-ink/70" role="status">
+            {chatMode === "SCOPE_CONFIRMED"
+              ? "Scope is locked. Chat is off because AI isn't permitted for this client."
+              : "Chat is off because AI isn't permitted for this client. Build the scope by hand in the scope panel."}
+          </p>
+        ) : chatMode === "SCOPE_CONFIRMED" ? (
           <p className="mb-2 text-center text-[11px] text-ink/60">
             Scope is locked — you can still ask questions.
           </p>
-        )}
+        ) : null}
 
         <input
           ref={fileInputRef}
@@ -226,7 +237,7 @@ export function ChatPanel({
         <div
           className={`flex items-end gap-1 border border-border bg-surface shadow-[0_2px_12px_rgba(10,10,10,0.04)] transition-[border-radius] ${
             composerTall ? "rounded-[26px]" : "rounded-full"
-          } ${inputBlocked ? "opacity-70" : ""}`}
+          } ${aiBlocked ? "bg-field opacity-60 border-dashed" : inputBlocked ? "opacity-70" : ""}`}
         >
           <button
             type="button"
@@ -244,7 +255,9 @@ export function ChatPanel({
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={
-              isAttaching
+              aiBlocked
+                ? "Chat is off for this client"
+                : isAttaching
                 ? "Uploading document..."
                 : isAiThinking
                   ? "Send another message — it will wait in queue…"

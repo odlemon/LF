@@ -34,6 +34,8 @@ interface ScopePanelProps {
   buildProgressStep?: ScopeProgressStepId | null;
   buildProgressLabel?: string | null;
   isBuilding?: boolean;
+  /** The client's AI is blocked: the empty state tells the user to build by hand. */
+  aiBlocked?: boolean;
   onUpdatePhase: (phaseUid: string, command: UpdatePhaseCommand) => Promise<unknown>;
   onAddPhase: (command: CreatePhaseCommand) => Promise<unknown>;
   onDeletePhase: (phaseUid: string) => Promise<unknown>;
@@ -56,6 +58,7 @@ export function ScopePanel({
   buildProgressStep = null,
   buildProgressLabel = null,
   isBuilding = false,
+  aiBlocked = false,
   onUpdatePhase,
   onAddPhase,
   onDeletePhase,
@@ -212,16 +215,24 @@ export function ScopePanel({
               Your engagement plan
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-ink/60">
-              Chat with Lysp about the matter. When you&apos;re ready, ask it to
-              generate the scope — phases, hours, and assumptions will appear here.
+              {aiBlocked
+                ? "AI is switched off for this client, so the scope is built by hand: add phases, tasks and hours here."
+                : "Chat with Lysp about the matter. When you're ready, ask it to generate the scope — phases, hours, and assumptions will appear here."}
             </p>
 
             <div className="mt-8 space-y-2.5 text-left">
-              {[
-                "Describe the deal or attach an RFP",
-                "Ask for comparable past matters",
-                "Say “generate the scope” when ready",
-              ].map((step, i) => (
+              {(aiBlocked
+                ? [
+                    "Choose Build the scope by hand below",
+                    "Add phases, then tasks and hours",
+                    "Add assumptions and confirm the scope",
+                  ]
+                : [
+                    "Describe the deal or attach an RFP",
+                    "Ask for comparable past matters",
+                    "Say “generate the scope” when ready",
+                  ]
+              ).map((step, i) => (
                 <div
                   key={step}
                   className="flex items-center gap-3 rounded-[2rem] border border-border/80 bg-surface/80 px-4 py-3"
@@ -235,7 +246,7 @@ export function ScopePanel({
             </div>
 
             <div className="mt-6 border-t border-border pt-5">
-              <p className="text-xs leading-5 text-ink/60">Rather not use the assistant, or it is unavailable?</p>
+              <p className="text-xs leading-5 text-ink/60">{aiBlocked ? "No assistant for this client." : "Rather not use the assistant, or it is unavailable?"}</p>
               <button
                 type="button"
                 onClick={() => window.dispatchEvent(new CustomEvent(AI_POLICY_MANUAL_EVENT, { detail: { surface: "intake" } }))}

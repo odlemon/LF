@@ -5,6 +5,36 @@ import { getRequestAiCalls } from "@/lib/api/modules/request-ai-calls.api";
 import type { RequestAiCallLog as Log } from "@/lib/api/modules/request-ai-calls.api";
 import { formatDateTime } from "@/lib/utils/format";
 
+const REASON_WORDS: Record<string, string> = {
+  CLIENT_POLICY: "the client's AI policy does not allow it",
+  POLICY_NOT_PERMITTED: "the client has not permitted AI",
+  POLICY_UNKNOWN: "no AI policy is on record for the client",
+  PROVIDER_NOT_LOCAL: "the client allows self-hosted AI only",
+  CLIENT_RESTRICTED: "the firm has restricted this client from AI",
+  NO_POLICY: "no AI policy is on record for the client",
+};
+const PURPOSE_WORDS: Record<string, string> = {
+  PRICING: "Pricing",
+  INTAKE: "Scoping chat",
+  SCOPE: "Scope drafting",
+  NEGOTIATION: "Negotiation advice",
+  ANALYTICS: "Analytics",
+  GUIDELINE: "Guideline reading",
+};
+const title = (value: string) => value.toLowerCase().replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+
+/** A refusal in plain words: prefers the server's reason/purposeLabel, otherwise reads the raw "DENIED policy=..." string. */
+export function describeRefusal(refusal: Log["refusals"][number]): { purpose: string; reason: string } {
+  const raw = refusal.detail ?? "";
+  const field = (key: string) => new RegExp(`${key}=([A-Za-z_]+)`).exec(raw)?.[1];
+  const purposeKey = refusal.purpose ?? field("purpose");
+  const purpose = refusal.purposeLabel?.trim() || (purposeKey ? PURPOSE_WORDS[purposeKey] ?? title(purposeKey) : "Model call");
+  const reasonKey = field("reason");
+  const reason = refusal.reason?.trim()
+    || (reasonKey ? `Not sent: ${REASON_WORDS[reasonKey] ?? title(reasonKey).toLowerCase()}.` : /^DENIED/.test(raw) ? "Not sent: the client's AI policy does not allow it." : raw || "Not sent.");
+  return { purpose, reason };
+}
+
 /** Every model call made for this request, and each time the client's AI policy refused one. */
 export function useRequestAiCalls(requestUid: string, refreshKey?: unknown) {
   const [log, setLog] = useState<Log | null>(null);
@@ -34,7 +64,7 @@ export function AiCallLogList({ log }: { log: Log }) {
     <div>
       <p className="border-b border-border bg-field/50 px-4 py-2 text-[11px] font-medium text-ink/60">
         {calls} {calls === 1 ? "call" : "calls"} · {tokensIn.toLocaleString()} in / {tokensOut.toLocaleString()} out
-        {refusals > 0 ? ` · ${refusals} refused by the client's AI policy` : ""}
+        {refusals > 0 ? ` · ${refusals} refused, so nothing was sent to a model` : ""}
       </p>
       <ul className="divide-y divide-border">
         {log.calls.map((call, index) => (
@@ -54,8 +84,15 @@ export function AiCallLogList({ log }: { log: Log }) {
         ))}
         {log.refusals.map((refusal, index) => (
           <li key={`r-${index}`} className="px-4 py-2.5">
-            <p className="text-xs font-semibold text-ink">Refused</p>
-            <p className="text-[11px] text-ink/60">{formatDateTime(refusal.at)} · {refusal.detail}</p>
+            {(() => {
+              const { purpose, reason } = describeRefusal(refusal);
+              return (
+                <>
+                  <p className="text-xs font-semibold text-ink">{purpose} · refused</p>
+                  <p className="text-[11px] text-ink/60">{formatDateTime(refusal.at)} · {reason}</p>
+                </>
+              );
+            })()}
           </li>
         ))}
       </ul>

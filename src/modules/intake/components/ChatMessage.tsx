@@ -2,6 +2,7 @@ import React from "react";
 import { HiStop } from "react-icons/hi";
 import { ChatBubble } from "../types";
 import { MarkdownContent } from "./MarkdownContent";
+import { formatDateTime } from "@/lib/utils/format";
 import { AiPolicyNotice, AI_POLICY_MANUAL_EVENT } from "@/modules/ai-config/components/AiPolicyNotice";
 
 interface ChatMessageProps {
@@ -9,6 +10,8 @@ interface ChatMessageProps {
   isStreaming?: boolean;
   onCancelStream?: () => void;
   onRemoveQueued?: (messageId: string) => void;
+  /** Live policy: true while the client's AI is blocked, false once permitted, undefined while unread. */
+  aiBlocked?: boolean;
 }
 
 function ChatMessageComponent({
@@ -16,10 +19,22 @@ function ChatMessageComponent({
   isStreaming = false,
   onCancelStream,
   onRemoveQueued,
+  aiBlocked,
 }: ChatMessageProps) {
   // Tool steps are rendered by ThinkingProcess — skip standalone pills
   if (message.type === "tool") {
     return null;
+  }
+
+  if (message.type === "ai_policy" && message.aiPolicy && aiBlocked === false) {
+    // The restriction was lifted since this was recorded: keep the record, but say plainly that it is history.
+    const when = message.createdAt ? formatDateTime(message.createdAt) : null;
+    return (
+      <p className="mb-3.5 rounded-full border border-dashed border-border bg-field/60 px-4 py-2 text-center text-[11px] text-ink/60" role="note">
+        <span className="font-semibold text-ink/70">Earlier{when ? ` (${when})` : ""}:</span>{" "}
+        AI was not available for this client at the time. That no longer applies; AI is permitted now.
+      </p>
+    );
   }
 
   if (message.type === "ai_policy" && message.aiPolicy) {

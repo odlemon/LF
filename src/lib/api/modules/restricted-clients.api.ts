@@ -13,6 +13,10 @@ export interface ClientAiStanding {
   restrictionReason: string | null;
   restrictedBy: string | null;
   restrictedAt: string | null;
+  /** Set when the effective policy comes from a parent client (field names may vary while the backend lands). */
+  inheritedFrom?: string | null;
+  inheritedFromName?: string | null;
+  inherited?: boolean;
 }
 
 const BASE = "/api/v1/ai-config/restricted-clients";

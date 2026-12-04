@@ -38,6 +38,7 @@ export function AiPolicyNotice({
   continueLabel = "Continue manually",
   onContinue,
   className = "",
+  neutral = false,
 }: {
   denial: AiPolicyDeniedError;
   /** One sentence on what to do by hand, in this surface's terms. */
@@ -45,8 +46,12 @@ export function AiPolicyNotice({
   continueLabel?: string;
   onContinue?: () => void;
   className?: string;
+  /** For the client portal: no firm-internal policy wording, one neutral sentence. */
+  neutral?: boolean;
 }) {
-  const copy = REASON_COPY[denial.reason] ?? REASON_COPY.POLICY_UNKNOWN;
+  const copy = neutral
+    ? { title: "AI assistance isn't available for this proposal.", body: "Please contact the firm." }
+    : (REASON_COPY[denial.reason] ?? REASON_COPY.POLICY_UNKNOWN);
   return (
     <div
       role="status"
@@ -57,10 +62,10 @@ export function AiPolicyNotice({
           <HiOutlineShieldCheck className="size-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-ink/60">Client AI policy</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-ink/60">{neutral ? "AI assistance" : "Client AI policy"}</p>
           <p className="mt-1 text-sm font-bold text-ink">{copy.title}</p>
           <p className="mt-1 text-xs leading-5 text-ink/60">
-            {copy.body} {manualPath}
+            {neutral ? copy.body : `${copy.body} ${manualPath}`}
           </p>
           {onContinue && (
             <div className="mt-3">
