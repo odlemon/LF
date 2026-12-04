@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { onClientAiStandingChanged } from "@/lib/api/modules/ai-standing-events";
 import type { FormEvent } from "react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
@@ -60,6 +61,7 @@ export function ClientRestrictionCard({ clientProfileUid }: { clientProfileUid: 
   const canManage = usePermission(PERMISSIONS.CLIENT_COVERAGE_CONFIRM);
   const load = useCallback((signal: AbortSignal) => getClientAiStanding(clientProfileUid, signal), [clientProfileUid]);
   const { data, error, loading, reload } = useBillingQuery(load);
+  useEffect(() => onClientAiStandingChanged(reload), [reload]);
   const action = useBillingAction();
   const inheritedParent = data && data.aiUse === "BLOCKED" && data.blockedBy === "RESTRICTED" ? inheritedFromLabel(data) : null;
   const parentUid = data?.inheritedFrom || null;

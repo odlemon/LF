@@ -36,8 +36,11 @@ export function RequestContextBar({
   onExpectedStartDateChange,
   refreshKey,
   manualSurface,
+  threadHasPolicyNotice = false,
   className = "",
 }: {
+  /** True while the thread already shows the policy notice, so the card here would repeat it. */
+  threadHasPolicyNotice?: boolean;
   requestUid: string;
   clientProfileUid: string;
   expectedStartDate: string | null;
@@ -56,7 +59,7 @@ export function RequestContextBar({
   const [saving, setSaving] = useState(false);
   const [dateError, setDateError] = useState<string | null>(null);
 
-  const { loading: aiLoading, standing } = useClientAiStanding(clientProfileUid);
+  const { loading: aiLoading, standing, selfHostedMissing } = useClientAiStanding(clientProfileUid);
   const { log } = useRequestAiCalls(requestUid, refreshKey);
   const terms = useGuidelineTerms(clientProfileUid, expectedStartDate);
   const blocked = isAiBlocked(standing);
@@ -86,7 +89,7 @@ export function RequestContextBar({
 
   return (
     <div className={`w-full ${className}`}>
-      {blocked && (
+      {(blocked || selfHostedMissing) && !threadHasPolicyNotice && (
         <ClientAiPolicyBanner
           clientProfileUid={clientProfileUid}
           manualSurface={manualSurface}
@@ -105,7 +108,7 @@ export function RequestContextBar({
             onClick={() => toggle("positions")}
           />
         )}
-        {!blocked && (
+        {!blocked && !selfHostedMissing && (
           <Pill
             icon={<HiOutlineShieldCheck className="h-3.5 w-3.5" />}
             label={aiLoading ? "AI policy" : standing?.aiUse === "LOCAL_ONLY" ? "AI: self-hosted only" : "AI allowed"}

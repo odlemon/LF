@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { onClientAiStandingChanged } from "@/lib/api/modules/ai-standing-events";
 import type { FormEvent } from "react";
 import { HiOutlineShieldCheck } from "react-icons/hi";
 import { Badge } from "@/components/ui/Badge";
@@ -60,7 +61,9 @@ export function ClientAiPolicyCard({ clientProfileUid }: { clientProfileUid: str
   const load = useCallback((signal: AbortSignal) => getClientAiPolicy(clientProfileUid, signal), [clientProfileUid]);
   const query = useBillingQuery(load);
   const policy = query.data;
-  const { standing } = useClientAiStanding(clientProfileUid);
+  const { reload: reloadPolicy } = query;
+  useEffect(() => onClientAiStandingChanged(reloadPolicy), [reloadPolicy]);
+  const { standing } =useClientAiStanding(clientProfileUid);
   const parent = inheritedFromLabel(standing);
   const inheritedBlock = parent && isAiBlocked(standing) ? { parent, blockedBy: standing?.blockedBy ?? "NOT_PERMITTED" } : null;
   const ownRestricted = !inheritedBlock && isAiBlocked(standing) && standing?.blockedBy === "RESTRICTED";

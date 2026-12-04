@@ -42,6 +42,7 @@ function ChatMessageComponent({
       <div className="mb-3.5">
         <AiPolicyNotice
           denial={message.aiPolicy}
+          inheritedFromName={message.aiPolicy.inheritedFromClientName?.trim() || null}
           manualPath="Build the scope by hand in the scope panel: phases, tasks and hours."
           continueLabel="Scope manually"
           onContinue={() =>

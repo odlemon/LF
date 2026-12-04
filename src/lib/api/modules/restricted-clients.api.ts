@@ -1,5 +1,6 @@
 import { apiClient } from "@/lib/api/client";
 import type { ClientAiPolicyLevel } from "./client-ai-policy.api";
+import { notifyClientAiStandingChanged } from "./ai-standing-events";
 
 /** REQ-012: the firm-wide list of clients for whom AI is never used. */
 export interface ClientAiStanding {
@@ -32,9 +33,13 @@ export async function getClientAiStanding(clientProfileUid: string, signal?: Abo
 }
 
 export async function restrictClient(clientProfileUid: string, reason: string) {
-  return (await apiClient.post<ClientAiStanding>(BASE, { clientProfileUid, reason })).data;
+  const data = (await apiClient.post<ClientAiStanding>(BASE, { clientProfileUid, reason })).data;
+  notifyClientAiStandingChanged(clientProfileUid);
+  return data;
 }
 
 export async function liftClientRestriction(clientProfileUid: string, reason: string) {
-  return (await apiClient.post<ClientAiStanding>(`${BASE}/${encodeURIComponent(clientProfileUid)}/lift`, { reason })).data;
+  const data = (await apiClient.post<ClientAiStanding>(`${BASE}/${encodeURIComponent(clientProfileUid)}/lift`, { reason })).data;
+  notifyClientAiStandingChanged(clientProfileUid);
+  return data;
 }

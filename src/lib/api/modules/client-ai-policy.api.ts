@@ -1,4 +1,5 @@
 ﻿import { apiClient } from "@/lib/api/client";
+import { notifyClientAiStandingChanged } from "./ai-standing-events";
 
 /** R10: a client's position on AI processing of its data. UNKNOWN is enforced as NOT_PERMITTED. */
 export type ClientAiPolicyLevel = "PERMITTED" | "LOCAL_ONLY" | "NOT_PERMITTED" | "UNKNOWN";
@@ -37,6 +38,8 @@ export interface AiPolicyDeniedError {
   policy: ClientAiPolicyLevel | null;
   fallback: "DETERMINISTIC" | "MANUAL";
   clientProfileUid: string | null;
+  /** Set when the block comes from a parent client; the stored in-thread message carries it. */
+  inheritedFromClientName?: string | null;
 }
 
 const policyPath = (clientProfileUid: string) =>
@@ -51,7 +54,9 @@ export async function listClientAiPolicyHistory(clientProfileUid: string, signal
 }
 
 export async function recordClientAiPolicy(clientProfileUid: string, input: RecordClientAiPolicy): Promise<ClientAiPolicy> {
-  return (await apiClient.post<ClientAiPolicy>(policyPath(clientProfileUid), input)).data;
+  const data = (await apiClient.post<ClientAiPolicy>(policyPath(clientProfileUid), input)).data;
+  notifyClientAiStandingChanged(clientProfileUid);
+  return data;
 }
 
 /**
@@ -69,5 +74,6 @@ export function asAiPolicyDenied(error: unknown): AiPolicyDeniedError | null {
     policy: candidate.policy ?? null,
     fallback: candidate.fallback === "DETERMINISTIC" ? "DETERMINISTIC" : "MANUAL",
     clientProfileUid: candidate.clientProfileUid ?? null,
+    inheritedFromClientName: candidate.inheritedFromClientName ?? null,
   };
 }

@@ -40,7 +40,10 @@ export function AiPolicyNotice({
   className = "",
   neutral = false,
   inheritedFromName,
+  titleOverride,
 }: {
+  /** Replaces the headline, for a standing the gateway has not refused yet. */
+  titleOverride?: string;
   /** Set when the block comes from a parent client's policy. */
   inheritedFromName?: string | null;
   denial: AiPolicyDeniedError;
@@ -53,7 +56,9 @@ export function AiPolicyNotice({
   neutral?: boolean;
 }) {
   const base = REASON_COPY[denial.reason] ?? REASON_COPY.POLICY_UNKNOWN;
-  const copy = neutral
+  const copy = titleOverride
+    ? { title: titleOverride, body: "" }
+    : neutral
     ? { title: "AI assistance isn't available for this proposal.", body: "Please contact the firm." }
     : inheritedFromName
       ? denial.reason === "CLIENT_RESTRICTED"

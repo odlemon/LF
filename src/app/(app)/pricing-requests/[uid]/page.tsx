@@ -444,6 +444,7 @@ function PricingRequestWorkspaceLoaded({
             onExpectedStartDateChange={(expectedStartDate) => setRequest({ ...request, expectedStartDate })}
             refreshKey={chat.messages.length}
             manualSurface={hasActivePlan ? undefined : "intake"}
+            threadHasPolicyNotice={aiBlocked && chat.messages.some((m) => m.type === "ai_policy")}
             className="mt-3 max-w-3xl shrink-0 px-4 sm:px-0"
           />
 
