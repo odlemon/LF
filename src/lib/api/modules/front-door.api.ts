@@ -72,7 +72,8 @@ export type FrontDoorFlagCode =
   /** A later guideline version is published; with no start date the scenario is blocked. */
   | "TERMS_CHANGE_AHEAD";
 
-export type FrontDoorFixTarget = "SCENARIO" | "CLIENT_COVERAGE" | "GUIDELINES" | "RATEBOOK" | "CLIENT_PACK";
+/** REQUEST: fixed on the request itself (its start date), not by editing the scenario. */
+export type FrontDoorFixTarget = "SCENARIO" | "REQUEST" | "CLIENT_COVERAGE" | "GUIDELINES" | "RATEBOOK" | "CLIENT_PACK";
 
 export interface FrontDoorLinks {
   requestUid: string | null;

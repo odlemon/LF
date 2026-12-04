@@ -157,9 +157,17 @@ export function ScenarioPolicyFlags({
         </p>
       )}
 
-      {blockers.length > 0 && (
+      {blockers.some((flag) => flag.fixTarget === "REQUEST") && (
+        <FlagGroup title="Set on the request" hint="Set the matter's start date on the request to clear this. It stops the scenario being sent.">
+          {blockers.filter((flag) => flag.fixTarget === "REQUEST").map((flag) => (
+            <FlagRow key={flag.key} flag={flag} blocking />
+          ))}
+        </FlagGroup>
+      )}
+
+      {blockers.some((flag) => flag.fixTarget !== "REQUEST") && (
         <FlagGroup title="Must be fixed" hint="Change the scenario to clear these. They stop it being sent.">
-          {blockers.map((flag) => (
+          {blockers.filter((flag) => flag.fixTarget !== "REQUEST").map((flag) => (
             <FlagRow key={flag.key} flag={flag} blocking />
           ))}
         </FlagGroup>

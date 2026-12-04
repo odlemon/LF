@@ -55,6 +55,7 @@ const STATUS_BADGE: Record<FrontDoorStageStatus, { variant: BadgeVariant; label:
 
 const FIX_LABELS: Record<FrontDoorFixTarget, string> = {
   SCENARIO: "Edit scenario",
+  REQUEST: "Set start date",
   CLIENT_COVERAGE: "Record PO",
   GUIDELINES: "Review guideline",
   RATEBOOK: "Open Ratebook",
@@ -123,6 +124,8 @@ function fixHref(requestUid: string, flag: FrontDoorPolicyFlag, clientUid: strin
   switch (flag.fixTarget) {
     case "SCENARIO":
       return `/pricing-requests/${encodeURIComponent(requestUid)}/pricing`;
+    case "REQUEST":
+      return `/pricing-requests/${encodeURIComponent(requestUid)}`;
     case "CLIENT_COVERAGE":
       return billing({ view: "clients", client: flag.fixTargetUid ?? clientUid });
     case "GUIDELINES":

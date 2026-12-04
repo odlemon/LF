@@ -263,6 +263,8 @@ export default function PricingWorkspacePage() {
   const blockers = gate?.blockers ?? 0;
   const unacknowledged = gate?.unacknowledged ?? 0;
   const approvedBlockers = approvedUid ? blockers : 0;
+  // UAT 1 round 7: a blocker fixed on the request (its start date) is not fixed by returning or editing the scenario.
+  const startDateOnly = gate?.startDateOnly ?? false;
   const approvedUnacknowledged = approvedUid ? unacknowledged : 0;
   const canSendToClient = !!approvedUid && gate !== null && blockers === 0 && unacknowledged === 0;
 
@@ -408,12 +410,14 @@ export default function PricingWorkspacePage() {
               <div className="min-w-0">
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink/60">Next step</p>
                 <p className="mt-0.5 text-sm font-semibold text-ink tracking-tight">
-                  {approvedBlockers > 0
+                  {approvedBlockers > 0 && startDateOnly
+                    ? "The client's terms change later and this matter has no start date. Set the start date on the request before sending."
+                    : approvedBlockers > 0
                     ? `This approved scenario now breaks the client's terms (${approvedBlockers === 1 ? "1 flag" : `${approvedBlockers} flags`}). Return it for correction, fix the scenario, and resubmit it for approval.`
                     : `Acknowledge ${approvedUnacknowledged === 1 ? "the flag" : `the ${approvedUnacknowledged} flags`} on this scenario, with a reason, before sending it to ${clientName}.`}
                 </p>
               </div>
-              {approvedBlockers > 0 && (
+              {approvedBlockers > 0 && !startDateOnly && (
                 <Button
                   variant="secondary"
                   className="shrink-0"
@@ -517,7 +521,9 @@ export default function PricingWorkspacePage() {
 
           <div className="relative shrink-0 border-t border-border bg-surface/95 backdrop-blur-sm px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs text-ink/60 max-w-md">
-              {blockers > 0 && preferred && preferred.status !== "APPROVED"
+              {blockers > 0 && startDateOnly && preferred && !existingNegotiation
+                ? "The client's terms change later and this matter has no start date. Set the start date on the request to submit, approve or send this scenario."
+                : blockers > 0 && preferred && preferred.status !== "APPROVED"
                 ? `This scenario breaks the client's terms (${blockers} ${blockers === 1 ? "flag" : "flags"} that must be fixed), so it cannot be submitted or approved until the scenario is corrected.`
                 : preferred?.status === "APPROVED" && !existingNegotiation && (approvedBlockers > 0 || approvedUnacknowledged > 0)
                   ? approvedBlockers > 0

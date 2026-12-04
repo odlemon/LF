@@ -13,6 +13,8 @@ export function announceFlagsChanged() {
 export interface ScenarioTermsGate {
   /** Flags that stop approval and sending outright. */
   blockers: number;
+  /** True when every blocker is fixed on the request (its start date), not by changing the scenario. */
+  startDateOnly: boolean;
   /** Flags that must be acknowledged, with a reason, before sending. */
   unacknowledged: number;
 }
@@ -50,6 +52,9 @@ export function useScenarioTermsGate(
           uid: scenarioUid,
           gate: {
             blockers: mine.filter((flag) => flag.severity === "BLOCKER").length,
+            startDateOnly:
+              mine.some((flag) => flag.severity === "BLOCKER") &&
+              mine.filter((flag) => flag.severity === "BLOCKER").every((flag) => flag.fixTarget === "REQUEST"),
             unacknowledged: mine.filter((flag) => flag.acknowledgementRequired && !acknowledged.has(flag.key)).length,
           },
         });
