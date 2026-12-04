@@ -217,8 +217,8 @@ export function ChatPanel({
         {aiBlocked ? (
           <p className="mb-2 text-center text-[11px] font-medium text-ink/70" role="status">
             {chatMode === "SCOPE_CONFIRMED"
-              ? "Scope is locked. Chat is off because AI isn't permitted for this client."
-              : "Chat is off because AI isn't permitted for this client. Build the scope by hand in the scope panel."}
+              ? "Scope is locked. Chat is off because AI is not available for this client."
+              : "Chat is off because AI is not available for this client. Build the scope by hand in the scope panel."}
           </p>
         ) : chatMode === "SCOPE_CONFIRMED" ? (
           <p className="mb-2 text-center text-[11px] text-ink/60">

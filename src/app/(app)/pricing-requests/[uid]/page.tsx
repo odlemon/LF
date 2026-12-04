@@ -322,7 +322,9 @@ function PricingRequestWorkspaceLoaded({
 
   const isCancelled = request.status === "CANCELLED";
   const aiStanding = useClientAiStanding(request.clientProfileUid);
-  const aiBlocked = isAiBlocked(aiStanding.standing);
+  // One blocked state for the whole page: blocked by policy, or self-hosted only with no self-hosted model active.
+  // Unknown (still loading, or lookup failed) is not blocked; the server enforces either way.
+  const aiBlocked = isAiBlocked(aiStanding.standing) || aiStanding.selfHostedMissing;
   const isConfirmed =
     displayChatMode === "SCOPE_CONFIRMED" || request.status === "SCOPE_CONFIRMED";
   const showConfirmScope =
