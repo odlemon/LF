@@ -80,6 +80,8 @@ function actionHref(requestUid: string, action: FrontDoorNextAction): Href | nul
     case "SUBMIT_FOR_APPROVAL":
     case "AWAIT_APPROVAL":
     case "CORRECT_SCENARIO":
+    case "SET_START_DATE":
+      return `/pricing-requests/${encodeURIComponent(requestUid)}`;
     case "RESOLVE_POLICY_FLAGS":
     case "START_NEGOTIATION":
       return `/pricing-requests/${encodeURIComponent(requestUid)}/pricing`;

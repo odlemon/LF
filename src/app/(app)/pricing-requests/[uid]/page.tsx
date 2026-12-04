@@ -116,8 +116,16 @@ function PricingRequestWorkspaceLoaded({
     setRequest(updated)
   );
 
+  // UAT 1 round 8: read the request through a ref so a scope update (which sets the request) does not recreate this
+  // callback and feed a render loop.
+  const requestRef = useRef(request);
+  useEffect(() => {
+    requestRef.current = request;
+  });
+
   const onScopeFromChat = useCallback(
     (scope: MatterScope) => {
+      const request = requestRef.current;
       rememberScope(scope);
       setScope(scope);
       setScopeGenerated(true);
@@ -142,7 +150,6 @@ function PricingRequestWorkspaceLoaded({
       setScopeGenerated,
       scopeHook,
       setRequest,
-      request,
     ]
   );
 
@@ -193,7 +200,7 @@ function PricingRequestWorkspaceLoaded({
         chatControlsRef.current?.setScopeGenerated(true);
         chatControlsRef.current?.setChatMode("SCOPE_GENERATED");
         setRequest({
-          ...request,
+          ...requestRef.current,
           scopeGenerated: true,
           status: "SCOPE_GENERATED",
           chatMode: "SCOPE_GENERATED",
@@ -207,7 +214,6 @@ function PricingRequestWorkspaceLoaded({
       setScope,
       setScopeGenerated,
       scopeHook,
-      request,
     ]
   );
 
