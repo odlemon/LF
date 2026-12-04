@@ -10,6 +10,7 @@ import { PartnerReturnBanner } from "./PartnerReturnBanner";
 import { ScenarioChangeTrailPanel } from "./ScenarioChangeTrailPanel";
 import { ConfidenceBreakdown } from "./ConfidenceBreakdown";
 import { ComparablesPanel } from "./ComparablesPanel";
+import { ScenarioPolicyFlags } from "./ScenarioPolicyFlags";
 import {
   GuardrailStrip,
   ClientContextSection,
@@ -299,6 +300,15 @@ export function PartnerReviewView({
               </p>
             </section>
           )}
+
+          {/* UAT 1 round 9: the partner sees the client-terms checks the scenario is approved against. */}
+          <div className="mt-6">
+            <ScenarioPolicyFlags
+              requestUid={scenario.pricingRequestUid}
+              scenarioUid={scenario.id}
+              refreshKey={`${scenario.status}|${scenario.grossFees}`}
+            />
+          </div>
 
           {pack && (
             <div className="mt-6">

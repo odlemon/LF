@@ -229,10 +229,19 @@ export function useIntakeChat(
    */
   const lastReportedFingerprintRef = useRef("");
 
+  /** Everything last handed to the parent, so an identical report is never repeated (UAT 1 round 9). */
+  const lastReportedContentRef = useRef("");
+
   const reportToParent = useCallback(
     (bubbles: ChatBubble[]) => {
       const reported = bubblesToIntakeMessages(bubbles, uid);
+      // createdAt is stamped fresh for a bubble without one, so it is left out of the comparison.
+      const content = JSON.stringify(reported.map((m) => [m.uid, m.role, m.content]));
       lastReportedFingerprintRef.current = messagesFingerprint(reported);
+      if (content === lastReportedContentRef.current) {
+        return;
+      }
+      lastReportedContentRef.current = content;
       onMessagesUpdated?.(reported);
     },
     [onMessagesUpdated, uid]
