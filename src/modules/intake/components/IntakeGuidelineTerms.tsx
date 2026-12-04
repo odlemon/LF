@@ -2,34 +2,96 @@
 
 import { useEffect, useState } from "react";
 import { getClientGuidelineTerms, type FrontDoorClientTerm } from "@/lib/api/modules/front-door.api";
+import { intakeApi } from "@/lib/api/modules/intake.api";
 
 /**
  * The client's guideline terms on the intake page, above the conversation, so pricing sees the caps by level,
  * staffing limit, budget and approval thresholds and billing increment before any scenario exists. Every term
  * carries the clause it comes from; the clause text is one click away.
  */
-export function IntakeGuidelineTerms({ clientProfileUid, className = "" }: { clientProfileUid: string; className?: string }) {
-  const [terms, setTerms] = useState<FrontDoorClientTerm[] | null>(null);
+export function IntakeGuidelineTerms({
+  clientProfileUid,
+  className = "",
+  requestUid,
+  expectedStartDate = null,
+  onExpectedStartDateChange,
+}: {
+  clientProfileUid: string;
+  className?: string;
+  /** With a request, the card shows and edits when the matter starts; terms are read as at that date (BR-1.1). */
+  requestUid?: string;
+  expectedStartDate?: string | null;
+  onExpectedStartDateChange?: (date: string | null) => void;
+}) {
+  // Terms are held with the client and date they were read for, so a change of either shows the skeleton again.
+  const loadKey = `${clientProfileUid}|${expectedStartDate ?? ""}`;
+  const [loaded, setLoaded] = useState<{ key: string; terms: FrontDoorClientTerm[] } | null>(null);
+  const terms = loaded?.key === loadKey ? loaded.terms : null;
   const [open, setOpen] = useState(true);
   const [quotes, setQuotes] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [dateError, setDateError] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
-    setTerms(null);
-    getClientGuidelineTerms(clientProfileUid, controller.signal).then(setTerms).catch(() => {
-      if (!controller.signal.aborted) setTerms([]);
-    });
+    const key = `${clientProfileUid}|${expectedStartDate ?? ""}`;
+    getClientGuidelineTerms(clientProfileUid, controller.signal, expectedStartDate)
+      .then((result) => setLoaded({ key, terms: result }))
+      .catch(() => {
+        if (!controller.signal.aborted) setLoaded({ key, terms: [] });
+      });
     return () => controller.abort();
-  }, [clientProfileUid]);
+  }, [clientProfileUid, expectedStartDate]);
+
+  const saveDate = async (value: string) => {
+    if (!requestUid) return;
+    setSaving(true);
+    setDateError(null);
+    try {
+      const updated = await intakeApi.setExpectedStartDate(requestUid, value || null);
+      onExpectedStartDateChange?.(updated.expectedStartDate ?? null);
+    } catch {
+      setDateError("Couldn't save the start date. Try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const startDate = requestUid ? (
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border px-4 py-2 text-xs text-ink/70">
+      <label htmlFor={`start-${requestUid}`} className="font-semibold text-ink">
+        Matter starts
+      </label>
+      <input
+        id={`start-${requestUid}`}
+        type="date"
+        value={expectedStartDate ?? ""}
+        disabled={saving}
+        onChange={(event) => void saveDate(event.target.value)}
+        className="rounded-lg border border-border bg-surface px-2 py-1 text-xs text-ink"
+      />
+      <span>
+        {expectedStartDate
+          ? `Terms shown are those in force on ${formatDay(expectedStartDate)}.`
+          : "Not set, so today's terms are shown. Set it to check against the terms in force when work starts."}
+      </span>
+      {dateError && <span role="alert" className="font-semibold text-ink">{dateError}</span>}
+    </div>
+  ) : null;
 
   if (terms === null) {
     return <div className={`h-14 animate-pulse rounded-2xl bg-field ${className}`} aria-busy="true" aria-label="Loading the client's guideline terms" />;
   }
   if (terms.length === 0) {
     return (
-      <p className={`rounded-2xl border border-border bg-surface px-4 py-3 text-xs text-ink/60 ${className}`}>
-        No published guideline for this client, so no guideline terms constrain this pricing.
-      </p>
+      <div className={`rounded-2xl border border-border bg-surface ${className}`}>
+        <p className="px-4 py-3 text-xs text-ink/60">
+          No published guideline for this client
+          {expectedStartDate ? ` on ${formatDay(expectedStartDate)}` : ""}, so pricing is not checked against guideline
+          terms.
+        </p>
+        {startDate}
+      </div>
     );
   }
 
@@ -67,8 +129,16 @@ export function IntakeGuidelineTerms({ clientProfileUid, className = "" }: { cli
           ))}
         </ul>
       )}
+      {startDate}
     </section>
   );
+}
+
+function formatDay(iso: string): string {
+  const date = new Date(`${iso}T00:00:00`);
+  return Number.isNaN(date.getTime())
+    ? iso
+    : date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 }
 
 /** "Clause 2.2 - Hourly rate cap (partner): USD 1150" reads as "Clause 2.2" beside a title that already says the rest. */

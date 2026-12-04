@@ -60,6 +60,11 @@ export const TOOL_THINKING: Record<string, ToolThinkingCopy> = {
     done: "Added a task",
     detail: "Broke work into a concrete task with fee earner and hour estimate.",
   },
+  set_expected_start_date: {
+    running: "Recording when the matter starts…",
+    done: "Recorded the start date",
+    detail: "The client's terms in force on that date are the ones this price is checked against.",
+  },
   update_task: {
     running: "Updating task hours or staffing…",
     done: "Updated a task",

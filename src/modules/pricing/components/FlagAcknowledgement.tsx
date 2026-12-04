@@ -137,5 +137,8 @@ export function acknowledgementFor(
   flag: FrontDoorPolicyFlag,
   acknowledgements: FrontDoorFlagAcknowledgement[] | undefined,
 ): FrontDoorFlagAcknowledgement | undefined {
-  return acknowledgements?.find((ack) => ack.flagKey === flag.key && ack.scenarioUid === flag.scenarioUid);
+  // An ADJUSTED record means the user's edit cleared this flag; if the same flag is raised again it is not acknowledged.
+  return acknowledgements?.find(
+    (ack) => ack.flagKey === flag.key && ack.scenarioUid === flag.scenarioUid && ack.decision !== "ADJUSTED",
+  );
 }

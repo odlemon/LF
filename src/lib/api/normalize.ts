@@ -189,5 +189,6 @@ export function normalizePricingRequest(raw: Record<string, unknown>): PricingRe
         : raw.createdByUid != null
         ? String(raw.createdByUid)
         : undefined,
+    expectedStartDate: raw.expectedStartDate != null ? String(raw.expectedStartDate) : null,
   };
 }

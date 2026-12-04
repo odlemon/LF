@@ -459,7 +459,13 @@ function PricingRequestWorkspaceLoaded({
           />
           <div className="mt-2 w-full max-w-3xl"><RequestAiCallLog requestUid={uid} refreshKey={chat.messages.length} /></div>
           {/* The client's guideline terms, before any scenario: caps by level, staffing, budget, approval, increment. */}
-          <IntakeGuidelineTerms clientProfileUid={request.clientProfileUid} className="mt-3 w-full max-w-3xl shrink-0" />
+          <IntakeGuidelineTerms
+            clientProfileUid={request.clientProfileUid}
+            requestUid={uid}
+            expectedStartDate={request.expectedStartDate ?? null}
+            onExpectedStartDateChange={(expectedStartDate) => setRequest({ ...request, expectedStartDate })}
+            className="mt-3 w-full max-w-3xl shrink-0"
+          />
 
           <ChatPanel
             messages={chat.messages}

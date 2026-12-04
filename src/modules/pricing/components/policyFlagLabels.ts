@@ -15,6 +15,7 @@ export const FLAG_LABELS: Record<FrontDoorFlagCode, string> = {
   RATE_LOWERED_TO_CAP: "Rate lowered to cap",
   GRADE_SUBSTITUTED: "Grade substituted",
   TEAM_NOT_RECORDED: "Team size not entered",
+  LIMIT_CURRENCY_UNMATCHED: "Limit in another currency",
 };
 
 export const SEVERITY_LABELS: Record<FrontDoorPolicyFlag["severity"], string> = {

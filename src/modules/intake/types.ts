@@ -32,6 +32,8 @@ export interface PricingRequest {
   createdAt: string;
   updatedAt?: string;
   createdByUid?: string;
+  /** BR-1.1: ISO date the matter is expected to start; the client's terms are read as at this date. */
+  expectedStartDate?: string | null;
 }
 
 export interface IntakeMessage {

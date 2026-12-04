@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import {
   getFrontDoor,
   type FrontDoorFlagAcknowledgement,
+  type FrontDoorGuidelineTerms,
   type FrontDoorPolicyFlag,
 } from "@/lib/api/modules/front-door.api";
 import { FLAG_LABELS } from "./policyFlagLabels";
@@ -27,8 +28,10 @@ export function ScenarioPolicyFlags({
 }) {
   const [flags, setFlags] = useState<FrontDoorPolicyFlag[] | null>(null);
   const [acks, setAcks] = useState<FrontDoorFlagAcknowledgement[]>([]);
+  const [guideline, setGuideline] = useState<FrontDoorGuidelineTerms | null>(null);
   const [version, setVersion] = useState(0);
   const [showDone, setShowDone] = useState(false);
+  const [showFixed, setShowFixed] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -36,6 +39,7 @@ export function ScenarioPolicyFlags({
       .then((view) => {
         setFlags(view.policyFlags.filter((flag) => flag.scenarioUid === scenarioUid));
         setAcks(view.flagAcknowledgements ?? []);
+        setGuideline(view.guidelineTerms ?? null);
       })
       .catch(() => {
         if (!controller.signal.aborted) setFlags(null);
@@ -43,7 +47,65 @@ export function ScenarioPolicyFlags({
     return () => controller.abort();
   }, [requestUid, scenarioUid, refreshKey, version]);
 
-  if (!flags || flags.length === 0) return null;
+  if (!flags) return null;
+
+  // PTP-1.8: flags the user cleared by changing the scenario, newest first, while that flag is not raised again.
+  const current = new Set(flags.map((flag) => flag.key));
+  const fixed = acks
+    .filter((ack) => ack.decision === "ADJUSTED" && ack.scenarioUid === scenarioUid && !current.has(ack.flagKey))
+    .sort((a, b) => b.acknowledgedAt.localeCompare(a.acknowledgedAt));
+  const fixedList =
+    fixed.length > 0 ? (
+      <div className="border-t border-border px-5 py-3">
+        <button
+          type="button"
+          aria-expanded={showFixed}
+          onClick={() => setShowFixed((value) => !value)}
+          className="text-xs font-semibold text-ink/70 underline-offset-2 hover:text-ink hover:underline"
+        >
+          {showFixed ? "Hide" : "Show"} {fixed.length} fixed by editing the scenario
+        </button>
+        {showFixed && (
+          <ul className="mt-2 divide-y divide-border">
+            {fixed.map((ack) => (
+              <li key={ack.uid} className="py-2.5">
+                <p className="text-sm font-semibold text-ink">{FLAG_LABELS[ack.flagCode] ?? ack.flagCode}</p>
+                <p className="mt-0.5 break-words text-[12px] leading-5 text-ink/70">
+                  {ack.reason.replace(/^Cleared by editing the scenario\. The flag read: /, "Was: ")}
+                </p>
+                <p className="mt-0.5 text-[11px] text-ink/55">
+                  Fixed {new Date(ack.acknowledgedAt).toLocaleString()}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    ) : null;
+
+  // PTP-1.9: always say whether a guideline was there to check against, even when nothing is flagged.
+  const published = guideline?.coverage === "PUBLISHED";
+  const guidelineNote = !guideline
+    ? null
+    : published
+      ? `Checked against the client's published guideline${guideline.version ? ` (version ${guideline.version})` : ""}.`
+      : guideline.coverage === "AMBIGUOUS"
+        ? "More than one guideline could apply to this client, so this price was not checked against guideline terms. Settle which guideline applies on the client record."
+        : "No published guideline terms are held for this client, so this price was not checked against guideline terms (rate caps, staffing limits, grades). Any checks below come from the client's other records.";
+
+  if (flags.length === 0) {
+    if (!guidelineNote) return null;
+    return (
+      <section aria-label="Client terms" className="rounded-2xl border border-border bg-surface px-5 py-4">
+        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink/55">Client terms</p>
+        <h3 className="mt-1 text-base font-bold tracking-tight text-ink">
+          {published ? "Within the client's terms" : "No guideline to check against"}
+        </h3>
+        <p className="mt-1 text-[13px] leading-6 text-ink/75">{guidelineNote}</p>
+        {fixedList && <div className="-mx-5 mt-3 -mb-4">{fixedList}</div>}
+      </section>
+    );
+  }
 
   const blockers = flags.filter((flag) => flag.severity === "BLOCKER");
   const rest = flags.filter((flag) => flag.severity !== "BLOCKER");
@@ -67,9 +129,14 @@ export function ScenarioPolicyFlags({
           <h3 className="mt-1 text-base font-bold tracking-tight text-ink">{summary}</h3>
         </div>
         <p className="text-xs text-ink/60">
-          {flags.length} {flags.length === 1 ? "check" : "checks"} against the client&apos;s guideline
+          {flags.length} {flags.length === 1 ? "check" : "checks"} against the client&apos;s terms
         </p>
       </header>
+      {guidelineNote && !published && (
+        <p role="note" className="border-b border-border bg-field/60 px-5 py-3 text-[13px] font-medium leading-6 text-ink">
+          {guidelineNote}
+        </p>
+      )}
 
       {blockers.length > 0 && (
         <FlagGroup title="Must be fixed" hint="Change the scenario to clear these. They stop it being sent.">
@@ -132,6 +199,7 @@ export function ScenarioPolicyFlags({
           )}
         </div>
       )}
+      {fixedList}
     </section>
   );
 }

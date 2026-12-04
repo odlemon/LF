@@ -101,6 +101,15 @@ export const intakeApi = {
     return normalizePricingRequest(res.data as Record<string, unknown>);
   },
 
+  /** BR-1.1: set (or clear with null) when the matter is expected to start. */
+  setExpectedStartDate: async (uid: string, expectedStartDate: string | null): Promise<PricingRequest> => {
+    const res = await apiClient.put(
+      `/api/v1/pricing-requests/${encodeURIComponent(uid)}/expected-start-date`,
+      { expectedStartDate },
+    );
+    return normalizePricingRequest(res.data as Record<string, unknown>);
+  },
+
   sendMessage: async (uid: string, command: SendMessageCommand): Promise<SendMessageResponse> => {
     const res = await apiClient.post(
       ENDPOINTS.PRICING_REQUESTS.MESSAGES(uid),

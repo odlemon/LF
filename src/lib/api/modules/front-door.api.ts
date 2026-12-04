@@ -56,7 +56,9 @@ export type FrontDoorFlagCode =
   /** Lysp moved work from a grade the client does not allow to an allowed grade. */
   | "GRADE_SUBSTITUTED"
   /** The client limits staffing but the scenario records no team; cleared by entering the team. */
-  | "TEAM_NOT_RECORDED";
+  | "TEAM_NOT_RECORDED"
+  /** A budget or approval threshold is in another currency; the fee was not checked against it (never converted). */
+  | "LIMIT_CURRENCY_UNMATCHED";
 
 export type FrontDoorFixTarget = "SCENARIO" | "CLIENT_COVERAGE" | "GUIDELINES" | "RATEBOOK" | "CLIENT_PACK";
 
@@ -152,7 +154,8 @@ export interface FrontDoorFlagAcknowledgement {
   scenarioUid: string;
   flagKey: string;
   flagCode: FrontDoorFlagCode;
-  decision: "ACCEPTED_ADJUSTMENT" | "PROCEEDED";
+  /** ADJUSTED: recorded by Lysp when the user's own edit to the scenario cleared the flag. */
+  decision: "ACCEPTED_ADJUSTMENT" | "PROCEEDED" | "ADJUSTED";
   reason: string;
   acknowledgedBy: string;
   acknowledgedAt: string;
@@ -204,9 +207,13 @@ export interface FrontDoorClientLimits {
   sourceReference: string | null;
 }
 
-export async function getClientGuidelineTerms(clientProfileUid: string, signal?: AbortSignal): Promise<FrontDoorClientTerm[]> {
+export async function getClientGuidelineTerms(
+  clientProfileUid: string,
+  signal?: AbortSignal,
+  asOf?: string | null,
+): Promise<FrontDoorClientTerm[]> {
   const { data } = await apiClient.get<FrontDoorClientTerm[]>("/api/v1/pricing-requests/client-guideline-terms", {
-    params: { clientProfileUid },
+    params: asOf ? { clientProfileUid, asOf } : { clientProfileUid },
     signal,
   });
   return data;
