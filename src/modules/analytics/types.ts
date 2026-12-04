@@ -421,6 +421,8 @@ export interface ClientLeaderboardRow {
 export interface AgreedRateSource {
   agreementReference?: string | null;
   matterReference?: string | null;
+  /** The matter's human-readable title; shown in preference to the reference. */
+  matterTitle?: string | null;
   status?: string | null;
   effectiveFrom?: string | null;
 }

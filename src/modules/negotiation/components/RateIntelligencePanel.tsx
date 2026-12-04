@@ -44,14 +44,15 @@ function sourceOf(level: RateLevelIntelligence): AgreedRateSource | null {
   const source: AgreedRateSource = {
     agreementReference: nested?.agreementReference ?? level.clientAgreedAgreementReference ?? null,
     matterReference: nested?.matterReference ?? level.clientAgreedMatterReference ?? null,
+    matterTitle: nested?.matterTitle ?? null,
     status: nested?.status ?? level.clientAgreedStatus ?? null,
     effectiveFrom: nested?.effectiveFrom ?? level.clientAgreedEffectiveFrom ?? null,
   };
-  return source.agreementReference || source.matterReference ? source : null;
+  return source.matterTitle || source.agreementReference || source.matterReference ? source : null;
 }
 
 function sourceText(source: AgreedRateSource): string {
-  const ref = source.matterReference || source.agreementReference || "";
+  const ref = source.matterTitle || source.matterReference || source.agreementReference || "";
   const status = source.status
     ? source.status.toLowerCase().replace(/_/g, " ").replace(/^active$/, "live")
     : "";
@@ -147,7 +148,6 @@ export function RateIntelligencePanel({ intelligence, isLoading, drafts, currenc
           {ownAgreementShown && /no live or agreed agreement/i.test(intelligence.note)
             ? "This matter's own agreement is shown above. This column lists the client's other matters."
             : intelligence.note}
-          {intelligence.ratesHidden && " Rates hidden for your role."}
         </p>
       </div>
 

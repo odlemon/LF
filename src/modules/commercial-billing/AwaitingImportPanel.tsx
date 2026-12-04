@@ -87,9 +87,8 @@ export function AwaitingImportPanel({ clients, onImported, refreshKey = 0 }: {
                       </Link>
                       {(item.message || item.reason) && (
                         <p className="mt-1 text-xs text-ink/70" role="note">
-                          {item.message}
-                          {item.reason && item.reason !== item.message ? `${item.message ? " " : ""}${item.reason}` : ""}
-                          {item.nextAttemptAt && item.attempts ? ` (attempt ${item.attempts}${item.maxAttempts ? ` of ${item.maxAttempts}` : ""}, will retry at ${formatDateTime(item.nextAttemptAt)})` : ""}
+                          {item.message || item.reason}
+                          {item.nextAttemptAt && item.attempts ? ` It will be tried again at ${formatDateTime(item.nextAttemptAt)}.` : ""}
                         </p>
                       )}
                     </td>
