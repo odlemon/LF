@@ -1,5 +1,7 @@
 ﻿"use client";
 
+import { shortClause } from "@/modules/intake/components/IntakeGuidelineTerms";
+
 import Link from "next/link";
 import { useCallback, type ReactNode } from "react";
 import { HiCheck, HiLockClosed } from "react-icons/hi";
@@ -282,7 +284,11 @@ export function ClientTermsPanel({ terms }: { terms: NonNullable<FrontDoorView["
           <li key={`${term.code}-${index}`} className="py-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className="text-sm font-semibold text-ink">{term.title}</p>
-              {term.clause && <span className="text-xs font-semibold text-ink/60">{term.clause}</span>}
+              {term.clause && (
+                <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-[11px] font-semibold text-ink/70">
+                  {shortClause(term.clause)}
+                </span>
+              )}
             </div>
             <p className="mt-1 text-sm leading-6 text-ink">{term.statement}</p>
             {term.quote && <p className="mt-1 text-xs leading-5 text-ink/60">&ldquo;{term.quote}&rdquo;</p>}

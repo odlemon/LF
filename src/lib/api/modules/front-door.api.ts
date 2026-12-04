@@ -54,7 +54,9 @@ export type FrontDoorFlagCode =
   /** Lysp lowered a rate to the client's cap when it built the scenario. Shown, never silent (A-18). */
   | "RATE_LOWERED_TO_CAP"
   /** Lysp moved work from a grade the client does not allow to an allowed grade. */
-  | "GRADE_SUBSTITUTED";
+  | "GRADE_SUBSTITUTED"
+  /** The client limits staffing but the scenario records no team; cleared by entering the team. */
+  | "TEAM_NOT_RECORDED";
 
 export type FrontDoorFixTarget = "SCENARIO" | "CLIENT_COVERAGE" | "GUIDELINES" | "RATEBOOK" | "CLIENT_PACK";
 

@@ -72,7 +72,7 @@ export function IntakeGuidelineTerms({ clientProfileUid, className = "" }: { cli
 }
 
 /** "Clause 2.2 - Hourly rate cap (partner): USD 1150" reads as "Clause 2.2" beside a title that already says the rest. */
-function shortClause(clause: string): string {
+export function shortClause(clause: string): string {
   const match = clause.match(/^(Clause\s+[\w.]+)/i);
   return match ? match[1] : clause;
 }

@@ -212,19 +212,34 @@ export function useIntakeChat(
   const drainScheduledRef = useRef(false);
   const progressPeakRef = useRef(-1);
 
+  /**
+   * Fingerprint of the messages last handed to the parent. The parent feeds them straight back as
+   * initialMessages; recognising that echo stops a re-sync loop ("Maximum update depth exceeded"),
+   * which happened when the round trip did not reproduce the list exactly (for example a message
+   * without a uid gets a fresh createdAt on every pass).
+   */
+  const lastReportedFingerprintRef = useRef("");
+
+  const reportToParent = useCallback(
+    (bubbles: ChatBubble[]) => {
+      const reported = bubblesToIntakeMessages(bubbles, uid);
+      lastReportedFingerprintRef.current = messagesFingerprint(reported);
+      onMessagesUpdated?.(reported);
+    },
+    [onMessagesUpdated, uid]
+  );
+
   const syncMessages = useCallback(
     (next: ChatBubble[] | ((prev: ChatBubble[]) => ChatBubble[])) => {
       setMessages((prev) => {
         const resolved = typeof next === "function" ? next(prev) : next;
         const deduped = dedupeChatBubbles(resolved);
         // Defer parent sync — calling setState on parent during this updater causes React warnings
-        queueMicrotask(() => {
-          onMessagesUpdated?.(bubblesToIntakeMessages(deduped, uid));
-        });
+        queueMicrotask(() => reportToParent(deduped));
         return deduped;
       });
     },
-    [onMessagesUpdated, uid]
+    [reportToParent]
   );
 
   useEffect(() => {
@@ -239,7 +254,11 @@ export function useIntakeChat(
     }
 
     const fingerprint = messagesFingerprint(initialMessages);
-    if (fingerprint === lastSyncedFingerprintRef.current) {
+    if (
+      fingerprint === lastSyncedFingerprintRef.current ||
+      fingerprint === lastReportedFingerprintRef.current
+    ) {
+      lastSyncedFingerprintRef.current = fingerprint;
       return;
     }
 
@@ -304,9 +323,7 @@ export function useIntakeChat(
       setMessages((prev) => {
         const toolBubbles = prev.filter((m) => m.type === "tool");
         const merged = dedupeChatBubbles([...persisted, ...toolBubbles]);
-        queueMicrotask(() => {
-          onMessagesUpdated?.(bubblesToIntakeMessages(merged, uid));
-        });
+        queueMicrotask(() => reportToParent(merged));
         return merged;
       });
       lastSyncedFingerprintRef.current = messagesFingerprint(serverMessages);
@@ -316,7 +333,7 @@ export function useIntakeChat(
     } catch {
       return null;
     }
-  }, [uid, onMessagesUpdated]);
+  }, [uid, reportToParent]);
 
   const clearFlushInterval = useCallback(() => {
     if (flushIntervalRef.current) {

@@ -14,6 +14,7 @@ export const FLAG_LABELS: Record<FrontDoorFlagCode, string> = {
   PRIOR_APPROVAL_REQUIRED: "Prior approval needed",
   RATE_LOWERED_TO_CAP: "Rate lowered to cap",
   GRADE_SUBSTITUTED: "Grade substituted",
+  TEAM_NOT_RECORDED: "Team size not entered",
 };
 
 export const SEVERITY_LABELS: Record<FrontDoorPolicyFlag["severity"], string> = {
