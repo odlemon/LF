@@ -159,7 +159,8 @@ export interface FrontDoorFlagAcknowledgement {
   flagKey: string;
   flagCode: FrontDoorFlagCode;
   /** ADJUSTED: recorded by Lysp when the user's own edit to the scenario cleared the flag. */
-  decision: "ACCEPTED_ADJUSTMENT" | "PROCEEDED" | "ADJUSTED";
+  /** REVERSED: recorded by Lysp when the user's edit undid one of Lysp's automatic changes. */
+  decision: "ACCEPTED_ADJUSTMENT" | "PROCEEDED" | "ADJUSTED" | "REVERSED";
   reason: string;
   acknowledgedBy: string;
   acknowledgedAt: string;

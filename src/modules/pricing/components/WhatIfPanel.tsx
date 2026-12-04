@@ -468,7 +468,7 @@ export function WhatIfPanel({
           {showCap && (
             <div className="rounded-[2rem] border border-border/50 bg-canvas/40 px-4 py-4">
               <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink/60">
-                Fee cap
+                {pricingModel === "HYBRID" ? "Fixed element" : "Fee cap"}
               </p>
               <div className="mt-2 flex items-baseline gap-1.5">
                 <span className="text-sm text-ink/60">
@@ -483,7 +483,9 @@ export function WhatIfPanel({
                 />
               </div>
               <p className="mt-1.5 text-[11px] text-ink/60">
-                Ceiling for capped or hybrid models
+                {pricingModel === "HYBRID"
+                  ? "Charged in full; time beyond it is billed by the hour"
+                  : "The most the client pays, whatever the hours"}
               </p>
             </div>
           )}

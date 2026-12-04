@@ -1,5 +1,6 @@
 "use client";
 
+import { useScenarioTermsGate } from "@/modules/pricing/hooks/useScenarioTermsGate";
 import { ComparableFeeWarning } from "./ComparableFeeWarning";
 import { useState } from "react";
 import Link from "next/link";
@@ -71,6 +72,11 @@ export function PartnerReviewView({
     null
   );
   const { data: pack } = useApprovalPack(scenario.id);
+  // Never offer what the server will refuse: approval with a blocker, sending with flags not acknowledged.
+  const gate = useScenarioTermsGate(scenario.pricingRequestUid, scenario.id, `${scenario.status}|${scenario.grossFees}`);
+  const blockers = gate?.blockers ?? 0;
+  const unacknowledged = gate?.unacknowledged ?? 0;
+  const sendReady = gate !== null && blockers === 0 && unacknowledged === 0;
   const lines = scenario.lines ?? [];
   const byPhase = new Map<string, typeof lines>();
   for (const line of lines) {
@@ -207,12 +213,18 @@ export function PartnerReviewView({
                   <p className="mt-1 text-sm font-semibold text-ink tracking-tight">
                     {existingNegotiationId
                       ? `Rates already sent to ${clientName}`
-                      : `Send approved rates to ${clientName}`}
+                      : blockers > 0
+                        ? "Fix the flags that break the client's terms before sending"
+                        : unacknowledged > 0
+                          ? `Acknowledge ${unacknowledged === 1 ? "the flag" : `the ${unacknowledged} flags`} before sending`
+                          : `Send approved rates to ${clientName}`}
                   </p>
                   <p className="mt-0.5 text-xs text-ink/60 leading-relaxed">
                     {existingNegotiationId
                       ? "A negotiation is already open for this scenario."
-                      : "Opens negotiation on the portal, no need to pick the client again."}
+                      : !sendReady
+                        ? "Each one is listed under the client's terms below, with what to do."
+                        : "Opens negotiation on the portal, no need to pick the client again."}
                   </p>
                 </div>
                 {existingNegotiationId ? (
@@ -222,13 +234,15 @@ export function PartnerReviewView({
                     </Button>
                   </Link>
                 ) : (
-                  <Button
-                    variant="cta"
-                    className="shrink-0 self-stretch sm:self-auto"
-                    onClick={onSendToClient}
-                  >
-                    Send to client
-                  </Button>
+                  sendReady && (
+                    <Button
+                      variant="cta"
+                      className="shrink-0 self-stretch sm:self-auto"
+                      onClick={onSendToClient}
+                    >
+                      Send to client
+                    </Button>
+                  )
                 )}
               </div>
             )}
@@ -360,6 +374,8 @@ export function PartnerReviewView({
               <Button
                 variant="cta"
                 loading={deciding}
+                disabled={blockers > 0}
+                title={blockers > 0 ? "This scenario breaks the client's terms, so it cannot be approved. Return it for correction." : undefined}
                 onClick={() => setDecision("approve")}
               >
                 Approve

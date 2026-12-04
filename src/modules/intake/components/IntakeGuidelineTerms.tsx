@@ -72,7 +72,9 @@ export function IntakeGuidelineTerms({
       />
       <span>
         {expectedStartDate
-          ? `Terms shown are those in force on ${formatDay(expectedStartDate)}.`
+          ? expectedStartDate > new Date().toISOString().slice(0, 10)
+            ? `Terms shown are those in force on ${formatDay(expectedStartDate)}.`
+            : "That date has passed, so the terms in force today apply to the work from now on."
           : "Not set, so today's terms are shown. Set it to check against the terms in force when work starts."}
       </span>
       {dateError && <span role="alert" className="font-semibold text-ink">{dateError}</span>}
@@ -86,9 +88,9 @@ export function IntakeGuidelineTerms({
     return (
       <div className={`rounded-2xl border border-border bg-surface ${className}`}>
         <p className="px-4 py-3 text-xs text-ink/60">
-          No published guideline for this client
-          {expectedStartDate ? ` on ${formatDay(expectedStartDate)}` : ""}, so pricing is not checked against guideline
-          terms.
+          No published guideline is in force for this client
+          {expectedStartDate ? ` on ${formatDay(expectedStartDate)}` : " today"}, so pricing is not checked against
+          guideline terms.
         </p>
         {startDate}
       </div>

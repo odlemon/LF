@@ -28,7 +28,7 @@ import { SendToClientModal } from "@/modules/negotiation/components/SendToClient
 import * as negotiationApi from "@/modules/negotiation/api";
 import type { NegotiationListItem } from "@/modules/negotiation/types";
 import { usePricingWorkspace } from "@/modules/pricing/hooks/usePricingWorkspace";
-import { getFrontDoor } from "@/lib/api/modules/front-door.api";
+import { useScenarioTermsGate } from "@/modules/pricing/hooks/useScenarioTermsGate";
 import { isAwaitingDecision } from "@/modules/pricing/types";
 import { formatDateTime } from "@/lib/utils/format";
 
@@ -155,26 +155,12 @@ export default function PricingWorkspacePage() {
     }
   }, [isReviewer, reviewUidParam, workspaceLoading, scenarios, selectedUid, selectScenario]);
 
-  const preferredForSend = workspace.preferredScenario;
-  const approvedUid =
-    preferredForSend?.status === "APPROVED" && !negotiationForScenario(preferredForSend.id)
-      ? preferredForSend.id
-      : null;
-  // The send is refused while the approved scenario breaks the client's terms, so the page must not offer it.
-  const [blockerCheck, setBlockerCheck] = useState<{ uid: string; blockers: number } | null>(null);
-  useEffect(() => {
-    if (!approvedUid) return;
-    const controller = new AbortController();
-    getFrontDoor(uid, controller.signal)
-      .then((view) =>
-        setBlockerCheck({
-          uid: approvedUid,
-          blockers: view.policyFlags.filter((f) => f.scenarioUid === approvedUid && f.severity === "BLOCKER").length,
-        }),
-      )
-      .catch(() => undefined);
-    return () => controller.abort();
-  }, [uid, approvedUid, preferredForSend?.grossFees]);
+  // What the server would refuse on the preferred scenario, so no button offers it (UAT 1 round 3, D5, D6).
+  const gate = useScenarioTermsGate(
+    uid,
+    workspace.preferredScenario?.id,
+    `${workspace.preferredScenario?.status}|${workspace.preferredScenario?.grossFees}`,
+  );
   if (requestLoading || workspace.isLoading) {
     return <PricingWorkspaceSkeleton />;
   }
@@ -273,8 +259,12 @@ export default function PricingWorkspacePage() {
       preferred.status === "RETURNED_FOR_CORRECTION" ||
       isAwaitingDecision(preferred.status));
   const existingNegotiation = negotiationForScenario(preferred?.id);
-  const approvedBlockers = approvedUid && blockerCheck?.uid === approvedUid ? blockerCheck.blockers : 0;
-  const canSendToClient = !!approvedUid && approvedBlockers === 0;
+  const approvedUid = preferred?.status === "APPROVED" && !existingNegotiation ? preferred.id : null;
+  const blockers = gate?.blockers ?? 0;
+  const unacknowledged = gate?.unacknowledged ?? 0;
+  const approvedBlockers = approvedUid ? blockers : 0;
+  const approvedUnacknowledged = approvedUid ? unacknowledged : 0;
+  const canSendToClient = !!approvedUid && gate !== null && blockers === 0 && unacknowledged === 0;
 
   // Names the stage it is actually at. Saying "partner review" while a scenario sits at
   // finance is how the second stage came to look like a dead end in the first place.
@@ -413,12 +403,13 @@ export default function PricingWorkspacePage() {
                 </p>
               )}
           </div>
-          {approvedBlockers > 0 && preferred && (
+          {(approvedBlockers > 0 || approvedUnacknowledged > 0) && preferred && (
             <div className="border-t border-border/60 px-6 py-3">
               <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink/60">Next step</p>
               <p className="mt-0.5 text-sm font-semibold text-ink tracking-tight">
-                Fix {approvedBlockers === 1 ? "the flag" : `the ${approvedBlockers} flags`} that break the client&apos;s
-                terms before sending. Return the scenario for correction, or record the client&apos;s agreement.
+                {approvedBlockers > 0
+                  ? `Fix ${approvedBlockers === 1 ? "the flag" : `the ${approvedBlockers} flags`} that break the client's terms before sending. Return the scenario for correction, or record the client's agreement.`
+                  : `Acknowledge ${approvedUnacknowledged === 1 ? "the flag" : `the ${approvedUnacknowledged} flags`} on this scenario, with a reason, before sending it to ${clientName}.`}
               </p>
             </div>
           )}
@@ -513,7 +504,11 @@ export default function PricingWorkspacePage() {
           </div>
 
           <div className="relative shrink-0 border-t border-border bg-surface/95 backdrop-blur-sm px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-ink/60 max-w-md">{footerHint}</p>
+            <p className="text-xs text-ink/60 max-w-md">
+              {blockers > 0 && preferred && preferred.status !== "APPROVED"
+                ? `This scenario breaks the client's terms (${blockers} ${blockers === 1 ? "flag" : "flags"} that must be fixed), so it cannot be submitted or approved until the scenario is corrected.`
+                : footerHint}
+            </p>
             <div className="flex items-center gap-2 flex-wrap justify-end">
               {canDecide && preferred ? (
                 <>
@@ -534,6 +529,8 @@ export default function PricingWorkspacePage() {
                   <Button
                     variant="cta"
                     loading={workspace.isDeciding}
+                    disabled={blockers > 0}
+                    title={blockers > 0 ? "This scenario breaks the client's terms, so it cannot be approved. Return it for correction." : undefined}
                     onClick={() => setDecision("approve")}
                   >
                     Approve
@@ -555,7 +552,8 @@ export default function PricingWorkspacePage() {
                     <Button
                       variant="cta"
                       loading={workspace.isSubmitting}
-                      disabled={!workspace.preferredExists}
+                      disabled={!workspace.preferredExists || blockers > 0}
+                      title={blockers > 0 ? "Fix the flags that break the client's terms before submitting." : undefined}
                       onClick={handleSubmitClick}
                     >
                       {returnedForCorrection

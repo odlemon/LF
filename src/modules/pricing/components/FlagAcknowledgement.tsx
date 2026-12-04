@@ -118,7 +118,7 @@ export function FlagAcknowledgementControl({
         value={reason}
         onChange={(event) => setReason(event.target.value)}
         className={`w-full rounded-xl border border-border bg-surface p-3 text-sm text-ink ${focusRingClassName}`}
-        placeholder={automatic ? "e.g. Client confirmed the cap applies to this matter" : "e.g. GC will approve the fee before work starts"}
+        placeholder={automatic ? "e.g. Client confirmed the cap applies to this matter" : "e.g. Client agreed the fee level by email on 3 March"}
       />
       <ActionError message={error} />
       <div className="flex flex-wrap gap-2">
@@ -139,6 +139,6 @@ export function acknowledgementFor(
 ): FrontDoorFlagAcknowledgement | undefined {
   // An ADJUSTED record means the user's edit cleared this flag; if the same flag is raised again it is not acknowledged.
   return acknowledgements?.find(
-    (ack) => ack.flagKey === flag.key && ack.scenarioUid === flag.scenarioUid && ack.decision !== "ADJUSTED",
+    (ack) => ack.flagKey === flag.key && ack.scenarioUid === flag.scenarioUid && ack.decision !== "ADJUSTED" && ack.decision !== "REVERSED",
   );
 }

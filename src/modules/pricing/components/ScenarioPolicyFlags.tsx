@@ -1,5 +1,6 @@
 "use client";
 
+import { announceFlagsChanged } from "@/modules/pricing/hooks/useScenarioTermsGate";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   getFrontDoor,
@@ -26,7 +27,10 @@ export function ScenarioPolicyFlags({
   scenarioUid: string;
   refreshKey?: string | number | null;
 }) {
-  const [flags, setFlags] = useState<FrontDoorPolicyFlag[] | null>(null);
+  // Held with the scenario they belong to: after switching scenarios nothing is shown until its own flags load,
+  // never the previous scenario's (UAT 1 round 3, D11).
+  const [loaded, setLoaded] = useState<{ scenarioUid: string; flags: FrontDoorPolicyFlag[] } | null>(null);
+  const flags = loaded?.scenarioUid === scenarioUid ? loaded.flags : null;
   const [acks, setAcks] = useState<FrontDoorFlagAcknowledgement[]>([]);
   const [guideline, setGuideline] = useState<FrontDoorGuidelineTerms | null>(null);
   const [version, setVersion] = useState(0);
@@ -37,12 +41,12 @@ export function ScenarioPolicyFlags({
     const controller = new AbortController();
     getFrontDoor(requestUid, controller.signal)
       .then((view) => {
-        setFlags(view.policyFlags.filter((flag) => flag.scenarioUid === scenarioUid));
+        setLoaded({ scenarioUid, flags: view.policyFlags.filter((flag) => flag.scenarioUid === scenarioUid) });
         setAcks(view.flagAcknowledgements ?? []);
         setGuideline(view.guidelineTerms ?? null);
       })
       .catch(() => {
-        if (!controller.signal.aborted) setFlags(null);
+        if (!controller.signal.aborted) setLoaded(null);
       });
     return () => controller.abort();
   }, [requestUid, scenarioUid, refreshKey, version]);
@@ -52,7 +56,12 @@ export function ScenarioPolicyFlags({
   // PTP-1.8: flags the user cleared by changing the scenario, newest first, while that flag is not raised again.
   const current = new Set(flags.map((flag) => flag.key));
   const fixed = acks
-    .filter((ack) => ack.decision === "ADJUSTED" && ack.scenarioUid === scenarioUid && !current.has(ack.flagKey))
+    .filter(
+      (ack) =>
+        (ack.decision === "ADJUSTED" || ack.decision === "REVERSED") &&
+        ack.scenarioUid === scenarioUid &&
+        !current.has(ack.flagKey),
+    )
     .sort((a, b) => b.acknowledgedAt.localeCompare(a.acknowledgedAt));
   const fixedList =
     fixed.length > 0 ? (
@@ -63,18 +72,25 @@ export function ScenarioPolicyFlags({
           onClick={() => setShowFixed((value) => !value)}
           className="text-xs font-semibold text-ink/70 underline-offset-2 hover:text-ink hover:underline"
         >
-          {showFixed ? "Hide" : "Show"} {fixed.length} fixed by editing the scenario
+          {showFixed ? "Hide" : "Show"} {fixed.length} changed by editing the scenario
         </button>
         {showFixed && (
           <ul className="mt-2 divide-y divide-border">
             {fixed.map((ack) => (
               <li key={ack.uid} className="py-2.5">
-                <p className="text-sm font-semibold text-ink">{FLAG_LABELS[ack.flagCode] ?? ack.flagCode}</p>
+                <p className="text-sm font-semibold text-ink">
+                  {FLAG_LABELS[ack.flagCode] ?? ack.flagCode}
+                  <span className="ml-2 text-[11px] font-semibold text-ink/55">
+                    {ack.decision === "REVERSED" ? "Lysp's change undone" : "Fixed"}
+                  </span>
+                </p>
                 <p className="mt-0.5 break-words text-[12px] leading-5 text-ink/70">
-                  {ack.reason.replace(/^Cleared by editing the scenario\. The flag read: /, "Was: ")}
+                  {ack.reason
+                    .replace(/^Cleared by editing the scenario\. The flag read: /, "Was: ")
+                    .replace(/^Lysp's automatic change was undone by editing the scenario\. It read: /, "Was: ")}
                 </p>
                 <p className="mt-0.5 text-[11px] text-ink/55">
-                  Fixed {new Date(ack.acknowledgedAt).toLocaleString()}
+                  {ack.decision === "REVERSED" ? "Undone" : "Fixed"} {new Date(ack.acknowledgedAt).toLocaleString()}
                 </p>
               </li>
             ))}
@@ -91,7 +107,7 @@ export function ScenarioPolicyFlags({
       ? `Checked against the client's published guideline${guideline.version ? ` (version ${guideline.version})` : ""}.`
       : guideline.coverage === "AMBIGUOUS"
         ? "More than one guideline could apply to this client, so this price was not checked against guideline terms. Settle which guideline applies on the client record."
-        : "No published guideline terms are held for this client, so this price was not checked against guideline terms (rate caps, staffing limits, grades). Any checks below come from the client's other records.";
+        : `No published guideline terms are in force for this client on ${formatDay(guideline.asOf)}, the date this matter's terms are read at, so this price was not checked against guideline terms (rate caps, staffing limits, grades). Any checks below come from the client's other records.`;
 
   if (flags.length === 0) {
     if (!guidelineNote) return null;
@@ -112,7 +128,10 @@ export function ScenarioPolicyFlags({
   const pending = rest.filter((flag) => flag.acknowledgementRequired && !acknowledgementFor(flag, acks));
   const done = rest.filter((flag) => flag.acknowledgementRequired && acknowledgementFor(flag, acks));
   const info = rest.filter((flag) => !flag.acknowledgementRequired);
-  const refresh = () => setVersion((value) => value + 1);
+  const refresh = () => {
+    setVersion((value) => value + 1);
+    announceFlagsChanged();
+  };
 
   const summary =
     blockers.length > 0
@@ -263,4 +282,11 @@ function sourceOf(flag: FrontDoorPolicyFlag): { reason: string; chip: string | n
   }
   const chip = clause ? `Clause ${clause[1]}` : inline ? inline[1] : null;
   return { reason: reason.replace(/\.\.$/, "."), chip, document: chip || !ref ? null : ref };
+}
+
+function formatDay(iso: string): string {
+  const date = new Date(`${iso}T00:00:00`);
+  return Number.isNaN(date.getTime())
+    ? iso
+    : date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 }
