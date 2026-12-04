@@ -554,10 +554,11 @@ export function useIntakeChat(
    * actually applied, instead of staying stale until a reload.
    */
   const reconcileScopeAfterInterrupt = useCallback(
-    async (delaysMs: number[] = [1500, 3500, 6000]) => {
+    async (delaysMs: number[] = [1500, 3500, 6000]): Promise<boolean> => {
+    let changed = false;
     for (const waitMs of delaysMs) {
       await new Promise((resolve) => setTimeout(resolve, waitMs));
-      if (requestUidRef.current !== uid) return;
+      if (requestUidRef.current !== uid) return changed;
       try {
         const latest = await intakeApi.getScope(uid);
         if (
@@ -565,11 +566,13 @@ export function useIntakeChat(
           JSON.stringify(latest) !== JSON.stringify(scopeRef.current)
         ) {
           applyScopeUpdate(latest);
+          changed = true;
         }
       } catch {
         // No scope yet, or a network blip: the next pass or a reload will catch up.
       }
     }
+    return changed;
     },
     [uid, applyScopeUpdate]
   );
@@ -582,7 +585,9 @@ export function useIntakeChat(
   useEffect(() => {
     if (!openedMidReplyRef.current) return;
     openedMidReplyRef.current = false;
-    void reconcileScopeAfterInterrupt([2000, 5000, 5000, 5000, 8000]).then(async () => {
+    void reconcileScopeAfterInterrupt([2000, 5000, 5000, 5000, 8000]).then(async (scopeChanged) => {
+      // The server did process it (the scope moved): no note, the panel already tells the story.
+      if (scopeChanged) return;
       // Still no reply after the catch-up window: the reload cut the turn off before the server
       // started it. Say so, instead of leaving a message that looks sent but was never answered.
       try {
@@ -595,7 +600,7 @@ export function useIntakeChat(
               type: "ai",
               role: "AI",
               content:
-                "Your last message was not answered because the page was reloaded while I was working. Send it again if you still need it.",
+                "Your last message may not have been answered because the page was reloaded while I was working. Check the plan, then send it again if you still need it.",
             },
           ]);
         }
