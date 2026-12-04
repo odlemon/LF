@@ -33,7 +33,17 @@ import { LearningForm, type LearningDraft } from "@/modules/knowledge/components
  * Renders nothing when the firm has no relevant position, because a band announcing an absence is
  * just noise on every matter a new firm prices.
  */
-export function HouseViewCitation({ requestUid }: { requestUid: string }) {
+export function HouseViewCitation({
+  requestUid,
+  bare = false,
+  onCount,
+}: {
+  requestUid: string;
+  /** Just the positions, with no band or toggle of their own: the request page's context bar owns those. */
+  bare?: boolean;
+  /** Reports how many positions the firm holds for this request, so the bar can show the count. */
+  onCount?: (count: number) => void;
+}) {
   const { areas } = usePracticeAreas();
   const [positions, setPositions] = useState<CitedPosition[]>([]);
   const [open, setOpen] = useState(false);
@@ -57,6 +67,10 @@ export function HouseViewCitation({ requestUid }: { requestUid: string }) {
       // A citation that cannot load must not break the workspace around it.
       .catch(() => setPositions([]));
   }, [requestUid]);
+
+  useEffect(() => {
+    onCount?.(positions.length);
+  }, [positions.length, onCount]);
 
   if (positions.length === 0) return null;
 
@@ -93,8 +107,8 @@ export function HouseViewCitation({ requestUid }: { requestUid: string }) {
 
   return (
     <>
-      <section className="border-b border-border bg-canvas">
-        <button
+      <section className={bare ? undefined : "border-b border-border bg-canvas"}>
+        {!bare && <button
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
@@ -111,13 +125,13 @@ export function HouseViewCitation({ requestUid }: { requestUid: string }) {
           <HiChevronDown
             className={`h-4 w-4 shrink-0 text-ink/60 transition-transform ${open ? "rotate-180" : ""}`}
           />
-        </button>
+        </button>}
 
         {/* Capped and scrollable: three closed-negotiation write-ups run to several hundred words
             each, and expanded at full height they pushed the conversation this band is supposed
             to explain off the screen. */}
-        {open && (
-          <div className="flex max-h-[45vh] flex-col gap-2.5 overflow-y-auto px-4 pb-4 sm:px-6">
+        {(bare || open) && (
+          <div className={bare ? "flex flex-col gap-2.5 p-3" : "flex max-h-[45vh] flex-col gap-2.5 overflow-y-auto px-4 pb-4 sm:px-6"}>
             {positions.map((p) => (
               <article key={p.uid} className="rounded-[2rem] border border-border bg-surface p-4 shrink-0">
                 <div className="flex items-start gap-2.5">

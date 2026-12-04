@@ -14,11 +14,9 @@ import {
 } from "@/modules/intake/hooks/useIntake";
 import { ChatPanel } from "@/modules/intake/components/ChatPanel";
 import { ScopePanel } from "@/modules/intake/components/ScopePanel";
-import { HouseViewCitation } from "@/modules/intake/components/HouseViewCitation";
-import { RequestAiCallLog } from "@/modules/ai-config/components/RequestAiCallLog";
-import { IntakeGuidelineTerms } from "@/modules/intake/components/IntakeGuidelineTerms";
+import { RequestContextBar } from "@/modules/intake/components/RequestContextBar";
 import {
-  ClientAiPolicyBanner, isAiBlocked, useClientAiStanding,
+  isAiBlocked, useClientAiStanding,
 } from "@/modules/ai-config/components/ClientAiPolicyBanner";
 import { ChatModeBadge } from "@/modules/intake/components/IntakeStatusBadge";
 import { PricingRequestWorkspaceSkeleton } from "@/modules/intake/components/PricingRequestWorkspaceSkeleton";
@@ -436,25 +434,16 @@ function PricingRequestWorkspaceLoaded({
               : "w-full items-center px-4 sm:px-8"
           }`}
         >
-          {/* Above the conversation: what the firm already believed, before the agent spoke. */}
-          <HouseViewCitation requestUid={uid} />
-
-          {/* The client's AI policy, before anything is typed: blocked clients get the reason and a manual scope. */}
-          <div className="mt-3 w-full max-w-3xl space-y-1">
-            <ClientAiPolicyBanner
-              clientProfileUid={request.clientProfileUid}
-              manualSurface={hasActivePlan ? undefined : "intake"}
-              manualPath="Chat is off for this client. Build the scope by hand: add phases, tasks and hours in the scope panel."
-            />
-            <RequestAiCallLog requestUid={uid} refreshKey={chat.messages.length} />
-          </div>
-          {/* The client's guideline terms, before any scenario: caps by level, staffing, budget, approval, increment. */}
-          <IntakeGuidelineTerms
-            clientProfileUid={request.clientProfileUid}
+          {/* Above the conversation, hidden until asked for: the firm's positions, the client's AI policy, the model
+              log, the client's guideline and the start date. A blocked client's notice always shows. */}
+          <RequestContextBar
             requestUid={uid}
+            clientProfileUid={request.clientProfileUid}
             expectedStartDate={request.expectedStartDate ?? null}
             onExpectedStartDateChange={(expectedStartDate) => setRequest({ ...request, expectedStartDate })}
-            className="mt-3 w-full max-w-3xl shrink-0"
+            refreshKey={chat.messages.length}
+            manualSurface={hasActivePlan ? undefined : "intake"}
+            className="mt-3 max-w-3xl shrink-0 px-4 sm:px-0"
           />
 
           <ChatPanel
