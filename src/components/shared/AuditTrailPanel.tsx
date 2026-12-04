@@ -38,7 +38,7 @@ export function AuditTrailPanel({
   const hasAccess = usePermission("AUDIT_READ");
   
   // 2. Fetch the entity trail
-  const { events, isLoading } = useEntityAuditTrail(entityUid, maxRows + 1);
+  const { events, isLoading } = useEntityAuditTrail(entityUid, maxRows + 1, hasAccess);
 
   if (!hasAccess || !entityUid) return null;
 

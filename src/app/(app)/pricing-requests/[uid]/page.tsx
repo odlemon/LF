@@ -325,6 +325,8 @@ function PricingRequestWorkspaceLoaded({
   // One blocked state for the whole page: blocked by policy, or self-hosted only with no self-hosted model active.
   // Unknown (still loading, or lookup failed) is not blocked; the server enforces either way.
   const aiBlocked = isAiBlocked(aiStanding.standing) || aiStanding.selfHostedMissing;
+  // Until the standing is read, the composer is neutral and disabled rather than offering "Ask anything".
+  const aiChecking = aiStanding.loading;
   const isConfirmed =
     displayChatMode === "SCOPE_CONFIRMED" || request.status === "SCOPE_CONFIRMED";
   const showConfirmScope =
@@ -463,7 +465,8 @@ function PricingRequestWorkspaceLoaded({
             uploadingFiles={attachmentHook.uploadingFiles}
             onAttach={(file) => attachmentHook.attach(file)}
             onDeleteAttachment={attachmentHook.deleteAttachment}
-            disabled={isCancelled || aiBlocked}
+            disabled={isCancelled || aiBlocked || aiChecking}
+            aiChecking={aiChecking}
             isAttaching={attachmentHook.isAttaching}
             chatMode={displayChatMode}
             aiBlocked={aiStanding.standing ? aiBlocked : undefined}

@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { getClientAiStanding } from "@/lib/api/modules/restricted-clients.api";
 import { onClientAiStandingChanged } from "@/lib/api/modules/ai-standing-events";
-import { aiConfigApi } from "@/lib/api/modules/aiconfig.api";
 import type { ClientAiStanding } from "@/lib/api/modules/restricted-clients.api";
 import type { AiPolicyDeniedError } from "@/lib/api/modules/client-ai-policy.api";
 import { AiPolicyNotice, AI_POLICY_MANUAL_EVENT } from "./AiPolicyNotice";
@@ -22,7 +21,7 @@ const REASON: Record<NonNullable<ClientAiStanding["blockedBy"]>, AiPolicyDeniedE
 
 /** What the standing means for a request, or null while it is unread. */
 export function useClientAiStanding(clientProfileUid: string | null | undefined) {
-  const [state, setState] = useState<{ uid: string; standing: ClientAiStanding | null; selfHostedAvailable: boolean | null } | null>(null);
+  const [state, setState] = useState<{ uid: string; standing: ClientAiStanding | null } | null>(null);
   const [refresh, setRefresh] = useState(0);
   // Restrict, lift and record-policy actions anywhere on the page refetch every reader of the standing.
   useEffect(() => onClientAiStandingChanged(() => setRefresh((n) => n + 1)), []);
@@ -32,14 +31,9 @@ export function useClientAiStanding(clientProfileUid: string | null | undefined)
     (async () => {
       try {
         const standing = await getClientAiStanding(clientProfileUid, controller.signal);
-        let selfHostedAvailable: boolean | null = null;
-        if (standing.aiUse === "LOCAL_ONLY") {
-          // The standing does not say whether the active provider is self-hosted, so ask for it.
-          selfHostedAvailable = await aiConfigApi.getActiveProvider().then((p) => Boolean(p?.selfHosted), () => null);
-        }
-        if (!controller.signal.aborted) setState({ uid: clientProfileUid, standing, selfHostedAvailable });
+        if (!controller.signal.aborted) setState({ uid: clientProfileUid, standing });
       } catch {
-        if (!controller.signal.aborted) setState({ uid: clientProfileUid, standing: null, selfHostedAvailable: null });
+        if (!controller.signal.aborted) setState({ uid: clientProfileUid, standing: null });
       }
     })();
     return () => controller.abort();
@@ -48,8 +42,8 @@ export function useClientAiStanding(clientProfileUid: string | null | undefined)
   return {
     loading: Boolean(clientProfileUid) && current === null,
     standing: current?.standing ?? null,
-    /** True when the standing is self-hosted-only and the active provider is known not to be self-hosted. */
-    selfHostedMissing: current?.standing?.aiUse === "LOCAL_ONLY" && current.selfHostedAvailable === false,
+    /** True when the client is self-hosted only and the active provider is hosted: the standing says so for every role. */
+    selfHostedMissing: current?.standing?.blockedByHostedProvider === true,
   };
 }
 
@@ -85,7 +79,7 @@ export function ClientAiPolicyBanner({
   if (loading) return <div className={`h-14 animate-pulse rounded-2xl bg-field ${className}`} aria-hidden="true" />;
   if (!standing) return null;
   const inherited = inheritedFromLabel(standing);
-  if (standing.aiUse === "BLOCKED") {
+  if (standing.aiUse === "BLOCKED" && !selfHostedMissing) {
     const denial: AiPolicyDeniedError = {
       code: "AI_POLICY_DENIED",
       message: "",

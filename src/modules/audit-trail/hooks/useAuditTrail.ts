@@ -127,7 +127,9 @@ export function useAuditEvent(uid: string) {
 /**
  * Hook to retrieve the recent history of a specific entity.
  */
-export function useEntityAuditTrail(entityUid: string, maxRows: number = 10) {
+export function useEntityAuditTrail(entityUidInput: string, maxRows: number = 10, enabled: boolean = true) {
+  // Without permission to read the audit trail the call would only 403; skip it.
+  const entityUid = enabled ? entityUidInput : "";
   const [events, setEvents] = useState<AuditEvent[]>([]);
   const [error, setError] = useState<string | null>(null);
 

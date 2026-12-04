@@ -63,10 +63,11 @@ export function ClientAiPolicyCard({ clientProfileUid }: { clientProfileUid: str
   const policy = query.data;
   const { reload: reloadPolicy } = query;
   useEffect(() => onClientAiStandingChanged(reloadPolicy), [reloadPolicy]);
-  const { standing } =useClientAiStanding(clientProfileUid);
+  const { standing, selfHostedMissing } = useClientAiStanding(clientProfileUid);
   const parent = inheritedFromLabel(standing);
   const inheritedBlock = parent && isAiBlocked(standing) ? { parent, blockedBy: standing?.blockedBy ?? "NOT_PERMITTED" } : null;
-  const ownRestricted = !inheritedBlock && isAiBlocked(standing) && standing?.blockedBy === "RESTRICTED";
+  const hostedBlock = selfHostedMissing && !inheritedBlock;
+  const ownRestricted = !inheritedBlock && !hostedBlock && isAiBlocked(standing) && standing?.blockedBy === "RESTRICTED";
 
   return (
     <section className={panelClassName} aria-labelledby={`ai-policy-${clientProfileUid}`}>
@@ -100,7 +101,7 @@ export function ClientAiPolicyCard({ clientProfileUid }: { clientProfileUid: str
             onSaved={() => { setEditing(false); query.reload(); }}
           />
         ) : (
-          <PolicySummary policy={policy} canRecord={canRecord} onEdit={() => setEditing(true)} inheritedBlock={inheritedBlock} ownRestricted={ownRestricted} />
+          <PolicySummary policy={policy} canRecord={canRecord} onEdit={() => setEditing(true)} inheritedBlock={inheritedBlock} ownRestricted={ownRestricted} hostedBlock={hostedBlock} />
         )}
       </div>
     </section>
@@ -117,7 +118,8 @@ function inheritedLabel(blockedBy: string) {
   return "AI not permitted";
 }
 
-function PolicySummary({ policy, canRecord, onEdit, inheritedBlock, ownRestricted }: {
+function PolicySummary({ policy, canRecord, onEdit, inheritedBlock, ownRestricted, hostedBlock }: {
+  hostedBlock: boolean;
   ownRestricted: boolean;
   policy: ClientAiPolicy;
   canRecord: boolean;
@@ -139,6 +141,10 @@ function PolicySummary({ policy, canRecord, onEdit, inheritedBlock, ownRestricte
             This client&apos;s own policy: {policy.recorded ? OWN_POLICY_LABEL[policy.policy] : "Not recorded"}. It takes effect only if {inheritedBlock.parent} lifts its block.
           </p>
         </>
+      ) : hostedBlock ? (
+        <p className="text-sm font-semibold text-ink">
+          Self-hosted only, and no self-hosted model is configured, so AI is off for this client.
+        </p>
       ) : ownRestricted ? (
         <>
           <p className="text-sm font-semibold text-ink">

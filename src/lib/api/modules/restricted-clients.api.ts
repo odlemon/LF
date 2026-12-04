@@ -11,6 +11,8 @@ export interface ClientAiStanding {
   policy: ClientAiPolicyLevel;
   policyVersion: number;
   restricted: boolean;
+  /** True when the client is self-hosted only and the active provider is hosted, so AI is off. */
+  blockedByHostedProvider?: boolean;
   restrictionReason: string | null;
   restrictedBy: string | null;
   restrictedAt: string | null;

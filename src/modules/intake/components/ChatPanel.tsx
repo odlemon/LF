@@ -26,6 +26,8 @@ interface ChatPanelProps {
   chatMode?: ChatMode;
   /** Live client AI policy: true blocked, false permitted, undefined while unread. */
   aiBlocked?: boolean;
+  /** The client's AI standing is still being read. */
+  aiChecking?: boolean;
   /** When scope is open: half width. When collapsed: centered ChatGPT-style column. */
   layout?: "split" | "centered";
 }
@@ -48,6 +50,7 @@ export function ChatPanel({
   isAttaching = false,
   chatMode,
   aiBlocked,
+  aiChecking = false,
   layout = "split",
 }: ChatPanelProps) {
   const streamingMessage = streamingMessageId
@@ -257,6 +260,8 @@ export function ChatPanel({
             placeholder={
               aiBlocked
                 ? "Chat is off for this client"
+                : aiChecking
+                ? "Checking AI policy..."
                 : isAttaching
                 ? "Uploading document..."
                 : isAiThinking
