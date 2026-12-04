@@ -553,8 +553,9 @@ export function useIntakeChat(
    * stream never delivers the result. Re-read the scope a few times so the panel matches what was
    * actually applied, instead of staying stale until a reload.
    */
-  const reconcileScopeAfterInterrupt = useCallback(async () => {
-    for (const waitMs of [1500, 3500, 6000]) {
+  const reconcileScopeAfterInterrupt = useCallback(
+    async (delaysMs: number[] = [1500, 3500, 6000]) => {
+    for (const waitMs of delaysMs) {
       await new Promise((resolve) => setTimeout(resolve, waitMs));
       if (requestUidRef.current !== uid) return;
       try {
@@ -569,7 +570,20 @@ export function useIntakeChat(
         // No scope yet, or a network blip: the next pass or a reload will catch up.
       }
     }
-  }, [uid, applyScopeUpdate]);
+    },
+    [uid, applyScopeUpdate]
+  );
+
+  // A reload mid-reply leaves the user's message with no reply, while the server may still apply the
+  // change. When the thread opens that way, catch the scope up the same way as after Stop.
+  const openedMidReplyRef = useRef(
+    initialMessages[initialMessages.length - 1]?.role === "USER"
+  );
+  useEffect(() => {
+    if (!openedMidReplyRef.current) return;
+    openedMidReplyRef.current = false;
+    void reconcileScopeAfterInterrupt([2000, 5000, 5000, 5000, 8000]);
+  }, [reconcileScopeAfterInterrupt]);
 
   const fallbackSendMessage = useCallback(
     async (content: string, optimisticUserId: string) => {
@@ -894,7 +908,7 @@ export function useIntakeChat(
           );
           finalizeStream();
           void reconcileScopeAfterInterrupt();
-          toast("Stopped — next queued message will send");
+          if (messageQueueRef.current.length > 0) toast("Stopped — next queued message will send");
           return;
         }
 
