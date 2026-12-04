@@ -122,7 +122,7 @@ export function FlagAcknowledgementControl({
       />
       <ActionError message={error} />
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" loading={busy} disabled={busy || trimmed.length < 3}>
+        <Button type="submit" loading={busy} disabled={busy || trimmed.length < 8 || trimmed.split(/\s+/).length < 2}>
           Record acknowledgement
         </Button>
         <Button variant="secondary" onClick={() => setOpen(false)} disabled={busy}>

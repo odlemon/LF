@@ -35,6 +35,21 @@ function policyDenialFromNote(note: string | null | undefined): AiPolicyDeniedEr
   };
 }
 
+/** Hourly rates keep their pence (a 650.50 cap must not read 651); whole rates show no decimals. */
+function formatRate(amount: number, currency: string) {
+  const whole = Math.round(amount * 100) % 100 === 0;
+  try {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: currency || "USD",
+      minimumFractionDigits: whole ? 0 : 2,
+      maximumFractionDigits: whole ? 0 : 2,
+    }).format(amount);
+  } catch {
+    return `${currency} ${amount.toFixed(whole ? 0 : 2)}`;
+  }
+}
+
 function formatMoney(amount: number, currency: string) {
   try {
     return new Intl.NumberFormat("en-US", {
@@ -330,7 +345,7 @@ export function ScenarioDetail({
                                 </p>
                                 <p className="text-[11px] text-ink/60 mt-0.5 tabular-nums">
                                   {Number(line.hours).toFixed(1)}h ·{" "}
-                                  {formatMoney(
+                                  {formatRate(
                                     Number(line.hourlyRate),
                                     scenario.currency
                                   )}
