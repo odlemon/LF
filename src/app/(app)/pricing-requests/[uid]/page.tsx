@@ -124,16 +124,7 @@ function PricingRequestWorkspaceLoaded({
       setScopeOpen(true);
       scopeHook.setScope(scope);
       setRequest({
-        uid: request.uid,
-        firmUid: request.firmUid,
-        matterTitle: request.matterTitle,
-        clientProfileUid: request.clientProfileUid,
-        clientName: request.clientName,
-        practiceAreaUid: request.practiceAreaUid,
-        practiceAreaName: request.practiceAreaName,
-        createdAt: request.createdAt,
-        updatedAt: request.updatedAt,
-        createdByUid: request.createdByUid,
+        ...request,
         scopeGenerated: true,
         status:
           request.status === "SCOPE_CONFIRMED"
@@ -151,18 +142,7 @@ function PricingRequestWorkspaceLoaded({
       setScopeGenerated,
       scopeHook,
       setRequest,
-      request.uid,
-      request.firmUid,
-      request.matterTitle,
-      request.clientProfileUid,
-      request.clientName,
-      request.practiceAreaUid,
-      request.practiceAreaName,
-      request.createdAt,
-      request.updatedAt,
-      request.createdByUid,
-      request.status,
-      request.chatMode,
+      request,
     ]
   );
 
@@ -175,6 +155,9 @@ function PricingRequestWorkspaceLoaded({
 
   const localActions = useMemo(
     () => ({
+      onRequestChanged: () => {
+        intakeApi.getRequest(uid).then(setRequest).catch(() => undefined);
+      },
       onResetScope: async () => {
         const updated = await intakeApi.resetScope(uid);
         scopeHistoryRef.current = [];

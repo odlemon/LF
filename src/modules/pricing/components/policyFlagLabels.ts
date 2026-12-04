@@ -21,6 +21,7 @@ export const FLAG_LABELS: Record<FrontDoorFlagCode, string> = {
   RATE_ABOVE_CARD: "Rate above the firm's card",
   RATE_OFF_CARD: "Rate set by hand",
   RATE_CARD_EXPIRES: "Rate card expires",
+  TERMS_CHANGE_AHEAD: "Client terms change later",
 };
 
 export const SEVERITY_LABELS: Record<FrontDoorPolicyFlag["severity"], string> = {

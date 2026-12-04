@@ -68,7 +68,9 @@ export type FrontDoorFlagCode =
   /** A grade with no rate on the firm's card was given a rate by hand. */
   | "RATE_OFF_CARD"
   /** The firm's rate card expires before the matter's terms date. */
-  | "RATE_CARD_EXPIRES";
+  | "RATE_CARD_EXPIRES"
+  /** A later guideline version is published; with no start date the scenario is blocked. */
+  | "TERMS_CHANGE_AHEAD";
 
 export type FrontDoorFixTarget = "SCENARIO" | "CLIENT_COVERAGE" | "GUIDELINES" | "RATEBOOK" | "CLIENT_PACK";
 

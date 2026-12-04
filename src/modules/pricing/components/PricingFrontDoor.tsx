@@ -383,8 +383,8 @@ function GuidelineTermsCard({ terms, clientUid }: { terms: FrontDoorGuidelineTer
             {terms.coverage === "PUBLISHED"
               ? `Version ${terms.version}, effective ${fmtDate(terms.effectiveFrom)}${terms.effectiveTo ? ` to ${fmtDate(terms.effectiveTo)}` : ""}.`
               : terms.coverage === "AMBIGUOUS"
-                ? "More than one published version applies today, so caps are not checked."
-                : "No published guideline applies today."}
+                ? `More than one published version applies on ${fmtDate(terms.asOf)}, so caps are not checked.`
+                : `No published guideline applies on ${fmtDate(terms.asOf)}, the matter's terms date.`}
             {terms.publishedByUid && (
               <> Published by <PersonName uid={terms.publishedByUid} />.</>
             )}

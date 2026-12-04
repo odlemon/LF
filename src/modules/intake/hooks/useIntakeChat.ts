@@ -49,7 +49,12 @@ export interface UseIntakeChatLocalActions {
   onResetScope?: () => Promise<void>;
   /** Restore previous scope snapshot. Returns false if nothing to undo. */
   onUndoScope?: () => Promise<boolean>;
+  /** A chat tool changed the request itself (for example its start date); reload it. */
+  onRequestChanged?: () => void;
 }
+
+/** Chat tools that change the request rather than its scope. */
+const REQUEST_TOOLS = new Set(["set_expected_start_date"]);
 
 /** The client AI policy refusal a SYSTEM message keeps in the thread, or null when it is not one. */
 function persistedAiPolicyDenial(msg: IntakeMessage) {
@@ -162,6 +167,10 @@ export function useIntakeChat(
   const [messages, setMessages] = useState<ChatBubble[]>(() =>
     initialBubblesFromMessages(initialMessages)
   );
+  const requestChangedRef = useRef(localActions?.onRequestChanged);
+  useEffect(() => {
+    requestChangedRef.current = localActions?.onRequestChanged;
+  });
   const [isAiThinking, setIsAiThinking] = useState(false);
   const [hasActiveToolCall, setHasActiveToolCall] = useState(false);
   const [showTypingIndicator, setShowTypingIndicator] = useState(false);
@@ -724,6 +733,9 @@ export function useIntakeChat(
                 );
               }
               setHasActiveToolCall(false);
+              if (data.success && REQUEST_TOOLS.has(data.toolName)) {
+                requestChangedRef.current?.();
+              }
             },
             onScopeGenerated: (data) => {
               receivedStreamActivity = true;
