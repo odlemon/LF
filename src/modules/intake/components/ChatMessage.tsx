@@ -12,6 +12,10 @@ interface ChatMessageProps {
   onRemoveQueued?: (messageId: string) => void;
   /** Live policy: true while the client's AI is blocked, false once permitted, undefined while unread. */
   aiBlocked?: boolean;
+  /** True until the client's standing has been read the first time: a saved notice is shown neutrally meanwhile. */
+  aiLoading?: boolean;
+  /** When the standing was last read (ms epoch). A notice newer than that has not been judged by it yet. */
+  aiStandingAt?: number | null;
 }
 
 function ChatMessageComponent({
@@ -20,13 +24,30 @@ function ChatMessageComponent({
   onCancelStream,
   onRemoveQueued,
   aiBlocked,
+  aiLoading = false,
+  aiStandingAt = null,
 }: ChatMessageProps) {
   // Tool steps are rendered by ThinkingProcess — skip standalone pills
   if (message.type === "tool") {
     return null;
   }
 
-  if (message.type === "ai_policy" && message.aiPolicy && aiBlocked === false) {
+  if (message.type === "ai_policy" && message.aiPolicy && aiLoading) {
+    // Standing not read yet: no specific wording until we know which text is right.
+    return (
+      <p className="mb-3.5 rounded-full border border-dashed border-border bg-field/60 px-4 py-2 text-center text-[11px] text-ink/60" role="status">
+        Checking AI policy...
+      </p>
+    );
+  }
+
+  // Historical only when a standing read AFTER this notice says AI is allowed. A refusal received in this session
+  // is newer than the standing the page was showing, so it stays current until a fresher read contradicts it.
+  const noticeAt = message.createdAt ? Date.parse(message.createdAt) : NaN;
+  const contradicted =
+    aiBlocked === false && aiStandingAt !== null && Number.isFinite(noticeAt) && noticeAt < aiStandingAt;
+
+  if (message.type === "ai_policy" && message.aiPolicy && contradicted) {
     // The restriction was lifted since this was recorded: keep the record, but say plainly that it is history.
     const when = message.createdAt ? formatDateTime(message.createdAt) : null;
     return (

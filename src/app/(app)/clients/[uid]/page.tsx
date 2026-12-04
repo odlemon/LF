@@ -37,6 +37,8 @@ export default function ClientDetailPage({ params }: ClientDetailPageProps) {
   const financeView = usePermission(PERMISSIONS.ANALYTICS_FINANCE_VIEW);
   const canSeeMeasured = analyticsScope.firmWide || financeView;
   const canWriteBilling = usePermission(PERMISSIONS.RATEBOOK_WRITE);
+  // The rate access, routing and coverage endpoints require RATEBOOK_READ; without it they only return 403.
+  const canReadRatebook = usePermission(PERMISSIONS.RATEBOOK_READ);
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
@@ -129,16 +131,18 @@ export default function ClientDetailPage({ params }: ClientDetailPageProps) {
         />
       </div>
 
-      <ClientRateAccessCard clientProfileUid={uid} />
+      {canReadRatebook && <ClientRateAccessCard clientProfileUid={uid} />}
 
-      <SelectedClient
-        key={uid}
-        clientProfileUid={uid}
-        asOf={today()}
-        canWrite={canWriteBilling}
-        onChanged={(message) => { if (message) toast.success(message); }}
-        linkToRecord={false}
-      />
+      {canReadRatebook && (
+        <SelectedClient
+          key={uid}
+          clientProfileUid={uid}
+          asOf={today()}
+          canWrite={canWriteBilling}
+          onChanged={(message) => { if (message) toast.success(message); }}
+          linkToRecord={false}
+        />
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         <div className="bg-surface rounded-[2rem] border border-border/60 shadow-sm p-6 lg:col-span-2">

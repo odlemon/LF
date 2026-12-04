@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { streamMessage } from "@/lib/api/modules/intake.stream";
 import type { StreamErrorEvent } from "../types";
 import { asAiPolicyDenied } from "@/lib/api/modules/client-ai-policy.api";
+import { reportAiPolicyRefusal } from "@/lib/api/modules/ai-standing-events";
 import { AI_POLICY_MANUAL_EVENT } from "@/modules/ai-config/components/AiPolicyNotice";
 import { intakeApi } from "@/lib/api/modules/intake.api";
 import {
@@ -636,6 +637,7 @@ export function useIntakeChat(
       } catch (err: unknown) {
         const denial = asAiPolicyDenied(err);
         if (denial) {
+          reportAiPolicyRefusal(denial.clientProfileUid);
           syncMessages((prev) => [
             ...prev.filter((m) => !m.id.startsWith("ai-streaming-") && !m.id.startsWith("temp-ai-")),
             { id: `ai-policy-${Date.now()}`, type: "ai_policy", role: "SYSTEM", content: "", aiPolicy: denial, createdAt: new Date().toISOString() } as ChatBubble,
@@ -897,6 +899,7 @@ export function useIntakeChat(
           // The client's AI policy declined the agent: replace the empty AI placeholder with the
           // policy notice (rendered by ChatMessage) and stop. Not an error, so no toast and no retry.
           aiPolicyDenialRef.current = null;
+          reportAiPolicyRefusal(policyDenial.clientProfileUid);
           const placeholderId = aiMessagePlaceholderIdRef.current;
           syncMessages((prev) => [
             ...prev.filter((m) => !((m.id === placeholderId || m.id === aiPlaceholderId) && !m.content)),

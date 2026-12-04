@@ -5,12 +5,21 @@
  */
 export const AI_STANDING_CHANGED_EVENT = "lysp:ai-standing-changed";
 
-export function notifyClientAiStandingChanged(clientProfileUid: string) {
+export function notifyClientAiStandingChanged(clientProfileUid: string, options?: { silent?: boolean }) {
   if (typeof window === "undefined") return;
-  window.dispatchEvent(new CustomEvent(AI_STANDING_CHANGED_EVENT, { detail: { clientProfileUid } }));
+  window.dispatchEvent(
+    new CustomEvent(AI_STANDING_CHANGED_EVENT, { detail: { clientProfileUid, silent: options?.silent === true } }),
+  );
 }
 
-export function onClientAiStandingChanged(callback: () => void) {
-  window.addEventListener(AI_STANDING_CHANGED_EVENT, callback);
-  return () => window.removeEventListener(AI_STANDING_CHANGED_EVENT, callback);
+/** The callback learns whether the refetch is a quiet background re-check (focus / timer) rather than a real change. */
+export function onClientAiStandingChanged(callback: (silent: boolean) => void) {
+  const handler = (event: Event) => callback((event as CustomEvent<{ silent?: boolean }>).detail?.silent === true);
+  window.addEventListener(AI_STANDING_CHANGED_EVENT, handler);
+  return () => window.removeEventListener(AI_STANDING_CHANGED_EVENT, handler);
+}
+
+/** The gateway refused a call for policy reasons: the standing the page shows is stale, so every reader refetches now. */
+export function reportAiPolicyRefusal(clientProfileUid: string | null | undefined) {
+  notifyClientAiStandingChanged(clientProfileUid ?? "");
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import { usePermission } from "@/hooks/usePermission";
+import { PERMISSIONS } from "@/lib/utils/permissions";
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { HiArrowLeft, HiChevronDoubleLeft, HiViewBoards } from "react-icons/hi";
@@ -16,7 +18,7 @@ import { ChatPanel } from "@/modules/intake/components/ChatPanel";
 import { ScopePanel } from "@/modules/intake/components/ScopePanel";
 import { RequestContextBar } from "@/modules/intake/components/RequestContextBar";
 import {
-  isAiBlocked, useClientAiStanding,
+  isAiBlocked, useClientAiStanding, useClientAiStandingWatch,
 } from "@/modules/ai-config/components/ClientAiPolicyBanner";
 import { ChatModeBadge } from "@/modules/intake/components/IntakeStatusBadge";
 import { PricingRequestWorkspaceSkeleton } from "@/modules/intake/components/PricingRequestWorkspaceSkeleton";
@@ -244,14 +246,18 @@ function PricingRequestWorkspaceLoaded({
   const [feeEarnerLevels, setFeeEarnerLevels] = React.useState<FeeEarnerLevel[]>([]);
   const [practiceAreas, setPracticeAreas] = React.useState<PracticeArea[]>([]);
 
+  // The levels endpoint requires FEE_EARNER_READ; roles without it skip the call instead of logging a 403.
+  const canReadLevels = usePermission(PERMISSIONS.FEE_EARNER_READ);
   useEffect(() => {
-    getFeeEarnerLevels()
-      .then(setFeeEarnerLevels)
-      .catch(() => setFeeEarnerLevels([]));
+    if (canReadLevels) {
+      getFeeEarnerLevels()
+        .then(setFeeEarnerLevels)
+        .catch(() => setFeeEarnerLevels([]));
+    }
     getPracticeAreas()
       .then(setPracticeAreas)
       .catch(() => setPracticeAreas([]));
-  }, []);
+  }, [canReadLevels]);
 
   useEffect(() => {
     latestScopeRef.current = initialScope;
@@ -326,7 +332,8 @@ function PricingRequestWorkspaceLoaded({
   // Unknown (still loading, or lookup failed) is not blocked; the server enforces either way.
   const aiBlocked = isAiBlocked(aiStanding.standing) || aiStanding.selfHostedMissing;
   // Until the standing is read, the composer is neutral and disabled rather than offering "Ask anything".
-  const aiChecking = aiStanding.loading;
+  useClientAiStandingWatch(request.clientProfileUid);
+  const aiChecking = aiStanding.loading || aiStanding.refreshing;
   const isConfirmed =
     displayChatMode === "SCOPE_CONFIRMED" || request.status === "SCOPE_CONFIRMED";
   const showConfirmScope =
@@ -467,6 +474,8 @@ function PricingRequestWorkspaceLoaded({
             onDeleteAttachment={attachmentHook.deleteAttachment}
             disabled={isCancelled || aiBlocked || aiChecking}
             aiChecking={aiChecking}
+            aiLoading={aiStanding.loading}
+            aiStandingAt={aiStanding.fetchedAt}
             isAttaching={attachmentHook.isAttaching}
             chatMode={displayChatMode}
             aiBlocked={aiStanding.standing ? aiBlocked : undefined}

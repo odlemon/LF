@@ -20,6 +20,8 @@ import type { PricingScenario, UpdateScenarioCommand } from "../types";
 import { PRICING_MODEL_LABELS } from "../types";
 import { isAwaitingDecision } from "../types";
 import { AiPolicyNotice } from "@/modules/ai-config/components/AiPolicyNotice";
+import { usePermission } from "@/hooks/usePermission";
+import { PERMISSIONS } from "@/lib/utils/permissions";
 import type { AiPolicyDeniedError } from "@/lib/api/modules/client-ai-policy.api";
 
 /** R10: AI_POLICY_FALLBACK scenarios carry the refusal as "REASON: message" in generationNote. */
@@ -99,7 +101,10 @@ export function ScenarioDetail({
 }: ScenarioDetailProps) {
   const [feeEarnerLevels, setFeeEarnerLevels] = useState<FeeEarnerLevel[]>([]);
 
+  const canReadLevels = usePermission(PERMISSIONS.FEE_EARNER_READ);
+
   useEffect(() => {
+    if (!canReadLevels) return;
     let cancelled = false;
     (async () => {
       try {
@@ -112,7 +117,7 @@ export function ScenarioDetail({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [canReadLevels]);
 
   if (!scenario) {
     return (

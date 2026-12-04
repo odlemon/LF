@@ -28,6 +28,10 @@ interface ChatPanelProps {
   aiBlocked?: boolean;
   /** The client's AI standing is still being read. */
   aiChecking?: boolean;
+  /** True until the client standing is first read. */
+  aiLoading?: boolean;
+  /** When the standing was last read (ms epoch). */
+  aiStandingAt?: number | null;
   /** When scope is open: half width. When collapsed: centered ChatGPT-style column. */
   layout?: "split" | "centered";
 }
@@ -51,6 +55,8 @@ export function ChatPanel({
   chatMode,
   aiBlocked,
   aiChecking = false,
+  aiLoading = false,
+  aiStandingAt = null,
   layout = "split",
 }: ChatPanelProps) {
   const streamingMessage = streamingMessageId
@@ -177,6 +183,8 @@ export function ChatPanel({
                   }
                   onRemoveQueued={onRemoveQueued}
                   aiBlocked={aiBlocked}
+                  aiLoading={aiLoading}
+                  aiStandingAt={aiStandingAt}
                 />
               );
             })}

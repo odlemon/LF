@@ -7,6 +7,7 @@ import {
   type NegotiationChatMessageDto,
   type NegotiationChatSide,
 } from "@/lib/api/modules/negotiation.stream";
+import { reportAiPolicyRefusal } from "@/lib/api/modules/ai-standing-events";
 import { asAiPolicyDenied, type AiPolicyDeniedError } from "@/lib/api/modules/client-ai-policy.api";
 
 export type ChatBubble = {
@@ -181,6 +182,7 @@ export function useNegotiationChat(
             },
             onError: ({ message, aiPolicy }) => {
               if (aiPolicy) {
+                reportAiPolicyRefusal(aiPolicy.clientProfileUid);
                 setAiPolicyDenial(aiPolicy);
                 setStreaming(false);
                 setMessages((prev) => prev.filter((m) => m.id !== tempAiId && m.role !== "tool"));
@@ -210,6 +212,7 @@ export function useNegotiationChat(
         }
         const denial = asAiPolicyDenied(err);
         if (denial) {
+          reportAiPolicyRefusal(denial.clientProfileUid);
           setAiPolicyDenial(denial);
           setMessages((prev) => prev.filter((m) => m.id !== tempAiId && m.role !== "tool"));
           setStreaming(false);

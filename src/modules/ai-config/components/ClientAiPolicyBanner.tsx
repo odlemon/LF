@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getClientAiStanding } from "@/lib/api/modules/restricted-clients.api";
-import { onClientAiStandingChanged } from "@/lib/api/modules/ai-standing-events";
+import { notifyClientAiStandingChanged, onClientAiStandingChanged } from "@/lib/api/modules/ai-standing-events";
 import type { ClientAiStanding } from "@/lib/api/modules/restricted-clients.api";
 import type { AiPolicyDeniedError } from "@/lib/api/modules/client-ai-policy.api";
 import { AiPolicyNotice, AI_POLICY_MANUAL_EVENT } from "./AiPolicyNotice";
@@ -21,19 +21,30 @@ const REASON: Record<NonNullable<ClientAiStanding["blockedBy"]>, AiPolicyDeniedE
 
 /** What the standing means for a request, or null while it is unread. */
 export function useClientAiStanding(clientProfileUid: string | null | undefined) {
-  const [state, setState] = useState<{ uid: string; standing: ClientAiStanding | null } | null>(null);
+  const [state, setState] = useState<{ uid: string; standing: ClientAiStanding | null; fetchedAt: number } | null>(null);
   const [refresh, setRefresh] = useState(0);
-  // Restrict, lift and record-policy actions anywhere on the page refetch every reader of the standing.
-  useEffect(() => onClientAiStandingChanged(() => setRefresh((n) => n + 1)), []);
+  // True from a (non-silent) standing-changed signal until the refetch lands: readers must not trust the old value.
+  const [refreshing, setRefreshing] = useState(false);
+  // Restrict, lift, record-policy and refusal signals anywhere on the page refetch every reader of the standing.
+  useEffect(
+    () =>
+      onClientAiStandingChanged((silent) => {
+        if (!silent) setRefreshing(true);
+        setRefresh((n) => n + 1);
+      }),
+    [],
+  );
   useEffect(() => {
     if (!clientProfileUid) return;
     const controller = new AbortController();
     (async () => {
       try {
         const standing = await getClientAiStanding(clientProfileUid, controller.signal);
-        if (!controller.signal.aborted) setState({ uid: clientProfileUid, standing });
+        if (!controller.signal.aborted) setState({ uid: clientProfileUid, standing, fetchedAt: Date.now() });
       } catch {
-        if (!controller.signal.aborted) setState({ uid: clientProfileUid, standing: null });
+        if (!controller.signal.aborted) setState({ uid: clientProfileUid, standing: null, fetchedAt: Date.now() });
+      } finally {
+        if (!controller.signal.aborted) setRefreshing(false);
       }
     })();
     return () => controller.abort();
@@ -41,10 +52,36 @@ export function useClientAiStanding(clientProfileUid: string | null | undefined)
   const current = clientProfileUid && state?.uid === clientProfileUid ? state : null;
   return {
     loading: Boolean(clientProfileUid) && current === null,
+    /** A signalled change is being re-read; the standing shown is the previous one. */
+    refreshing,
     standing: current?.standing ?? null,
+    /** When the standing was last read (ms epoch), or null while unread. */
+    fetchedAt: current?.fetchedAt ?? null,
     /** True when the client is self-hosted only and the active provider is hosted: the standing says so for every role. */
     selfHostedMissing: current?.standing?.blockedByHostedProvider === true,
   };
+}
+
+/** Re-reads the standing on focus, tab becoming visible and every {@code intervalMs}, so a policy changed elsewhere shows without a reload. */
+export function useClientAiStandingWatch(clientProfileUid: string | null | undefined, intervalMs = 60_000) {
+  useEffect(() => {
+    if (!clientProfileUid) return;
+    let last = Date.now();
+    const recheck = () => {
+      if (document.visibilityState === "hidden") return;
+      if (Date.now() - last < 5_000) return;
+      last = Date.now();
+      notifyClientAiStandingChanged(clientProfileUid, { silent: true });
+    };
+    const timer = window.setInterval(recheck, intervalMs);
+    window.addEventListener("focus", recheck);
+    document.addEventListener("visibilitychange", recheck);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", recheck);
+      document.removeEventListener("visibilitychange", recheck);
+    };
+  }, [clientProfileUid, intervalMs]);
 }
 
 /** The parent client a policy is inherited from, when the backend says so. */
