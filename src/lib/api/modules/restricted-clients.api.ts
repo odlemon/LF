@@ -17,6 +17,8 @@ export interface ClientAiStanding {
   inheritedFrom?: string | null;
   inheritedFromName?: string | null;
   inherited?: boolean;
+  /** The client's own recorded policy, when the effective one comes from a parent. */
+  ownPolicy?: ClientAiPolicyLevel | null;
 }
 
 const BASE = "/api/v1/ai-config/restricted-clients";

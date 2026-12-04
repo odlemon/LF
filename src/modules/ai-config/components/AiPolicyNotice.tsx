@@ -39,7 +39,10 @@ export function AiPolicyNotice({
   onContinue,
   className = "",
   neutral = false,
+  inheritedFromName,
 }: {
+  /** Set when the block comes from a parent client's policy. */
+  inheritedFromName?: string | null;
   denial: AiPolicyDeniedError;
   /** One sentence on what to do by hand, in this surface's terms. */
   manualPath: string;
@@ -49,9 +52,12 @@ export function AiPolicyNotice({
   /** For the client portal: no firm-internal policy wording, one neutral sentence. */
   neutral?: boolean;
 }) {
+  const base = REASON_COPY[denial.reason] ?? REASON_COPY.POLICY_UNKNOWN;
   const copy = neutral
     ? { title: "AI assistance isn't available for this proposal.", body: "Please contact the firm." }
-    : (REASON_COPY[denial.reason] ?? REASON_COPY.POLICY_UNKNOWN);
+    : inheritedFromName
+      ? { title: base.title, body: `${inheritedFromName}'s AI policy applies to this client, so AI is off for it.` }
+      : base;
   return (
     <div
       role="status"

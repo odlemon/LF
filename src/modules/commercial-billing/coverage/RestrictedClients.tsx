@@ -9,6 +9,7 @@ import {
   getClientAiStanding, liftClientRestriction, listRestrictedClients, restrictClient,
 } from "@/lib/api/modules/restricted-clients.api";
 import type { ClientAiStanding } from "@/lib/api/modules/restricted-clients.api";
+import { inheritedFromLabel } from "@/modules/ai-config/components/ClientAiPolicyBanner";
 import { PERMISSIONS } from "@/lib/utils/permissions";
 import {
   ActionError, Button, EmptyNote, Field, QueryFeedback, eyebrowClassName, fieldText, helpClassName, panelClassName,
@@ -32,6 +33,13 @@ export function standingLabel(standing: ClientAiStanding) {
   if (standing.aiUse === "ALLOWED") return "AI permitted";
   if (standing.aiUse === "LOCAL_ONLY") return "Self-hosted AI only";
   return STANDING_LABEL[standing.blockedBy ?? "UNKNOWN"] ?? "AI blocked";
+}
+
+/** Pill for the restriction card: whether this client itself is restricted, naming the parent when the block is inherited. */
+function restrictionPill(standing: ClientAiStanding) {
+  const parent = inheritedFromLabel(standing);
+  if (parent && standing.aiUse === "BLOCKED") return `Blocked by ${parent}`;
+  return standingLabel(standing);
 }
 
 /** Compact badge for pricing and the front door. Renders nothing when the standing cannot be read. */
@@ -73,7 +81,7 @@ export function ClientRestrictionCard({ clientProfileUid }: { clientProfileUid: 
           <h3 id="client-ai-restriction" className="mt-1 text-lg font-bold tracking-tight text-ink">AI restriction</h3>
           <p className={`${helpClassName} mt-1`}>A restricted client is never sent to any model, whatever its AI policy says.</p>
         </div>
-        {data && <Badge variant={data.restricted ? "error" : "neutral"}>{standingLabel(data)}</Badge>}
+        {data && <Badge variant={data.restricted ? "error" : "neutral"}>{restrictionPill(data)}</Badge>}
       </div>
       {!data ? <div className="mt-4"><QueryFeedback loading={loading} error={error} reload={reload} /></div> : (
         <div className="mt-4 space-y-4">

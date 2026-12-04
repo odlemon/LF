@@ -10,6 +10,7 @@ import { Select } from "@/components/ui/Select";
 import { usePermission } from "@/hooks/usePermission";
 import { getClientAiPolicy, recordClientAiPolicy } from "@/lib/api/modules/client-ai-policy.api";
 import type { AiRedactionRule, ClientAiPolicy, ClientAiPolicyLevel } from "@/lib/api/modules/client-ai-policy.api";
+import { inheritedFromLabel, isAiBlocked, useClientAiStanding } from "@/modules/ai-config/components/ClientAiPolicyBanner";
 import { PERMISSIONS } from "@/lib/utils/permissions";
 import {
   ActionError, Button, QueryFeedback, eyebrowClassName, focusRingClassName, helpClassName, labelClassName, panelClassName,
@@ -59,6 +60,9 @@ export function ClientAiPolicyCard({ clientProfileUid }: { clientProfileUid: str
   const load = useCallback((signal: AbortSignal) => getClientAiPolicy(clientProfileUid, signal), [clientProfileUid]);
   const query = useBillingQuery(load);
   const policy = query.data;
+  const { standing } = useClientAiStanding(clientProfileUid);
+  const parent = inheritedFromLabel(standing);
+  const inheritedBlock = parent && isAiBlocked(standing) ? { parent, blockedBy: standing?.blockedBy ?? "NOT_PERMITTED" } : null;
 
   return (
     <section className={panelClassName} aria-labelledby={`ai-policy-${clientProfileUid}`}>
@@ -74,7 +78,9 @@ export function ClientAiPolicyCard({ clientProfileUid }: { clientProfileUid: str
             </h3>
           </div>
         </div>
-        {policy && <Badge size="md" variant={POLICY_COPY[policy.policy].variant}>{POLICY_COPY[policy.policy].label}</Badge>}
+        {policy && (inheritedBlock
+          ? <Badge size="md" variant="error">{`${inheritedLabel(inheritedBlock.blockedBy)} (inherited)`}</Badge>
+          : <Badge size="md" variant={POLICY_COPY[policy.policy].variant}>{POLICY_COPY[policy.policy].label}</Badge>)}
       </header>
 
       <div className="mt-5 min-w-0">
@@ -88,21 +94,47 @@ export function ClientAiPolicyCard({ clientProfileUid }: { clientProfileUid: str
             onSaved={() => { setEditing(false); query.reload(); }}
           />
         ) : (
-          <PolicySummary policy={policy} canRecord={canRecord} onEdit={() => setEditing(true)} />
+          <PolicySummary policy={policy} canRecord={canRecord} onEdit={() => setEditing(true)} inheritedBlock={inheritedBlock} />
         )}
       </div>
     </section>
   );
 }
 
-function PolicySummary({ policy, canRecord, onEdit }: { policy: ClientAiPolicy; canRecord: boolean; onEdit: () => void }) {
+const OWN_POLICY_LABEL: Record<ClientAiPolicyLevel, string> = {
+  PERMITTED: "Permitted", LOCAL_ONLY: "Self-hosted only", NOT_PERMITTED: "Not permitted", UNKNOWN: "Not recorded",
+};
+
+function inheritedLabel(blockedBy: string) {
+  if (blockedBy === "RESTRICTED") return "AI restricted";
+  if (blockedBy === "UNKNOWN") return "AI policy unknown";
+  return "AI not permitted";
+}
+
+function PolicySummary({ policy, canRecord, onEdit, inheritedBlock }: {
+  policy: ClientAiPolicy;
+  canRecord: boolean;
+  onEdit: () => void;
+  inheritedBlock: { parent: string; blockedBy: string } | null;
+}) {
   const copy = POLICY_COPY[policy.policy];
   const recordedOn = formatDate(policy.recordedAt);
   const redacts = policy.enforcedAs === "PERMITTED" || policy.enforcedAs === "LOCAL_ONLY";
 
   return (
     <div className="space-y-4">
-      <p className={helpClassName}>{copy.help}</p>
+      {inheritedBlock ? (
+        <>
+          <p className="text-sm font-semibold text-ink">
+            {inheritedLabel(inheritedBlock.blockedBy)} (inherited from {inheritedBlock.parent}). No AI is used on this client&apos;s data.
+          </p>
+          <p className={helpClassName}>
+            This client&apos;s own policy: {policy.recorded ? OWN_POLICY_LABEL[policy.policy] : "Not recorded"}. It takes effect only if {inheritedBlock.parent} lifts its block.
+          </p>
+        </>
+      ) : (
+        <p className={helpClassName}>{copy.help}</p>
+      )}
 
       {policy.recorded && (
         <dl className="grid min-w-0 gap-4 sm:grid-cols-2">

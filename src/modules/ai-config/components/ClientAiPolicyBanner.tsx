@@ -79,6 +79,7 @@ export function ClientAiPolicyBanner({
         <AiPolicyNotice
           denial={denial}
           manualPath={manualPath}
+          inheritedFromName={inherited}
           continueLabel="Scope manually"
           onContinue={manualSurface
             ? () => window.dispatchEvent(new CustomEvent(AI_POLICY_MANUAL_EVENT, { detail: { surface: manualSurface } }))
