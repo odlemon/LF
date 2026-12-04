@@ -56,7 +56,9 @@ export function AiPolicyNotice({
   const copy = neutral
     ? { title: "AI assistance isn't available for this proposal.", body: "Please contact the firm." }
     : inheritedFromName
-      ? { title: base.title, body: `${inheritedFromName}'s AI policy applies to this client, so AI is off for it.` }
+      ? denial.reason === "CLIENT_RESTRICTED"
+        ? { title: `${inheritedFromName} is on the firm's restricted list, so AI is off for this client`, body: "The firm has restricted AI use for that client, and this client follows it, whatever its own recorded policy says." }
+        : { title: base.title, body: `The AI policy of ${inheritedFromName} applies to this client, so AI is off for it.` }
       : base;
   return (
     <div

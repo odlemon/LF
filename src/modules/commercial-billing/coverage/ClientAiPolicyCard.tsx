@@ -63,6 +63,7 @@ export function ClientAiPolicyCard({ clientProfileUid }: { clientProfileUid: str
   const { standing } = useClientAiStanding(clientProfileUid);
   const parent = inheritedFromLabel(standing);
   const inheritedBlock = parent && isAiBlocked(standing) ? { parent, blockedBy: standing?.blockedBy ?? "NOT_PERMITTED" } : null;
+  const ownRestricted = !inheritedBlock && isAiBlocked(standing) && standing?.blockedBy === "RESTRICTED";
 
   return (
     <section className={panelClassName} aria-labelledby={`ai-policy-${clientProfileUid}`}>
@@ -80,7 +81,9 @@ export function ClientAiPolicyCard({ clientProfileUid }: { clientProfileUid: str
         </div>
         {policy && (inheritedBlock
           ? <Badge size="md" variant="error">{`${inheritedLabel(inheritedBlock.blockedBy)} (inherited)`}</Badge>
-          : <Badge size="md" variant={POLICY_COPY[policy.policy].variant}>{POLICY_COPY[policy.policy].label}</Badge>)}
+          : ownRestricted
+            ? <Badge size="md" variant="error">AI not permitted (restricted)</Badge>
+            : <Badge size="md" variant={POLICY_COPY[policy.policy].variant}>{POLICY_COPY[policy.policy].label}</Badge>)}
       </header>
 
       <div className="mt-5 min-w-0">
@@ -94,7 +97,7 @@ export function ClientAiPolicyCard({ clientProfileUid }: { clientProfileUid: str
             onSaved={() => { setEditing(false); query.reload(); }}
           />
         ) : (
-          <PolicySummary policy={policy} canRecord={canRecord} onEdit={() => setEditing(true)} inheritedBlock={inheritedBlock} />
+          <PolicySummary policy={policy} canRecord={canRecord} onEdit={() => setEditing(true)} inheritedBlock={inheritedBlock} ownRestricted={ownRestricted} />
         )}
       </div>
     </section>
@@ -111,7 +114,8 @@ function inheritedLabel(blockedBy: string) {
   return "AI not permitted";
 }
 
-function PolicySummary({ policy, canRecord, onEdit, inheritedBlock }: {
+function PolicySummary({ policy, canRecord, onEdit, inheritedBlock, ownRestricted }: {
+  ownRestricted: boolean;
   policy: ClientAiPolicy;
   canRecord: boolean;
   onEdit: () => void;
@@ -130,6 +134,15 @@ function PolicySummary({ policy, canRecord, onEdit, inheritedBlock }: {
           </p>
           <p className={helpClassName}>
             This client&apos;s own policy: {policy.recorded ? OWN_POLICY_LABEL[policy.policy] : "Not recorded"}. It takes effect only if {inheritedBlock.parent} lifts its block.
+          </p>
+        </>
+      ) : ownRestricted ? (
+        <>
+          <p className="text-sm font-semibold text-ink">
+            AI is off for this client because it is on the firm&apos;s restricted-clients list.
+          </p>
+          <p className={helpClassName}>
+            This client&apos;s own policy: {policy.recorded ? OWN_POLICY_LABEL[policy.policy] : "Not recorded"}. It takes effect again once the restriction is lifted.
           </p>
         </>
       ) : (

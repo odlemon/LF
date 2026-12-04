@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import type { FormEvent } from "react";
+import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
 import { Textarea } from "@/components/ui/Input";
 import { usePermission } from "@/hooks/usePermission";
@@ -60,6 +61,8 @@ export function ClientRestrictionCard({ clientProfileUid }: { clientProfileUid: 
   const load = useCallback((signal: AbortSignal) => getClientAiStanding(clientProfileUid, signal), [clientProfileUid]);
   const { data, error, loading, reload } = useBillingQuery(load);
   const action = useBillingAction();
+  const inheritedParent = data && data.aiUse === "BLOCKED" && data.blockedBy === "RESTRICTED" ? inheritedFromLabel(data) : null;
+  const parentUid = data?.inheritedFrom || null;
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -85,14 +88,18 @@ export function ClientRestrictionCard({ clientProfileUid }: { clientProfileUid: 
       </div>
       {!data ? <div className="mt-4"><QueryFeedback loading={loading} error={error} reload={reload} /></div> : (
         <div className="mt-4 space-y-4">
-          {data.restricted && (
+          {data.restricted && !inheritedParent && (
             <p className="text-sm text-ink">
               Restricted{data.restrictedBy ? <> by <PersonName uid={data.restrictedBy} /></> : null}
               {data.restrictedAt ? ` on ${formatDate(data.restrictedAt)}` : ""}
               {data.restrictionReason ? `: ${data.restrictionReason}` : "."}
             </p>
           )}
-          {canManage ? (
+          {inheritedParent ? (
+            <p className="text-sm text-ink">
+              Restricted through {parentUid ? <Link href={`/clients/${encodeURIComponent(parentUid)}`} className="font-semibold underline">{inheritedParent}</Link> : inheritedParent}; lift it on that client.
+            </p>
+          ) : canManage ? (
             <form onSubmit={submit} className="space-y-3">
               <ActionError message={action.error} />
               <fieldset disabled={action.busy} className="space-y-3">
