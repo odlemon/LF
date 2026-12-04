@@ -477,7 +477,7 @@ export const analyticsApi = {
       clientMatterCount: (d.clientMatterCount as number | null) ?? null,
       practiceAreaMatterCount: (d.practiceAreaMatterCount as number | null) ?? null,
       note: d.note || "",
-      ratesHidden: !!((d as { ratesHidden?: boolean; ratesRestricted?: boolean }).ratesHidden ?? (d as { ratesRestricted?: boolean }).ratesRestricted),
+      ratesHidden: !!((d as { clientRatesHidden?: boolean; ratesHidden?: boolean }).clientRatesHidden ?? (d as { ratesHidden?: boolean }).ratesHidden),
       levels: (d.levels || []).map((l) => ({
         feeEarnerLevelCode: l.feeEarnerLevelCode,
         feeEarnerLevelName: l.feeEarnerLevelName || l.feeEarnerLevelCode,
