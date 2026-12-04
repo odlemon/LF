@@ -582,8 +582,28 @@ export function useIntakeChat(
   useEffect(() => {
     if (!openedMidReplyRef.current) return;
     openedMidReplyRef.current = false;
-    void reconcileScopeAfterInterrupt([2000, 5000, 5000, 5000, 8000]);
-  }, [reconcileScopeAfterInterrupt]);
+    void reconcileScopeAfterInterrupt([2000, 5000, 5000, 5000, 8000]).then(async () => {
+      // Still no reply after the catch-up window: the reload cut the turn off before the server
+      // started it. Say so, instead of leaving a message that looks sent but was never answered.
+      try {
+        const saved = await intakeApi.getMessages(uid);
+        if (saved[saved.length - 1]?.role === "USER" && requestUidRef.current === uid) {
+          syncMessages((prev) => [
+            ...prev,
+            {
+              id: `note-unanswered-${Date.now()}`,
+              type: "ai",
+              role: "AI",
+              content:
+                "Your last message was not answered because the page was reloaded while I was working. Send it again if you still need it.",
+            },
+          ]);
+        }
+      } catch {
+        // Offline or signed out: nothing useful to add.
+      }
+    });
+  }, [reconcileScopeAfterInterrupt, uid, syncMessages]);
 
   const fallbackSendMessage = useCallback(
     async (content: string, optimisticUserId: string) => {
@@ -908,7 +928,7 @@ export function useIntakeChat(
           );
           finalizeStream();
           void reconcileScopeAfterInterrupt();
-          if (messageQueueRef.current.length > 0) toast("Stopped — next queued message will send");
+          if (messageQueueRef.current.length > 0) toast("Stopped — next queued message will send", { duration: 4000 });
           return;
         }
 
