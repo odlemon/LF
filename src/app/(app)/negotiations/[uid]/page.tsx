@@ -258,7 +258,7 @@ export default function NegotiationDetailPage() {
               {pack?.status === "ACKNOWLEDGED"
                 ? "Engagement agreed"
                 : pack?.status === "SENT"
-                  ? "Rates agreed: engagement pack sent"
+                  ? "Engagement pack sent: waiting for the client to acknowledge"
                   : pack
                     ? "Rates agreed: engagement pack drafted"
                     : "Rates agreed: issue engagement pack"}
@@ -268,7 +268,7 @@ export default function NegotiationDetailPage() {
                 ? pack.status === "ACKNOWLEDGED"
                   ? "Client has acknowledged the engagement letter."
                   : pack.status === "SENT"
-                    ? "Pack sent, awaiting client acknowledgment."
+                    ? "Rates are agreed. The Ratebook agreement is created automatically once the client acknowledges the pack."
                     : "Draft ready to review and send."
                 : "Generate a letter and annexed fee schedule from the locked rates."}
             </p>
@@ -288,7 +288,7 @@ export default function NegotiationDetailPage() {
           <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-ink/60">Ratebook agreement</p>
           <AgreementStatusList
             negotiationUid={uid}
-            emptyText="The client has acknowledged the engagement, but no Ratebook agreement exists for it yet."
+            emptyText="Agreement is being created. The client has acknowledged the engagement pack."
           />
         </div>
       )}

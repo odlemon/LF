@@ -2,7 +2,9 @@
 
 import React, { useMemo } from "react";
 import type { RateLevelDraft } from "@/modules/negotiation/types";
+import { formatDate } from "@/lib/utils/format";
 import type {
+  AgreedRateSource,
   NegotiationRateIntelligence,
   RateLevelIntelligence,
 } from "@/modules/analytics/types";
@@ -22,6 +24,38 @@ function money(value: number | null | undefined, currency: string): string {
     currency: currency || "USD",
     maximumFractionDigits: 0,
   }).format(value);
+}
+
+/** Agreed rates are shown with cents so $962.50 never reads as $963. */
+function moneyExact(value: number | null | undefined, currency: string): string {
+  if (value === null || value === undefined) return "—";
+  return new Intl.NumberFormat(undefined, {
+    style: "currency",
+    currency: currency || "USD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value);
+}
+
+function sourceOf(level: RateLevelIntelligence): AgreedRateSource | null {
+  const nested = level.clientAgreedSource;
+  const source: AgreedRateSource = {
+    agreementReference: nested?.agreementReference ?? level.clientAgreedAgreementReference ?? null,
+    matterReference: nested?.matterReference ?? level.clientAgreedMatterReference ?? null,
+    status: nested?.status ?? level.clientAgreedStatus ?? null,
+    effectiveFrom: nested?.effectiveFrom ?? level.clientAgreedEffectiveFrom ?? null,
+  };
+  return source.agreementReference || source.matterReference ? source : null;
+}
+
+function sourceText(source: AgreedRateSource): string {
+  const ref = source.matterReference || source.agreementReference || "";
+  const status = source.status
+    ? source.status.toLowerCase().replace(/_/g, " ").replace(/^active$/, "live")
+    : "";
+  const date = source.effectiveFrom ? formatDate(source.effectiveFrom) : "";
+  const detail = [status, date ? `effective ${date}` : ""].filter(Boolean).join(", ");
+  return detail ? `${ref} (${detail})` : ref;
 }
 
 /** Percentage difference of the draft rate against a reference, or null when either is missing. */
@@ -76,6 +110,10 @@ export function RateIntelligencePanel({ intelligence, isLoading, drafts, currenc
     return null;
   }
 
+  // One most relevant agreement feeds the column; show it once under the header, and per level only when it differs.
+  const headerSource =
+    intelligence.levels.map(sourceOf).find((s): s is AgreedRateSource => s !== null) ?? null;
+
   const hasAnyReference = intelligence.levels.some(
     (l) =>
       l.recommendedRate !== null ||
@@ -115,7 +153,14 @@ export function RateIntelligencePanel({ intelligence, isLoading, drafts, currenc
               <th className="pb-2 text-right font-medium">Card</th>
               <th className="pb-2 text-right font-medium">Recommended</th>
               <th className="pb-2 text-right font-medium">Market median</th>
-              <th className="pb-2 text-right font-medium">This client</th>
+              <th className="pb-2 text-right font-medium">
+                This client
+                {headerSource && (
+                  <span className="block text-[10px] font-normal text-ink/50">
+                    From {sourceText(headerSource)}
+                  </span>
+                )}
+              </th>
               <th className="pb-2 text-right font-medium">vs client</th>
             </tr>
           </thead>
@@ -147,8 +192,15 @@ export function RateIntelligencePanel({ intelligence, isLoading, drafts, currenc
                   <td className="py-2.5 text-right tabular-nums text-ink/60">
                     {money(level.marketMedian, currency)}
                   </td>
-                  <td className="py-2.5 text-right tabular-nums text-ink/60">
-                    {money(level.clientAgreedAvgRate, currency)}
+                  <td
+                    className="py-2.5 text-right tabular-nums text-ink/60"
+                    title={
+                      sourceOf(level) && sourceText(sourceOf(level)!) !== (headerSource ? sourceText(headerSource) : "")
+                        ? `From ${sourceText(sourceOf(level)!)}`
+                        : undefined
+                    }
+                  >
+                    {moneyExact(level.clientAgreedAvgRate, currency)}
                     {level.clientAgreedSampleSize > 0 && (
                       <span className="ml-1 text-[11px] text-ink/60">
                         n={level.clientAgreedSampleSize}
@@ -166,9 +218,9 @@ export function RateIntelligencePanel({ intelligence, isLoading, drafts, currenc
       </div>
 
       <p className="mt-3 text-[11px] leading-relaxed text-ink/60">
-        &ldquo;This client&rdquo; is the average rate this client has actually agreed on settled
-        matters, excluding this one. A dash means there is no recorded history for that level —
-        no figure is estimated.
+        &ldquo;This client&rdquo;: rates this client has agreed with the firm (most recent
+        agreement per grade). A dash means there is no recorded agreement for that level, and no
+        figure is estimated.
         {intelligence.levels.some((l) => l.confidence === "INSUFFICIENT_DATA") && (
           <> Levels marked insufficient have too few comparable matters for a reliable market band.</>
         )}

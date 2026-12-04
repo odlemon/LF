@@ -35,6 +35,12 @@ import { formatDate as fmtDate } from "@/lib/utils/format";
 
 const SOURCE_LABELS: Partial<Record<RatebookAgreement["source"], string>> = { RATE_IMPORT: "Rate schedule import" };
 const HISTORY_ACTION_LABELS: Partial<Record<RatebookHistoryEvent["action"], string>> = {
+  CREATED: "Agreement created",
+  IMPORTED_FROM_ENGAGEMENT: "Rates agreed by the client acknowledging the engagement pack",
+  TERMS_UPDATED: "Terms updated",
+  AGREED: "Rates agreed",
+  ACTIVATED: "Confirmed live",
+  RETURNED_TO_DRAFT: "Returned to draft",
   IMPORTED_FROM_RATE_FILE: "Imported from rate file",
   RATE_TERM_ADDED: "Override or discount added",
   RATE_TERM_REMOVED: "Draft override or discount removed",
@@ -355,8 +361,8 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
           {history.data.map((event) => (
             <TimelineItem
               key={event.eventUid}
-              title={<>{HISTORY_ACTION_LABELS[event.action] ?? humanLabel(event.action)}{event.previousStatus ? ` · ${agreementStatusLabel(event.previousStatus)} → ${agreementStatusLabel(event.newStatus)}` : ` · ${agreementStatusLabel(event.newStatus)}`}</>}
-              meta={<>{formatDateTime(event.occurredAt)} · <PersonName uid={event.actorUid} /></>}
+              title={<>{HISTORY_ACTION_LABELS[event.action] ?? humanLabel(event.action)}{event.previousStatus && event.previousStatus !== event.newStatus ? ` · ${agreementStatusLabel(event.previousStatus)} → ${agreementStatusLabel(event.newStatus)}` : ` · ${agreementStatusLabel(event.newStatus)}`}</>}
+              meta={<>{formatDateTime(event.occurredAt)} · {event.action === "ACTIVATED" ? "by " : event.action === "IMPORTED_FROM_ENGAGEMENT" ? "recorded by " : ""}<PersonName uid={event.actorUid} /></>}
             >
               {event.sourceReference && <p className="wrap-anywhere text-ink/65">Source reference: {event.sourceReference}</p>}
               {event.decisionNote && <p>Reason: {event.decisionNote}</p>}

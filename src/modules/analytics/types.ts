@@ -418,6 +418,13 @@ export interface ClientLeaderboardRow {
 /* Rate intelligence, surfaced inline in the negotiation workspace     */
 /* ------------------------------------------------------------------ */
 
+export interface AgreedRateSource {
+  agreementReference?: string | null;
+  matterReference?: string | null;
+  status?: string | null;
+  effectiveFrom?: string | null;
+}
+
 export interface RateLevelIntelligence {
   feeEarnerLevelCode: string;
   feeEarnerLevelName: string;
@@ -432,6 +439,15 @@ export interface RateLevelIntelligence {
   /** Average rate this client has actually agreed on settled matters, excluding the current one. */
   clientAgreedAvgRate: number | null;
   clientAgreedSampleSize: number;
+  /**
+   * Source of the client's agreed rate for this level (optional: older servers omit it). The backend may send
+   * it as a nested object or as flat clientAgreed* fields; the panel reads both defensively.
+   */
+  clientAgreedSource?: AgreedRateSource | null;
+  clientAgreedAgreementReference?: string | null;
+  clientAgreedMatterReference?: string | null;
+  clientAgreedStatus?: string | null;
+  clientAgreedEffectiveFrom?: string | null;
   practiceAgreedAvgRate: number | null;
   practiceAgreedSampleSize: number;
 }

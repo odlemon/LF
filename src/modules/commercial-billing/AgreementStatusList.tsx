@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback } from "react";
-import { listAgreementsFor } from "@/lib/api/modules/ratebook.api";
+import { useCallback, useEffect, useState } from "react";
+import { listAgreementsFor, listEngagementsAwaitingImport } from "@/lib/api/modules/ratebook.api";
 import { usePermission } from "@/hooks/usePermission";
 import { PERMISSIONS } from "@/lib/utils/permissions";
 import { formatDate as fmtDate } from "@/lib/utils/format";
@@ -22,23 +22,78 @@ const STATUS_NOTE: Record<string, string> = {
  * The Ratebook agreements of one negotiation or one client, with version and status. Reads the agreements
  * themselves, so it follows the rates team's confirmation without anyone copying a status across.
  */
-export function AgreementStatusList({ negotiationUid, clientProfileUid, emptyText }: {
+export function AgreementStatusList({ negotiationUid, clientProfileUid, emptyText, autoRefresh = true }: {
   negotiationUid?: string;
   clientProfileUid?: string;
   emptyText: string;
+  /** Keep the list current while an agreement waits for the rates team (focus, tab visibility, ~30 s poll). */
+  autoRefresh?: boolean;
 }) {
   const canRead = usePermission(PERMISSIONS.RATEBOOK_READ);
+  const canSeeQueue = usePermission(PERMISSIONS.RATEBOOK_WRITE);
   const load = useCallback(
     (signal: AbortSignal) => canRead ? listAgreementsFor({ negotiationUid, clientProfileUid }, signal) : Promise.resolve([]),
     [canRead, negotiationUid, clientProfileUid],
   );
   const query = useBillingQuery(load);
+  // Silent refreshes land here so the list never flashes a loading state while the page is open.
+  const [fresh, setFresh] = useState<{ load: typeof load; data: Awaited<ReturnType<typeof listAgreementsFor>> }>();
+  const [queued, setQueued] = useState(false);
+  const agreements = (fresh?.load === load ? fresh.data : undefined) ?? query.data ?? [];
+  const waiting = (agreements.length === 0 && !!negotiationUid) || agreements.some((a) => a.status === "AGREED");
+  const pollable = canRead && autoRefresh && waiting && !query.loading;
+
+  useEffect(() => {
+    if (!pollable) return;
+    let stopped = false;
+    let inFlight = false;
+    const controller = new AbortController();
+    const refresh = async () => {
+      if (stopped || inFlight || document.visibilityState === "hidden") return;
+      inFlight = true;
+      try {
+        const data = await listAgreementsFor({ negotiationUid, clientProfileUid }, controller.signal);
+        if (!stopped) setFresh({ load, data });
+        if (!stopped && negotiationUid && canSeeQueue && data.length === 0) {
+          const awaiting = await listEngagementsAwaitingImport(controller.signal);
+          if (!stopped) setQueued(awaiting.some((item) => item.negotiationUid === negotiationUid));
+        } else if (!stopped) {
+          setQueued(false);
+        }
+      } catch {
+        // A failed background refresh keeps what is on screen; the next tick tries again.
+      } finally {
+        inFlight = false;
+      }
+    };
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), 30_000);
+    const onVisible = () => { if (document.visibilityState === "visible") void refresh(); };
+    window.addEventListener("focus", onVisible);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      stopped = true;
+      controller.abort();
+      window.clearInterval(timer);
+      window.removeEventListener("focus", onVisible);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [pollable, load, negotiationUid, clientProfileUid, canSeeQueue]);
+
   if (!canRead) return null;
-  const agreements = query.data ?? [];
   return (
     <div className="space-y-3">
       <QueryFeedback {...query} />
-      {!query.loading && !query.error && agreements.length === 0 && <EmptyNote>{emptyText}</EmptyNote>}
+      {!query.loading && !query.error && agreements.length === 0 && (
+        <EmptyNote>
+          {queued
+            ? <>Waiting for the rates team: Import rate schedule. <Link href="/commercial-billing?view=ratebook" className={linkClassName}>Open the import queue</Link></>
+            : emptyText}
+          {negotiationUid && !queued && (
+            <> <button type="button" className={linkClassName} onClick={query.reload}>Refresh</button></>
+          )}
+        </EmptyNote>
+      )}
       {agreements.length > 0 && (
         <ul className="divide-y divide-border rounded-2xl border border-border">
           {agreements.map((agreement) => (
