@@ -19,17 +19,59 @@ const REASON: Record<NonNullable<ClientAiStanding["blockedBy"]>, AiPolicyDeniedE
   UNKNOWN: "POLICY_UNKNOWN",
 };
 
+/** The notice a live blocked standing should show (reason, inherited parent, wording), or null when AI is allowed. */
+export function liveDenialFromStanding(
+  standing: ClientAiStanding | null,
+  selfHostedMissing: boolean,
+  clientProfileUid: string,
+): { denial: AiPolicyDeniedError; inheritedFromName: string | null; titleOverride?: string } | null {
+  if (!standing) return null;
+  if (standing.aiUse === "BLOCKED" && !selfHostedMissing) {
+    return {
+      denial: {
+        code: "AI_POLICY_DENIED",
+        message: "",
+        reason: REASON[standing.blockedBy ?? "UNKNOWN"],
+        policy: standing.policy,
+        fallback: "MANUAL",
+        clientProfileUid,
+      },
+      inheritedFromName: inheritedFromLabel(standing),
+    };
+  }
+  if (selfHostedMissing) {
+    return {
+      denial: {
+        code: "AI_POLICY_DENIED",
+        message: "",
+        reason: "PROVIDER_NOT_LOCAL",
+        policy: standing.policy,
+        fallback: "MANUAL",
+        clientProfileUid,
+      },
+      inheritedFromName: null,
+      titleOverride:
+        "AI is limited to self-hosted models for this client, and no self-hosted model is configured, so AI is off.",
+    };
+  }
+  return null;
+}
+
 /** What the standing means for a request, or null while it is unread. */
 export function useClientAiStanding(clientProfileUid: string | null | undefined) {
   const [state, setState] = useState<{ uid: string; standing: ClientAiStanding | null; fetchedAt: number } | null>(null);
   const [refresh, setRefresh] = useState(0);
   // True from a (non-silent) standing-changed signal until the refetch lands: readers must not trust the old value.
   const [refreshing, setRefreshing] = useState(false);
+  // Set the instant an AI_POLICY_DENIED refusal arrives, cleared only when a fresh standing has been read.
+  const [refusedPending, setRefusedPending] = useState(false);
   // Restrict, lift, record-policy and refusal signals anywhere on the page refetch every reader of the standing.
   useEffect(
     () =>
-      onClientAiStandingChanged((silent) => {
+      onClientAiStandingChanged((silent, refusal) => {
         if (!silent) setRefreshing(true);
+        // A refusal proves AI is blocked right now: hold that until a fresh standing lands.
+        if (refusal) setRefusedPending(true);
         setRefresh((n) => n + 1);
       }),
     [],
@@ -44,7 +86,10 @@ export function useClientAiStanding(clientProfileUid: string | null | undefined)
       } catch {
         if (!controller.signal.aborted) setState({ uid: clientProfileUid, standing: null, fetchedAt: Date.now() });
       } finally {
-        if (!controller.signal.aborted) setRefreshing(false);
+        if (!controller.signal.aborted) {
+          setRefreshing(false);
+          setRefusedPending(false);
+        }
       }
     })();
     return () => controller.abort();
@@ -54,6 +99,8 @@ export function useClientAiStanding(clientProfileUid: string | null | undefined)
     loading: Boolean(clientProfileUid) && current === null,
     /** A signalled change is being re-read; the standing shown is the previous one. */
     refreshing,
+    /** A policy refusal arrived and the standing has not been re-read yet: AI is blocked whatever the old standing says. */
+    refusedPending,
     standing: current?.standing ?? null,
     /** When the standing was last read (ms epoch), or null while unread. */
     fetchedAt: current?.fetchedAt ?? null,
@@ -104,16 +151,18 @@ export function ClientAiPolicyBanner({
   clientProfileUid,
   manualSurface,
   manualPath,
+  manualPermission,
   className = "",
 }: {
+  manualPermission?: string;
   clientProfileUid: string | null | undefined;
   manualSurface?: string;
   manualPath: string;
   className?: string;
 }) {
-  const { loading, standing, selfHostedMissing } = useClientAiStanding(clientProfileUid);
+  const { loading, standing, selfHostedMissing, refusedPending } = useClientAiStanding(clientProfileUid);
   if (!clientProfileUid) return null;
-  if (loading) return <div className={`h-14 animate-pulse rounded-2xl bg-field ${className}`} aria-hidden="true" />;
+  if (loading || refusedPending) return <div className={`h-14 animate-pulse rounded-2xl bg-field ${className}`} aria-hidden="true" />;
   if (!standing) return null;
   const inherited = inheritedFromLabel(standing);
   if (standing.aiUse === "BLOCKED" && !selfHostedMissing) {
@@ -132,6 +181,7 @@ export function ClientAiPolicyBanner({
           manualPath={manualPath}
           inheritedFromName={inherited}
           continueLabel="Scope manually"
+          manualPermission={manualPermission}
           onContinue={manualSurface
             ? () => window.dispatchEvent(new CustomEvent(AI_POLICY_MANUAL_EVENT, { detail: { surface: manualSurface } }))
             : undefined}
@@ -156,6 +206,7 @@ export function ClientAiPolicyBanner({
           manualPath={manualPath}
           inheritedFromName={null}
           continueLabel="Scope manually"
+          manualPermission={manualPermission}
           onContinue={manualSurface
             ? () => window.dispatchEvent(new CustomEvent(AI_POLICY_MANUAL_EVENT, { detail: { surface: manualSurface } }))
             : undefined}

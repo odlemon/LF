@@ -19,6 +19,7 @@ import { ScopePanel } from "@/modules/intake/components/ScopePanel";
 import { RequestContextBar } from "@/modules/intake/components/RequestContextBar";
 import {
   isAiBlocked, useClientAiStanding, useClientAiStandingWatch,
+  liveDenialFromStanding,
 } from "@/modules/ai-config/components/ClientAiPolicyBanner";
 import { ChatModeBadge } from "@/modules/intake/components/IntakeStatusBadge";
 import { PricingRequestWorkspaceSkeleton } from "@/modules/intake/components/PricingRequestWorkspaceSkeleton";
@@ -330,7 +331,8 @@ function PricingRequestWorkspaceLoaded({
   const aiStanding = useClientAiStanding(request.clientProfileUid);
   // One blocked state for the whole page: blocked by policy, or self-hosted only with no self-hosted model active.
   // Unknown (still loading, or lookup failed) is not blocked; the server enforces either way.
-  const aiBlocked = isAiBlocked(aiStanding.standing) || aiStanding.selfHostedMissing;
+  const aiBlocked = isAiBlocked(aiStanding.standing) || aiStanding.selfHostedMissing || aiStanding.refusedPending;
+  const liveDenial = liveDenialFromStanding(aiStanding.standing, aiStanding.selfHostedMissing, request.clientProfileUid);
   // Until the standing is read, the composer is neutral and disabled rather than offering "Ask anything".
   useClientAiStandingWatch(request.clientProfileUid);
   const aiChecking = aiStanding.loading || aiStanding.refreshing;
@@ -479,6 +481,7 @@ function PricingRequestWorkspaceLoaded({
             isAttaching={attachmentHook.isAttaching}
             chatMode={displayChatMode}
             aiBlocked={aiStanding.standing ? aiBlocked : undefined}
+            liveDenial={liveDenial}
             layout={scopeOpen ? "split" : "centered"}
           />
         </div>

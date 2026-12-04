@@ -3,7 +3,7 @@
 import React, { useRef, useEffect, useState, useCallback } from "react";
 import { HiPaperAirplane, HiPlus, HiStop } from "react-icons/hi";
 import { ChatBubble, ChatMode, IntakeAttachment } from "../types";
-import { ChatMessage } from "./ChatMessage";
+import { ChatMessage, type LiveDenial } from "./ChatMessage";
 import { TypingIndicator } from "./TypingIndicator";
 import { AttachmentPill } from "./AttachmentPill";
 import { ThinkingProcess, groupChatItems } from "./ThinkingProcess";
@@ -26,6 +26,8 @@ interface ChatPanelProps {
   chatMode?: ChatMode;
   /** Live client AI policy: true blocked, false permitted, undefined while unread. */
   aiBlocked?: boolean;
+  /** The live notice for a block still in force; saved refusal notices render from it. */
+  liveDenial?: LiveDenial | null;
   /** The client's AI standing is still being read. */
   aiChecking?: boolean;
   /** True until the client standing is first read. */
@@ -54,6 +56,7 @@ export function ChatPanel({
   isAttaching = false,
   chatMode,
   aiBlocked,
+  liveDenial,
   aiChecking = false,
   aiLoading = false,
   aiStandingAt = null,
@@ -183,6 +186,7 @@ export function ChatPanel({
                   }
                   onRemoveQueued={onRemoveQueued}
                   aiBlocked={aiBlocked}
+                  liveDenial={liveDenial}
                   aiLoading={aiLoading}
                   aiStandingAt={aiStandingAt}
                 />

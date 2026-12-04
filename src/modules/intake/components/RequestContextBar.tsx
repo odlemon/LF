@@ -59,10 +59,10 @@ export function RequestContextBar({
   const [saving, setSaving] = useState(false);
   const [dateError, setDateError] = useState<string | null>(null);
 
-  const { loading: aiLoading, standing, selfHostedMissing } = useClientAiStanding(clientProfileUid);
+  const { loading: aiLoading, standing, selfHostedMissing, refusedPending } = useClientAiStanding(clientProfileUid);
   const { log } = useRequestAiCalls(requestUid, refreshKey);
   const terms = useGuidelineTerms(clientProfileUid, expectedStartDate);
-  const blocked = isAiBlocked(standing);
+  const blocked = isAiBlocked(standing) || refusedPending;
   const calls = log?.calls.length ?? 0;
   const refusals = log?.refusals.length ?? 0;
 
@@ -93,6 +93,7 @@ export function RequestContextBar({
         <ClientAiPolicyBanner
           clientProfileUid={clientProfileUid}
           manualSurface={manualSurface}
+          manualPermission="REQUEST_UPDATE"
           manualPath="Chat is off for this client. Build the scope by hand: add phases, tasks and hours in the scope panel."
           className="mb-2"
         />

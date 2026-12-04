@@ -1,7 +1,9 @@
 "use client";
 
+import { useContext } from "react";
 import { HiOutlineShieldCheck } from "react-icons/hi";
 import { Button } from "@/components/ui/Button";
+import { AuthContext } from "@/context/AuthContext";
 import type { AiPolicyDeniedError } from "@/lib/api/modules/client-ai-policy.api";
 
 /*
@@ -32,6 +34,11 @@ const REASON_COPY: Record<AiPolicyDeniedError["reason"], { title: string; body: 
   },
 };
 
+/** The headline wording of a reason, for "recorded earlier as" lines. */
+export function reasonTitle(reason: AiPolicyDeniedError["reason"]): string {
+  return (REASON_COPY[reason] ?? REASON_COPY.POLICY_UNKNOWN).title;
+}
+
 export function AiPolicyNotice({
   denial,
   manualPath,
@@ -41,7 +48,13 @@ export function AiPolicyNotice({
   neutral = false,
   inheritedFromName,
   titleOverride,
+  manualPermission,
+  recordedEarlier,
 }: {
+  /** Permission the manual path needs; without it the button is replaced by a short line. */
+  manualPermission?: string;
+  /** Small muted note: what the saved refusal said when it differs from the live reason. */
+  recordedEarlier?: string | null;
   /** Replaces the headline, for a standing the gateway has not refused yet. */
   titleOverride?: string;
   /** Set when the block comes from a parent client's policy. */
@@ -55,6 +68,8 @@ export function AiPolicyNotice({
   /** For the client portal: no firm-internal policy wording, one neutral sentence. */
   neutral?: boolean;
 }) {
+  const auth = useContext(AuthContext);
+  const lacksManualPermission = Boolean(onContinue && manualPermission && !(auth?.user?.permissions ?? []).includes(manualPermission));
   const base = REASON_COPY[denial.reason] ?? REASON_COPY.POLICY_UNKNOWN;
   const copy = titleOverride
     ? { title: titleOverride, body: "" }
@@ -80,7 +95,11 @@ export function AiPolicyNotice({
           <p className="mt-1 text-xs leading-5 text-ink/60">
             {neutral ? copy.body : `${copy.body} ${manualPath}`}
           </p>
-          {onContinue && (
+          {recordedEarlier && <p className="mt-1 text-[11px] text-ink/50">Recorded earlier as: {recordedEarlier}</p>}
+          {lacksManualPermission && (
+            <p className="mt-3 text-xs text-ink/60">Ask a team member with request edit access to build the scope by hand.</p>
+          )}
+          {onContinue && !lacksManualPermission && (
             <div className="mt-3">
               <Button variant="secondary" onClick={onContinue}>
                 {continueLabel}

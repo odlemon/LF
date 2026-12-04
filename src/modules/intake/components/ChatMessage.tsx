@@ -3,9 +3,18 @@ import { HiStop } from "react-icons/hi";
 import { ChatBubble } from "../types";
 import { MarkdownContent } from "./MarkdownContent";
 import { formatDateTime } from "@/lib/utils/format";
-import { AiPolicyNotice, AI_POLICY_MANUAL_EVENT } from "@/modules/ai-config/components/AiPolicyNotice";
+import type { AiPolicyDeniedError } from "@/lib/api/modules/client-ai-policy.api";
+import { AiPolicyNotice, AI_POLICY_MANUAL_EVENT, reasonTitle } from "@/modules/ai-config/components/AiPolicyNotice";
+
+export interface LiveDenial {
+  denial: AiPolicyDeniedError;
+  inheritedFromName: string | null;
+  titleOverride?: string;
+}
 
 interface ChatMessageProps {
+  /** The live notice for the block now in force (null when AI is allowed or unread). */
+  liveDenial?: LiveDenial | null;
   message: ChatBubble;
   isStreaming?: boolean;
   onCancelStream?: () => void;
@@ -24,6 +33,7 @@ function ChatMessageComponent({
   onCancelStream,
   onRemoveQueued,
   aiBlocked,
+  liveDenial = null,
   aiLoading = false,
   aiStandingAt = null,
 }: ChatMessageProps) {
@@ -59,11 +69,18 @@ function ChatMessageComponent({
   }
 
   if (message.type === "ai_policy" && message.aiPolicy) {
+    // A block still in force renders from the LIVE standing, not the stored reason code.
+    const live = aiBlocked === true ? liveDenial : null;
+    const stored = message.aiPolicy;
+    const changed = live !== null && (live.denial.reason !== stored.reason || Boolean(live.titleOverride));
     return (
       <div className="mb-3.5">
         <AiPolicyNotice
-          denial={message.aiPolicy}
-          inheritedFromName={message.aiPolicy.inheritedFromClientName?.trim() || null}
+          denial={live ? { ...stored, reason: live.denial.reason, policy: live.denial.policy } : stored}
+          inheritedFromName={live ? live.inheritedFromName : stored.inheritedFromClientName?.trim() || null}
+          titleOverride={live?.titleOverride}
+          recordedEarlier={changed && live!.denial.reason !== stored.reason ? reasonTitle(stored.reason) : null}
+          manualPermission="REQUEST_UPDATE"
           manualPath="Build the scope by hand in the scope panel: phases, tasks and hours."
           continueLabel="Scope manually"
           onContinue={() =>

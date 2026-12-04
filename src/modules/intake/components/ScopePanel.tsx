@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
+import { AuthContext } from "@/context/AuthContext";
 import { AI_POLICY_MANUAL_EVENT } from "@/modules/ai-config/components/AiPolicyNotice";
 import { HiPlus, HiChevronDoubleRight, HiOutlineExclamation } from "react-icons/hi";
 import {
@@ -74,6 +75,7 @@ export function ScopePanel({
   const [isAddingPhase, setIsAddingPhase] = useState(false);
   const [justUpdated, setJustUpdated] = useState(false);
 
+  const canEditRequest = (useContext(AuthContext)?.user?.permissions ?? []).includes("REQUEST_UPDATE");
   const readOnly = chatMode === "SCOPE_CONFIRMED";
   const hasPhases = Boolean(scope?.phases?.length);
   const showBuildProgress = isBuilding && !hasPhases;
@@ -247,6 +249,9 @@ export function ScopePanel({
 
             <div className="mt-6 border-t border-border pt-5">
               <p className="text-xs leading-5 text-ink/60">{aiBlocked ? "No assistant for this client." : "Rather not use the assistant, or it is unavailable?"}</p>
+              {!canEditRequest ? (
+                <p className="mt-2 text-xs text-ink/60">Ask a team member with request edit access to build the scope by hand.</p>
+              ) : (
               <button
                 type="button"
                 onClick={() => window.dispatchEvent(new CustomEvent(AI_POLICY_MANUAL_EVENT, { detail: { surface: "intake" } }))}
@@ -254,6 +259,7 @@ export function ScopePanel({
               >
                 Build the scope by hand
               </button>
+              )}
             </div>
           </div>
         </div>
