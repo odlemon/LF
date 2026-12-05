@@ -66,7 +66,20 @@ export async function recordClientAiPolicy(clientProfileUid: string, input: Reco
 export function asAiPolicyDenied(error: unknown): AiPolicyDeniedError | null {
   if (!error || typeof error !== "object") return null;
   const candidate = ((error as { response?: { data?: unknown } }).response?.data ?? error) as Partial<AiPolicyDeniedError>;
-  if (!candidate || typeof candidate !== "object" || candidate.code !== "AI_POLICY_DENIED") return null;
+  if (!candidate || typeof candidate !== "object") return null;
+  // The client portal gets a neutral payload (no policy, reason or client): the same refusal, nothing internal.
+  if ((candidate as { code?: string }).code === "AI_UNAVAILABLE") {
+    return {
+      code: "AI_POLICY_DENIED",
+      message: typeof candidate.message === "string" ? candidate.message : "",
+      reason: "POLICY_UNKNOWN",
+      policy: null,
+      fallback: "MANUAL",
+      clientProfileUid: null,
+      inheritedFromClientName: null,
+    };
+  }
+  if (candidate.code !== "AI_POLICY_DENIED") return null;
   return {
     code: "AI_POLICY_DENIED",
     message: typeof candidate.message === "string" ? candidate.message : "",

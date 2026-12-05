@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { onClientAiStandingChanged } from "@/lib/api/modules/ai-standing-events";
 import type { FormEvent } from "react";
 import { HiOutlineShieldCheck } from "react-icons/hi";
@@ -219,6 +219,11 @@ function PolicyForm({ clientProfileUid, current, onCancel, onSaved }: {
   const [sourceClauseRef, setSourceClauseRef] = useState(current.sourceClauseRef ?? "");
   const [note, setNote] = useState("");
   const [sourceError, setSourceError] = useState<string>();
+  const formRef = useRef<HTMLFormElement>(null);
+  // The button that opened this form is gone: put keyboard focus on the first field instead of the page body.
+  useEffect(() => {
+    formRef.current?.querySelector<HTMLButtonElement>("button[aria-haspopup]")?.focus();
+  }, []);
   const allowsAi = level === "PERMITTED" || level === "LOCAL_ONLY";
 
   function toggle(rule: AiRedactionRule) {
@@ -229,6 +234,7 @@ function PolicyForm({ clientProfileUid, current, onCancel, onSaved }: {
     event.preventDefault();
     if (level !== "UNKNOWN" && !sourceDocumentRef.trim()) {
       setSourceError("Cite the engagement letter, guidelines or email this comes from.");
+      formRef.current?.querySelector<HTMLInputElement>("input")?.focus();
       return;
     }
     setSourceError(undefined);
@@ -245,7 +251,7 @@ function PolicyForm({ clientProfileUid, current, onCancel, onSaved }: {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4" noValidate>
+    <form ref={formRef} onSubmit={submit} className="space-y-4" noValidate>
       <Select label="Policy" required options={POLICY_OPTIONS} value={level} onChange={(value) => setLevel(value as ClientAiPolicyLevel)} />
 
       {allowsAi && (

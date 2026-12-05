@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect, useLayoutEffect } from "react";
+import React, { useId, useState, useRef, useEffect, useLayoutEffect } from "react";
 import { createPortal } from "react-dom";
 import { HiChevronDown as ChevronDownIcon, HiCheck as CheckIcon } from "react-icons/hi";
 
@@ -77,6 +77,8 @@ export function Select({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState<ListPosition>();
+  const labelId = useId();
+  const valueId = useId();
 
   // Close when clicked outside (the list lives in a portal, so it counts as inside too)
   useEffect(() => {
@@ -114,12 +116,45 @@ export function Select({
   const handleSelect = (val: string) => {
     onChange(val);
     setIsOpen(false);
+    triggerRef.current?.focus();
+  };
+
+  // Keyboard: when the list opens, focus moves into it (it lives in a portal, outside the tab order);
+  // arrow keys move between options, Home/End jump, Escape returns to the trigger.
+  useEffect(() => {
+    if (!isOpen || !position) return;
+    const items = Array.from(listRef.current?.querySelectorAll<HTMLButtonElement>('[role="option"]') ?? []);
+    (items.find((item) => item.getAttribute("aria-selected") === "true") ?? items[0])?.focus();
+  }, [isOpen, position]);
+
+  const moveFocus = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape") {
+      setIsOpen(false);
+      triggerRef.current?.focus();
+      return;
+    }
+    const items = Array.from(listRef.current?.querySelectorAll<HTMLButtonElement>('[role="option"]') ?? []);
+    const at = items.indexOf(document.activeElement as HTMLButtonElement);
+    let next = -1;
+    if (event.key === "ArrowDown") next = Math.min(items.length - 1, at + 1);
+    else if (event.key === "ArrowUp") next = Math.max(0, at - 1);
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = items.length - 1;
+    else if (event.key === "Tab") {
+      setIsOpen(false);
+      triggerRef.current?.focus();
+      return;
+    }
+    if (next >= 0) {
+      event.preventDefault();
+      items[next]?.focus();
+    }
   };
 
   return (
     <div className={`flex min-w-0 flex-col gap-1.5 w-full relative ${className}`} ref={dropdownRef}>
       {label && (
-        <label className="truncate whitespace-nowrap text-[10px] font-bold text-ink/60 uppercase tracking-wider pl-1 select-none">
+        <label id={labelId} className="truncate whitespace-nowrap text-[10px] font-bold text-ink/60 uppercase tracking-wider pl-1 select-none">
           {label} {required && <span className="text-red-600 dark:text-red-400">*</span>}
         </label>
       )}
@@ -134,12 +169,17 @@ export function Select({
         onClick={() => setIsOpen(!isOpen)}
         id={id}
         aria-label={ariaLabel}
+        aria-labelledby={!ariaLabel && label ? `${labelId} ${valueId}` : undefined}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         onKeyDown={(event) => {
           if (event.key === "Escape" && isOpen) {
             event.stopPropagation();
             setIsOpen(false);
+          }
+          if ((event.key === "ArrowDown" || event.key === "ArrowUp") && !isOpen) {
+            event.preventDefault();
+            setIsOpen(true);
           }
         }}
         title={selectedOption?.label}
@@ -153,7 +193,7 @@ export function Select({
             : "border-border hover:border-ink/20"
         } text-ink/90 transition-all focus:outline-none focus-visible:ring-2 disabled:opacity-50 disabled:bg-field cursor-pointer`}
       >
-        <span className={`min-w-0 truncate ${selectedOption ? "text-ink/90" : `text-ink/60 ${marketing ? "" : "font-semibold"}`}`}>
+        <span id={valueId} className={`min-w-0 truncate ${selectedOption ? "text-ink/90" : `text-ink/60 ${marketing ? "" : "font-semibold"}`}`}>
           {selectedOption ? selectedOption.label : placeholder}
         </span>
         <ChevronDownIcon
@@ -168,8 +208,9 @@ export function Select({
         <div
           ref={listRef}
           role="listbox"
+          aria-label={ariaLabel ?? label}
           style={{ position: "fixed", top: position.top, bottom: position.bottom, left: position.left, width: position.width, maxHeight: position.maxHeight }}
-          onKeyDown={(event) => { if (event.key === "Escape") { setIsOpen(false); triggerRef.current?.focus(); } }}
+          onKeyDown={moveFocus}
           className="z-[100] bg-surface border border-border rounded-2xl shadow-xl overflow-hidden overflow-y-auto rates-scrollable animate-fade-in-up"
         >
           <div className="py-1">
@@ -184,6 +225,8 @@ export function Select({
                   <button
                     key={opt.value}
                     type="button"
+                    role="option"
+                    aria-selected={isSelected}
                     onClick={() => handleSelect(opt.value)}
                     className={`w-full flex items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors ${
                       marketing ? "text-[15px]" : "text-xs font-bold"

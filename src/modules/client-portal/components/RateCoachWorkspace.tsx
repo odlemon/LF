@@ -66,6 +66,9 @@ export function RateCoachWorkspace({
     onNegotiationUpdated: (info) => onUpdatedRef.current?.(info),
   });
   const [input, setInput] = useState("");
+  // Once the firm's AI refuses (policy), the coach stays off for this visit; the notice explains and the rate editor still works.
+  const [coachOff, setCoachOff] = useState(false);
+  if (aiPolicyDenial && !coachOff) setCoachOff(true);
   const [submitting, setSubmitting] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -248,13 +251,18 @@ export function RateCoachWorkspace({
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
+                if (coachOff) return;
                 void send(input);
                 setInput("");
               }
             }}
             rows={1}
+            disabled={coachOff}
+            aria-label={coachOff ? "The rate coach is not available for this proposal" : "Message the rate coach"}
             placeholder={
-              open
+              coachOff
+                ? "The coach isn't available for this proposal"
+                : open
                 ? "Ask anything — or say submit / accept"
                 : "Ask about this closed negotiation…"
             }
@@ -273,7 +281,7 @@ export function RateCoachWorkspace({
             <Button
               variant="cta"
               className="!h-10 !w-10 !min-w-0 !rounded-full !p-0"
-              disabled={!input.trim()}
+              disabled={!input.trim() || coachOff}
               onClick={() => {
                 void send(input);
                 setInput("");
