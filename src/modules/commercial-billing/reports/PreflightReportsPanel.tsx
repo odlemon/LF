@@ -59,7 +59,7 @@ function Bar({ percent, label }: { percent: number; label: string }) {
 }
 
 function Insufficient({ n, min }: { n: number; min: number }) {
-  return <span className="whitespace-nowrap text-xs text-ink/50" title={`At least ${min} invoices are needed`}>Insufficient data <span className="tabular-nums">(n={n})</span></span>;
+  return <span className="whitespace-nowrap text-xs text-ink/50" title={`At least ${min} invoices with an outcome are needed`}>Insufficient data: needs {min} invoices with an outcome; {n} so far</span>;
 }
 
 function RateCell({ rate, min, withBar = false }: { rate: ReportRate; min: number; withBar?: boolean }) {

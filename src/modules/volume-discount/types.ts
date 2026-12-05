@@ -79,6 +79,12 @@ export interface VolumeDiscountDashboard {
   tierChangePending: boolean;
   /** Every tier this client has crossed, and the credit each crossing created. */
   tierCrossings: TierCrossing[];
+  /** UAT4: fewer decided invoices than the minimum, so no tier or credit is calculated. */
+  insufficientInvoices?: boolean;
+  decidedInvoiceCount?: number;
+  minimumInvoices?: number;
+  /** Invoices in other currencies skipped by this programme. */
+  skippedForCurrency?: number;
 }
 
 /**
@@ -92,6 +98,8 @@ export interface TierCrossing {
   cumulativeSpendAtChange: number;
   retroactiveAdjustmentAmount: number;
   adjustmentStatus?: string | null;
+  /** Seed or sample row; never counted. */
+  sample?: boolean;
   occurredAt: string;
 }
 

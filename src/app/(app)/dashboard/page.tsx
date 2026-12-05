@@ -305,7 +305,7 @@ export default function DashboardPage() {
               ))}
             </dl>
             <p className="mt-4 text-[11px] leading-relaxed text-ink/60">
-              Invoices accepted first time: {snapshot.invoiceFirstPassNote}. It reads the same outcome ledger as
+              Invoices accepted first time: {snapshot.invoiceFirstPassNote}. Counts {currency} invoices only; other currencies are not converted. It reads the same outcome ledger as
               Analytics and the Preflight reports; a reduced invoice does not count as first time.
             </p>
             <p className="mt-3 text-[11px] leading-relaxed text-ink/60">

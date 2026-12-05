@@ -117,13 +117,19 @@ export function FindingRow({ finding, currency, clientProfileUid, canReadRateboo
     });
   }
 
+  const isMachineCode = (value: string | null | undefined) => !!value && /^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$/.test(value.trim());
+  const clauseNumber = finding.guidelineClauseNumber || (finding.sourceClause && !isMachineCode(finding.sourceClause) ? finding.sourceClause : null);
+  const machineCode = isMachineCode(finding.sourceClause) ? finding.sourceClause : null;
+  const agreementLabel = finding.agreement ? [
+    finding.agreementMatterReference ? `Matter ${finding.agreementMatterReference}` : null,
+    finding.agreementTitle,
+    `Agreement v${finding.agreement.version}`,
+  ].filter(Boolean).join(" · ") : null;
+  const showGuidelineBlock = !!(finding.guideline && (clauseNumber || finding.guidelineClauseTitle || finding.guidelineRuleText || machineCode));
+
   const facts = [
     finding.actualRate != null && finding.expectedRate != null && <span key="rate">Actual rate {money(finding.actualRate, currency)} · Expected rate {money(finding.expectedRate, currency)}</span>,
     finding.exposureAmount > 0 && <span key="exposure" className="tabular-nums">Risk {money(finding.exposureAmount, finding.riskCurrency || currency)}</span>,
-    finding.guideline && <span key="guideline">Guideline v{finding.guideline.version}{lyspTeam && <> · <Uid>{finding.guideline.uid}</Uid></>}</span>,
-    finding.agreement && (canReadRatebook
-      ? <Link key="agreement" href={{ pathname: "/commercial-billing", query: { view: "ratebook", agreement: finding.agreement.uid } }} className={linkClassName}>Open Ratebook agreement v{finding.agreement.version}</Link>
-      : <span key="agreement">Ratebook agreement v{finding.agreement.version}{lyspTeam && <> · <Uid>{finding.agreement.uid}</Uid></>}</span>),
   ].filter(Boolean);
 
   return (
@@ -138,6 +144,28 @@ export function FindingRow({ finding, currency, clientProfileUid, canReadRateboo
         </div>
       </div>
       {facts.length > 0 && <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-border pt-3 text-xs text-ink/75">{facts}</div>}
+      {(finding.agreement || finding.guideline) && <dl className="grid gap-3 border-t border-border pt-3 text-xs text-ink/80 sm:grid-cols-2">
+        {finding.agreement && <div className="min-w-0 space-y-0.5">
+          <dt className={labelClassName}>Agreement</dt>
+          <dd>{canReadRatebook
+            ? <Link href={{ pathname: "/commercial-billing", query: { view: "ratebook", agreement: finding.agreement.uid } }} className={linkClassName}>{agreementLabel}</Link>
+            : agreementLabel}{lyspTeam && <> · <Uid>{finding.agreement.uid}</Uid></>}</dd>
+        </div>}
+        {finding.guideline && <div className="min-w-0 space-y-0.5">
+          <dt className={labelClassName}>Guideline clause</dt>
+          <dd className="space-y-0.5 wrap-anywhere">
+            <span className="block">
+              {clauseNumber ? <>Clause {clauseNumber}</> : "Clause not identified"}
+              {finding.guidelineClauseTitle ? <> · {finding.guidelineClauseTitle}</> : null}
+              {finding.sourcePageNumber != null ? <> · page {finding.sourcePageNumber}</> : null}
+              <> · Guideline v{finding.guideline.version}</>
+              {lyspTeam && <> · <Uid>{finding.guideline.uid}</Uid></>}
+            </span>
+            {finding.guidelineRuleText && <span className="block text-ink/70">Rule: {finding.guidelineRuleText}</span>}
+            {showGuidelineBlock && machineCode && <span className="block text-[10px] text-ink/45">Rule code {machineCode}</span>}
+          </dd>
+        </div>}
+      </dl>}
 
       {finding.code === "GUIDELINE_MANUAL_REVIEW_REQUIRED" && <div className="space-y-4 rounded-2xl border border-border bg-field/40 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -239,8 +267,8 @@ export function FindingRow({ finding, currency, clientProfileUid, canReadRateboo
 
       {finding.sourceDocumentReference && <div className="space-y-3 border-t border-border pt-3">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="text-xs text-ink/75">Source {finding.sourceDocumentReference}{finding.sourcePageNumber != null ? ` · PDF viewer page ${finding.sourcePageNumber}` : ""}{finding.sourceClause ? ` · ${finding.sourceClause}` : ""}</p>
-          {finding.citationStatus && <Badge variant={finding.citationStatus === "QUOTE_FOUND_IN_PDF_TEXT" ? "success" : "warning"}>{finding.citationStatus === "QUOTE_FOUND_IN_PDF_TEXT" ? "Quote found in PDF text" : "Reference only · unverified"}</Badge>}
+          <p className="text-xs text-ink/75">Source {finding.sourceDocumentReference}{finding.sourcePageNumber != null ? ` · PDF viewer page ${finding.sourcePageNumber}` : ""}{clauseNumber && !finding.guideline ? ` · ${clauseNumber}` : ""}{machineCode && !finding.guideline ? <span className="text-[10px] text-ink/45"> · rule code {machineCode}</span> : null}</p>
+          {finding.citationStatus && <Badge variant={finding.citationStatus === "QUOTE_FOUND_IN_PDF_TEXT" ? "success" : "warning"}>{finding.citationStatus === "QUOTE_FOUND_IN_PDF_TEXT" ? "Quote found in PDF text" : "Quote not found in PDF text"}</Badge>}
         </div>
         {finding.sourceDocumentUid && <CitedPdfReview
           sourceDocumentUid={finding.sourceDocumentUid}

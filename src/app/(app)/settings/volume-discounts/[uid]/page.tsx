@@ -154,7 +154,9 @@ export default function VolumeDiscountDetailPage() {
   const crossings = [...(dashboard?.tierCrossings ?? [])].sort((a, b) =>
     b.occurredAt.localeCompare(a.occurredAt),
   );
-  const creditsOwed = dashboard?.pendingCreditAmount ?? 0;
+  const insufficient = dashboard?.insufficientInvoices === true;
+  const minimumInvoices = dashboard?.minimumInvoices ?? 3;
+  const creditsOwed = insufficient ? 0 : dashboard?.pendingCreditAmount ?? 0;
   const crossingsTotalPages = Math.max(1, Math.ceil(crossings.length / ROWS_PAGE_SIZE));
   const pageCrossings = crossings.slice(
     crossingsPage * ROWS_PAGE_SIZE,
@@ -240,6 +242,16 @@ export default function VolumeDiscountDetailPage() {
         </div>
       </div>
 
+      {insufficient && (
+        <p role="status" className="rounded-2xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-ink">
+          Not enough invoices yet ({dashboard.decidedInvoiceCount ?? 0} of {minimumInvoices}): tier is not calculated.
+        </p>
+      )}
+      {(dashboard.skippedForCurrency ?? 0) > 0 && (
+        <p role="note" className="text-xs text-ink/70">
+          {dashboard.skippedForCurrency} invoice{dashboard.skippedForCurrency === 1 ? "" : "s"} in other currencies {dashboard.skippedForCurrency === 1 ? "is" : "are"} not counted in this {program.currency} programme.
+        </p>
+      )}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="min-w-0 rounded-[2rem] border border-border/70 bg-surface p-4">
           <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">Billed spend (net of reductions)</p>
@@ -255,17 +267,17 @@ export default function VolumeDiscountDetailPage() {
         <div className="min-w-0 rounded-[2rem] border border-border/70 bg-surface p-4">
           <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">Current Tier</p>
           <p className="mt-2 text-xl font-semibold tracking-tight text-ink tabular-nums sm:text-2xl">
-            {dashboard.currentTierName || "—"}
+            {insufficient ? "Not calculated" : dashboard.currentTierName || "—"}
           </p>
-          <p className="text-xs text-ink/60 mt-1">{dashboard.currentDiscountPct}% discount</p>
+          <p className="text-xs text-ink/60 mt-1">{insufficient ? `Needs ${minimumInvoices} invoices; ${dashboard.decidedInvoiceCount ?? 0} so far` : `${dashboard.currentDiscountPct}% discount`}</p>
         </div>
         <div className="min-w-0 rounded-[2rem] border border-border/70 bg-surface p-4">
           <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">Next Tier</p>
           <p className="mt-2 text-xl font-semibold tracking-tight text-ink tabular-nums sm:text-2xl">
-            {dashboard.nextTierName || "—"}
+            {insufficient ? "Not calculated" : dashboard.nextTierName || "—"}
           </p>
           <p className="text-xs text-ink/60 mt-1">
-            {dashboard.nextThreshold
+            {insufficient ? "Not enough invoices yet" : dashboard.nextThreshold
               ? `${formatMoney(dashboard.nextThreshold, program.currency)} at ${dashboard.nextDiscountPct}%`
               : "Max tier reached"}
           </p>
@@ -388,9 +400,9 @@ export default function VolumeDiscountDetailPage() {
           across everything they had already spent. Work billed after an upgrade carries the new
           rate on the invoice, so it is not credited here.
         </p>
-        {crossings.length === 0 ? (
+        {crossings.length === 0 || insufficient ? (
           <p className="text-sm text-ink/60">
-            No tier has been crossed yet, so no credit is owed.
+            {insufficient ? "Not enough invoices yet, so no tier or credit is calculated." : "No tier has been crossed yet, so no credit is owed."}
           </p>
         ) : (
           <div className="flex flex-col">
@@ -420,7 +432,7 @@ export default function VolumeDiscountDetailPage() {
                         {formatMoney(crossing.retroactiveAdjustmentAmount, program.currency)}
                       </td>
                       <td className="px-4 py-3">
-                        <Badge>{crossing.adjustmentStatus || "—"}</Badge>
+                        {crossing.sample ? <Badge variant="warning">SAMPLE DATA (NOT COUNTED)</Badge> : <Badge>{crossing.adjustmentStatus || "—"}</Badge>}
                       </td>
                     </tr>
                   ))}

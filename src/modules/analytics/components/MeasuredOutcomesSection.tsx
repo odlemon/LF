@@ -51,7 +51,7 @@ export function MeasuredOutcomesSection({ period, clientProfileUid, compact = fa
       <PanelHeader
         eyebrow="Measured from billing outcomes"
         title={<span id="measured-outcomes-title">Realisation and leakage, as billed and paid</span>}
-        description="Figures elsewhere on this page are projected at pricing. These come from the invoice outcome ledger: only reconciled invoices count towards realisation, and each currency stands alone."
+        description="Figures elsewhere on this page are projected at pricing. Each card is one currency; invoices in other currencies are never converted into it. These come from the invoice outcome ledger: only reconciled invoices count towards realisation, and each currency stands alone."
         actions={!compact && (
           <div className="w-40">
             <Select ariaLabel="Period grouping" options={GRANULARITY} value={granularity} onChange={(value) => setGranularity(value as "MONTH" | "QUARTER")} />
@@ -72,6 +72,12 @@ export function MeasuredOutcomesSection({ period, clientProfileUid, compact = fa
                   </div>
                   <p className="mt-2 text-2xl font-bold tabular-nums text-ink">{percent(row.measuredRealisation)}</p>
                   <p className={helpClassName}>Measured realisation</p>
+                  <p
+                    className="mt-1 text-[11px] leading-4 text-ink/65 tabular-nums"
+                    title="Realisation is paid net divided by the billed amount of reconciled invoices only. Billed on unreconciled invoices is shown in the Billed figure but is not in the denominator."
+                  >
+                    Realisation = paid net / billed on reconciled invoices: {row.paidNet == null ? "—" : amount(row.paidNet, row.currency)} of {amount(row.reconciledBilled, row.currency)} ({row.completeness.reconciledInvoices} of {row.completeness.invoices} invoices)
+                  </p>
                   <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm tabular-nums">
                     <div><dt className={labelClassName}>Billed</dt><dd className="truncate font-semibold">{amount(row.billed, row.currency)}</dd></div>
                     <div><dt className={labelClassName}>Paid net</dt><dd className="truncate font-semibold">{amount(row.paidNet, row.currency)}</dd></div>

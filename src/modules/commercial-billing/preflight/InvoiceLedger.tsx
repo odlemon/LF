@@ -7,7 +7,7 @@ import type { BadgeVariant } from "@/components/ui/Badge";
 import { Drawer } from "@/components/ui/Drawer";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { Input } from "@/components/ui/Input";
-import { getInvoiceLedger, recordLedgerEvent } from "@/lib/api/modules/preflight-ledger.api";
+import { correctLedgerEvent, getInvoiceLedger, recordLedgerEvent } from "@/lib/api/modules/preflight-ledger.api";
 import {
   ActionError, Button, EmptyNote, Field, PanelHeader, QueryFeedback, SelectField, TableCard, Uid,
   gridClassName, helpClassName, humanLabel, insetClassName, labelClassName, money, numericTdClassName,
@@ -64,6 +64,7 @@ export function InvoiceLedger({ invoiceUid, canWrite, onChanged }: { invoiceUid:
   const load = useCallback((signal: AbortSignal) => getInvoiceLedger(invoiceUid, signal), [invoiceUid]);
   const ledger = useBillingQuery(load);
   const [formOpen, setFormOpen] = useState(false);
+  const [warning, setWarning] = useState<string | null>(null);
   const data = ledger.data;
 
   return (
@@ -79,6 +80,7 @@ export function InvoiceLedger({ invoiceUid, canWrite, onChanged }: { invoiceUid:
         </>}
       />
       <QueryFeedback {...ledger} />
+      {warning && <p role="status" className="rounded-2xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-ink">Saved with a warning: {warning}</p>}
       {data && <>
         <Summary ledger={data} />
         <Drawer
@@ -92,10 +94,10 @@ export function InvoiceLedger({ invoiceUid, canWrite, onChanged }: { invoiceUid:
             ledger={data}
             invoiceUid={invoiceUid}
             onCancel={() => setFormOpen(false)}
-            onSaved={() => { setFormOpen(false); ledger.reload(); onChanged?.(); }}
+            onSaved={(saved) => { setFormOpen(false); setWarning(saved?.warning ?? null); ledger.reload(); onChanged?.(); }}
           />}
         </Drawer>
-        <Timeline ledger={data} />
+        <Timeline ledger={data} invoiceUid={invoiceUid} canWrite={canWrite} onCorrected={() => { ledger.reload(); onChanged?.(); }} />
         <Revisions revisions={data.revisions} currency={data.invoice.currency} />
       </>}
     </section>
@@ -146,9 +148,30 @@ function revisionNumber(ledger: Ledger, checkUid: string) {
 
 /* ---------- Timeline ---------- */
 
-function Timeline({ ledger }: { ledger: Ledger }) {
+function CorrectOutcome({ invoiceUid, event, onCorrected }: { invoiceUid: string; event: LedgerEvent; onCorrected: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  const action = useBillingAction();
+  if (!open) return <button type="button" className="mt-1 block cursor-pointer text-xs font-semibold text-ink underline underline-offset-2" onClick={() => setOpen(true)}>Correct outcome</button>;
+  return (
+    <form className="mt-2 space-y-2" onSubmit={(submitEvent) => {
+      submitEvent.preventDefault();
+      void action.run(async () => { await correctLedgerEvent(invoiceUid, event.uid, reason.trim()); setOpen(false); setReason(""); onCorrected(); });
+    }}>
+      <ActionError message={action.error} />
+      <Field label="Reason for the correction"><Input value={reason} onChange={(changeEvent) => setReason(changeEvent.target.value)} minLength={10} maxLength={2000} required /></Field>
+      <div className="flex gap-2">
+        <Button type="submit" loading={action.busy} disabled={reason.trim().length < 10}>Correct outcome</Button>
+        <Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
+      </div>
+    </form>
+  );
+}
+
+function Timeline({ ledger, invoiceUid, canWrite, onCorrected }: { ledger: Ledger; invoiceUid: string; canWrite: boolean; onCorrected: () => void }) {
   const currency = ledger.invoice.currency;
   const byUid = useMemo(() => new Map(ledger.events.map((event) => [event.uid, event])), [ledger.events]);
+  const voidedBy = useMemo(() => new Map(ledger.events.filter((event) => event.type === "OUTCOME_VOIDED" && event.reversesEventUid).map((event) => [event.reversesEventUid as string, event])), [ledger.events]);
   if (ledger.events.length === 0) return <EmptyNote>Nothing recorded yet. Record the submission first, then responses and payments as they arrive.</EmptyNote>;
   return (
     <TableCard>
@@ -171,6 +194,9 @@ function Timeline({ ledger }: { ledger: Ledger }) {
               <td className={`${tdClassName} min-w-[12rem]`}>
                 <Badge variant={EVENT_VARIANT[event.type] ?? "neutral"}>{humanLabel(event.type)}</Badge>
                 <EventNotes event={event} reversed={event.reversesEventUid ? byUid.get(event.reversesEventUid) : undefined} />
+                {voidedBy.has(event.uid) && <span className="mt-1 block text-xs text-ink/60">Corrected{voidedBy.get(event.uid)?.reasonText ? `: ${voidedBy.get(event.uid)?.reasonText}` : ""}</span>}
+                {event.warning && <span className="mt-1 block text-xs text-warning">{event.warning}</span>}
+                {canWrite && ["ACCEPTED", "REJECTED", "REDUCED"].includes(event.type) && !voidedBy.has(event.uid) && <CorrectOutcome invoiceUid={invoiceUid} event={event} onCorrected={onCorrected} />}
               </td>
               <td className={`${tdClassName} whitespace-nowrap tabular-nums text-ink/70`}>{event.checkRevision != null ? `Rev ${event.checkRevision}` : "—"}</td>
               <td className={numericTdClassName}>{event.amount != null ? signed(event, event.amount, event.currency) : "—"}</td>
@@ -236,7 +262,7 @@ function Revisions({ revisions, currency }: { revisions: LedgerRevision[]; curre
 
 /* ---------- Record outcome ---------- */
 
-function LedgerEventForm({ ledger, invoiceUid, onSaved, onCancel }: { ledger: Ledger; invoiceUid: string; onSaved: () => void; onCancel: () => void }) {
+function LedgerEventForm({ ledger, invoiceUid, onSaved, onCancel }: { ledger: Ledger; invoiceUid: string; onSaved: (saved?: LedgerEvent) => void; onCancel: () => void }) {
   const invoiceCurrency = ledger.invoice.currency;
   const latest = ledger.revisions.find((revision) => revision.latest) ?? ledger.revisions[ledger.revisions.length - 1];
   const hasSubmission = ledger.events.some((event) => event.type === "SUBMITTED" || event.type === "RESUBMITTED");
@@ -297,13 +323,13 @@ function LedgerEventForm({ ledger, invoiceUid, onSaved, onCancel }: { ledger: Le
     if (type === "PAYMENT_REVERSED") input.reversesEventUid = reverses;
     if (attempt) sessionStorage.setItem(pendingPaymentKey(invoiceUid), JSON.stringify(attempt));
     void action.run(async () => {
-      await recordLedgerEvent(invoiceUid, input);
+      const saved = await recordLedgerEvent(invoiceUid, input);
       sessionStorage.removeItem(pendingPaymentKey(invoiceUid));
       // The attempt is settled: the next payment, even for the same amount and date, is a new one and
       // must carry a new key, or the server would treat it as a repeat of this one and drop it.
       setPending(null);
       setFreshKey(crypto.randomUUID());
-      onSaved();
+      onSaved(saved);
     });
   }
 

@@ -4,7 +4,8 @@ export const LEDGER_EVENT_TYPES = [
   "SUBMITTED", "RESUBMITTED", "FIRST_RESPONSE", "REJECTED", "ACCEPTED", "REDUCED",
   "PAYMENT_RECEIVED", "PAYMENT_REVERSED", "REFUND_ISSUED",
 ] as const;
-export type LedgerEventType = (typeof LEDGER_EVENT_TYPES)[number];
+/** OUTCOME_VOIDED is appended by a correction and points at the event it supersedes; it is never chosen in the form. */
+export type LedgerEventType = (typeof LEDGER_EVENT_TYPES)[number] | "OUTCOME_VOIDED";
 
 export const MONEY_EVENT_TYPES: readonly LedgerEventType[] = ["PAYMENT_RECEIVED", "PAYMENT_REVERSED", "REFUND_ISSUED"];
 
@@ -58,6 +59,8 @@ export type LedgerEvent = {
   allocation: ReceiptAllocation | null;
   recordedBy: string;
   recordedAt: string;
+  /** UAT4: set by the server when the event falls outside the programme period or otherwise needs attention. */
+  warning?: string | null;
 };
 
 export type LedgerEngagement = { uid: string; status: string; matterTitle: string | null; acknowledgedAt: string | null };

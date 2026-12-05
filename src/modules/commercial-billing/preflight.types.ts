@@ -265,6 +265,12 @@ export interface Finding {
   checkSource?: string | null;
   /** R15: currency of `exposureAmount`; always the check currency, never converted. */
   riskCurrency?: string | null;
+  /** UAT4: agreement and guideline clause shown as separate labelled fields (absent on older backends). */
+  agreementMatterReference?: string | null;
+  agreementTitle?: string | null;
+  guidelineClauseNumber?: string | null;
+  guidelineClauseTitle?: string | null;
+  guidelineRuleText?: string | null;
 }
 
 export interface InvoiceInput {
