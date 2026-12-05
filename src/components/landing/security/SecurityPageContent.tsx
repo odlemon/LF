@@ -28,7 +28,7 @@ const PILLARS = [
   },
   {
     title: "Ethical walls",
-    body: "Walls set in Lysp for a client or matter hide that pricing content from restricted users. Every change to a wall is recorded.",
+    body: "Walls set in Lysp for a client hide that client and its pricing content from users outside the wall. Every change to a wall is recorded.",
   },
   {
     title: "Plain statements",
