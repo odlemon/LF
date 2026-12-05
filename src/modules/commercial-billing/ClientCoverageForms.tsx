@@ -199,9 +199,9 @@ export function CoverageEditor({ type, clientProfileUid, onCancel, onSaved }: { 
         </Field>)}
       {type === "identifier" && <div className={gridClassName}>
         <SelectField label="System namespace" name="systemNamespace" required defaultValue="PMS" options={IDENTIFIER_NAMESPACE_OPTIONS} />
-        <Field label="Source system"><Input name="sourceSystem" required maxLength={160} placeholder="e.g. Clio Manage" /></Field>
+        <Field label="Source system"><Input name="sourceSystem" required maxLength={100} placeholder="e.g. Clio Manage" /></Field>
         <SelectField label="Identifier type" name="identifierType" required defaultValue="CLIENT" options={EXTERNAL_IDENTIFIER_TYPE_OPTIONS} />
-        <Field label="Identifier value"><Input name="identifierValue" required maxLength={500} /></Field>
+        <Field label="Identifier value" hint="A new PMS client ID takes over from its start date. Drafts and new agreements read it; agreements already agreed or live keep the number they were saved with."><Input name="identifierValue" required maxLength={255} /></Field>
       </div>}
       {type === "billing" && <div className={gridClassName}>
         <Field label="Billing platform"><Input name="platform" required maxLength={160} placeholder="Use the platform name supplied by your firm" /></Field>

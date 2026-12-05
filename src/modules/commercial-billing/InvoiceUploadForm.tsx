@@ -87,6 +87,22 @@ export function InvoiceUpload({ clients, previous, previousIdentity, onChecked }
     return () => controller.abort();
   }, [clientProfileUid, routeChosen]);
 
+  // The number on the client's record, so a file carrying a different client ID is explained by name.
+  const [recordedNumber, setRecordedNumber] = useState<string | null>(null);
+  useEffect(() => {
+    setRecordedNumber(null);
+    if (!clientProfileUid) return;
+    const controller = new AbortController();
+    const today = new Date().toISOString().slice(0, 10);
+    getClientCoverage(clientProfileUid, today, controller.signal).then((coverage) => {
+      const own = (coverage.externalIdentifiers ?? []).filter((item) => !item.supersededAt && item.systemNamespace === "PMS" && item.identifierType === "CLIENT"
+        && item.effectiveFrom <= today && (!item.effectiveTo || item.effectiveTo >= today))
+        .sort((a, b) => Number(a.clientProfileUid !== undefined && a.clientProfileUid !== clientProfileUid) - Number(b.clientProfileUid !== undefined && b.clientProfileUid !== clientProfileUid) || b.effectiveFrom.localeCompare(a.effectiveFrom))[0];
+      setRecordedNumber(own?.identifierValue ?? "");
+    }).catch(() => setRecordedNumber(null));
+    return () => controller.abort();
+  }, [clientProfileUid]);
+
   /** Records a hand edit: the field now belongs to the user and its file note no longer applies. */
   function typedBy(field: FileFillableField) {
     setTypedFields((current) => current.has(field) ? current : new Set(current).add(field));
@@ -352,6 +368,9 @@ export function InvoiceUpload({ clients, previous, previousIdentity, onChecked }
         <FormSection step="4" title="Invoice file" help={<>CSV, LEDES 1998B or LEDES 1998BI; the format is detected from the content. CSV requires <code className="break-all">line_reference, service_date, timekeeper_id, grade, hours, unit_rate, task_code</code> and may add <code className="break-all">invoice_reference, matter_reference, matter_identifier, currency, client_identifier, entity_identifier</code>. LEDES: one invoice per file; only fee lines are rate-checked and totals are reconciled. LEDES 1998B states no currency, so enter it above. Matter IDs are matched exactly, leading zeroes preserved. PDF and Word bills are not supported yet.</>}>
           <Field label="Invoice file" error={fieldErrors.file}><Input error={Boolean(fieldErrors.file)} type="file" name="file" accept=".csv,.txt,.ledes,.docx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={previewFile} required className={fileInputClassName} /></Field>
           {previewAction.busy && <p role="status" className="text-sm text-ink/60">Reading invoice values and checking firm identifier mappings…</p>}
+          {recordedNumber !== null && clientIdentifier.trim() !== "" && (recordedNumber === ""
+            ? <p role="status" className={helpClassName}>This client has no PMS client number on its record, so the file's client ID cannot be matched to it. Add it on the client record first.</p>
+            : !sameIgnoringCase(clientIdentifier.trim(), recordedNumber.trim()) && <p role="alert" className="rounded-2xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">The client ID in this file ({clientIdentifier.trim()}) is not the number on this client's record ({recordedNumber}). Check that the file belongs to this client, or correct the number on the client record; it is entered there once.</p>)}
           {identityPreview && <InvoiceIdentityPreviewCard preview={identityPreview} />}
         </FormSection>
 
