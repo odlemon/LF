@@ -5,6 +5,7 @@ export type RuleKind = (typeof RULE_KINDS)[number];
 /** Types the legacy outcome form records; RESUBMITTED, PAYMENT_REVERSED and REFUND_ISSUED come only from the invoice ledger (R21/R22). */
 export type RecordableOutcomeType = (typeof OUTCOME_TYPES)[number];
 export type OutcomeType = RecordableOutcomeType | "RESUBMITTED" | "PAYMENT_REVERSED" | "REFUND_ISSUED";
+export type CitationKind = "PDF_QUOTE" | "STRUCTURED_TERM" | "AGREEMENT_RATE";
 export type CitationStatus = "QUOTE_FOUND_IN_PDF_TEXT" | "REFERENCE_ONLY";
 export type GuidelineRequestStatus = "REQUESTED" | "SENT" | "RESPONSE_RECEIVED" | "DOCUMENT_RECEIVED" | "CLOSED" | "CANCELLED";
 export type BillingRoute = "UNKNOWN" | "MANUAL" | "EBILLING";
@@ -273,6 +274,12 @@ export interface Finding {
   riskCurrency?: string | null;
   agreementReference?: AgreementCitation | null;
   guidelineClause?: GuidelineClauseCitation | null;
+  /** What the citation points at: a quoted PDF passage, a structured client-pack term, or an agreement rate line. */
+  citationKind?: CitationKind | null;
+  /** True only when a PDF quote was found in the PDF text; not meaningful for the other kinds. */
+  citationVerified?: boolean | null;
+  /** Agreement rate line the finding cites (AGREEMENT_RATE), e.g. "rate line PARTNER". */
+  agreementClause?: string | null;
 }
 
 export interface InvoiceInput {

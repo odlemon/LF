@@ -6,6 +6,7 @@ export interface VolumeDiscountProgram {
   periodStart: string;
   periodEnd: string;
   status: "DRAFT" | "ACTIVE" | "EXPIRED" | "SUSPENDED";
+  scope?: ProgrammeScope | null;
 }
 
 export interface DiscountTier {
@@ -28,6 +29,8 @@ export interface ClientSpendRecord {
   basis?: "BILLED" | "CASH" | "MANUAL" | "DEMO";
   ledgerEventUid?: string | null;
   sample?: boolean;
+  /** Group programmes: the client (parent or subsidiary) that the invoice belongs to. */
+  sourceClientName?: string | null;
 }
 
 export interface TierChangeEvent {
@@ -90,6 +93,16 @@ export interface VolumeDiscountDashboard {
   skippedForCurrency?: SkippedForCurrency | null;
   /** True when the programme carries seeded sample spend; sample figures are not counted. */
   sampleData?: boolean;
+  /** Invoices recorded so far; shown when the amounts are withheld for too few invoices. */
+  recordedInvoiceCount?: number;
+  /** Which clients the programme counts; present on group programmes. */
+  scope?: ProgrammeScope | null;
+}
+
+export interface ProgrammeScope {
+  includesSubsidiaries: boolean;
+  note?: string | null;
+  clients: { clientProfileUid: string; name: string; decidedInvoices: number; billedSpend: number | null }[];
 }
 
 export interface SkippedForCurrency {

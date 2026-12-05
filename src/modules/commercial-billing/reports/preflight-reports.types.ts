@@ -42,6 +42,9 @@ export interface ReportGroupRow {
   writeDowns: AmountByCurrency[];
   /** RECORDED: first submission to last payment, paid invoices with no reversal or refund. */
   daysToCash: ReportDuration;
+  /** D22: the same decided invoices split per currency (nothing converted). */
+  firstPassByCurrency?: { currency: string; decided: number; accepted: number; firstPassAcceptance?: ReportRate }[];
+  currencyNote?: string | null;
 }
 
 export interface ReportOutcomeTotals {

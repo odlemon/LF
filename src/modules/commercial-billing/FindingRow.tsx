@@ -11,15 +11,13 @@ import { FindingExceptionBlock } from "./FindingExceptionBlock";
 import { RequestRevisionBadges, RequestRevisionNotes, lifecycleForFinding } from "./RequestRevisionNotes";
 import { saveGuidelinePdf } from "./preflight-download";
 import {
-  ActionError, Button, Field, SelectField, StatusBadge, Timeline, TimelineItem, Uid, helpClassName, humanLabel, labelClassName,
+  ActionError, Button, Field, SelectField, StatusBadge, Timeline, TimelineItem, helpClassName, humanLabel, labelClassName,
   linkClassName, money, useBillingAction,
 } from "./billing-ui";
 import { findingLineLabel } from "./findingLineLabel";
 import type { ExceptionEvent, Finding, FindingException, ManualReviewEvent, ManualReviewEventType, PreflightReviewer, RequestLifecycle } from "./preflight.types";
 import { OWNER_ROLE_LABELS, ownerRoleOf } from "./check-catalogue.types";
 import { formatDateTime } from "@/lib/utils/format";
-import { usePermission } from "@/hooks/usePermission";
-import { PERMISSIONS } from "@/lib/utils/permissions";
 
 type Decision = Extract<ManualReviewEventType, "VERIFIED_COMPLIANT" | "NOT_COMPLIANT">;
 
@@ -59,8 +57,6 @@ export function FindingRow({ finding, currency, clientProfileUid, canReadRateboo
   onDispositionSaved: () => void;
 }) {
   const sourceAction = useBillingAction();
-  // Internal record IDs are for the Lysp team; firm users see the version only.
-  const lyspTeam = usePermission(PERMISSIONS.USAGE_CROSS_FIRM_READ);
   const [decision, setDecision] = useState<Decision>("VERIFIED_COMPLIANT");
   const [decisionReason, setDecisionReason] = useState("");
   const [correctiveAction, setCorrectiveAction] = useState("");
@@ -69,7 +65,9 @@ export function FindingRow({ finding, currency, clientProfileUid, canReadRateboo
   const [showFollowUpRequest, setShowFollowUpRequest] = useState(false);
   const [showWithdraw, setShowWithdraw] = useState(false);
   const [withdrawReason, setWithdrawReason] = useState("");
-  const sourceQuoteVerified = Boolean(finding.sourceDocumentUid && finding.sourcePageNumber && finding.sourceExcerpt?.trim() && finding.citationStatus === "QUOTE_FOUND_IN_PDF_TEXT");
+  const citationKind = finding.citationKind ?? null;
+  const quoteFound = finding.citationVerified ?? finding.citationStatus === "QUOTE_FOUND_IN_PDF_TEXT";
+  const sourceQuoteVerified = Boolean(finding.sourceDocumentUid && finding.sourcePageNumber && finding.sourceExcerpt?.trim() && quoteFound);
   const latestReview = reviewHistory.at(-1);
   const awaitingPartner = latestReview?.type === "REQUESTED";
   const assignedToCurrentUser = awaitingPartner && latestReview.reviewerUid === currentUserUid;
@@ -122,7 +120,10 @@ export function FindingRow({ finding, currency, clientProfileUid, canReadRateboo
   const citedAgreement = finding.agreementReference ?? null;
   const clauseNumber = clause?.number || (finding.sourceClause && !isMachineCode(finding.sourceClause) ? finding.sourceClause : null);
   const machineCode = isMachineCode(finding.sourceClause) ? finding.sourceClause : null;
-  const agreementLabel = citedAgreement?.label ?? (finding.agreement ? `Agreement v${finding.agreement.version}` : null);
+  const agreementBase = citedAgreement?.label ?? (finding.agreement ? `Agreement v${finding.agreement.version}` : null);
+  const agreementLabel = agreementBase && citationKind === "AGREEMENT_RATE" && finding.agreementClause ? `${agreementBase}, ${finding.agreementClause}` : agreementBase;
+  const structuredTerm = citationKind === "STRUCTURED_TERM";
+  const clauseText = clause?.label ?? (clauseNumber ? `Clause ${clauseNumber}` : "Clause not identified");
   const pageNumber = clause?.pageNumber ?? finding.sourcePageNumber;
 
   const facts = [
@@ -142,22 +143,22 @@ export function FindingRow({ finding, currency, clientProfileUid, canReadRateboo
         </div>
       </div>
       {facts.length > 0 && <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-border pt-3 text-xs text-ink/75">{facts}</div>}
-      {(finding.agreement || citedAgreement || finding.guideline || clause) && <dl className="grid gap-3 border-t border-border pt-3 text-xs text-ink/80 sm:grid-cols-2">
+      {(finding.agreement || citedAgreement || (citationKind !== "AGREEMENT_RATE" && (finding.guideline || clause))) && <dl className="grid gap-3 border-t border-border pt-3 text-xs text-ink/80 sm:grid-cols-2">
         {(finding.agreement || citedAgreement) && <div className="min-w-0 space-y-0.5">
           <dt className={labelClassName}>Agreement</dt>
           <dd>{canReadRatebook && finding.agreement
             ? <Link href={{ pathname: "/commercial-billing", query: { view: "ratebook", agreement: finding.agreement.uid } }} className={linkClassName}>{agreementLabel}</Link>
-            : agreementLabel}{lyspTeam && finding.agreement && <> · <Uid>{finding.agreement.uid}</Uid></>}</dd>
+            : agreementLabel}</dd>
         </div>}
-        {(finding.guideline || clause) && <div className="min-w-0 space-y-0.5">
-          <dt className={labelClassName}>Guideline clause</dt>
+        {citationKind !== "AGREEMENT_RATE" && (finding.guideline || clause) && <div className="min-w-0 space-y-0.5">
+          <dt className={labelClassName}>{structuredTerm ? "Client billing terms" : "Guideline clause"}</dt>
           <dd className="space-y-0.5 wrap-anywhere">
             <span className="block">
-              {clause?.label ?? (clauseNumber ? `Clause ${clauseNumber}` : "Clause not identified")}
-              {pageNumber != null ? <> · page {pageNumber}</> : null}
-              {lyspTeam && finding.guideline && <> · <Uid>{finding.guideline.uid}</Uid></>}
+              {structuredTerm ? `Client billing terms${clauseNumber ? `, cl. ${clauseNumber}` : ""}` : clauseText}
+              {!structuredTerm && pageNumber != null ? <> · page {pageNumber}</> : null}
+              
             </span>
-            {clause?.text && <span className="block text-ink/70">Rule: {clause.text}</span>}
+            {clause?.text && <span className="block text-ink/70">Rule: {clause.text.replace(/^Rule as applied:\s*/i, "")}</span>}
             {machineCode && <span className="block text-[10px] text-ink/45">Rule code {machineCode}</span>}
           </dd>
         </div>}
@@ -261,10 +262,10 @@ export function FindingRow({ finding, currency, clientProfileUid, canReadRateboo
         onSaved={onDispositionSaved}
       />}
 
-      {finding.sourceDocumentReference && <div className="space-y-3 border-t border-border pt-3">
+      {finding.sourceDocumentReference && citationKind !== "AGREEMENT_RATE" && (!structuredTerm || finding.sourceDocumentUid) && <div className="space-y-3 border-t border-border pt-3">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="text-xs text-ink/75">Source {finding.sourceDocumentReference}{finding.sourcePageNumber != null ? ` · PDF viewer page ${finding.sourcePageNumber}` : ""}{clauseNumber && !finding.guideline ? ` · ${clauseNumber}` : ""}{machineCode && !finding.guideline ? <span className="text-[10px] text-ink/45"> · rule code {machineCode}</span> : null}</p>
-          {finding.citationStatus && <Badge variant={finding.citationStatus === "QUOTE_FOUND_IN_PDF_TEXT" ? "success" : "warning"}>{finding.citationStatus === "QUOTE_FOUND_IN_PDF_TEXT" ? "Quote found in PDF text" : "Quote not found in PDF text"}</Badge>}
+          <p className="text-xs text-ink/75">Source {finding.sourceDocumentReference}{finding.sourcePageNumber != null ? ` · PDF viewer page ${finding.sourcePageNumber}` : ""}{clauseNumber && !finding.guideline && !clause ? ` · cl. ${clauseNumber}` : ""}{machineCode && !finding.guideline ? <span className="text-[10px] text-ink/45"> · rule code {machineCode}</span> : null}</p>
+          {!structuredTerm && finding.citationStatus && <Badge variant={quoteFound ? "success" : "warning"}>{quoteFound ? "Quote found in PDF text" : "Quote not found in PDF text"}</Badge>}
         </div>
         {finding.sourceDocumentUid && <CitedPdfReview
           sourceDocumentUid={finding.sourceDocumentUid}

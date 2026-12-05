@@ -155,6 +155,8 @@ export default function VolumeDiscountDetailPage() {
     b.occurredAt.localeCompare(a.occurredAt),
   );
   const insufficient = dashboard?.insufficientInvoices === true;
+  const scope = dashboard?.scope ?? program?.scope ?? null;
+  const scopeClients = scope?.includesSubsidiaries ? scope.clients : [];
   const minimumInvoices = dashboard?.minimumInvoices ?? 3;
   const creditsOwed = insufficient ? 0 : dashboard?.pendingCreditAmount ?? 0;
   const crossingsTotalPages = Math.max(1, Math.ceil(crossings.length / ROWS_PAGE_SIZE));
@@ -162,6 +164,7 @@ export default function VolumeDiscountDetailPage() {
     crossingsPage * ROWS_PAGE_SIZE,
     crossingsPage * ROWS_PAGE_SIZE + ROWS_PAGE_SIZE
   );
+  const hasClientColumn = scopeClients.length > 0 || spendRecords.some((r) => r.sourceClientName);
   const spendTotalPages = Math.max(1, Math.ceil(spendRecords.length / ROWS_PAGE_SIZE));
   const pageSpendRecords = spendRecords.slice(
     spendPage * ROWS_PAGE_SIZE,
@@ -218,6 +221,15 @@ export default function VolumeDiscountDetailPage() {
           <p className="text-sm text-ink/60 mt-1">
             Client: {clientName || program.clientProfileUid} • {program.currency}
           </p>
+          {scopeClients.length > 0 && (
+            <p className="text-sm text-ink/60 mt-1">
+              Includes subsidiaries:{" "}
+              {scopeClients
+                .map((c) => `${c.name} (${c.decidedInvoices} decided${c.billedSpend != null && !insufficient ? `, ${formatMoney(c.billedSpend, program.currency)}` : ""})`)
+                .join(", ")}
+              {scope?.note ? `. ${scope.note}.` : ""}
+            </p>
+          )}
         </div>
         <div className="flex items-center gap-2">
           {program.status === "DRAFT" && (
@@ -260,11 +272,16 @@ export default function VolumeDiscountDetailPage() {
         <div className="min-w-0 rounded-[2rem] border border-border/70 bg-surface p-4">
           <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">Billed spend (net of reductions)</p>
           <p className="mt-2 text-xl font-semibold tracking-tight text-ink tabular-nums sm:text-2xl">
-            {dashboard.billedSpendRecords === 0
-              ? "No billed spend recorded"
-              : formatMoney(dashboard.cumulativeSpend, program.currency)}
+            {insufficient
+              ? "Not shown until " + minimumInvoices + " invoices"
+              : dashboard.billedSpendRecords === 0
+                ? "No billed spend recorded"
+                : formatMoney(dashboard.cumulativeSpend ?? 0, program.currency)}
           </p>
-          {dashboard.cashReceived != null && (
+          {insufficient && (
+            <p className="text-xs text-ink/60 mt-1">{dashboard.recordedInvoiceCount ?? dashboard.decidedInvoiceCount ?? 0} of {minimumInvoices} invoices recorded</p>
+          )}
+          {!insufficient && dashboard.cashReceived != null && (
             <p className="text-xs text-ink/60 mt-1">Cash received: {formatMoney(dashboard.cashReceived, program.currency)} (not counted towards tiers)</p>
           )}
         </div>
@@ -289,7 +306,7 @@ export default function VolumeDiscountDetailPage() {
         <div className="min-w-0 rounded-[2rem] border border-border/70 bg-surface p-4">
           <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">Credits Issued</p>
           <p className="mt-2 text-xl font-semibold tracking-tight text-ink tabular-nums sm:text-2xl">
-            {formatMoney(dashboard.issuedCreditAmount, program.currency)}
+            {formatMoney(dashboard.issuedCreditAmount ?? 0, program.currency)}
           </p>
           <p className="mt-1 text-xs text-ink/55">Posted credits only. Pending tier adjustments are listed below.</p>
         </div>
@@ -464,6 +481,7 @@ export default function VolumeDiscountDetailPage() {
                   <tr className="bg-field/50 text-xs font-bold text-ink/60 border-b border-border">
                     <th className="px-4 py-3">Date</th>
                     <th className="px-4 py-3">Invoice</th>
+                    {hasClientColumn && <th className="px-4 py-3">Client</th>}
                     <th className="px-4 py-3">Amount</th>
                     <th className="px-4 py-3">Counts as</th>
                   </tr>
@@ -473,6 +491,7 @@ export default function VolumeDiscountDetailPage() {
                     <tr key={record.uid} className="text-ink">
                       <td className="px-4 py-3">{formatDate(record.spendDate)}</td>
                       <td className="px-4 py-3">{record.invoiceReference || "—"}</td>
+                      {hasClientColumn && <td className="px-4 py-3">{record.sourceClientName || "—"}</td>}
                       <td className="px-4 py-3 tabular-nums">{formatMoney(record.amount, record.currency)}</td>
                       <td className="px-4 py-3">
                         <Badge>{spendBasisLabel(record.basis, record.source)}</Badge>{record.sample && record.basis !== "DEMO" && <Badge variant="warning">Sample</Badge>}

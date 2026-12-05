@@ -18,7 +18,7 @@ import { BeforeAfterReport } from "./BeforeAfterReport";
 import { saveCsv } from "./report-csv";
 import type { CsvCell } from "./report-csv";
 import type {
-  AmountByCurrency, PreflightReport, ReportBasis, ReportDuration, ReportGroupBy, ReportRate,
+  AmountByCurrency, PreflightReport, ReportBasis, ReportDuration, ReportGroupBy, ReportGroupRow, ReportRate,
 } from "./preflight-reports.types";
 import { formatDateTime } from "@/lib/utils/format";
 
@@ -241,6 +241,16 @@ function fileStem(report: PreflightReport) {
   return `preflight-${from}-to-${to}`;
 }
 
+/** One currency or several: with several, say plainly that the headline combines them and show each. */
+function firstPassNote(row: ReportGroupRow) {
+  const base = `Of ${row.decidedInvoices.toLocaleString()} invoices with a recorded decision`;
+  const currencies = row.firstPassByCurrency ?? [];
+  if (currencies.length < 2) return base;
+  const combined = row.firstPassAcceptance.sufficient && row.firstPassAcceptance.percent !== null
+    ? `All currencies combined: ${row.firstPassAcceptance.percent.toFixed(1)}% (${row.firstPassAcceptance.count} of ${row.firstPassAcceptance.n}). ` : "";
+  return `${combined}By currency: ${currencies.map((c) => `${c.currency} ${c.accepted} of ${c.decided}`).join(", ")}. Invoices in more than one currency are counted together here; nothing is converted.`;
+}
+
 function ReportBody({ report, groupBy, onGroupBy }: { report: PreflightReport; groupBy: ReportGroupBy; onGroupBy: (id: ReportGroupBy) => void }) {
   const { overall, groups, reasons, themes, minimumSample: min } = report;
   const noun = GROUP_NOUN[report.filter.groupBy];
@@ -250,7 +260,7 @@ function ReportBody({ report, groupBy, onGroupBy }: { report: PreflightReport; g
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi label="First-pass acceptance" basis="RECORDED" note={`Of ${overall.decidedInvoices.toLocaleString()} invoices with a recorded decision`}>
+        <Kpi label="First-pass acceptance" basis="RECORDED" note={firstPassNote(overall)}>
           {overall.firstPassAcceptance.sufficient && overall.firstPassAcceptance.percent !== null ? `${overall.firstPassAcceptance.percent.toFixed(1)}%` : <Insufficient n={overall.firstPassAcceptance.n} min={min} />}
         </Kpi>
         <Kpi label="First check to decision" basis="RECORDED" note={overall.checkToOutcome.sufficient ? `Median · p90 ${days(overall.checkToOutcome.p90Days)} · n=${overall.checkToOutcome.n}` : "Median days to the first recorded decision"}>

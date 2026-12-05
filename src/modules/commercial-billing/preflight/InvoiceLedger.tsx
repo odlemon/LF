@@ -157,17 +157,19 @@ function revisionNumber(ledger: Ledger, checkUid: string) {
 function CorrectOutcome({ invoiceUid, event, onCorrected }: { invoiceUid: string; event: LedgerEvent; onCorrected: (saved?: RecordedLedgerEvent) => void }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
+  const [occurredOn, setOccurredOn] = useState(() => new Date().toISOString().slice(0, 10));
   const action = useBillingAction();
   if (!open) return <button type="button" className="mt-1 block cursor-pointer text-xs font-semibold text-ink underline underline-offset-2" onClick={() => setOpen(true)}>Correct outcome</button>;
   return (
     <form className="mt-2 space-y-2" onSubmit={(submitEvent) => {
       submitEvent.preventDefault();
-      void action.run(async () => { const saved = await correctLedgerEvent(invoiceUid, { supersedesEventUid: event.uid, reasonText: reason.trim(), occurredOn: new Date().toISOString().slice(0, 10), idempotencyKey: crypto.randomUUID() }); setOpen(false); setReason(""); onCorrected(saved); });
+      void action.run(async () => { const saved = await correctLedgerEvent(invoiceUid, { supersedesEventUid: event.uid, reasonText: reason.trim(), occurredOn, idempotencyKey: crypto.randomUUID() }); setOpen(false); setReason(""); onCorrected(saved); });
     }}>
       <ActionError message={action.error} />
       <Field label="Reason for the correction"><Input value={reason} onChange={(changeEvent) => setReason(changeEvent.target.value)} minLength={10} maxLength={2000} required /></Field>
+      <Field label="Correct outcome date" hint="Defaults to today; change it if the correction applies from another date."><Input type="date" value={occurredOn} max={new Date().toISOString().slice(0, 10)} onChange={(changeEvent) => setOccurredOn(changeEvent.target.value)} required /></Field>
       <div className="flex gap-2">
-        <Button type="submit" loading={action.busy} disabled={reason.trim().length < 10}>Correct outcome</Button>
+        <Button type="submit" loading={action.busy} disabled={reason.trim().length < 10 || !occurredOn}>Correct outcome</Button>
         <Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
       </div>
     </form>
@@ -376,7 +378,7 @@ function LedgerEventForm({ ledger, invoiceUid, onSaved, onCancel }: { ledger: Le
         <div className={gridClassName}>
           <SelectField label="Source" value={namespace} onChange={(value) => setNamespace(value as SourceNamespace)} options={SOURCE_NAMESPACES.map((value) => ({ value, label: value === "PMS" ? "Practice management" : humanLabel(value) }))} />
           <Field label="Source system" hint={namespace === "MANUAL" ? "Bank, platform or PMS name" : undefined}><Input name="sourceSystem" maxLength={64} placeholder="e.g. TYMETRIX or BARCLAYS" /></Field>
-          <Field label="Transaction ID" hint={money_ ? "Needed for the amount to count as reconciled" : "The platform's submission or response ID"}><Input name="sourceTransactionId" maxLength={256} /></Field>
+          <Field label="Transaction ID" hint={money_ ? "Optional. A payment without a transaction ID still counts, but is flagged unverified." : "The platform's submission or response ID"}><Input name="sourceTransactionId" maxLength={256} /></Field>
           <Field label="Reference"><Input name="sourceReference" maxLength={256} placeholder="Remittance or document reference" /></Field>
           {type !== "SUBMITTED" && type !== "PAYMENT_RECEIVED" && <>
             <Field label="Reason code"><Input name="reasonCode" maxLength={64} placeholder="e.g. RATE_ABOVE_AGREED" /></Field>

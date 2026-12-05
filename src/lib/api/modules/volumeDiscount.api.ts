@@ -104,7 +104,10 @@ export const volumeDiscountApi = {
   getPanelAgreement: async (programUid: string): Promise<PanelAgreement | null> => {
     try {
       const res = await apiClient.get(ENDPOINTS.VOLUME_DISCOUNT.PANEL_AGREEMENT(programUid));
-      return res.data as PanelAgreement;
+      const body = res.data as (PanelAgreement & { exists?: boolean }) | null;
+      // A programme with no panel agreement is a normal state, not an error.
+      if (!body || body.exists === false) return null;
+      return body as PanelAgreement;
     } catch (err: unknown) {
       const e = err as { response?: { status?: number } };
       if (e.response?.status === 404) {
