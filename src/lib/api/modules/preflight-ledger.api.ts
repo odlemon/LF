@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/api/client";
-import type { InvoiceLedger, LedgerEvent, RecordLedgerEvent } from "@/modules/commercial-billing/preflight/ledger.types";
+import type { InvoiceLedger, OutcomeCorrection, RecordLedgerEvent, RecordedLedgerEvent } from "@/modules/commercial-billing/preflight/ledger.types";
 
 const INVOICES = "/api/v1/preflight/invoices";
 
@@ -13,11 +13,10 @@ export async function getInvoiceLedger(invoiceUid: string, signal?: AbortSignal)
  * 409 = the source transaction ID or idempotency key was used with different details.
  */
 export async function recordLedgerEvent(invoiceUid: string, input: RecordLedgerEvent) {
-  return (await apiClient.post<LedgerEvent>(`${INVOICES}/${encodeURIComponent(invoiceUid)}/ledger-events`, input)).data;
+  return (await apiClient.post<RecordedLedgerEvent>(`${INVOICES}/${encodeURIComponent(invoiceUid)}/ledger-events`, input)).data;
 }
 
-/** Corrects a recorded event by appending an OUTCOME_VOIDED event that points at it. A reason is required. */
-export async function correctLedgerEvent(invoiceUid: string, eventUid: string, reason: string) {
-  const occurredOn = new Date().toISOString().slice(0, 10);
-  return recordLedgerEvent(invoiceUid, { type: "OUTCOME_VOIDED", occurredOn, reversesEventUid: eventUid, reasonText: reason });
+/** Corrects a wrongly recorded outcome through its own endpoint (admin, pricing director or publisher only). Reason required. */
+export async function correctLedgerEvent(invoiceUid: string, correction: OutcomeCorrection) {
+  return (await apiClient.post<RecordedLedgerEvent>(`${INVOICES}/${encodeURIComponent(invoiceUid)}/outcome-corrections`, correction)).data;
 }

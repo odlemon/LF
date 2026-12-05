@@ -59,8 +59,19 @@ export type LedgerEvent = {
   allocation: ReceiptAllocation | null;
   recordedBy: string;
   recordedAt: string;
-  /** UAT4: set by the server when the event falls outside the programme period or otherwise needs attention. */
-  warning?: string | null;
+  invoiceUid?: string | null;
+  invoiceReference?: string | null;
+};
+
+/** The API returns the event's own fields plus plain-language warnings (empty list = none). */
+export type RecordedLedgerEvent = LedgerEvent & { warnings: string[] };
+
+export type OutcomeCorrection = {
+  supersedesEventUid: string;
+  reasonText: string;
+  reasonCode?: string;
+  occurredOn?: string;
+  idempotencyKey?: string;
 };
 
 export type LedgerEngagement = { uid: string; status: string; matterTitle: string | null; acknowledgedAt: string | null };
@@ -102,6 +113,9 @@ export type Reconciliation = {
   status: LedgerStatus;
   realizationLabel: RealizationLabel;
   reasons: UnverifiedReason[];
+  /** A payment recorded by a firm user without a bank or platform transaction id: counted, but unverified. */
+  paymentsUnverified?: boolean;
+  unverifiedPaymentEventUids?: string[];
 };
 
 export type InvoiceLedger = {

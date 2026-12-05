@@ -27,7 +27,7 @@ function Sample({ row }: { row: MeasuredRow }) {
   const c = row.completeness;
   return (
     <span className="block text-[11px] leading-4 text-ink/55 tabular-nums">
-      {c.reconciledInvoices} of {c.invoices} reconciled{c.unverifiedInvoices > 0 ? ` · ${c.unverifiedInvoices} unverified` : ""}
+      {c.reconciledInvoices} of {c.invoices} reconciled{c.unverifiedInvoices > 0 ? ` · ${c.unverifiedInvoices} unverified` : ""}{(c.unverifiedPaymentInvoices ?? 0) > 0 ? ` · ${c.unverifiedPaymentInvoices} with unverified payments` : ""}
     </span>
   );
 }
@@ -51,7 +51,7 @@ export function MeasuredOutcomesSection({ period, clientProfileUid, compact = fa
       <PanelHeader
         eyebrow="Measured from billing outcomes"
         title={<span id="measured-outcomes-title">Realisation and leakage, as billed and paid</span>}
-        description="Figures elsewhere on this page are projected at pricing. Each card is one currency; invoices in other currencies are never converted into it. These come from the invoice outcome ledger: only reconciled invoices count towards realisation, and each currency stands alone."
+        description="Figures elsewhere on this page are projected at pricing. These come from the invoice outcome ledger: only reconciled invoices count towards realisation, and each currency stands alone."
         actions={!compact && (
           <div className="w-40">
             <Select ariaLabel="Period grouping" options={GRANULARITY} value={granularity} onChange={(value) => setGranularity(value as "MONTH" | "QUARTER")} />
@@ -63,6 +63,7 @@ export function MeasuredOutcomesSection({ period, clientProfileUid, compact = fa
           <EmptyState title="No measured outcomes yet" description="Record submissions, responses and payments on Preflight invoices to measure realisation." />
         ) : (
           <>
+            {data.currencyNote && <p role="note" className={helpClassName}>{data.currencyNote}</p>}
             <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {data.totalsByCurrency.map((row) => (
                 <div key={row.currency} className="min-w-0 rounded-[2rem] border border-border bg-field/40 p-5">

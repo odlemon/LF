@@ -47,6 +47,8 @@ export type DashboardSnapshot = {
   /** Share of invoices accepted first time, from the outcome ledger; "--" below the minimum sample. */
   invoiceFirstPass: string;
   invoiceFirstPassNote: string;
+  invoiceFirstPassScope?: string | null;
+  invoiceFirstPassByCurrency?: { currency: string; decided: number; accepted: number }[];
 };
 
 export type FirmDashboard = {

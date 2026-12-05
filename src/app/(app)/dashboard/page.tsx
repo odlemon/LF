@@ -305,7 +305,7 @@ export default function DashboardPage() {
               ))}
             </dl>
             <p className="mt-4 text-[11px] leading-relaxed text-ink/60">
-              Invoices accepted first time: {snapshot.invoiceFirstPassNote}. Counts {currency} invoices only; other currencies are not converted. It reads the same outcome ledger as
+              Invoices accepted first time: {snapshot.invoiceFirstPassNote}. {(snapshot.invoiceFirstPassScope || "Counts every currency, firm-wide").replace(/\.?$/, ".")}{(snapshot.invoiceFirstPassByCurrency?.length ?? 0) > 1 ? ` By currency: ${snapshot.invoiceFirstPassByCurrency?.map((c) => `${c.currency} ${c.accepted} of ${c.decided}`).join(", ")}.` : ""} It reads the same outcome ledger as
               Analytics and the Preflight reports; a reduced invoice does not count as first time.
             </p>
             <p className="mt-3 text-[11px] leading-relaxed text-ink/60">

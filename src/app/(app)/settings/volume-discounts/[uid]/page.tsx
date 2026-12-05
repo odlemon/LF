@@ -244,13 +244,17 @@ export default function VolumeDiscountDetailPage() {
 
       {insufficient && (
         <p role="status" className="rounded-2xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-ink">
-          Not enough invoices yet ({dashboard.decidedInvoiceCount ?? 0} of {minimumInvoices}): tier is not calculated.
+          {dashboard.insufficientInvoicesMessage || `Not enough invoices yet (${dashboard.decidedInvoiceCount ?? 0} of ${minimumInvoices}): tier is not calculated.`}
         </p>
       )}
-      {(dashboard.skippedForCurrency ?? 0) > 0 && (
+      {(dashboard.skippedForCurrency?.count ?? 0) > 0 && (
         <p role="note" className="text-xs text-ink/70">
-          {dashboard.skippedForCurrency} invoice{dashboard.skippedForCurrency === 1 ? "" : "s"} in other currencies {dashboard.skippedForCurrency === 1 ? "is" : "are"} not counted in this {program.currency} programme.
+          {dashboard.skippedForCurrency?.note || `${dashboard.skippedForCurrency?.count} invoices in other currencies are not counted in this ${program.currency} programme.`}
+          {" "}({dashboard.skippedForCurrency?.byCurrency.map((c) => `${c.invoiceCount} in ${c.currency}`).join(", ")})
         </p>
+      )}
+      {dashboard.sampleData && (
+        <p role="note" className="text-xs text-ink/70"><Badge variant="warning">SAMPLE DATA</Badge> This programme carries seeded sample spend. It is not counted in the totals.</p>
       )}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="min-w-0 rounded-[2rem] border border-border/70 bg-surface p-4">
@@ -471,7 +475,7 @@ export default function VolumeDiscountDetailPage() {
                       <td className="px-4 py-3">{record.invoiceReference || "—"}</td>
                       <td className="px-4 py-3 tabular-nums">{formatMoney(record.amount, record.currency)}</td>
                       <td className="px-4 py-3">
-                        <Badge>{spendBasisLabel(record.basis, record.source)}</Badge>
+                        <Badge>{spendBasisLabel(record.basis, record.source)}</Badge>{record.sample && record.basis !== "DEMO" && <Badge variant="warning">Sample</Badge>}
                       </td>
                     </tr>
                   ))}

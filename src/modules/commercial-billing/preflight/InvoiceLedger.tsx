@@ -13,11 +13,13 @@ import {
   gridClassName, helpClassName, humanLabel, insetClassName, labelClassName, money, numericTdClassName,
   panelClassName, tableHeadRowClassName, tdClassName, thClassName, useBillingAction, useBillingQuery,
 } from "../billing-ui";
+import { useAuth } from "@/hooks/useAuth";
+import { PERMISSIONS, hasAnyPermission } from "@/lib/utils/permissions";
 import { PersonName } from "../PersonName";
 import { FX_RATE_SOURCES, LEDGER_EVENT_TYPES, MONEY_EVENT_TYPES, REDUCTION_KINDS, SOURCE_NAMESPACES } from "./ledger.types";
 import type {
   FxRateSource, InvoiceLedger as Ledger, LedgerEvent, LedgerEventType, LedgerRevision, LedgerStatus,
-  RecordLedgerEvent, ReductionKind, SourceNamespace,
+  RecordLedgerEvent, RecordedLedgerEvent, ReductionKind, SourceNamespace,
 } from "./ledger.types";
 import { formatDate as fmtDate } from "@/lib/utils/format";
 
@@ -64,7 +66,7 @@ export function InvoiceLedger({ invoiceUid, canWrite, onChanged }: { invoiceUid:
   const load = useCallback((signal: AbortSignal) => getInvoiceLedger(invoiceUid, signal), [invoiceUid]);
   const ledger = useBillingQuery(load);
   const [formOpen, setFormOpen] = useState(false);
-  const [warning, setWarning] = useState<string | null>(null);
+  const [warnings, setWarnings] = useState<string[]>([]);
   const data = ledger.data;
 
   return (
@@ -80,7 +82,10 @@ export function InvoiceLedger({ invoiceUid, canWrite, onChanged }: { invoiceUid:
         </>}
       />
       <QueryFeedback {...ledger} />
-      {warning && <p role="status" className="rounded-2xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-ink">Saved with a warning: {warning}</p>}
+      {warnings.length > 0 && <div role="status" className="space-y-1 rounded-2xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-ink">
+        <p className="font-semibold">Saved, with {warnings.length === 1 ? "a warning" : `${warnings.length} warnings`}:</p>
+        <ul className="list-disc pl-5">{warnings.map((text) => <li key={text}>{text}</li>)}</ul>
+      </div>}
       {data && <>
         <Summary ledger={data} />
         <Drawer
@@ -94,10 +99,10 @@ export function InvoiceLedger({ invoiceUid, canWrite, onChanged }: { invoiceUid:
             ledger={data}
             invoiceUid={invoiceUid}
             onCancel={() => setFormOpen(false)}
-            onSaved={(saved) => { setFormOpen(false); setWarning(saved?.warning ?? null); ledger.reload(); onChanged?.(); }}
+            onSaved={(saved) => { setFormOpen(false); setWarnings(saved?.warnings ?? []); ledger.reload(); onChanged?.(); }}
           />}
         </Drawer>
-        <Timeline ledger={data} invoiceUid={invoiceUid} canWrite={canWrite} onCorrected={() => { ledger.reload(); onChanged?.(); }} />
+        <Timeline ledger={data} invoiceUid={invoiceUid} canWrite={canWrite} onCorrected={(saved) => { setWarnings(saved?.warnings ?? []); ledger.reload(); onChanged?.(); }} />
         <Revisions revisions={data.revisions} currency={data.invoice.currency} />
       </>}
     </section>
@@ -118,12 +123,13 @@ function Summary({ ledger }: { ledger: Ledger }) {
         <Figure
           label={reconciled ? "Paid" : "Recorded payments"}
           value={amount(r.paidNet)}
-          hint={r.reversed > 0 || r.refunded > 0 ? `Net of ${amount(r.reversed + r.refunded)} reversed or refunded` : reconciled ? "Reconciled to source" : "Not reconciled"}
+          hint={r.reversed > 0 || r.refunded > 0 ? `Net of ${amount(r.reversed + r.refunded)} reversed or refunded` : r.paymentsUnverified ? "Includes unverified payments" : reconciled ? "Reconciled to source" : "Not reconciled"}
         />
         <Figure label="Balance" value={amount(r.balance)} emphasis />
       </dl>
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant={reconciled ? "success" : "warning"}>{reconciled ? "Reconciled" : "Unverified"}</Badge>
+        {r.paymentsUnverified && <Badge variant="warning">Unverified payment</Badge>}
         {!reconciled && r.reasons.length > 0 && <p className={helpClassName}>{r.reasons.map((reason) => reason.message).join(" ")}</p>}
       </div>
     </div>
@@ -148,7 +154,7 @@ function revisionNumber(ledger: Ledger, checkUid: string) {
 
 /* ---------- Timeline ---------- */
 
-function CorrectOutcome({ invoiceUid, event, onCorrected }: { invoiceUid: string; event: LedgerEvent; onCorrected: () => void }) {
+function CorrectOutcome({ invoiceUid, event, onCorrected }: { invoiceUid: string; event: LedgerEvent; onCorrected: (saved?: RecordedLedgerEvent) => void }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const action = useBillingAction();
@@ -156,7 +162,7 @@ function CorrectOutcome({ invoiceUid, event, onCorrected }: { invoiceUid: string
   return (
     <form className="mt-2 space-y-2" onSubmit={(submitEvent) => {
       submitEvent.preventDefault();
-      void action.run(async () => { await correctLedgerEvent(invoiceUid, event.uid, reason.trim()); setOpen(false); setReason(""); onCorrected(); });
+      void action.run(async () => { const saved = await correctLedgerEvent(invoiceUid, { supersedesEventUid: event.uid, reasonText: reason.trim(), occurredOn: new Date().toISOString().slice(0, 10), idempotencyKey: crypto.randomUUID() }); setOpen(false); setReason(""); onCorrected(saved); });
     }}>
       <ActionError message={action.error} />
       <Field label="Reason for the correction"><Input value={reason} onChange={(changeEvent) => setReason(changeEvent.target.value)} minLength={10} maxLength={2000} required /></Field>
@@ -168,7 +174,9 @@ function CorrectOutcome({ invoiceUid, event, onCorrected }: { invoiceUid: string
   );
 }
 
-function Timeline({ ledger, invoiceUid, canWrite, onCorrected }: { ledger: Ledger; invoiceUid: string; canWrite: boolean; onCorrected: () => void }) {
+function Timeline({ ledger, invoiceUid, canWrite, onCorrected }: { ledger: Ledger; invoiceUid: string; canWrite: boolean; onCorrected: (saved?: RecordedLedgerEvent) => void }) {
+  const { user } = useAuth();
+  const canCorrect = canWrite && (hasAnyPermission(user?.permissions, PERMISSIONS.PREFLIGHT_PUBLISH) || (user?.roles ?? []).some((role) => ["ADMIN", "SUPER_ADMIN", "PRICING_DIRECTOR"].includes(role)));
   const currency = ledger.invoice.currency;
   const byUid = useMemo(() => new Map(ledger.events.map((event) => [event.uid, event])), [ledger.events]);
   const voidedBy = useMemo(() => new Map(ledger.events.filter((event) => event.type === "OUTCOME_VOIDED" && event.reversesEventUid).map((event) => [event.reversesEventUid as string, event])), [ledger.events]);
@@ -195,8 +203,7 @@ function Timeline({ ledger, invoiceUid, canWrite, onCorrected }: { ledger: Ledge
                 <Badge variant={EVENT_VARIANT[event.type] ?? "neutral"}>{humanLabel(event.type)}</Badge>
                 <EventNotes event={event} reversed={event.reversesEventUid ? byUid.get(event.reversesEventUid) : undefined} />
                 {voidedBy.has(event.uid) && <span className="mt-1 block text-xs text-ink/60">Corrected{voidedBy.get(event.uid)?.reasonText ? `: ${voidedBy.get(event.uid)?.reasonText}` : ""}</span>}
-                {event.warning && <span className="mt-1 block text-xs text-warning">{event.warning}</span>}
-                {canWrite && ["ACCEPTED", "REJECTED", "REDUCED"].includes(event.type) && !voidedBy.has(event.uid) && <CorrectOutcome invoiceUid={invoiceUid} event={event} onCorrected={onCorrected} />}
+                                {canCorrect && ["ACCEPTED", "REJECTED", "REDUCED"].includes(event.type) && !voidedBy.has(event.uid) && <CorrectOutcome invoiceUid={invoiceUid} event={event} onCorrected={onCorrected} />}
               </td>
               <td className={`${tdClassName} whitespace-nowrap tabular-nums text-ink/70`}>{event.checkRevision != null ? `Rev ${event.checkRevision}` : "—"}</td>
               <td className={numericTdClassName}>{event.amount != null ? signed(event, event.amount, event.currency) : "—"}</td>
@@ -224,7 +231,7 @@ function EventNotes({ event, reversed }: { event: LedgerEvent; reversed?: Ledger
   const notes: ReactNode[] = [];
   if (event.reductionKind && event.reductionKind !== "CLIENT_REDUCTION") notes.push(humanLabel(event.reductionKind));
   if (event.reasonCode || event.reasonText) notes.push([event.reasonCode && humanLabel(event.reasonCode), event.reasonText].filter(Boolean).join(" · "));
-  if (reversed) notes.push(`Reverses payment of ${fmtDate(reversed.occurredOn)}`);
+  if (reversed) notes.push(event.type === "OUTCOME_VOIDED" ? `Supersedes the ${humanLabel(reversed.type).toLowerCase()} of ${fmtDate(reversed.occurredOn)}` : `Reverses payment of ${fmtDate(reversed.occurredOn)}`);
   if (event.fxRate != null) notes.push(`FX ${event.fxRate} (${event.fxRateSource}, ${fmtDate(event.fxRateDate)})`);
   if (event.allocation) notes.push(`Part of receipt ${event.allocation.receiptTransactionId}${event.allocation.receiptInvoiceCount > 1 ? ` across ${event.allocation.receiptInvoiceCount} invoices` : ""}`);
   if (notes.length === 0) return null;
@@ -262,7 +269,7 @@ function Revisions({ revisions, currency }: { revisions: LedgerRevision[]; curre
 
 /* ---------- Record outcome ---------- */
 
-function LedgerEventForm({ ledger, invoiceUid, onSaved, onCancel }: { ledger: Ledger; invoiceUid: string; onSaved: (saved?: LedgerEvent) => void; onCancel: () => void }) {
+function LedgerEventForm({ ledger, invoiceUid, onSaved, onCancel }: { ledger: Ledger; invoiceUid: string; onSaved: (saved?: RecordedLedgerEvent) => void; onCancel: () => void }) {
   const invoiceCurrency = ledger.invoice.currency;
   const latest = ledger.revisions.find((revision) => revision.latest) ?? ledger.revisions[ledger.revisions.length - 1];
   const hasSubmission = ledger.events.some((event) => event.type === "SUBMITTED" || event.type === "RESUBMITTED");

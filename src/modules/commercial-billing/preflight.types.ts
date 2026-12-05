@@ -235,6 +235,12 @@ interface VersionedReference {
   version: number;
 }
 
+export type AgreementCitation = { agreementUid: string; agreementVersion: number | null; matterReference: string | null; label: string };
+export type GuidelineClauseCitation = {
+  guidelineVersion: string | null; number: string | null; title: string | null; text: string | null;
+  documentReference: string | null; pageNumber: number | null; label: string;
+};
+
 export interface Finding {
   code: string;
   severity: "HOLD" | "REVIEW";
@@ -265,12 +271,8 @@ export interface Finding {
   checkSource?: string | null;
   /** R15: currency of `exposureAmount`; always the check currency, never converted. */
   riskCurrency?: string | null;
-  /** UAT4: agreement and guideline clause shown as separate labelled fields (absent on older backends). */
-  agreementMatterReference?: string | null;
-  agreementTitle?: string | null;
-  guidelineClauseNumber?: string | null;
-  guidelineClauseTitle?: string | null;
-  guidelineRuleText?: string | null;
+  agreementReference?: AgreementCitation | null;
+  guidelineClause?: GuidelineClauseCitation | null;
 }
 
 export interface InvoiceInput {

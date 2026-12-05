@@ -30,6 +30,7 @@ export interface MeasuredRow {
     missingBilled: number;
     decidedInvoices: number;
     paidInvoices: number;
+    unverifiedPaymentInvoices?: number;
     confidence: MeasuredConfidence;
   };
 }
@@ -47,6 +48,8 @@ export interface MeasuredOutcomes {
   totalsByCurrency: MeasuredRow[];
   rows: MeasuredRow[];
   generatedAt: string;
+  currencies?: string[];
+  currencyNote?: string | null;
 }
 
 export async function getMeasuredOutcomes(

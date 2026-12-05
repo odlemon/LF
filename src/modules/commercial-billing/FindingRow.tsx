@@ -118,14 +118,12 @@ export function FindingRow({ finding, currency, clientProfileUid, canReadRateboo
   }
 
   const isMachineCode = (value: string | null | undefined) => !!value && /^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$/.test(value.trim());
-  const clauseNumber = finding.guidelineClauseNumber || (finding.sourceClause && !isMachineCode(finding.sourceClause) ? finding.sourceClause : null);
+  const clause = finding.guidelineClause ?? null;
+  const citedAgreement = finding.agreementReference ?? null;
+  const clauseNumber = clause?.number || (finding.sourceClause && !isMachineCode(finding.sourceClause) ? finding.sourceClause : null);
   const machineCode = isMachineCode(finding.sourceClause) ? finding.sourceClause : null;
-  const agreementLabel = finding.agreement ? [
-    finding.agreementMatterReference ? `Matter ${finding.agreementMatterReference}` : null,
-    finding.agreementTitle,
-    `Agreement v${finding.agreement.version}`,
-  ].filter(Boolean).join(" · ") : null;
-  const showGuidelineBlock = !!(finding.guideline && (clauseNumber || finding.guidelineClauseTitle || finding.guidelineRuleText || machineCode));
+  const agreementLabel = citedAgreement?.label ?? (finding.agreement ? `Agreement v${finding.agreement.version}` : null);
+  const pageNumber = clause?.pageNumber ?? finding.sourcePageNumber;
 
   const facts = [
     finding.actualRate != null && finding.expectedRate != null && <span key="rate">Actual rate {money(finding.actualRate, currency)} · Expected rate {money(finding.expectedRate, currency)}</span>,
@@ -144,25 +142,23 @@ export function FindingRow({ finding, currency, clientProfileUid, canReadRateboo
         </div>
       </div>
       {facts.length > 0 && <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-border pt-3 text-xs text-ink/75">{facts}</div>}
-      {(finding.agreement || finding.guideline) && <dl className="grid gap-3 border-t border-border pt-3 text-xs text-ink/80 sm:grid-cols-2">
-        {finding.agreement && <div className="min-w-0 space-y-0.5">
+      {(finding.agreement || citedAgreement || finding.guideline || clause) && <dl className="grid gap-3 border-t border-border pt-3 text-xs text-ink/80 sm:grid-cols-2">
+        {(finding.agreement || citedAgreement) && <div className="min-w-0 space-y-0.5">
           <dt className={labelClassName}>Agreement</dt>
-          <dd>{canReadRatebook
+          <dd>{canReadRatebook && finding.agreement
             ? <Link href={{ pathname: "/commercial-billing", query: { view: "ratebook", agreement: finding.agreement.uid } }} className={linkClassName}>{agreementLabel}</Link>
-            : agreementLabel}{lyspTeam && <> · <Uid>{finding.agreement.uid}</Uid></>}</dd>
+            : agreementLabel}{lyspTeam && finding.agreement && <> · <Uid>{finding.agreement.uid}</Uid></>}</dd>
         </div>}
-        {finding.guideline && <div className="min-w-0 space-y-0.5">
+        {(finding.guideline || clause) && <div className="min-w-0 space-y-0.5">
           <dt className={labelClassName}>Guideline clause</dt>
           <dd className="space-y-0.5 wrap-anywhere">
             <span className="block">
-              {clauseNumber ? <>Clause {clauseNumber}</> : "Clause not identified"}
-              {finding.guidelineClauseTitle ? <> · {finding.guidelineClauseTitle}</> : null}
-              {finding.sourcePageNumber != null ? <> · page {finding.sourcePageNumber}</> : null}
-              <> · Guideline v{finding.guideline.version}</>
-              {lyspTeam && <> · <Uid>{finding.guideline.uid}</Uid></>}
+              {clause?.label ?? (clauseNumber ? `Clause ${clauseNumber}` : "Clause not identified")}
+              {pageNumber != null ? <> · page {pageNumber}</> : null}
+              {lyspTeam && finding.guideline && <> · <Uid>{finding.guideline.uid}</Uid></>}
             </span>
-            {finding.guidelineRuleText && <span className="block text-ink/70">Rule: {finding.guidelineRuleText}</span>}
-            {showGuidelineBlock && machineCode && <span className="block text-[10px] text-ink/45">Rule code {machineCode}</span>}
+            {clause?.text && <span className="block text-ink/70">Rule: {clause.text}</span>}
+            {machineCode && <span className="block text-[10px] text-ink/45">Rule code {machineCode}</span>}
           </dd>
         </div>}
       </dl>}

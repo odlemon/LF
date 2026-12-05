@@ -26,6 +26,8 @@ export interface ClientSpendRecord {
   spendDate: string;
   source: "MANUAL" | "AUTOMATED" | "INVOICE";
   basis?: "BILLED" | "CASH" | "MANUAL" | "DEMO";
+  ledgerEventUid?: string | null;
+  sample?: boolean;
 }
 
 export interface TierChangeEvent {
@@ -83,8 +85,17 @@ export interface VolumeDiscountDashboard {
   insufficientInvoices?: boolean;
   decidedInvoiceCount?: number;
   minimumInvoices?: number;
-  /** Invoices in other currencies skipped by this programme. */
-  skippedForCurrency?: number;
+  insufficientInvoicesMessage?: string | null;
+  /** Invoices in other currencies left out of this programme; never converted. */
+  skippedForCurrency?: SkippedForCurrency | null;
+  /** True when the programme carries seeded sample spend; sample figures are not counted. */
+  sampleData?: boolean;
+}
+
+export interface SkippedForCurrency {
+  count: number;
+  byCurrency: { currency: string; invoiceCount: number; amount: number }[];
+  note?: string | null;
 }
 
 /**
