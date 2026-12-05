@@ -103,7 +103,7 @@ export function LiveBookCard({ matters, currency, restricted }: { matters: LiveM
   return (
     <section
       aria-labelledby="live-book-title"
-      className="@container flex flex-col overflow-hidden rounded-[2rem] border border-border/70 bg-surface lg:col-span-8 lg:self-start"
+      className="@container flex flex-col overflow-hidden rounded-[2rem] border border-border/70 bg-surface lg:col-span-8 lg:min-h-[28rem] lg:[contain:size]"
     >
       <div className="flex items-end justify-between gap-3 border-b border-border/60 px-5 py-4 sm:px-6">
         <div>
@@ -175,7 +175,7 @@ export function LiveBookCard({ matters, currency, restricted }: { matters: LiveM
             role="region"
             aria-label={stage ? `${stage} matters` : "Highlighted matters"}
             tabIndex={0}
-            className="rates-scrollable max-h-[26rem] min-h-0 flex-1 overflow-y-auto overscroll-contain focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink"
+            className="rates-scrollable max-h-[26rem] min-h-0 flex-1 lg:max-h-none overflow-y-auto overscroll-contain focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink"
           >
             <div
               aria-hidden="true"
