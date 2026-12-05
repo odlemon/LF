@@ -21,7 +21,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Pagination } from "@/components/ui/Pagination";
 import toast from "react-hot-toast";
 import { HiOutlinePlus, HiOutlineCheckCircle, HiOutlineShieldCheck, HiOutlineClock } from "react-icons/hi";
-import { Alert } from "@/components/ui/Alert";
+import { Skeleton, SkeletonCard, SkeletonKpiTile, SkeletonTable, LoadError } from "@/components/ui/Skeleton";
 import { formatDate as sharedFormatDate } from "@/lib/utils/format";
 
 const ROWS_PAGE_SIZE = 10;
@@ -51,6 +51,7 @@ export default function VolumeDiscountDetailPage() {
   const [spendRecords, setSpendRecords] = useState<ClientSpendRecord[]>([]);
   const [clientName, setClientName] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadKey, setLoadKey] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [isActivating, setIsActivating] = useState(false);
   const [isAddSpendOpen, setIsAddSpendOpen] = useState(false);
@@ -100,7 +101,7 @@ export default function VolumeDiscountDetailPage() {
     return () => {
       isActive = false;
     };
-  }, [uid]);
+  }, [uid, loadKey]);
 
   const reload = async () => {
     try {
@@ -196,19 +197,23 @@ export default function VolumeDiscountDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="p-8 max-w-5xl w-full mx-auto flex flex-col gap-6">
-        <div className="h-8 bg-field rounded-xl w-64 animate-pulse" />
-        <div className="h-40 bg-field rounded-[2rem] animate-pulse" />
+      <div role="status" aria-busy="true" className="p-8 max-w-5xl w-full mx-auto flex flex-col gap-8">
+        <span className="sr-only">Loading programme</span>
+        <div className="flex flex-col gap-2.5">
+          <Skeleton className="h-3 w-28" />
+          <Skeleton className="h-8 w-64" />
+        </div>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => <SkeletonKpiTile key={i} />)}
+        </div>
+        <SkeletonCard lines={3} className="h-40" />
+        <SkeletonTable label="Loading spend records" rows={4} />
       </div>
     );
   }
 
   if (error || !program || !dashboard) {
-    return (
-      <div className="p-8 max-w-5xl w-full mx-auto">
-        <Alert variant="error" message={error || "Program not found"} />
-      </div>
-    );
+    return <LoadError title="Programme unavailable" message={error || "Program not found"} onRetry={() => { setError(null); setIsLoading(true); setLoadKey((k) => k + 1); }} />;
   }
 
   return (

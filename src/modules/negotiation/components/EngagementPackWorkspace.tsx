@@ -18,6 +18,7 @@ import {
   EngagementPackStatusBadge,
 } from "./EngagementPackDocument";
 import { useDialog } from "@/components/ui/useDialog";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { apiErrorMessage, apiErrorStatus } from "@/lib/apiError";
 
 interface Props {
@@ -324,8 +325,15 @@ export function EngagementPackWorkspace({
 
       <div className="min-h-0 flex-1 overflow-y-auto bg-[linear-gradient(180deg,#e8e4dc_0%,#d9d4cb_100%)] px-3 py-6 sm:px-6 sm:py-10 print:bg-white print:p-0">
         {loading ? (
-          <div className="flex justify-center py-24">
-            <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-ink" />
+          <div role="status" aria-busy="true" className="mx-auto w-full max-w-[720px] rounded-sm bg-surface p-8 shadow-sm sm:p-12">
+            <span className="sr-only">Loading engagement pack</span>
+            <Skeleton className="h-6 w-2/3" />
+            <Skeleton className="mt-3 h-3 w-1/3" />
+            <div className="mt-10 space-y-3">
+              {Array.from({ length: 9 }).map((_, i) => (
+                <Skeleton key={i} className={`h-3.5 ${i % 4 === 3 ? "w-3/5" : "w-full"}`} />
+              ))}
+            </div>
           </div>
         ) : loadError ? (
           <div role="alert" className="mx-auto flex max-w-md flex-col items-center gap-2 py-24 text-center">

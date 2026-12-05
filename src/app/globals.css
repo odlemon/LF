@@ -473,3 +473,21 @@ body {
 
 
 
+
+/*
+ * Loading placeholders. In the light theme --color-field equals --color-canvas, so a pulsing
+ * bar painted bg-field (or bg-canvas) on the page was invisible and the screen read as blank
+ * while data loaded. Any bar inside, or carrying, animate-pulse is painted as a tint of the ink
+ * colour instead, which shows on both themes. Pulses stop under prefers-reduced-motion.
+ */
+.animate-pulse[class*="bg-field"],
+.animate-pulse[class*="bg-canvas"],
+.animate-pulse [class*="bg-field"],
+.animate-pulse [class*="bg-canvas"] {
+  background-color: color-mix(in srgb, var(--color-ink) 8%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse {
+    animation: none;
+  }
+}

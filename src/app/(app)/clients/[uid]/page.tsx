@@ -1,11 +1,11 @@
 "use client";
 
+import { Skeleton, SkeletonCard, SkeletonTable, LoadError } from "@/components/ui/Skeleton";
 import type { ApiError } from "@/lib/apiError";
 import type { ClientProfile } from "@/modules/firm/types";
 
 import React, { useState, use } from "react";
 import { useClientDetail } from "@/modules/firm/hooks/useFirm";
-import { Alert } from "@/components/ui/Alert";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import Link from "next/link";
@@ -32,7 +32,7 @@ interface ClientDetailPageProps {
 
 export default function ClientDetailPage({ params }: ClientDetailPageProps) {
   const { uid } = use(params);
-  const { client, portalUsers, isLoading, error, updateClient, invitePortalUser } = useClientDetail(uid);
+  const { client, portalUsers, isLoading, error, updateClient, invitePortalUser, refetch } = useClientDetail(uid);
   const analyticsScope = useAnalyticsScope();
   const financeView = usePermission(PERMISSIONS.ANALYTICS_FINANCE_VIEW);
   const canSeeMeasured = analyticsScope.firmWide || financeView;
@@ -47,22 +47,20 @@ export default function ClientDetailPage({ params }: ClientDetailPageProps) {
   const [inviteEmail, setInviteEmail] = useState("");
   const [isInvitingUser, setIsInvitingUser] = useState(false);
 
-  if (isLoading) {
+  if (isLoading && !client) {
     return (
-      <div className="p-8 max-w-4xl w-full mx-auto flex flex-col gap-6 animate-pulse">
-        <div className="h-6 bg-field w-1/4 rounded-lg" />
-        <div className="h-40 bg-field rounded-[2rem]" />
-        <div className="h-48 bg-field rounded-[2rem]" />
+      <div role="status" aria-busy="true" className="p-8 max-w-4xl w-full mx-auto flex flex-col gap-6">
+        <span className="sr-only">Loading client</span>
+        <Skeleton className="h-3 w-24" />
+        <Skeleton className="h-8 w-72" />
+        <SkeletonCard lines={5} className="h-48" />
+        <SkeletonTable label="Loading portal users" rows={3} />
       </div>
     );
   }
 
   if (error || !client) {
-    return (
-      <div className="p-8 max-w-4xl w-full mx-auto">
-        <Alert variant="error" message={error || "Client profile not found."} />
-      </div>
-    );
+    return <LoadError title="Client unavailable" message={error || "Client profile not found."} onRetry={() => void refetch()} />;
   }
 
   const handleSaveProfile = async (data: Partial<ClientProfile>) => {

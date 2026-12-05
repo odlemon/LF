@@ -8,6 +8,7 @@ import { ThemeProvider, platformRootClass, useTheme, PLATFORM_THEME_VARS } from 
 import { useAuth } from "@/hooks/useAuth";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Navbar } from "@/components/layout/Navbar";
+import { Skeleton, SkeletonPage } from "@/components/ui/Skeleton";
 import { AppToaster } from "@/components/ui/AppToaster";
 import { ConnectionBanner } from "@/components/layout/ConnectionBanner";
 import { PageViewTracker } from "@/components/shared/PageViewTracker";
@@ -78,15 +79,29 @@ function FirmAuthGuard({ children }: { children: React.ReactNode }) {
   }, [isAuthenticated, isLoading, router, user, sessionUnavailable]);
 
   if (isLoading) {
+    // The workspace frame (menu column, top bar, page placeholder) appears at once, so the
+    // few seconds the session check can take read as loading rather than a blank screen.
     return (
       <div
-        className={platformRootClass(
-          theme,
-          `${quicksand.className} flex h-screen w-screen items-center justify-center`
-        )}
+        className={platformRootClass(theme, `${quicksand.className} flex min-h-screen antialiased`)}
         style={PLATFORM_THEME_VARS[theme]}
+        data-theme={theme}
       >
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ink" />
+        <aside aria-hidden="true" className="hidden w-64 shrink-0 flex-col gap-3 border-r border-border bg-surface p-5 md:flex">
+          <Skeleton className="h-8 w-28" />
+          <div className="mt-6 flex flex-col gap-3">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <Skeleton key={i} className="h-9 w-full rounded-xl" />
+            ))}
+          </div>
+        </aside>
+        <div className="flex min-h-screen flex-1 flex-col bg-canvas text-ink">
+          <div aria-hidden="true" className="flex h-16 shrink-0 items-center justify-between border-b border-border bg-surface/85 px-4 sm:px-8">
+            <Skeleton className="h-4 w-40" />
+            <Skeleton className="h-9 w-9 rounded-full" />
+          </div>
+          <SkeletonPage label="Loading your workspace" />
+        </div>
       </div>
     );
   }
