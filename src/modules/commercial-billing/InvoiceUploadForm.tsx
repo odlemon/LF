@@ -89,9 +89,9 @@ export function InvoiceUpload({ clients, previous, previousIdentity, onChecked }
   }, [clientProfileUid, routeChosen]);
 
   // The number on the client's record, so a file carrying a different client ID is explained by name.
-  const [recordedNumber, setRecordedNumber] = useState<string | null>(null);
+  const [recorded, setRecorded] = useState<{ uid: string; number: string | null }>();
+  const recordedNumber = recorded && recorded.uid === clientProfileUid ? recorded.number : null;
   useEffect(() => {
-    setRecordedNumber(null);
     if (!clientProfileUid) return;
     const controller = new AbortController();
     const today = localToday();
@@ -99,8 +99,8 @@ export function InvoiceUpload({ clients, previous, previousIdentity, onChecked }
       const own = (coverage.externalIdentifiers ?? []).filter((item) => !item.supersededAt && item.systemNamespace === "PMS" && item.identifierType === "CLIENT"
         && item.effectiveFrom <= today && (!item.effectiveTo || item.effectiveTo >= today))
         .sort((a, b) => Number(a.clientProfileUid !== undefined && a.clientProfileUid !== clientProfileUid) - Number(b.clientProfileUid !== undefined && b.clientProfileUid !== clientProfileUid) || b.effectiveFrom.localeCompare(a.effectiveFrom))[0];
-      setRecordedNumber(own?.identifierValue ?? "");
-    }).catch(() => setRecordedNumber(null));
+      setRecorded({ uid: clientProfileUid, number: own?.identifierValue ?? "" });
+    }).catch(() => setRecorded({ uid: clientProfileUid, number: null }));
     return () => controller.abort();
   }, [clientProfileUid]);
 
@@ -370,8 +370,8 @@ export function InvoiceUpload({ clients, previous, previousIdentity, onChecked }
           <Field label="Invoice file" error={fieldErrors.file}><Input error={Boolean(fieldErrors.file)} type="file" name="file" accept=".csv,.txt,.ledes,.docx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={previewFile} required className={fileInputClassName} /></Field>
           {previewAction.busy && <p role="status" className="text-sm text-ink/60">Reading invoice values and checking firm identifier mappings…</p>}
           {recordedNumber !== null && clientIdentifier.trim() !== "" && (recordedNumber === ""
-            ? <p role="status" className={helpClassName}>This client has no PMS client number on its record, so the file's client ID cannot be matched to it. Add it on the client record first.</p>
-            : !sameIgnoringCase(clientIdentifier.trim(), recordedNumber.trim()) && <p role="alert" className="rounded-2xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">The client ID in this file ({clientIdentifier.trim()}) is not the number on this client's record ({recordedNumber}). Check that the file belongs to this client, or correct the number on the client record; it is entered there once.</p>)}
+            ? <p role="status" className={helpClassName}>This client has no PMS client number on its record, so the file&apos;s client ID cannot be matched to it. Add it on the client record first.</p>
+            : !sameIgnoringCase(clientIdentifier.trim(), recordedNumber.trim()) && <p role="alert" className="rounded-2xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">The client ID in this file ({clientIdentifier.trim()}) is not the number on this client&apos;s record ({recordedNumber}). Check that the file belongs to this client, or correct the number on the client record; it is entered there once.</p>)}
           {identityPreview && <InvoiceIdentityPreviewCard preview={identityPreview} />}
         </FormSection>
 
