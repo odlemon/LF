@@ -3,6 +3,7 @@
 import React from "react";
 import type { AiProviderConfig } from "../types";
 import { endpointLabel, governedBy } from "../lib/deployment";
+import { AI_PROCESSING_STATEMENT, HOSTING_STATEMENT, TRAINING_STATEMENT } from "@/lib/dataStatements";
 
 /**
  * What leaves the firm, where it goes, and whose contract governs it.
@@ -26,16 +27,20 @@ export function DataHandlingPanel({ config }: { config: AiProviderConfig | null 
     {
       label: "What is sent",
       value:
-        "The matter's scope, the rate card and past-matter figures relevant to it, and the firm's house view. Uploaded files are sent as extracted text, not as documents.",
+        "Only the text the feature needs. For pricing, that is the matter's scope, the rate card and past-matter figures relevant to it, and the firm's house view. Intake, negotiation, analytics and guideline reading send the text they work on. Uploaded files are sent as extracted text, not as documents. A client whose AI policy forbids it is never sent; a restricted client's details are redacted.",
     },
     {
       label: "What is not sent",
       value:
-        "Client contact records, user credentials, billing data, and any matter outside the one being priced.",
+        "User credentials and API keys. Bill checks, rate lookups and rejection-log matching run without a model, and bill narratives are not stored for a model to read.",
     },
     {
       label: "Retention and training",
-      value: governedBy(config),
+      value: `${governedBy(config)} ${TRAINING_STATEMENT}`,
+    },
+    {
+      label: "Where Lysp stores data",
+      value: `${HOSTING_STATEMENT} ${AI_PROCESSING_STATEMENT}`,
     },
     {
       label: "Credential storage",

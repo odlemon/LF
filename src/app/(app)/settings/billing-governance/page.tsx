@@ -17,6 +17,7 @@ import {
   type UsageSummary,
 } from "@/lib/api/modules/client-access.api";
 import { formatDateTime } from "@/lib/utils/format";
+import { RETENTION_STATEMENT } from "@/lib/dataStatements";
 import { listClientCoverage } from "@/lib/api/modules/client-coverage.api";
 import { SkeletonTiles } from "@/components/ui/Skeleton";
 import { fieldClassName } from "@/components/ui/Input";
@@ -208,7 +209,7 @@ export default function BillingGovernancePage() {
         <div className="border-b border-border pb-3">
           <p className={eyebrow}>02</p>
           <h2 id="retention-title" className="mt-1 text-lg font-bold tracking-tight text-ink">Retention of uploaded bills and unbilled time</h2>
-          <p className="mt-0.5 max-w-3xl text-xs leading-5 text-ink/55">After the period, the line content of uploaded bills and unbilled-time files is removed. Findings, verdicts, totals, approvals and outcomes are kept, so reports still add up. Legal holds stop removal.</p>
+          <p className="mt-0.5 max-w-3xl text-xs leading-5 text-ink/55">{RETENTION_STATEMENT}</p>
         </div>
         {retentionError ? (
           <p role="alert" className="rounded-xl border border-ink/25 bg-field/60 px-4 py-3 text-sm text-ink">{retentionError}</p>

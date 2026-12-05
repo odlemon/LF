@@ -6,49 +6,46 @@ import { SECURITY_CERTIFICATIONS, SHOW_CERTIFICATIONS } from "@/components/landi
 import { SecurityBadge } from "@/components/landing/security/SecurityBadge";
 import { MARKETING_SHELL, PageHeroHeader } from "@/components/landing/editorial";
 import { useBookDemo } from "@/components/landing/BookDemoModal";
+import { AI_PROCESSING_STATEMENT, HOSTING_STATEMENT, NARRATIVE_STATEMENT, TRAINING_STATEMENT } from "@/lib/dataStatements";
 
 const TRUST_STRIP = [
-  { label: "Encryption", value: "AES-256 · TLS 1.2+" },
+  { label: "Hosting", value: "France (EU) only" },
   { label: "Training", value: "Never on your data" },
 ] as const;
 
 const PILLARS = [
   {
     title: "Purpose-built controls",
-    body: "In-house security across infrastructure, product, and operations. Continuous monitoring, SAML SSO, audit logs, IP allow-listing, and full data lifecycle management.",
+    body: "Role-based access, single sign-on through your identity provider, audit logs, and a retention period you set for uploaded bill content.",
   },
   {
-    title: "Data sovereignty",
-    body: "You decide what enters Lysp, how long it stays, and when it is deleted. Ask us where your firm's data is hosted and we will answer in writing.",
+    title: "Hosted in France",
+    body: HOSTING_STATEMENT,
   },
   {
     title: "No model training",
-    body: "Contractually guaranteed: inputs, outputs, rate cards, OCGs, and uploaded matter files are never used to train underlying models. Providers operate under zero data retention for your workloads.",
+    body: TRAINING_STATEMENT,
   },
   {
     title: "Ethical walls",
-    body: "Lysp syncs and enforces your firm’s existing ethical wall policies. Restricted users cannot see or share walled pricing content. We never create, modify, or delete walls - your walls provider stays system of record.",
+    body: "Walls set in Lysp for a client or matter hide that pricing content from restricted users. Every change to a wall is recorded.",
   },
   {
-    title: "Enforceable commitments",
-    body: "Our Security Addendum binds data protection, access rules, and incident-response SLAs in writing - auditable terms built to exceed generic vendor language.",
-  },
-  {
-    title: "Independently tested",
-    body: "Automated vulnerability scanning and continuous monitoring.",
+    title: "Plain statements",
+    body: NARRATIVE_STATEMENT,
   },
 ];
 
 const CONTROL_DOMAINS = [
   {
     id: "encryption",
-    title: "Encryption & transport",
-    summary: "Privileged commercial data protected in motion and at rest.",
+    title: "Hosting & storage",
+    summary: "Where firm data lives, and what is kept.",
     points: [
-      "AES-256 encryption at rest for firm workspaces",
-      "TLS 1.2+ for all client and service traffic",
-      "Key management with least-privilege access",
-      "Encrypted backups with retention you control",
+      "Hosted and stored in France, within the EU, only",
+      "Model provider credentials are encrypted before they are stored and never returned by the API",
+      "Bill narratives are not stored, apart from short excerpts in four narrative checks",
+      "Firm workspaces are separated by firm in every query",
     ],
   },
   {
@@ -56,31 +53,32 @@ const CONTROL_DOMAINS = [
     title: "Identity & access",
     summary: "Only the roles you authorize see rates, OCGs, and negotiations.",
     points: [
-      "SAML SSO and enterprise identity federation",
-      "Strict RBAC for pricing, partners, finance, and clients",
+      "Single sign-on through your own identity provider",
+      "Role-based access for pricing, partners, finance, billing, audit and clients",
       "Workspace isolation across firms - no data commingling",
-      "Optional IP allow-listing and session controls",
+      "Audit trail of sign-ins and of changes to settings, walls and rates",
     ],
   },
   {
     id: "lifecycle",
     title: "Data lifecycle",
-    summary: "You decide what is ingested, how long it lives, and when it leaves.",
+    summary: "You decide how long uploaded bill content lives.",
     points: [
-      "Configurable retention windows per data class",
-      "Deletion workflows with audit evidence",
-      "Clear separation of customer data vs. content",
-      "Subprocessor obligations passed through contractually",
+      "A retention period of 30 to 3,650 days for uploaded bill and unbilled-time content, or none",
+      "After it, line content is cleared; findings, totals and outcomes stay",
+      "Imported rejection logs are deleted at the end of the period",
+      "Legal holds stop removal for the firm or for one client",
     ],
   },
   {
     id: "ai",
     title: "AI & model use",
-    summary: "Pricing intelligence without training on your corpus by default.",
+    summary: "What a model is sent, and under whose terms.",
     points: [
-      "No training on inputs, outputs, or uploaded files",
-      "Zero data retention with model providers",
-      "Optional firm-exclusive models only when you request them",
+      "Lysp does not train models on your data",
+      "Only the text a feature needs is sent; bill checks and rate lookups run without a model",
+      "Each client can be set to allow AI, allow self-hosted AI only, or refuse it",
+      "Your firm's AI settings show the active provider and whose agreement governs retention",
     ],
   },
 ] as const;
@@ -89,49 +87,48 @@ const ARCHITECTURE = [
   {
     step: "01",
     title: "Your systems",
-    body: "Matter history, rate cards, OCGs, PMS, and ethical walls stay under firm control.",
+    body: "Matter history, rate cards, OCGs and PMS data come in only when you upload or connect them.",
   },
   {
     step: "02",
     title: "Lysp workspace",
-    body: "Logically isolated tenant with encryption, RBAC, and full audit logging.",
+    body: "A separate workspace per firm, hosted in France, with role-based access and an audit trail.",
   },
   {
     step: "03",
     title: "Model providers",
-    body: "Zero retention, no training. Used only to process your pricing requests.",
-  },
-  {
-    step: "04",
-    title: "Assurance",
-    body: "Continuous monitoring and vulnerability scanning.",
+    body: "Used only when a feature needs AI, under the provider or deployment your firm configured.",
   },
 ] as const;
 
 const DISCLOSURES = [
   {
     q: "How does Lysp define customer data?",
-    a: "Customer data includes documents and structured firm records you upload or sync into Lysp - matter history, invoices, rate sheets, OCGs, and related pricing artifacts. Customer content means prompts, pricing requests, and model responses generated in the product. We protect both under the same encryption, access, and no-training commitments.",
+    a: "Customer data includes documents and structured firm records you upload or sync into Lysp - matter history, invoices, rate sheets, OCGs, and related pricing artifacts. Customer content means prompts, pricing requests, and model responses generated in the product.",
   },
   {
     q: "How is firm and client pricing data kept private?",
-    a: "All data is encrypted at rest (AES-256) and in transit (TLS 1.2+). Access follows least privilege with role-based controls. Each firm’s workspace is logically separated so data never commingles. Security obligations are passed through to subprocessors and model providers.",
+    a: "Access follows role-based controls, each firm's workspace is separate, and client or matter walls hide restricted content from restricted users. Model provider credentials are encrypted before they are stored.",
   },
   {
     q: "Where is data hosted and processed?",
-    a: "Ask us for the hosting location of your firm's data and we will confirm it in writing. Model providers are subprocessors; your firm’s AI settings show which provider is active.",
+    a: `${HOSTING_STATEMENT} ${AI_PROCESSING_STATEMENT}`,
+  },
+  {
+    q: "What does Lysp store from bills?",
+    a: NARRATIVE_STATEMENT,
   },
   {
     q: "How do access controls work for sensitive pricing?",
-    a: "Strict RBAC and workspace separation ensure only authorized roles - pricing, partners, finance, and others you configure - can see specific data. You control what is ingested, retention windows, and whether content is shared inside the firm or via client portals.",
+    a: "Roles decide who can see rates, agreements and negotiations. Some roles see a summary or card view instead of rates, and a client flagged as strategic or G30 can be routed so that its rates are handled by a named team through a pricing request. You control what is ingested and how long uploaded bill content is retained.",
   },
   {
     q: "Can anyone train models on our data?",
-    a: "No, by default. Lysp contractually prohibits providers from training on your data and requires zero data retention. Your data is used only to process your requests. If you explicitly request a bespoke model trained only on your firm’s corpus, that model is exclusive to you and never used for other customers.",
+    a: TRAINING_STATEMENT,
   },
   {
-    q: "How often are security audits performed?",
-    a: "We run continuous security monitoring, automated vulnerability scans, and .",
+    q: "Which certifications does Lysp hold?",
+    a: "None are claimed on this page. We will list a certification here once it is evidenced. Ask for the security pack for what we can show today.",
   },
 ];
 
@@ -161,7 +158,7 @@ export function SecurityPageContent() {
                 <span className="text-[#0a0a0a]/60"> for privileged pricing data.</span>
               </>
             }
-            description="Rates, OCGs, realization, and negotiation history are among the most sensitive assets in a firm. Lysp is built so that information stays yours - encrypted, isolated, auditable, and never used to train models."
+            description="Rates, OCGs, realization, and negotiation history are among the most sensitive assets in a firm. Lysp is built so that information stays yours - separate per firm, hosted in France, auditable, and never used to train models."
           >
             <div className="mt-8 flex flex-wrap gap-3">
               <button
@@ -212,13 +209,13 @@ export function SecurityPageContent() {
               How privileged pricing data moves - and where it stops.
             </h2>
             <p className="mt-3 text-[15px] text-[#0a0a0a]/60 leading-relaxed">
-              Firm systems remain the source of truth. Lysp isolates each workspace, encrypts every
-              layer, and never feeds your corpus into shared model training.
+              Lysp keeps each firm&rsquo;s workspace separate, hosts it in France, and does not use your
+              corpus to train models.
             </p>
           </div>
 
           <div className="mt-10 rounded-[1.75rem] border border-black/[0.08] bg-white overflow-hidden">
-            <div className="grid grid-cols-1 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-black/[0.06]">
+            <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-black/[0.06]">
               {ARCHITECTURE.map((item, i) => (
                 <div key={item.step} className="relative p-6 sm:p-7">
                   {i < ARCHITECTURE.length - 1 ? (
@@ -256,7 +253,7 @@ export function SecurityPageContent() {
                   </p>
                 </div>
                 <h3 className="mt-4 text-xl sm:text-2xl font-semibold tracking-tight max-w-md">
-                  Each firm’s rates, OCGs, and negotiations live in a logically separated tenant.
+                  Each firm’s rates, OCGs, and negotiations live in a separate workspace, hosted in France.
                 </h3>
                 <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {["Matter history", "Rate cards", "Negotiation log"].map((label) => (
@@ -268,7 +265,7 @@ export function SecurityPageContent() {
                         <HiShieldCheck className="h-4 w-4 text-white/50" />
                         <p className="text-[13px] font-semibold">{label}</p>
                       </div>
-                      <p className="mt-2 text-[11px] text-white/45">Encrypted · RBAC · Audited</p>
+                      <p className="mt-2 text-[11px] text-white/45">Separate per firm · Role-based · Audited</p>
                     </div>
                   ))}
                 </div>
@@ -280,17 +277,17 @@ export function SecurityPageContent() {
                 Ethical walls
               </p>
               <h3 className="mt-3 text-xl font-semibold tracking-tight">
-                Your walls provider stays system of record.
+                Restricted users do not see walled content.
               </h3>
               <p className="mt-3 text-[14px] text-[#0a0a0a]/60 leading-relaxed">
-                Lysp syncs and enforces existing ethical wall policies. Restricted users cannot see
-                or share walled pricing content. We never create, modify, or delete walls.
+                Walls set in Lysp for a client or matter hide that pricing content from restricted
+                users, and every change to a wall is recorded.
               </p>
               <ul className="mt-6 space-y-3">
                 {[
-                  "Sync from your walls system of record",
-                  "Enforce on pricing artifacts and portals",
-                  "No Lysp-side wall inventing or edits",
+                  "Client walls and matter restrictions",
+                  "Restricted users do not see the walled content",
+                  "Every change recorded with who made it",
                 ].map((line) => (
                   <li key={line} className="flex gap-2.5 items-start">
                     <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0a0a0a] text-[#fefefc]">
@@ -383,10 +380,10 @@ export function SecurityPageContent() {
               Data processing
             </p>
             <h2 className="mt-3 text-2xl sm:text-3xl font-semibold tracking-tight text-balance">
-              Who processes your data.
+              Where your data lives, and who processes it.
             </h2>
             <p className="mt-3 text-[15px] text-[#0a0a0a]/60 leading-relaxed">
-              Model providers act as subprocessors; your firm’s AI settings show which one is active.
+              {HOSTING_STATEMENT} {AI_PROCESSING_STATEMENT}
             </p>
           </div>
         </div>

@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { HiChevronDown } from "react-icons/hi";
 import { PageHeroHeader } from "@/components/landing/editorial";
+import { AI_PROCESSING_STATEMENT, HOSTING_STATEMENT, NARRATIVE_STATEMENT } from "@/lib/dataStatements";
 
 const SECTIONS = [
   {
@@ -40,7 +41,7 @@ const SECTIONS = [
     title: "AI and model training",
     body: [
       "By default, Customer Data and customer content (inputs, outputs, uploaded files, rate cards, OCGs, and negotiation records) are not used to train underlying foundation models.",
-      "Model providers process workloads under contractual zero data retention commitments for customer workloads, except where a firm expressly requests a bespoke model trained only on that firm’s corpus for its exclusive use.",
+      "When a feature uses AI, the text it needs goes to the model provider or deployment the firm configured, and that agreement governs retention and training. The firm’s AI settings show which one is active.",
     ],
   },
   {
@@ -58,14 +59,15 @@ const SECTIONS = [
     title: "Retention and deletion",
     body: [
       "We retain personal information as needed to provide the service, meet legal obligations, resolve disputes, and enforce agreements.",
-      "Customer Data retention and deletion follow the customer agreement and firm-configured settings, including deletion workflows when an engagement ends.",
+      "Customer Data retention and deletion follow the customer agreement and the retention period the firm sets for uploaded bill and unbilled-time content.",
+      NARRATIVE_STATEMENT,
     ],
   },
   {
     id: "security",
     title: "Security",
     body: [
-      "We use administrative, technical, and organizational measures designed to protect information, including encryption in transit and at rest, access controls, monitoring, and independent audits described on our Security page.",
+      "We use administrative, technical, and organizational measures designed to protect information, including role-based access controls, separation of each firm’s data, audit logs, and encrypted storage of model provider credentials, as described on our Security page.",
       "No method of transmission or storage is perfectly secure. Please use strong credentials and firm-managed access policies.",
     ],
   },
@@ -82,8 +84,8 @@ const SECTIONS = [
     id: "international",
     title: "International transfers and residency",
     body: [
-      "Lysp may process information in the United States and other regions where we or our subprocessors operate.",
-      "Ask us where your firm's data is hosted and we will confirm it in writing.",
+      HOSTING_STATEMENT,
+      AI_PROCESSING_STATEMENT,
     ],
   },
   {
@@ -148,7 +150,7 @@ export function PrivacyPageContent() {
         <div className="mx-auto max-w-[880px] px-5 sm:px-8 py-10 sm:py-12">
           <p className="text-[15px] sm:text-[17px] font-medium leading-relaxed text-white/75 text-balance">
             We do not sell personal information. Customer Data is not used to train shared models.
-            Encryption, access control, and audit commitments are detailed on our{" "}
+            Hosting, access control, and data handling are described on our{" "}
             <Link href="/security" className="text-white underline underline-offset-4 decoration-white/30 hover:decoration-white/70 inline-block py-1.5 -my-1.5">
               Security
             </Link>{" "}

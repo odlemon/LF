@@ -609,7 +609,7 @@ function RejectionLogs({ client }: { client: string }) {
   };
 
   return (
-    <Card title="Rejection logs" icon={<HiOutlineExclamationCircle />} note="Import an e-billing rejection export to set a baseline and see which rejections Lysp would have caught. Lysp keeps each row's invoice, client, matter, date, outcome, amount, vendor and the platform's reason text (up to 2,000 characters). A rejection log holds no bill narratives.">
+    <Card title="Rejection logs" icon={<HiOutlineExclamationCircle />} note="Import an e-billing rejection export to set a baseline and see which rejections Lysp would have caught. Lysp keeps each row's invoice, client, matter, date, outcome, amount, vendor and the platform's reason text (up to 2,000 characters). A rejection log holds no bill narratives. An import is deleted when the firm's retention period ends.">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <FileInput id="rejection-file" label="Rejection log" hint="CSV or Excel export" accept=".csv,.xlsx" onFile={setFile} />
         <label className={`${fieldLabel} flex-1`}>Column mapping (optional)
