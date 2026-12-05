@@ -108,7 +108,7 @@ const DISCLOSURES = [
   },
   {
     q: "How is firm and client pricing data kept private?",
-    a: "Access follows role-based controls, each firm's workspace is separate, and client or matter walls hide restricted content from restricted users. Model provider credentials are encrypted before they are stored.",
+    a: "Access follows role-based controls, each firm's workspace is separate, and walls set for a client hide that client and its pricing content from users outside the wall. Model provider credentials are encrypted before they are stored.",
   },
   {
     q: "How is data held and processed?",
@@ -280,12 +280,12 @@ export function SecurityPageContent() {
                 Restricted users do not see walled content.
               </h3>
               <p className="mt-3 text-[14px] text-[#0a0a0a]/60 leading-relaxed">
-                Walls set in Lysp for a client or matter hide that pricing content from restricted
-                users, and every change to a wall is recorded.
+                Walls set in Lysp for a client hide that client and its pricing content from users
+                outside the wall, and every change to a wall is recorded.
               </p>
               <ul className="mt-6 space-y-3">
                 {[
-                  "Client walls and matter restrictions",
+                  "Client walls, set per client",
                   "Restricted users do not see the walled content",
                   "Every change recorded with who made it",
                 ].map((line) => (
