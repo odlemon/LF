@@ -103,9 +103,8 @@ export function NotificationBell({
         passesFilter: toastFilter ? toastFilter(n) : true,
       };
       if (!isLiveAlert(alert)) return;
-      toast.success(n.title, {
-        duration: 5000,
-      });
+      // No on-screen toast for incoming notifications: they surface through the bell badge
+      // and the list. The sound and the OS alert below still follow the user's settings.
       if (
         shouldChime({ ...alert, fromStream: source === "stream", soundEnabled: readSoundEnabled() }) &&
         claimChime([n.id])

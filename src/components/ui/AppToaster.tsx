@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { usePathname } from "next/navigation";
 import { Toaster, ToastBar, toast, type Toast } from "react-hot-toast";
 import {
   HiCheck,
@@ -163,6 +164,15 @@ function ToastCard({
 /** Paper/ink toaster — styles every react-hot-toast call site. */
 export function AppToaster() {
   const { theme } = useTheme();
+  const pathname = usePathname();
+  const onDashboard = pathname === "/dashboard";
+
+  // The main dashboard shows no toasts at all: drop any that are on screen and render none.
+  React.useEffect(() => {
+    if (onDashboard) toast.remove();
+  }, [onDashboard, pathname]);
+
+  if (onDashboard) return null;
 
   return (
     <Toaster
