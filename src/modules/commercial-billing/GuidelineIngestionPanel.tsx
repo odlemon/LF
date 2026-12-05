@@ -1,5 +1,6 @@
 "use client";
 
+import { clauseLabel } from "./guidelineLabels";
 import { useCallback, useState } from "react";
 import type { ChangeEvent } from "react";
 import { Badge } from "@/components/ui/Badge";
@@ -330,7 +331,7 @@ function SuggestionCard({ suggestion, canWrite, onDecided }: { suggestion: Sugge
           <Badge variant={decided.action === "REJECT" ? "neutral" : decided.action === "ACKNOWLEDGE" ? "info" : "success"}>{humanLabel(decided.action)}</Badge>
           <span>by <PersonName uid={decided.decidedBy} /> · {formatDateTime(decided.decidedAt)}</span>
           {decided.reason && <span className="basis-full wrap-anywhere">Reason: {decided.reason}</span>}
-          {decided.finalRule && <span className="basis-full wrap-anywhere">Draft rule: {humanLabel(decided.finalRule.ruleKind)} · {decided.finalRule.sourceClause}</span>}
+          {decided.finalRule && <span className="basis-full wrap-anywhere">Draft rule: {humanLabel(decided.finalRule.ruleKind)} · {clauseLabel(decided.finalRule.sourceClause)}</span>}
           {suggestion.draftedGuidelineUid && <span className="basis-full">Included in a draft guideline.</span>}
         </div>
       ) : canWrite ? <DecisionForm suggestion={suggestion} onDecided={onDecided} /> : <p className={helpClassName}>Awaiting review.</p>}

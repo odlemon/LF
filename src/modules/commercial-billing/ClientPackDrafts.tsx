@@ -1,5 +1,6 @@
 "use client";
 
+import { guidelineDiffKey } from "./guidelineLabels";
 import { useCallback, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { Badge } from "@/components/ui/Badge";
@@ -18,7 +19,7 @@ import type { ClientPackDraft, ClientPackTerm, ClientPackTermType, GuidelineTerm
 import { formatDateTime } from "@/lib/utils/format";
 
 /** Rule/term-level diff shown before publishing (client packs and guidelines). */
-export function VersionDiffView({ diff }: { diff: VersionDiff }) {
+export function VersionDiffView({ diff, keyLabel = (key: string) => key }: { diff: VersionDiff; keyLabel?: (key: string) => string }) {
   const nothing = diff.added.length + diff.removed.length + diff.changed.length === 0;
   return (
     <div className={`${insetClassName} space-y-2 text-xs`}>
@@ -28,9 +29,9 @@ export function VersionDiffView({ diff }: { diff: VersionDiff }) {
       </p>
       {nothing && <p className="text-ink/60">No rule or term changes.</p>}
       <ul className="space-y-1">
-        {diff.added.map((entry) => <li key={`a-${entry.key}`} className="wrap-anywhere"><Badge variant="success">Added</Badge> <span className="font-semibold">{entry.key}</span>: {entry.after || "—"}</li>)}
-        {diff.changed.map((entry) => <li key={`c-${entry.key}`} className="wrap-anywhere"><Badge variant="warning">Changed</Badge> <span className="font-semibold">{entry.key}</span>: <span className="line-through text-ink/50">{entry.before || "—"}</span> → {entry.after || "—"}</li>)}
-        {diff.removed.map((entry) => <li key={`r-${entry.key}`} className="wrap-anywhere"><Badge variant="error">Removed</Badge> <span className="font-semibold">{entry.key}</span>: <span className="line-through text-ink/50">{entry.before || "—"}</span></li>)}
+        {diff.added.map((entry) => <li key={`a-${entry.key}`} className="wrap-anywhere"><Badge variant="success">Added</Badge> <span className="font-semibold">{keyLabel(entry.key)}</span>: {entry.after || "—"}</li>)}
+        {diff.changed.map((entry) => <li key={`c-${entry.key}`} className="wrap-anywhere"><Badge variant="warning">Changed</Badge> <span className="font-semibold">{keyLabel(entry.key)}</span>: <span className="line-through text-ink/50">{entry.before || "—"}</span> → {entry.after || "—"}</li>)}
+        {diff.removed.map((entry) => <li key={`r-${entry.key}`} className="wrap-anywhere"><Badge variant="error">Removed</Badge> <span className="font-semibold">{keyLabel(entry.key)}</span>: <span className="line-through text-ink/50">{entry.before || "—"}</span></li>)}
       </ul>
     </div>
   );
@@ -41,7 +42,7 @@ export function GuidelineDiff({ guidelineUid }: { guidelineUid: string }) {
   const load = useCallback((signal: AbortSignal) => getGuidelineDiff(guidelineUid, signal), [guidelineUid]);
   const diff = useBillingQuery(load);
   if (!diff.data) return <QueryFeedback {...diff} />;
-  return <VersionDiffView diff={diff.data} />;
+  return <VersionDiffView diff={diff.data} keyLabel={guidelineDiffKey} />;
 }
 
 /**

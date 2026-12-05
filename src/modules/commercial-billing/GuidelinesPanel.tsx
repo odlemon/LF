@@ -25,10 +25,22 @@ import {
 } from "./billing-ui";
 import { RULE_KINDS, TIMEKEEPER_LEVELS, levelLabel } from "./preflight.types";
 import type { GuidelineRequest, GuidelineRule, GuidelineSourceDocument, RuleKind } from "./preflight.types";
+import { clauseLabel, guidelineStatusLabel } from "./guidelineLabels";
 import { saveGuidelinePdf } from "./preflight-download";
 import { formatDate, formatCount } from "@/lib/utils/format";
-import { formatDate as fmtDate } from "@/lib/utils/format";
+import { formatDate as fmtDate, localToday } from "@/lib/utils/format";
 import { SkeletonLines } from "@/components/ui/Skeleton";
+
+/** The diff against the previous version of a published guideline, read only when the reviewer opens it. */
+function PreviousVersionChanges({ guidelineUid }: { guidelineUid: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details className="group text-ink/80" onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary className={`w-fit cursor-pointer rounded-md text-xs font-bold text-ink/70 hover:text-ink ${focusRingClassName}`}>What changed from the previous version</summary>
+      {open && <div className="mt-3"><GuidelineDiff guidelineUid={guidelineUid} /></div>}
+    </details>
+  );
+}
 
 export function GuidelinesPanel({ clients, initialRunUid }: { clients: ReturnType<typeof useBillingClients>; initialRunUid?: string }) {
   const { user } = useAuth();
@@ -81,7 +93,7 @@ export function GuidelinesPanel({ clients, initialRunUid }: { clients: ReturnTyp
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-bold text-ink">{clientName(guideline.clientProfileUid)} · v{guideline.version}</span>
-                  <StatusBadge status={guideline.status} />
+                  <StatusBadge status={guideline.status} label={guidelineStatusLabel(guideline, localToday())} />
                 </div>
                 <p className="mt-1 text-xs text-ink/60">{fmtDate(guideline.effectiveFrom)}{guideline.effectiveTo ? ` to ${fmtDate(guideline.effectiveTo)}` : " onward"}</p>
               </div>
@@ -95,12 +107,12 @@ export function GuidelinesPanel({ clients, initialRunUid }: { clients: ReturnTyp
                 })}>Publish guideline</Button>
               ))}
             </div>
-            {guideline.status === "DRAFT" && <GuidelineDiff guidelineUid={guideline.uid} />}
+            {guideline.status === "DRAFT" ? <GuidelineDiff guidelineUid={guideline.uid} /> : guideline.version > 1 && <PreviousVersionChanges guidelineUid={guideline.uid} />}
             <details className="group text-ink/80">
               <summary className={`w-fit cursor-pointer rounded-md text-xs font-bold text-ink/70 hover:text-ink ${focusRingClassName}`}>Rules and sources</summary>
               <ul className="mt-3 space-y-3">
                 {guideline.rules.map((rule) => <li key={rule.uid} className={`${insetClassName} flex flex-wrap items-center gap-x-3 gap-y-2`}>
-                  <span className="min-w-0 wrap-anywhere">{humanLabel(rule.kind)}{rule.taskCode ? ` (${rule.taskCode})` : ""}{rule.rateCap != null ? ` (${rule.timekeeperClass ? `${levelLabel(rule.timekeeperClass)}: ` : ""}${rule.currency} ${rule.rateCap})` : ""} · {rule.sourceDocumentReference}{rule.sourcePageNumber != null ? ` · page ${rule.sourcePageNumber}` : ""} · {rule.sourceClause}</span>
+                  <span className="min-w-0 wrap-anywhere">{humanLabel(rule.kind)}{rule.taskCode ? ` (${rule.taskCode})` : ""}{rule.rateCap != null ? ` (${rule.timekeeperClass ? `${levelLabel(rule.timekeeperClass)}: ` : ""}${rule.currency} ${rule.rateCap})` : ""} · {rule.sourceDocumentReference}{rule.sourcePageNumber != null ? ` · page ${rule.sourcePageNumber}` : ""} · {clauseLabel(rule.sourceClause)}</span>
                   {rule.citationStatus && <Badge variant={rule.citationStatus === "QUOTE_FOUND_IN_PDF_TEXT" ? "success" : "warning"}>{rule.citationStatus === "QUOTE_FOUND_IN_PDF_TEXT" ? "Quote found in PDF text" : "Reference only · unverified"}</Badge>}
                   {rule.sourceDocumentUid && <CitedPdfReview key={rule.sourceDocumentUid} className="basis-full" sourceDocumentUid={rule.sourceDocumentUid} clientProfileUid={guideline.clientProfileUid} fileName={rule.sourceDocumentReference || "Guideline source PDF"} pageNumber={rule.sourcePageNumber} excerpt={rule.sourceExcerpt} />}
                   {rule.sourceDocumentUid && <Button variant="secondary" onClick={() => void action.run(async () => {

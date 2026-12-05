@@ -1,5 +1,6 @@
 "use client";
 
+import { clauseLabel } from "@/modules/commercial-billing/guidelineLabels";
 import { localToday } from "@/lib/utils/format";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -72,10 +73,7 @@ export function formatDay(iso: string): string {
 
 /** "Clause 2.2 - Hourly rate cap (partner): USD 1150" reads as "Clause 2.2" beside a title that already says the rest. */
 export function shortClause(clause: string): string {
-  const located = clause.match(/^(Page\s+\d+,\s*paragraph\s+\d+)/i);
-  if (located) return located[1];
-  const match = clause.match(/^(Clause\s+[\w.]+)/i);
-  return match ? match[1] : clause;
+  return clauseLabel(clause);
 }
 
 function today(): string {
