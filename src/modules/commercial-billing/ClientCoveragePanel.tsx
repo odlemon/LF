@@ -269,7 +269,7 @@ export function SelectedClient({ clientProfileUid, asOf, canWrite, onChanged, li
           <p className={eyebrowClassName}>Client record</p>
           <h3 className="mt-1 wrap-anywhere text-xl font-bold tracking-tight text-ink">{record.clientName || clientProfileUid}</h3>
           <p className="mt-1 text-sm text-ink/60">As of {record.asOf || asOf}</p>
-          <p className="mt-2 text-xs text-ink/70"><span className="font-bold uppercase tracking-wider text-ink/60">External client number</span>{" "}{(record.externalIdentifiers ?? []).filter((item) => item.identifierType === "CLIENT").map((item) => `${item.identifierValue} (${item.systemNamespace})`).join(" · ") || "Not recorded"}</p>
+          <ClientNumberLine record={record} asOf={record.asOf || asOf} />
           {linkToRecord && <p className="mt-2"><Link href={`/clients/${clientProfileUid}`} className="text-xs font-bold text-ink underline underline-offset-2">Open the full client record</Link></p>}
           <div className="mt-3"><ClientGapBadges gaps={record.coverageGaps} /></div>
         </div>
@@ -362,4 +362,19 @@ function BillingCoverageSection({ clientProfileUid, records, asOf, onChanged }: 
     })}
     <ActionError message={action.error} />
   </DataSection>;
+}
+
+/** The one client number: the PMS client ID effective on the date, chosen the same way the Ratebook backend reads it. */
+function ClientNumberLine({ record, asOf }: { record: ClientCoverageDetail; asOf: string }) {
+  const live = (record.externalIdentifiers ?? []).filter((item) => !item.supersededAt && item.effectiveFrom <= asOf && (!item.effectiveTo || item.effectiveTo >= asOf));
+  const pms = live.filter((item) => item.systemNamespace === "PMS" && item.identifierType === "CLIENT")
+    .sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom) || (b.recordedAt ?? "").localeCompare(a.recordedAt ?? ""))[0];
+  const others = live.filter((item) => item !== pms && item.identifierType === "CLIENT");
+  return (
+    <p className="mt-2 text-xs text-ink/70">
+      <span className="font-bold uppercase tracking-wider text-ink/60">PMS client number</span>{" "}
+      {pms ? <>{pms.identifierValue} ({pms.sourceSystem}). Agreements and rate imports read this number; it is not entered anywhere else.</> : "Not recorded. Add a PMS identifier of type client; agreements need it before they can be agreed."}
+      {others.length > 0 && <span className="mt-1 block"><span className="font-bold uppercase tracking-wider text-ink/60">Other client IDs</span>{" "}{others.map((item) => `${item.identifierValue} (${item.systemNamespace}, ${item.sourceSystem})`).join(" · ")}</span>}
+    </p>
+  );
 }
