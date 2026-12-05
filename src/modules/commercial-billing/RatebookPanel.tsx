@@ -65,6 +65,7 @@ export function RatebookPanel({ agreementUid, negotiationUid }: { agreementUid?:
   const [listVersion, setListVersion] = useState(0);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [sortBy, setSortBy] = useState("recent");
   const needle = search.trim().toLowerCase();
   const shownAgreements = (agreements.data ?? []).filter((agreement) => {
     if (statusFilter && agreement.status !== statusFilter) return false;
@@ -72,6 +73,15 @@ export function RatebookPanel({ agreementUid, negotiationUid }: { agreementUid?:
     const client = clients.find((candidate) => candidate.uid === agreement.clientProfileUid)?.name ?? "";
     return [client, agreement.matterReference, agreement.matterTitle, agreement.externalClientNumber].some((value) => (value ?? "").toLowerCase().includes(needle));
   });
+  if (sortBy !== "recent") {
+    const clientName = (agreement: RatebookAgreement) => clients.find((candidate) => candidate.uid === agreement.clientProfileUid)?.name ?? agreement.externalClientNumber ?? "";
+    const statusOrder = ["PROPOSED", "AGREED", "ACTIVE", "EXPIRED", "WITHDRAWN"];
+    shownAgreements.sort((a, b) => sortBy === "client"
+      ? clientName(a).localeCompare(clientName(b)) || (a.matterReference ?? "").localeCompare(b.matterReference ?? "") || a.version - b.version
+      : sortBy === "start"
+        ? (b.effectiveFrom ?? "").localeCompare(a.effectiveFrom ?? "")
+        : statusOrder.indexOf(a.status) - statusOrder.indexOf(b.status) || clientName(a).localeCompare(clientName(b)));
+  }
   const reloadAgreements = agreements.reload;
   const refreshLists = useCallback(() => {
     reloadAgreements();
@@ -135,6 +145,15 @@ export function RatebookPanel({ agreementUid, negotiationUid }: { agreementUid?:
                 {["PROPOSED", "AGREED", "ACTIVE", "EXPIRED", "WITHDRAWN"].map((status) => <option key={status} value={status}>{agreementStatusLabel(status)}</option>)}
               </select>
             </label>
+            <label className="flex flex-col gap-1 text-xs font-semibold text-ink/70">
+              Sort by
+              <select className={fieldClassName} value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
+                <option value="recent">Most recently created</option>
+                <option value="client">Client and matter</option>
+                <option value="start">Start date, latest first</option>
+                <option value="status">Status</option>
+              </select>
+            </label>
             <p role="status" className="pb-2 text-xs text-ink/60">{shownAgreements.length === agreements.data.length ? `${agreements.data.length} agreements` : `${shownAgreements.length} of ${agreements.data.length} agreements`}</p>
           </div>
         )}
@@ -149,7 +168,7 @@ export function RatebookPanel({ agreementUid, negotiationUid }: { agreementUid?:
                   <span className="flex flex-wrap items-center gap-2 text-xs text-ink/70">
                     <StatusBadge status={agreement.status} label={agreementStatusLabel(agreement.status)} />
                     <span>{agreement.currency}</span>
-                    <span className="tabular-nums">{agreement.effectiveFrom ? `from ${fmtDate(agreement.effectiveFrom)}` : "No start date"}</span>
+                    <span className="tabular-nums">{agreement.effectiveFrom ? `from ${fmtDate(agreement.effectiveFrom)}${agreement.effectiveTo ? ` to ${fmtDate(agreement.effectiveTo)}` : ""}` : "No start date"}</span>
                   </span>
                 </Link>
               </li>
@@ -158,9 +177,9 @@ export function RatebookPanel({ agreementUid, negotiationUid }: { agreementUid?:
         )}
         {!!shownAgreements.length && (
           <TableCard className="hidden sm:block">
-            <table className="w-full min-w-[560px] border-collapse text-left text-sm">
+            <table className="w-full min-w-[640px] border-collapse text-left text-sm">
               <thead>
-                <tr className={tableHeadRowClassName}><th scope="col" className={thClassName}>Client and matter</th><th scope="col" className={thClassName}>Status</th><th scope="col" className={thClassName}>Currency</th><th scope="col" className={thClassName}>Effective from</th></tr>
+                <tr className={tableHeadRowClassName}><th scope="col" className={thClassName}>Client and matter</th><th scope="col" className={thClassName}>Status</th><th scope="col" className={thClassName}>Currency</th><th scope="col" className={thClassName}>Effective from</th><th scope="col" className={thClassName}>Effective to</th></tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {shownAgreements.map((agreement) => (
@@ -173,6 +192,7 @@ export function RatebookPanel({ agreementUid, negotiationUid }: { agreementUid?:
                     <td className={tdClassName}><StatusBadge status={agreement.status} label={agreementStatusLabel(agreement.status)} /></td>
                     <td className={`${tdClassName} text-ink/80`}>{agreement.currency}</td>
                     <td className={`${tdClassName} tabular-nums text-ink/80`}>{agreement.effectiveFrom ? fmtDate(agreement.effectiveFrom) : "—"}</td>
+                    <td className={`${tdClassName} whitespace-nowrap tabular-nums text-ink/80`}>{agreement.effectiveTo ? fmtDate(agreement.effectiveTo) : agreement.effectiveFrom ? "Open-ended" : "—"}</td>
                   </tr>
                 ))}
               </tbody>
