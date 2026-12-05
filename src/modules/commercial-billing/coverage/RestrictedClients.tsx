@@ -5,7 +5,7 @@ import { onClientAiStandingChanged } from "@/lib/api/modules/ai-standing-events"
 import type { FormEvent } from "react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
-import { Textarea } from "@/components/ui/Input";
+import { Input, Textarea } from "@/components/ui/Input";
 import { usePermission } from "@/hooks/usePermission";
 import {
   getClientAiStanding, liftClientRestriction, listRestrictedClients, restrictClient,
@@ -126,39 +126,58 @@ export function ClientRestrictionCard({ clientProfileUid }: { clientProfileUid: 
 export function RestrictedClientsList() {
   const load = useCallback((signal: AbortSignal) => listRestrictedClients(false, signal), []);
   const { data, error, loading, reload } = useBillingQuery(load);
-  const [expanded, setExpanded] = useState(false);
+  const [query, setQuery] = useState("");
   const rows = data ?? [];
-  const shown = expanded ? rows : rows.slice(0, 10);
+  const needle = query.trim().toLowerCase();
+  const shown = needle ? rows.filter((row) => row.clientName.toLowerCase().includes(needle)) : rows;
 
   return (
     <section className={panelClassName} aria-labelledby="restricted-clients">
-      <p className={eyebrowClassName}>Firm policy</p>
-      <h2 id="restricted-clients" className="mt-1 text-lg font-bold tracking-tight text-ink">Restricted clients</h2>
-      <p className={`${helpClassName} mt-1`}>
-        No AI is used for these clients. Add or lift a restriction from the client&apos;s coverage page.
-      </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className={eyebrowClassName}>Firm policy</p>
+          <h2 id="restricted-clients" className="mt-1 text-lg font-bold tracking-tight text-ink">Restricted clients</h2>
+          <p className={`${helpClassName} mt-1`}>
+            No AI is used for these clients. Add or lift a restriction from the client&apos;s coverage page.
+          </p>
+        </div>
+        {data && rows.length > 0 && <Badge variant="neutral">{rows.length} restricted</Badge>}
+      </div>
       <div className="mt-4">
         {!data ? <QueryFeedback loading={loading} error={error} reload={reload} /> : rows.length === 0 ? (
           <EmptyNote>No clients are restricted.</EmptyNote>
         ) : (
-          <ul className="divide-y divide-border">
-            {shown.map((row) => (
-              <li key={row.clientProfileUid} className="flex min-w-0 flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-ink">{row.clientName}</p>
-                  {row.restrictionReason && <p className={helpClassName}>{row.restrictionReason}</p>}
-                </div>
-                <p className="shrink-0 text-xs tabular-nums text-ink/60">
-                  {row.restrictedAt ? formatDate(row.restrictedAt) : ""}
-                </p>
-              </li>
-            ))}
-          </ul>
-        )}
-        {rows.length > 10 && (
-          <Button variant="secondary" className="mt-3" onClick={() => setExpanded(!expanded)}>
-            {expanded ? "Show fewer" : `Show all ${rows.length}`}
-          </Button>
+          <>
+            {rows.length > 8 && (
+              <Input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search restricted clients"
+                aria-label="Search restricted clients"
+                className="mb-3"
+              />
+            )}
+            <div className="max-h-80 overflow-y-auto rounded-xl border border-border px-4">
+              {shown.length === 0 ? (
+                <p className={`${helpClassName} py-4`}>No restricted client matches &ldquo;{query.trim()}&rdquo;.</p>
+              ) : (
+                <ul className="divide-y divide-border">
+                  {shown.map((row) => (
+                    <li key={row.clientProfileUid} className="flex min-w-0 flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-ink">{row.clientName}</p>
+                        {row.restrictionReason && <p className={`${helpClassName} line-clamp-2`}>{row.restrictionReason}</p>}
+                      </div>
+                      <p className="shrink-0 text-xs tabular-nums text-ink/60">
+                        {row.restrictedAt ? formatDate(row.restrictedAt) : ""}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </>
         )}
       </div>
     </section>
