@@ -94,10 +94,6 @@ export function ThisWeekCard({ snapshot }: { snapshot: DashboardSnapshot }) {
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-3">
-        <Tile label="Open pricing requests" value={snapshot.openRequests} href="/pricing-requests" hint="Opens pricing requests" />
-        <Tile label="Awaiting partner" value={snapshot.awaitingPartner} href="/approvals" hint="Opens approvals" />
-        <Tile label="Scenarios generated" value={snapshot.scenariosThisWeek} href="/pricing-requests" hint="Opens pricing requests" />
-        <Tile label="Partner decisions" value={snapshot.approvalsThisWeek} href="/approvals" hint="Opens approvals" />
         <Tile wide label="Comps used in pricing" value={snapshot.compsUsed} href="/analytics" hint="Opens analytics" />
       </div>
 
@@ -107,7 +103,7 @@ export function ThisWeekCard({ snapshot }: { snapshot: DashboardSnapshot }) {
       </div>
 
       <p className="mt-4 text-[11px] leading-relaxed text-ink/60">
-        Invoices accepted first time: {snapshot.invoiceFirstPassNote}. {(snapshot.invoiceFirstPassScope || "Counts every currency, firm-wide").replace(/\.?$/, ".")}{byCurrency.length > 1 ? ` By currency: ${byCurrency.map((c) => `${c.currency} ${c.accepted} of ${c.decided}`).join(", ")}.` : ""} It reads the same outcome ledger as
+        {snapshot.invoiceFirstPassNote ? `${snapshot.invoiceFirstPassNote.replace(/\s*\([A-Z]{3}, n=\d+\)\s*$/, "").replace(/\.$/, "")}. ` : ""}{(snapshot.invoiceFirstPassScope || "Counts every currency, firm-wide").replace(/\.?$/, ".")}{byCurrency.length > 1 ? ` By currency: ${byCurrency.map((c) => `${c.currency} ${c.accepted} of ${c.decided}`).join(", ")}.` : ""} It reads the same outcome ledger as
         Analytics and the Preflight reports; a reduced invoice does not count as first time.
       </p>
 
