@@ -142,7 +142,7 @@ export function HeroNavbar({ variant = "default" }: HeroNavbarProps) {
         {/* Brand */}
         <Link
           href="/"
-          className="relative z-10 flex shrink-0 items-center"
+          className="relative z-10 flex min-h-11 min-w-11 shrink-0 items-center"
           onClick={() => setIsMenuOpen(false)}
         >
           <RawImg
