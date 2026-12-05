@@ -282,13 +282,13 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
         </form>
       )}
       {agreement.status === "PROPOSED" && !!agreement.missingForAgreement?.length && (
-        <p role="status" className={helpClassName}>Before this can be agreed: {agreement.missingForAgreement.join(", ")}. The client&apos;s PMS number must also be on record.</p>
+        <p role="status" className={helpClassName}>Before this can be agreed: {agreement.missingForAgreement.join(", ")}.{!agreement.externalClientNumber && " The client's PMS number must also be on record."}</p>
       )}
       {agreement.status === "ACTIVE" && agreement.ratesStale && agreement.ratesLoadedAt && (
         <p role="status" className="text-sm font-semibold text-ink">Rates were last confirmed loaded on {formatDate(agreement.ratesLoadedAt)}, more than 45 days ago. Confirm they are still current in the billing system.</p>
       )}
       {agreement.status === "EXPIRED" && <p className={helpClassName}>Expired{agreement.expiredAt ? ` on ${formatDate(agreement.expiredAt)}` : ""}. It still governs work dated before {fmtDate(agreement.effectiveTo)}.</p>}
-      {agreement.status === "WITHDRAWN" && <p className={helpClassName}>Withdrawn{agreement.withdrawnAt ? ` on ${formatDate(agreement.withdrawnAt)}` : ""}{agreement.withdrawalReason ? `: ${agreement.withdrawalReason}` : ""}.</p>}
+      {agreement.status === "WITHDRAWN" && <p className={helpClassName}>Withdrawn{agreement.withdrawnBy ? <> by <PersonName uid={agreement.withdrawnBy} /></> : ""}{agreement.withdrawnAt ? ` on ${formatDate(agreement.withdrawnAt)}` : ""}{agreement.withdrawalReason ? `. Reason: ${agreement.withdrawalReason}` : ""}</p>}
       {canWrite && agreement.status === "AGREED" && <p className={helpClassName}>Return to draft to correct this agreement. It must be agreed again before activation.</p>}
       {returnedToDraft && agreement.status === "PROPOSED" && <p role="status" className="text-sm text-ink/65">Agreement returned to draft. Update the terms as needed, then mark it agreed again before activation.</p>}
       <dl className={`${gridClassName} lg:grid-cols-4`}>
@@ -364,7 +364,9 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
               title={<>{HISTORY_ACTION_LABELS[event.action] ?? humanLabel(event.action)}{event.previousStatus && event.previousStatus !== event.newStatus ? ` · ${agreementStatusLabel(event.previousStatus)} → ${agreementStatusLabel(event.newStatus)}` : ` · ${agreementStatusLabel(event.newStatus)}`}</>}
               meta={<>{formatDateTime(event.occurredAt)} · {event.action === "ACTIVATED" ? "by " : event.action === "IMPORTED_FROM_ENGAGEMENT" ? "recorded by " : ""}<PersonName uid={event.actorUid} /></>}
             >
-              {event.sourceReference && <p className="wrap-anywhere text-ink/65">Source reference: {event.sourceReference}</p>}
+              {event.sourceReference && (event.action === "SUPERSEDED" && /^[0-9a-f-]{36}$/i.test(event.sourceReference)
+                ? <p className="text-ink/65"><Link className={linkClassName} scroll={false} href={agreementHref(event.sourceReference)}>Open the amendment that replaced this version</Link></p>
+                : <p className="wrap-anywhere text-ink/65">Source reference: {event.sourceReference}</p>)}
               {event.decisionNote && <p>Reason: {event.decisionNote}</p>}
               {event.termsSnapshot && <details className="pt-1">
                 <summary className={`w-fit cursor-pointer rounded-md text-xs font-bold text-ink/70 hover:text-ink ${focusRingClassName}`}>Terms at this decision · {event.termsSnapshot.currency}</summary>

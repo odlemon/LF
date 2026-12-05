@@ -420,7 +420,16 @@ export function useBillingClients() {
   useEffect(() => {
     if (!canList) return;
     let active = true;
-    listClients({ size: 100, sort: "name,asc" }).then(
+    // Every page: a firm with more than 100 clients otherwise saw raw client IDs beside matters.
+    (async () => {
+      const all: Awaited<ReturnType<typeof listClients>> = [];
+      for (let page = 0; page < 20; page += 1) {
+        const batch = await listClients({ page, size: 100, sort: "name,asc" });
+        all.push(...batch);
+        if (batch.length < 100) break;
+      }
+      return all;
+    })().then(
       (result) => { if (active) setClients(result); },
       () => { if (active) setClients(emptyClients); },
     );

@@ -91,7 +91,7 @@ export function AgreementStatusList({ negotiationUid, clientProfileUid, emptyTex
       {!query.loading && !query.error && agreements.length === 0 && (
         <EmptyNote>
           {queued
-            ? <>{queued.message || "Waiting for the rates team: Import rate schedule."} <Link href="/commercial-billing?view=ratebook" className={linkClassName}>Open the import queue</Link></>
+            ? <>{queued.message || "Waiting for the rates team to import the agreement."} <Link href="/commercial-billing?view=ratebook" className={linkClassName}>Open the import queue</Link></>
             : emptyText}
           {negotiationUid && !queued && (
             <> <button type="button" className={linkClassName} onClick={query.reload}>Refresh</button></>
@@ -99,7 +99,7 @@ export function AgreementStatusList({ negotiationUid, clientProfileUid, emptyTex
         </EmptyNote>
       )}
       {agreements.length > 0 && agreements.every((a) => a.status === "WITHDRAWN") && (
-        <EmptyNote>Agreement withdrawn: the rates team can re-create it at the agreed rates (Ratebook &gt; Import rate schedule).</EmptyNote>
+        <EmptyNote>Agreement withdrawn: the rates team can re-create it at the agreed rates (Commercial Billing &gt; Ratebook &gt; Acknowledged, not yet imported).</EmptyNote>
       )}
       {agreements.length > 0 && (
         <ul className="divide-y divide-border rounded-2xl border border-border">
