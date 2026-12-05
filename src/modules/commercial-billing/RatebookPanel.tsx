@@ -276,7 +276,7 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
           <h3 className="text-sm font-bold text-ink">Withdraw this agreement</h3>
           <p className={helpClassName}>A withdrawn agreement is kept for the record but is never enforced or shown to the client. This cannot be undone.</p>
           <fieldset disabled={action.busy || detail.loading} className="space-y-4">
-            <Field label="Reason"><Textarea name="reason" rows={2} maxLength={2000} required /></Field>
+            <Field label="Reason"><Textarea name="reason" rows={2} minLength={3} maxLength={2000} required /></Field>
             <Button type="submit" variant="danger" loading={action.busy}>Withdraw agreement</Button>
           </fieldset>
         </form>
@@ -310,7 +310,7 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
           </>
           : <Detail label="Agreed by"><PersonName uid={agreement.agreedBy} />{agreement.agreedAt ? ` · ${formatDateTime(agreement.agreedAt)}` : ""}</Detail>)}
         {agreement.activatedBy && <Detail label="Rates confirmed by"><PersonName uid={agreement.activatedBy} />{agreement.activatedAt ? ` · ${formatDateTime(agreement.activatedAt)}` : ""}</Detail>}
-        {agreement.publishedGuidelineAtActivation === false && <Detail label="Guideline override">{agreement.activationReason}</Detail>}
+        {agreement.publishedGuidelineAtActivation === false && <Detail label="Activated without a published guideline">{agreement.activationReason}</Detail>}
       </dl>
       <ClientCoverageStrip clientProfileUid={agreement.clientProfileUid} />
       {(canReadPreflight || agreement.previousAgreementUid) && <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
