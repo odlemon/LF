@@ -366,7 +366,7 @@ function PricingRequestWorkspaceLoaded({
             <p className="text-xs text-ink/60 truncate mt-0.5">{clientName}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div className="flex max-w-full flex-wrap items-center gap-2 sm:gap-3 sm:shrink-0">
           <ChatModeBadge chatMode={displayChatMode} />
           {isConfirmed && (
             <>

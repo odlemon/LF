@@ -252,7 +252,7 @@ function ClientGuidelineTerms({ clientProfileUid }: { clientProfileUid: string }
   if (terms.length === 0) {
     return (
       <p className="rounded-xl border border-border bg-field px-4 py-3 text-xs leading-5 text-ink/75">
-        No published guideline is in force for this client today, so pricing will not be checked against guideline terms.
+        No published guideline is in force for this client today, so pricing is not checked against guideline terms. A guideline that takes effect later applies once the matter&apos;s start date falls within it.
       </p>
     );
   }

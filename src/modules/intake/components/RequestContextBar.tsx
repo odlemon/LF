@@ -201,6 +201,7 @@ export function RequestContextBar({
               No published guideline is in force for this client
               {expectedStartDate ? ` on ${formatDay(expectedStartDate)}` : " today"}, so pricing is not checked against
               guideline terms.
+              {expectedStartDate ? "" : " A guideline that takes effect later applies once the matter start date falls within it."}
             </p>
           ) : (
             <GuidelineTermsList terms={terms} quotes={quotes} />
