@@ -28,6 +28,10 @@ const REASON_COPY: Record<AiPolicyDeniedError["reason"], { title: string; body: 
     title: "This client allows self-hosted AI only",
     body: "The active AI provider is not marked self-hosted, so it cannot be used for this client.",
   },
+  HIERARCHY_UNRESOLVED: {
+    title: "This client's group structure could not be resolved",
+    body: "Lysp could not tell safely which parent policies apply, so AI is not used on this client's data. Check the client's parent links.",
+  },
   CLIENT_RESTRICTED: {
     title: "This client is on the firm's restricted list",
     body: "The firm has restricted this client from all AI use, whatever its recorded policy says.",

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { MarkdownContent } from "@/modules/intake/components/MarkdownContent";
 import { useNegotiationChat } from "@/modules/negotiation/hooks/useNegotiationChat";
 import { AiPolicyNotice } from "@/modules/ai-config/components/AiPolicyNotice";
+import { liveDenialFromStanding, useClientAiStanding } from "@/modules/ai-config/components/ClientAiPolicyBanner";
 import type { NegotiationLineCommand } from "@/modules/negotiation/types";
 import { formatMoney } from "@/modules/negotiation/utils";
 
@@ -31,6 +32,7 @@ export function FirmAdvisorWorkspace({
   negotiationUid,
   currency,
   matterTitle,
+  clientProfileUid,
   open = true,
   onApplyRates,
   onSubmitRates,
@@ -39,6 +41,8 @@ export function FirmAdvisorWorkspace({
   negotiationUid: string;
   currency: string;
   matterTitle?: string | null;
+  /** The negotiation's client: when its AI standing is blocked the chat is disabled and says why. */
+  clientProfileUid?: string | null;
   open?: boolean;
   onApplyRates?: (lines: NegotiationLineCommand[]) => void;
   onSubmitRates?: (lines: NegotiationLineCommand[]) => Promise<void>;
@@ -63,6 +67,9 @@ export function FirmAdvisorWorkspace({
   } = useNegotiationChat(negotiationUid, "FIRM", {
     onNegotiationUpdated: (info) => onUpdatedRef.current?.(info),
   });
+  const { standing, selfHostedMissing, refusedPending } = useClientAiStanding(clientProfileUid);
+  const live = clientProfileUid ? liveDenialFromStanding(standing, selfHostedMissing, clientProfileUid) : null;
+  const aiOff = Boolean(live) || refusedPending;
   const [input, setInput] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -200,6 +207,15 @@ export function FirmAdvisorWorkspace({
             <div ref={bottomRef} />
           </div>
         )}
+        {!aiPolicyDenial && live && (
+          <AiPolicyNotice
+            className="mt-3"
+            denial={live.denial}
+            inheritedFromName={live.inheritedFromName}
+            titleOverride={live.titleOverride}
+            manualPath="Draft the counter-proposal yourself in the negotiation's rate lines; nothing here is sent to a model."
+          />
+        )}
         {aiPolicyDenial && (
           <AiPolicyNotice
             className="mt-3"
@@ -220,13 +236,16 @@ export function FirmAdvisorWorkspace({
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
+                if (aiOff) return;
                 void send(input);
                 setInput("");
               }
             }}
             rows={1}
+            disabled={aiOff}
+            aria-label={aiOff ? "Chat is off because AI is not available for this client" : "Message the negotiation advisor"}
             placeholder={
-              open ? "Ask — or say submit / accept" : "Ask about this closed negotiation…"
+              aiOff ? "Chat is off for this client" : open ? "Ask — or say submit / accept" : "Ask about this closed negotiation…"
             }
             className="max-h-24 min-h-[36px] flex-1 resize-none bg-transparent px-1 py-1.5 text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1 focus-visible:ring-offset-surface"
           />
@@ -238,7 +257,7 @@ export function FirmAdvisorWorkspace({
             <Button
               variant="cta"
               className="!h-9 !w-9 !min-w-0 !rounded-full !p-0"
-              disabled={!input.trim()}
+              disabled={!input.trim() || aiOff}
               onClick={() => {
                 void send(input);
                 setInput("");
@@ -249,7 +268,9 @@ export function FirmAdvisorWorkspace({
           )}
         </div>
         <p className="mt-2 text-center text-[10px] text-ink/60">
-          {open
+          {aiOff
+            ? "Counter using the rate card; the advisor is off for this client."
+            : open
             ? "Say submit to send a counter to the client."
             : "This negotiation is closed."}
         </p>

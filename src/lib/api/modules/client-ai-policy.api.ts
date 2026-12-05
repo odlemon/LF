@@ -34,7 +34,7 @@ export interface RecordClientAiPolicy {
 export interface AiPolicyDeniedError {
   code: "AI_POLICY_DENIED";
   message: string;
-  reason: "POLICY_UNKNOWN" | "POLICY_NOT_PERMITTED" | "PROVIDER_NOT_LOCAL" | "CLIENT_RESTRICTED";
+  reason: "POLICY_UNKNOWN" | "POLICY_NOT_PERMITTED" | "PROVIDER_NOT_LOCAL" | "CLIENT_RESTRICTED" | "HIERARCHY_UNRESOLVED";
   policy: ClientAiPolicyLevel | null;
   fallback: "DETERMINISTIC" | "MANUAL";
   clientProfileUid: string | null;

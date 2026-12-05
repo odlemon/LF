@@ -442,6 +442,7 @@ export default function NegotiationDetailPage() {
             negotiationUid={uid}
             currency={currency}
             matterTitle={detail.matterTitle}
+            clientProfileUid={detail.clientProfileUid}
             open={open}
             onApplyRates={(lines) => {
               if (!last || !lines.length) return;
