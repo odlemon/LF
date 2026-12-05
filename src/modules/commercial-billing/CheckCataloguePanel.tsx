@@ -37,10 +37,12 @@ function CatalogueBody() {
   const load = useCallback((signal: AbortSignal) => getCheckCatalogue(signal), []);
   const catalogue = useBillingQuery(load);
   const [category, setCategory] = useState<CatalogueCategory | "ALL">("ALL");
+  const [query, setQuery] = useState("");
   const data = catalogue.data;
-  const groups = useMemo(() => group(data), [data]);
+  const groups = useMemo(() => group(data, query), [data, query]);
   if (!data) return <QueryFeedback {...catalogue} />;
   const shown = category === "ALL" ? groups : groups.filter(([key]) => key === category);
+  const matching = shown.reduce((total, [, checks]) => total + checks.length, 0);
 
   return (
     <div className="space-y-6">
@@ -48,6 +50,18 @@ function CatalogueBody() {
         Catalogue <span className="font-semibold tabular-nums text-ink">v{data.version}</span> · <span className="tabular-nums">{data.checks.length}</span> checks · an invoice with no finding is <StatusBadge status="READY" />
       </p>
       <p className="text-xs text-ink/60">Findings keep narrative excerpts of up to 80 characters only for the narrative checks (block billing, vague narrative, internal activity, several attendees). Every other check stores no narrative text.</p>
+      <div className="space-y-1">
+        <label htmlFor="check-catalogue-search" className="text-xs font-semibold text-ink">Search checks</label>
+        <input
+          id="check-catalogue-search"
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Name, code or field, e.g. block billing or LINE_ITEM_TOTAL"
+          className={`h-10 w-full rounded-xl border border-border bg-surface px-3 text-sm text-ink placeholder:text-ink/40 ${focusRingClassName}`}
+        />
+        <p role="status" aria-live="polite" className="text-xs text-ink/60">{matching} of {data.checks.length} checks shown</p>
+      </div>
       <div role="group" aria-label="Filter by category" className="flex flex-wrap gap-2">
         {(["ALL", ...groups.map(([key]) => key)] as const).map((key) => (
           <button
@@ -62,6 +76,7 @@ function CatalogueBody() {
         ))}
       </div>
 
+      {matching === 0 && <EmptyNote>No check matches that search.</EmptyNote>}
       {shown.map(([key, checks]) => (
         <section key={key} aria-label={CATEGORY_LABELS[key]} className="space-y-3">
           <h3 className="text-sm font-bold text-ink">{CATEGORY_LABELS[key]} <span className="font-normal tabular-nums text-ink/50">· {checks.length}</span></h3>
@@ -182,11 +197,18 @@ export function CheckRatesFreshnessNote({ checkUid }: { checkUid: string }) {
   );
 }
 
-function group(data?: CheckCatalogue): [CatalogueCategory, CheckDefinition[]][] {
+function matches(check: CheckDefinition, query: string) {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return true;
+  return [check.title, check.code, check.nextAction, check.inputFields.join(" "), check.doesNotRead.join(" "), check.governingTerm ?? ""]
+    .some((text) => text.toLowerCase().includes(needle) || text.toLowerCase().replaceAll("_", " ").includes(needle));
+}
+
+function group(data?: CheckCatalogue, query = ""): [CatalogueCategory, CheckDefinition[]][] {
   if (!data) return [];
   const order = Object.keys(CATEGORY_LABELS) as CatalogueCategory[];
   return order
-    .map((key) => [key, data.checks.filter((check) => check.category === key)] as [CatalogueCategory, CheckDefinition[]])
+    .map((key) => [key, data.checks.filter((check) => check.category === key && matches(check, query))] as [CatalogueCategory, CheckDefinition[]])
     .filter(([, checks]) => checks.length > 0);
 }
 
