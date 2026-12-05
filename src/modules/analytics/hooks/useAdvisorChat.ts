@@ -201,7 +201,7 @@ export function useAdvisorChat() {
                   id: aiBubbleId,
                   type: "ai",
                   content:
-                    `${data.aiPolicy.message} This conversation mentions a client whose AI policy does not allow it, ` +
+                    `${data.aiPolicy.message.replace(/\s*Continue manually\.?\s*$/, "")} This conversation mentions a client whose AI policy does not allow it, ` +
                     "so the advisor cannot answer here. Review that client's figures directly in Analytics, " +
                     "or start a new conversation that does not name them.",
                 });

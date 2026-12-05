@@ -17,6 +17,7 @@ const REASON: Record<NonNullable<ClientAiStanding["blockedBy"]>, AiPolicyDeniedE
   RESTRICTED: "CLIENT_RESTRICTED",
   NOT_PERMITTED: "POLICY_NOT_PERMITTED",
   UNKNOWN: "POLICY_UNKNOWN",
+  HOSTED_PROVIDER: "PROVIDER_NOT_LOCAL",
 };
 
 /** The notice a live blocked standing should show (reason, inherited parent, wording), or null when AI is allowed. */

@@ -29,6 +29,7 @@ const STANDING_LABEL: Record<string, string> = {
   RESTRICTED: "AI restricted",
   NOT_PERMITTED: "AI not permitted",
   UNKNOWN: "AI policy unknown",
+  HOSTED_PROVIDER: "Self-hosted AI only, none set up",
 };
 
 export function standingLabel(standing: ClientAiStanding) {
@@ -163,7 +164,13 @@ export function RestrictedClientsList() {
                 className="mb-3"
               />
             )}
-            <div className="max-h-80 overflow-y-auto rounded-xl border border-border px-4">
+            <p className="sr-only" role="status" aria-live="polite">{needle ? `${shown.length} of ${rows.length} clients shown` : ""}</p>
+            <div
+              className="max-h-80 overflow-y-auto rounded-xl border border-border px-4"
+              role="region"
+              aria-label="Clients blocked from AI"
+              tabIndex={0}
+            >
               {shown.length === 0 ? (
                 <p className={`${helpClassName} py-4`}>No blocked client matches &ldquo;{query.trim()}&rdquo;.</p>
               ) : (

@@ -7,7 +7,7 @@ export interface ClientAiStanding {
   clientProfileUid: string;
   clientName: string;
   aiUse: "ALLOWED" | "LOCAL_ONLY" | "BLOCKED";
-  blockedBy: "RESTRICTED" | "NOT_PERMITTED" | "UNKNOWN" | null;
+  blockedBy: "RESTRICTED" | "NOT_PERMITTED" | "UNKNOWN" | "HOSTED_PROVIDER" | null;
   policy: ClientAiPolicyLevel;
   policyVersion: number;
   restricted: boolean;

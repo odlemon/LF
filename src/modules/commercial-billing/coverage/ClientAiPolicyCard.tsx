@@ -280,10 +280,11 @@ function PolicyForm({ clientProfileUid, current, onCancel, onSaved }: {
             maxLength={512}
             error={Boolean(sourceError)}
             aria-invalid={Boolean(sourceError)}
+            aria-describedby={sourceError ? "ai-policy-source-error" : undefined}
             placeholder="e.g. Outside counsel guidelines 2026"
             onChange={(event) => setSourceDocumentRef(event.target.value)}
           />
-          {sourceError && <span className="pl-1 text-[10px] font-bold text-red-600 dark:text-red-400">{sourceError}</span>}
+          {sourceError && <span id="ai-policy-source-error" role="alert" className="pl-1 text-[10px] font-bold text-red-600 dark:text-red-400">{sourceError}</span>}
         </label>
         <label className="flex min-w-0 flex-col gap-1.5">
           <span className={`${labelClassName} pl-1`}>Clause</span>
