@@ -131,7 +131,7 @@ export default function PracticeAreaDeepDivePage() {
         <>
           {/* Headline stats */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-            <Stat label="Revenue billed" value={formatMoney(metrics.revenueBilled, true)} sub="Won work only" />
+            <Stat label="Fees won" value={formatMoney(metrics.revenueBilled, true)} sub="Won work only" />
             <Stat label="Avg margin" value={formatPct(metrics.avgMarginPct)} />
             <Stat
               label="Win rate"
