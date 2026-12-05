@@ -252,6 +252,11 @@ export default function VolumeDiscountsPage() {
                           {dashboard && dashboard.cumulativeSpend != null
                             ? formatMoney(dashboard.cumulativeSpend, program.currency)
                             : "—"}
+                          {dashboard && dashboard.cumulativeSpend == null && (dashboard.insufficientInvoicesMessage ?? dashboard.manualSpendNote) && (
+                            <span className="mt-1 block max-w-[16rem] text-[11px] font-normal leading-snug text-ink/60">
+                              {dashboard.insufficientInvoicesMessage ?? dashboard.manualSpendNote}
+                            </span>
+                          )}
                         </td>
                         <td className="px-6 py-4.5 text-xs text-ink/70">
                           {dashboard?.currentTierName || "—"}

@@ -179,7 +179,7 @@ export default function DashboardPage() {
         {!restricted && (
           <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-12">
             <section className="rounded-[2rem] border border-border/70 bg-surface p-5 sm:p-6 xl:col-span-7">
-              <FeesTrendChart data={trend} />
+              <FeesTrendChart data={trend} currency={currency} />
             </section>
             <section className="rounded-[2rem] border border-border/70 bg-surface p-5 sm:p-6 xl:col-span-5">
               <MarginWinRateChart data={trend} />
@@ -189,11 +189,11 @@ export default function DashboardPage() {
 
         <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-12">
           <section className={`rounded-[2rem] border border-border/70 bg-surface p-5 sm:p-6 ${restricted ? "xl:col-span-12" : "xl:col-span-5"}`}>
-            <PipelineStagesChart data={stages} />
+            <PipelineStagesChart data={stages} currency={currency} />
           </section>
           {!restricted && (
             <section className="rounded-[2rem] border border-border/70 bg-surface p-5 sm:p-6 xl:col-span-7">
-              <PracticeMixChart data={practices} />
+              <PracticeMixChart data={practices} currency={currency} />
             </section>
           )}
         </div>
