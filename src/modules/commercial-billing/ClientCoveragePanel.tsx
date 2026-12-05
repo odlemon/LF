@@ -269,7 +269,7 @@ export function SelectedClient({ clientProfileUid, asOf, canWrite, onChanged, li
           <p className={eyebrowClassName}>Client record</p>
           <h3 className="mt-1 wrap-anywhere text-xl font-bold tracking-tight text-ink">{record.clientName || clientProfileUid}</h3>
           <p className="mt-1 text-sm text-ink/60">As of {record.asOf || asOf}</p>
-          <ClientNumberLine record={record} asOf={record.asOf || asOf} />
+          <ClientNumberLine record={record} asOf={record.asOf || asOf} ownUid={clientProfileUid} />
           {linkToRecord && <p className="mt-2"><Link href={`/clients/${clientProfileUid}`} className="text-xs font-bold text-ink underline underline-offset-2">Open the full client record</Link></p>}
           <div className="mt-3"><ClientGapBadges gaps={record.coverageGaps} /></div>
         </div>
@@ -287,7 +287,7 @@ export function SelectedClient({ clientProfileUid, asOf, canWrite, onChanged, li
       </Modal>
       <div className="grid min-w-0 gap-4 xl:grid-cols-3">
         <HierarchySection records={record.hierarchy ?? []} subEntities={record.subEntities ?? []} />
-        <IdentifierSection records={record.externalIdentifiers ?? []} />
+        <IdentifierSection records={record.externalIdentifiers ?? []} ownUid={clientProfileUid} />
         <BillingCoverageSection clientProfileUid={clientProfileUid} records={record.billingCoverage ?? []} asOf={asOf} onChanged={() => onChanged("Second-user confirmation recorded.")} />
       </div>
       <ClientTermsSection clientProfileUid={clientProfileUid} record={record} asOf={asOf} canWrite={canWrite} onChanged={onChanged} />
@@ -323,11 +323,12 @@ function HierarchySection({ records, subEntities }: { records: ClientCoverageDet
   </DataSection>;
 }
 
-function IdentifierSection({ records }: { records: ClientCoverageDetail["externalIdentifiers"] }) {
+function IdentifierSection({ records, ownUid }: { records: ClientCoverageDetail["externalIdentifiers"]; ownUid: string }) {
   return <DataSection title="External identifiers" count={records.length}>
     {records.length === 0 ? <EmptyNote>No external identifiers recorded.</EmptyNote> : records.map((item, index) => <article key={`${item.systemNamespace}:${item.identifierType}:${item.identifierValue}:${item.effectiveFrom}:${index}`} className="rounded-2xl border border-border bg-surface p-3 text-sm">
       <p className="break-all font-mono font-semibold text-ink">{item.identifierValue}</p>
       <p className="mt-1 wrap-anywhere text-xs text-ink/65">{item.systemNamespace} · {item.sourceSystem} · {item.identifierType}</p>
+      {item.clientProfileUid && item.clientProfileUid !== ownUid && <p className="mt-1 text-xs font-semibold text-ink/65">Held by a client merged into this one</p>}
       <p className="mt-2 text-xs text-ink/55">{period(item.effectiveFrom, item.effectiveTo)}</p>
       {item.sourceReference && <p className="mt-1 wrap-anywhere text-xs text-ink/55">Source: {item.sourceReference}</p>}
     </article>)}
@@ -365,16 +366,16 @@ function BillingCoverageSection({ clientProfileUid, records, asOf, onChanged }: 
 }
 
 /** The one client number: the PMS client ID effective on the date, chosen the same way the Ratebook backend reads it. */
-function ClientNumberLine({ record, asOf }: { record: ClientCoverageDetail; asOf: string }) {
+function ClientNumberLine({ record, asOf, ownUid }: { record: ClientCoverageDetail; asOf: string; ownUid: string }) {
   const live = (record.externalIdentifiers ?? []).filter((item) => !item.supersededAt && item.effectiveFrom <= asOf && (!item.effectiveTo || item.effectiveTo >= asOf));
   const pms = live.filter((item) => item.systemNamespace === "PMS" && item.identifierType === "CLIENT")
-    .sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom) || (b.recordedAt ?? "").localeCompare(a.recordedAt ?? ""))[0];
+    .sort((a, b) => Number(a.clientProfileUid !== undefined && a.clientProfileUid !== ownUid) - Number(b.clientProfileUid !== undefined && b.clientProfileUid !== ownUid) || b.effectiveFrom.localeCompare(a.effectiveFrom) || (b.recordedAt ?? "").localeCompare(a.recordedAt ?? ""))[0];
   const others = live.filter((item) => item !== pms && item.identifierType === "CLIENT");
   return (
     <p className="mt-2 text-xs text-ink/70">
       <span className="font-bold uppercase tracking-wider text-ink/60">PMS client number</span>{" "}
       {pms ? <>{pms.identifierValue} ({pms.sourceSystem}). Agreements and rate imports read this number; it is not entered anywhere else.</> : "Not recorded. Add a PMS identifier of type client; agreements need it before they can be agreed."}
-      {others.length > 0 && <span className="mt-1 block"><span className="font-bold uppercase tracking-wider text-ink/60">Other client IDs</span>{" "}{others.map((item) => `${item.identifierValue} (${item.systemNamespace}, ${item.sourceSystem})`).join(" · ")}</span>}
+      {others.length > 0 && <span className="mt-1 block"><span className="font-bold uppercase tracking-wider text-ink/60">Other client IDs</span>{" "}{others.map((item) => `${item.identifierValue} (${item.systemNamespace}, ${item.sourceSystem})`).join(" · ")}{others.some((item) => item.systemNamespace === "PMS") && pms ? ". More than one PMS client ID is live; agreements read the one above (the latest start date)." : ""}</span>}
     </p>
   );
 }
