@@ -295,12 +295,12 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
       {canWrite && agreement.status === "AGREED" && <p className={helpClassName}>Return to draft to correct this agreement. It must be agreed again before activation.</p>}
       {returnedToDraft && agreement.status === "PROPOSED" && <p role="status" className="text-sm text-ink/65">Agreement returned to draft. Update the terms as needed, then mark it agreed again before activation.</p>}
       <dl className={`${gridClassName} lg:grid-cols-4`}>
-        <Detail label="Client">{clientName ?? <Uid>{agreement.clientProfileUid}</Uid>}{agreement.externalClientNumber ? ` · ${agreement.externalClientNumber}` : ""}{clientName && <Uid className="block">{agreement.clientProfileUid}</Uid>}</Detail>
+        <Detail label="Client">{clientName ?? <Uid>{agreement.clientProfileUid}</Uid>}{agreement.externalClientNumber ? ` · ${agreement.externalClientNumber}` : ""}{clientName && <Uid className="block">{agreement.clientProfileUid}</Uid>}{agreement.externalClientNumber && <span className="mt-1 block text-xs font-normal text-ink/60">Client number as read from the client record when this version was saved. It is not entered here; correct it on the client record.</span>}</Detail>
         {agreement.matterTitle && <Detail label="Matter">{agreement.matterTitle}</Detail>}
         <Detail label="Matter reference">
           {agreement.matterReference ?? "Pending"}
           {agreement.matterReference && agreement.matterReference === agreement.negotiationUid && (
-            <span className={`block ${helpClassName}`}>The negotiation ID, used because the pricing request has no matter number. Replace it with the firm&apos;s matter number while the agreement is a draft.</span>
+            <span className={`block ${helpClassName}`}>{agreement.status === "PROPOSED" ? "The negotiation ID, used because the pricing request has no matter number. Replace it with the firm's matter number while the agreement is a draft." : agreement.status === "AGREED" ? "The negotiation ID, used because the pricing request has no matter number. Return the agreement to draft to replace it with the firm's matter number." : "The negotiation ID, used because the pricing request had no matter number."}</span>
           )}
         </Detail>
         <Detail label="Currency and effective period">{agreement.currency} · {agreement.effectiveFrom ? fmtDate(agreement.effectiveFrom) : "Start date pending"}{agreement.effectiveTo ? ` to ${fmtDate(agreement.effectiveTo)}` : ""}{agreement.supersededFrom ? ` · superseded from ${fmtDate(agreement.supersededFrom)}` : ""}</Detail>
