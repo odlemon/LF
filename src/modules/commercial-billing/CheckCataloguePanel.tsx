@@ -110,7 +110,7 @@ function CheckRow({ check, packs }: { check: CheckDefinition; packs: PlatformPac
         <div className="min-w-0"><dt className="inline font-semibold">Source </dt><dd className="inline">{RULE_BASIS_LABELS[check.basis]}{check.governingTerm ? ` · ${check.governingTerm}` : ""}</dd></div>
         <div className="min-w-0 wrap-anywhere"><dt className="inline font-semibold">Reads </dt><dd className="inline">{check.inputFields.join(", ")}</dd></div>
         <div className="min-w-0 wrap-anywhere"><dt className="inline font-semibold">Does not read </dt><dd className="inline">{check.doesNotRead.join("; ")}</dd></div>
-        <div className="min-w-0 wrap-anywhere sm:col-span-2"><dt className="inline font-semibold">Narrative </dt><dd className="inline">A finding from this check {check.narrativeRetention}.</dd></div>
+        <div className="min-w-0 wrap-anywhere sm:col-span-2"><dt className="inline font-semibold">Narrative </dt><dd className="inline">{narrativeStatement(check.narrativeRetention)}</dd></div>
         <div className="min-w-0"><dt className="inline font-semibold">Risk </dt><dd className="inline">{check.currencyBearing ? "Amount in the invoice currency" : "No amount"}</dd></div>
       </dl>
       {platformRules.length > 0 && <ul className="space-y-1 border-t border-border pt-2 text-xs text-ink/70">
@@ -188,4 +188,9 @@ function group(data?: CheckCatalogue): [CatalogueCategory, CheckDefinition[]][] 
   return order
     .map((key) => [key, data.checks.filter((check) => check.category === key)] as [CatalogueCategory, CheckDefinition[]])
     .filter(([, checks]) => checks.length > 0);
+}
+
+/** "keeps up to 80 characters of the narrative in the finding" -> "This check keeps up to 80 characters of the narrative in the finding." */
+function narrativeStatement(retention: string): string {
+  return `This check ${retention.replace(/\.$/, "")}.`;
 }
