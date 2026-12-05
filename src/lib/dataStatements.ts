@@ -7,9 +7,9 @@
  * they are evidenced, so nothing here may claim a certification or an audit.
  */
 
-/** Where Lysp itself hosts and stores firm data. */
+/** How Lysp holds firm data. No hosting location is claimed publicly. */
 export const HOSTING_STATEMENT =
-  "Lysp hosts and stores your firm's data in France, within the European Union, and nowhere else.";
+  "Each firm's data is held in a workspace separate from every other firm's, and is not shared across firms.";
 
 /** What that does not cover: text sent to a model leaves Lysp's hosting for the provider the firm configured. */
 export const AI_PROCESSING_STATEMENT =

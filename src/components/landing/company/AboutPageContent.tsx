@@ -60,7 +60,7 @@ const PRINCIPLES = [
   {
     num: "III",
     title: "Security as a product requirement",
-    body: "Hosting in France, client walls, audit logs, and no training of models on your corpus.",
+    body: "Separate workspaces per firm, client walls, audit logs, and no training of models on your corpus.",
   },
 ] as const;
 

@@ -9,7 +9,7 @@ import { useBookDemo } from "@/components/landing/BookDemoModal";
 import { AI_PROCESSING_STATEMENT, HOSTING_STATEMENT, NARRATIVE_STATEMENT, TRAINING_STATEMENT } from "@/lib/dataStatements";
 
 const TRUST_STRIP = [
-  { label: "Hosting", value: "France (EU) only" },
+  { label: "Isolation", value: "Separate per firm" },
   { label: "Training", value: "Never on your data" },
 ] as const;
 
@@ -19,7 +19,7 @@ const PILLARS = [
     body: "Role-based access, single sign-on through your identity provider, audit logs, and a retention period you set for uploaded bill content.",
   },
   {
-    title: "Hosted in France",
+    title: "Separate per firm",
     body: HOSTING_STATEMENT,
   },
   {
@@ -42,7 +42,7 @@ const CONTROL_DOMAINS = [
     title: "Hosting & storage",
     summary: "Where firm data lives, and what is kept.",
     points: [
-      "Hosted and stored in France, within the EU, only",
+      "Each firm's data is held in its own workspace, separate from every other firm's",
       "Model provider credentials are encrypted before they are stored and never returned by the API",
       "Bill narratives are not stored, apart from short excerpts in four narrative checks",
       "Firm workspaces are separated by firm in every query",
@@ -92,7 +92,7 @@ const ARCHITECTURE = [
   {
     step: "02",
     title: "Lysp workspace",
-    body: "A separate workspace per firm, hosted in France, with role-based access and an audit trail.",
+    body: "A separate workspace per firm, with role-based access and an audit trail.",
   },
   {
     step: "03",
@@ -111,7 +111,7 @@ const DISCLOSURES = [
     a: "Access follows role-based controls, each firm's workspace is separate, and client or matter walls hide restricted content from restricted users. Model provider credentials are encrypted before they are stored.",
   },
   {
-    q: "Where is data hosted and processed?",
+    q: "How is data held and processed?",
     a: `${HOSTING_STATEMENT} ${AI_PROCESSING_STATEMENT}`,
   },
   {
@@ -158,7 +158,7 @@ export function SecurityPageContent() {
                 <span className="text-[#0a0a0a]/60"> for privileged pricing data.</span>
               </>
             }
-            description="Rates, OCGs, realization, and negotiation history are among the most sensitive assets in a firm. Lysp is built so that information stays yours - separate per firm, hosted in France, auditable, and never used to train models."
+            description="Rates, OCGs, realization, and negotiation history are among the most sensitive assets in a firm. Lysp is built so that information stays yours - separate per firm, auditable, and never used to train models."
           >
             <div className="mt-8 flex flex-wrap gap-3">
               <button
@@ -209,7 +209,7 @@ export function SecurityPageContent() {
               How privileged pricing data moves - and where it stops.
             </h2>
             <p className="mt-3 text-[15px] text-[#0a0a0a]/60 leading-relaxed">
-              Lysp keeps each firm&rsquo;s workspace separate, hosts it in France, and does not use your
+              Lysp keeps each firm&rsquo;s workspace separate and does not use your
               corpus to train models.
             </p>
           </div>
@@ -253,7 +253,7 @@ export function SecurityPageContent() {
                   </p>
                 </div>
                 <h3 className="mt-4 text-xl sm:text-2xl font-semibold tracking-tight max-w-md">
-                  Each firm’s rates, OCGs, and negotiations live in a separate workspace, hosted in France.
+                  Each firm’s rates, OCGs, and negotiations live in a separate workspace.
                 </h3>
                 <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {["Matter history", "Rate cards", "Negotiation log"].map((label) => (
