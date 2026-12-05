@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { getClientFirstPass, listFirstPassClients, type ClientFirstPass, type FirstPassClientOption } from "@/lib/api/modules/dashboard-first-pass.api";
 import { getMeasuredOutcomes, type MeasuredOutcomes } from "@/lib/api/modules/outcome-feedback.api";
 import { getPreflightReport } from "@/lib/api/modules/preflight-reports.api";
@@ -16,7 +16,11 @@ import type { VolumeDiscountDashboard, VolumeDiscountProgram } from "@/modules/v
 type Part<T> = { state: "idle" | "loading" | "error" | "none"; data?: T };
 
 const pct = (v: number | null | undefined) => (v == null ? null : `${v.toFixed(1)}%`);
-const tooFew = (min: number, n: number) => `Too few invoices: needs ${min} with an outcome; ${n} so far`;
+const soFar = (n: number) => (n === 0 ? "none so far" : `${n} so far`);
+const tooFew = (min: number, n: number) => `Too few invoices: needs ${min} with an outcome; ${soFar(n)}`;
+/** The server words an empty count as "0 so far"; the tiles say "none so far", so the strip does too. */
+const plainCount = (text: string) => text.replace(/0 so far/g, "none so far");
+const PICKER_CAP = 50;
 const money = (v: number | null | undefined, currency: string) => {
   if (v == null) return "—";
   try {
@@ -33,15 +37,17 @@ function ClientPicker({ value, label, onChange }: { value: string; label: string
   const [query, setQuery] = useState("");
   const [options, setOptions] = useState<FirstPassClientOption[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [active, setActive] = useState(0);
   const listId = useId();
   const box = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
     if (!open) return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
       listFirstPassClients(query.trim(), controller.signal).then(
-        (rows) => { setOptions(rows); setFailed(false); },
+        (rows) => { setOptions(rows); setFailed(false); setActive(query.trim() && rows.length > 0 ? 1 : 0); },
         () => { if (!controller.signal.aborted) setFailed(true); },
       );
     }, 200);
@@ -55,7 +61,38 @@ function ClientPicker({ value, label, onChange }: { value: string; label: string
     return () => document.removeEventListener("mousedown", close);
   }, [open]);
 
+  // "All clients" is always the first option; the server's matches follow it.
+  const rows: FirstPassClientOption[] = [{ uid: "", name: "All clients" }, ...(options ?? [])];
+  const activeIndex = Math.min(active, rows.length - 1);
+  const optionId = (i: number) => `${listId}-opt-${i}`;
+
+  useEffect(() => {
+    if (open) document.getElementById(optionId(activeIndex))?.scrollIntoView({ block: "nearest" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, activeIndex, options]);
+
   const pick = (uid: string, name: string) => { onChange(uid, name); setOpen(false); setQuery(""); };
+
+  const onKeyDown = (e: ReactKeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Escape") { if (open) { e.preventDefault(); e.stopPropagation(); setOpen(false); } return; }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!open) { setOpen(true); setQuery(""); return; }
+      setActive((i) => (e.key === "ArrowDown" ? Math.min(i + 1, rows.length - 1) : Math.max(i - 1, 0)));
+    } else if (e.key === "Home" && open) {
+      e.preventDefault(); setActive(0);
+    } else if (e.key === "End" && open) {
+      e.preventDefault(); setActive(rows.length - 1);
+    } else if (e.key === "Enter" && open) {
+      e.preventDefault();
+      const row = rows[activeIndex];
+      if (row) pick(row.uid, row.name);
+    } else if (e.key === "Tab") {
+      setOpen(false);
+    }
+  };
+
+  const capped = (options?.length ?? 0) >= PICKER_CAP;
 
   return (
     <div ref={box} className="relative">
@@ -66,26 +103,37 @@ function ClientPicker({ value, label, onChange }: { value: string; label: string
         aria-expanded={open}
         aria-controls={listId}
         aria-autocomplete="list"
+        aria-activedescendant={open ? optionId(activeIndex) : undefined}
         autoComplete="off"
-        className="mt-1 h-9 w-full rounded-full border border-border bg-field/60 px-3 text-sm text-ink placeholder:text-ink/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+        className="mt-1 h-11 w-full rounded-full border border-border bg-field/60 px-4 text-sm text-ink placeholder:text-ink/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-ink"
         placeholder="Search clients"
         value={open ? query : label}
         onFocus={() => { setOpen(true); setQuery(""); }}
+        onClick={() => setOpen(true)}
         onChange={(e) => { setOpen(true); setQuery(e.target.value); }}
-        onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}
+        onKeyDown={onKeyDown}
       />
       {open && (
-        <ul id={listId} role="listbox" aria-label="Clients" className="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-2xl border border-border bg-surface p-1 shadow-lg">
-          <li role="option" aria-selected={value === ""} className="cursor-pointer rounded-xl px-3 py-1.5 text-sm font-semibold text-ink hover:bg-field/70" onMouseDown={(e) => { e.preventDefault(); pick("", "All clients"); }}>
-            All clients
-          </li>
-          {(options ?? []).map((o) => (
-            <li key={o.uid} role="option" aria-selected={o.uid === value} className="cursor-pointer rounded-xl px-3 py-1.5 text-sm text-ink hover:bg-field/70" onMouseDown={(e) => { e.preventDefault(); pick(o.uid, o.name); }}>
-              {o.name}
-            </li>
-          ))}
-          {failed && <li className="px-3 py-1.5 text-xs text-ink/60">Could not load clients.</li>}
-          {!failed && options !== null && options.length === 0 && <li className="px-3 py-1.5 text-xs text-ink/60">No client matches.</li>}
+        <ul ref={list} id={listId} role="listbox" aria-label="Clients" className="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-2xl border border-border bg-surface p-1 shadow-lg">
+          {rows.map((o, i) => {
+            const selected = o.uid === value;
+            return (
+              <li
+                key={o.uid || "all"}
+                id={optionId(i)}
+                role="option"
+                aria-selected={selected}
+                className={`cursor-pointer rounded-xl px-3 py-2.5 text-sm text-ink ${i === 0 || selected ? "font-semibold" : ""} ${i === activeIndex ? "bg-field" : "hover:bg-field/70"}`}
+                onMouseEnter={() => setActive(i)}
+                onMouseDown={(e) => { e.preventDefault(); pick(o.uid, o.name); }}
+              >
+                {o.name}
+              </li>
+            );
+          })}
+          {failed && <li role="presentation" className="px-3 py-1.5 text-xs text-ink/60">Could not load clients.</li>}
+          {!failed && options !== null && options.length === 0 && <li role="presentation" className="px-3 py-1.5 text-xs text-ink/60">No client matches.</li>}
+          {!failed && capped && <li role="presentation" className="px-3 py-1.5 text-[11px] text-ink/60">Showing first {PICKER_CAP}, type to search</li>}
         </ul>
       )}
     </div>
@@ -162,20 +210,38 @@ export function ClientFirstPassPanel({ firmWide }: { firmWide: { value: string; 
   const first = pass.data;
   const dashboardText = first ? (first.insufficientInvoices ? tooFew(first.minimumInvoices, first.decided) : pct(first.firstPassAcceptance)) : null;
 
-  // The three first-pass figures agree when they are the same percentage, or all withheld for the same reason.
   const reportRate = report.data?.overall.firstPassAcceptance;
   const reportText = reportRate ? (reportRate.sufficient && reportRate.percent !== null ? pct(reportRate.percent) : tooFew(report.data?.minimumSample ?? 3, reportRate.n)) : null;
   const analyticsTotals = analytics.data?.totalsByCurrency ?? [];
   const analyticsDecided = analyticsTotals.reduce((n, r) => n + r.completeness.decidedInvoices, 0);
   const singleCurrency = analyticsTotals.length <= 1;
-  const analyticsText = analytics.data ? (singleCurrency
-    ? (analyticsTotals[0]?.firstPassAcceptancePct != null ? pct(analyticsTotals[0].firstPassAcceptancePct) : tooFew(analytics.data.minimumSample, analyticsDecided))
-    : null) : null;
-  const compared = [dashboardText, reportText, singleCurrency ? analyticsText : null].filter((t): t is string => t != null);
-  const agree = first && compared.length > 1 ? new Set(compared).size === 1 : null;
+  const analyticsMin = analytics.data?.minimumSample ?? 3;
+  const analyticsFigure = (r: (typeof analyticsTotals)[number]) => (r.firstPassAcceptancePct != null ? pct(r.firstPassAcceptancePct) : tooFew(analyticsMin, r.completeness.decidedInvoices));
+  const analyticsText = analytics.data ? (singleCurrency ? (analyticsTotals[0] ? analyticsFigure(analyticsTotals[0]) : tooFew(analyticsMin, analyticsDecided)) : null) : null;
+
+  // Compare like with like. The dashboard and the report count every currency together; Analytics counts one currency
+  // at a time, so it only joins the comparison when the client has a single currency.
+  const compared: { name: string; text: string }[] = [];
+  if (dashboardText) compared.push({ name: "Dashboard", text: dashboardText });
+  if (analyticsText) compared.push({ name: "Analytics", text: analyticsText });
+  if (reportText) compared.push({ name: "check report", text: reportText });
+  const allEqual = compared.length > 1 && new Set(compared.map((c) => c.text)).size === 1;
+  const names = compared.map((c) => c.name);
+  const namesText = names.length > 2 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names.join(" and ");
+  const basis = singleCurrency ? "" : " (all currencies)";
+  const perCurrency = !singleCurrency && analytics.data
+    ? ` Analytics is per currency: ${analyticsTotals.map((r) => `${r.currency} ${r.firstPassAcceptancePct != null ? pct(r.firstPassAcceptancePct) : "too few invoices"}`).join(", ")}.`
+    : "";
+  const agreementLine = compared.length > 1
+    ? (allEqual ? `${namesText} agree${basis}: ${compared[0].text}.${perCurrency}` : `${namesText} differ${basis}: ${compared.map((c) => `${c.name} ${c.text}`).join("; ")}.${perCurrency}`)
+    : perCurrency.trim() || null;
+  const agree = compared.length > 1 ? allEqual : null;
+
+  // A group programme counts subsidiaries, so it can show a figure while this client alone has too few invoices.
+  const groupGap = !!(first && programme.data?.dash.scope?.includesSubsidiaries && first.insufficientInvoices && !programme.data.dash.insufficientInvoices);
 
   return (
-    <div className="mt-5 border-t border-border/40 pt-4" data-testid="client-first-pass">
+    <div className="pt-2" data-testid="client-first-pass">
       <div className="grid gap-2">
         <ClientPicker value={clientUid} label={clientLabel} onChange={choose} />
         <p className="text-[11px] leading-relaxed text-ink/60">
@@ -194,7 +260,7 @@ export function ClientFirstPassPanel({ firmWide }: { firmWide: { value: string; 
           <div className="rounded-2xl border border-border bg-field/40 p-4">
             <p className="text-[10px] font-bold uppercase tracking-wider text-ink/60">{first.clientName ?? "Client"} · invoices accepted first time</p>
             {first.insufficientInvoices ? (
-              <p className="mt-1 text-sm font-semibold text-ink" data-testid="first-pass-value">{first.message}</p>
+              <p className="mt-1 text-sm font-semibold text-ink" data-testid="first-pass-value">{plainCount(first.message ?? "")}</p>
             ) : (
               <>
                 <p className="mt-1 text-2xl font-bold tabular-nums text-ink" data-testid="first-pass-value">{pct(first.firstPassAcceptance)}</p>
@@ -220,7 +286,7 @@ export function ClientFirstPassPanel({ firmWide }: { firmWide: { value: string; 
                   <dd className="text-ink">
                     {analytics.state === "loading" ? <SkeletonInline label="Loading measured outcomes" className="w-40" /> : analytics.state === "error" ? "Could not load." : analytics.data && analyticsTotals.length === 0 ? "No measured outcomes yet" : analyticsTotals.map((r) => (
                       <span key={r.currency} className="block tabular-nums">
-                        {r.currency}: first pass {r.firstPassAcceptancePct != null ? pct(r.firstPassAcceptancePct) : tooFew(analytics.data!.minimumSample, r.completeness.decidedInvoices)}, realisation {r.measuredRealisation != null ? pct(r.measuredRealisation * 100) : "—"}
+                        {r.currency}: first pass: {analyticsFigure(r)}; realisation {r.measuredRealisation != null ? pct(r.measuredRealisation * 100) : `— (needs ${analyticsMin} reconciled invoices; ${soFar(r.completeness.reconciledInvoices)})`}
                       </span>
                     ))}
                   </dd>
@@ -233,9 +299,9 @@ export function ClientFirstPassPanel({ firmWide }: { firmWide: { value: string; 
                   <dd className="text-ink">
                     {programme.state === "loading" ? <SkeletonInline label="Loading volume programme" className="w-40" /> : programme.state === "error" ? "Could not load." : programme.state === "none" ? "No volume programme for this client" : programme.data ? (
                       programme.data.dash.insufficientInvoices ? (
-                        <span>{programme.data.dash.insufficientInvoicesMessage ?? tooFew(programme.data.dash.minimumInvoices ?? 3, programme.data.dash.decidedInvoiceCount ?? 0)}</span>
+                        <span>{plainCount(programme.data.dash.insufficientInvoicesMessage ?? "") || tooFew(programme.data.dash.minimumInvoices ?? 3, programme.data.dash.decidedInvoiceCount ?? 0)}</span>
                       ) : (
-                        <span className="tabular-nums">Billed spend {money(programme.data.dash.cumulativeSpend, programme.data.dash.currency)}, tier {programme.data.dash.currentTierName ?? "none yet"}{programme.data.dash.currentDiscountPct != null ? ` (${programme.data.dash.currentDiscountPct}%)` : ""} · {programme.data.dash.decidedInvoiceCount ?? 0} invoices</span>
+                        <span className="tabular-nums">Billed spend {money(programme.data.dash.cumulativeSpend, programme.data.dash.currency)}, tier {programme.data.dash.currentTierName ?? "none so far"}{programme.data.dash.currentDiscountPct != null ? ` (${programme.data.dash.currentDiscountPct}%)` : ""} · {programme.data.dash.decidedInvoiceCount ?? 0} invoices</span>
                       )
                     ) : null}
                     {programme.data?.dash.scope?.includesSubsidiaries && (
@@ -259,9 +325,14 @@ export function ClientFirstPassPanel({ firmWide }: { firmWide: { value: string; 
                 </div>
               )}
             </dl>
-            {agree !== null && (
-              <p className={`mt-2 text-[11px] font-semibold ${agree ? "text-ink" : "text-ink/70"}`} data-testid="first-pass-agreement">
-                {agree ? "The figures above agree." : "The figures above differ: see the note below."}
+            {agreementLine && (
+              <p className={`mt-3 rounded-xl px-3 py-2 text-xs leading-relaxed ${agree ? "bg-emerald-500/10 font-semibold text-ink" : "bg-field/70 text-ink/80"}`} data-testid="first-pass-agreement">
+                {agreementLine}
+              </p>
+            )}
+            {groupGap && first && programme.data && (
+              <p role="note" className="mt-2 rounded-xl border border-amber-600/30 bg-amber-500/10 px-3 py-2 text-xs font-semibold leading-relaxed text-ink" data-testid="programme-group-gap">
+                Programme includes subsidiaries ({programme.data.dash.decidedInvoiceCount ?? 0} decided) so it can show a figure while {first.clientName ?? "this client"} alone has too few ({first.decided} decided).
               </p>
             )}
             <p className="mt-2 text-[11px] leading-relaxed text-ink/60">

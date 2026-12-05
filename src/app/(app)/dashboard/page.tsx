@@ -12,7 +12,8 @@ import { useFirmDashboard } from "@/modules/dashboard/useFirmDashboard";
 import { DashboardSkeleton } from "@/modules/dashboard/DashboardSkeleton";
 import { LoadError } from "@/components/ui/Skeleton";
 import { WorkspaceDashboard } from "@/modules/dashboard/WorkspaceDashboard";
-import { ClientFirstPassPanel } from "@/modules/dashboard/ClientFirstPass";
+import { LiveBookCard } from "@/modules/dashboard/LiveBookCard";
+import { ThisWeekCard } from "@/modules/dashboard/ThisWeekCard";
 import { canViewFirmDashboard } from "@/lib/utils/dashboardAccess";
 import { HiOutlineArrowRight, HiOutlineScale } from "react-icons/hi";
 
@@ -198,97 +199,9 @@ export default function DashboardPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
-          <section className="overflow-hidden rounded-[2rem] border border-border/70 bg-surface lg:col-span-8">
-            <div className="flex items-end justify-between gap-3 border-b border-border/60 px-5 py-4 sm:px-6">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60">
-                  Live book
-                </p>
-                <h2 className="mt-1 text-base font-semibold tracking-tight text-ink">
-                  Matters moving across the firm
-                </h2>
-              </div>
-              <span className="text-[11px] font-semibold tabular-nums text-ink/60">
-                {liveMatters.length} highlighted
-              </span>
-            </div>
-            <div className="overflow-x-auto rates-scrollable">
-              <table className="w-full min-w-[640px] text-left">
-                <thead>
-                  <tr className="border-b border-border/50 text-[10px] font-bold uppercase tracking-[0.12em] text-ink/60">
-                    <th className="px-5 py-3 font-bold sm:px-6">Matter</th>
-                    <th className="px-3 py-3 font-bold">Stage</th>
-                    <th className="px-3 py-3 font-bold">Value</th>
-                    <th className="px-3 py-3 font-bold">Owner</th>
-                    <th className="px-5 py-3 text-right font-bold sm:px-6">Updated</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/40">
-                  {liveMatters.map((m) => (
-                    <tr key={m.id} className="transition-colors hover:bg-hover/60">
-                      <td className="px-5 py-3.5 sm:px-6">
-                        <p className="text-sm font-semibold tracking-tight text-ink">
-                          {m.title}
-                        </p>
-                        <p className="mt-0.5 text-[11px] text-ink/60">{m.client}</p>
-                      </td>
-                      <td className="px-3 py-3.5">
-                        <span className="inline-flex rounded-full bg-field px-2.5 py-1 text-[11px] font-semibold text-ink/65">
-                          {m.stage}
-                        </span>
-                      </td>
-                      <td className="px-3 py-3.5 text-sm font-semibold tabular-nums text-ink">
-                        {m.value}
-                      </td>
-                      <td className="px-3 py-3.5 text-xs text-ink/60">{m.owner}</td>
-                      <td className="px-5 py-3.5 text-right text-[11px] text-ink/60 sm:px-6">
-                        {m.updated}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
+          <LiveBookCard matters={liveMatters} currency={currency} restricted={restricted} />
 
-          <section className="rounded-[2rem] border border-border/70 bg-surface p-5 sm:p-6 lg:col-span-4">
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60">
-              This week
-            </p>
-            <h2 className="mt-1 text-base font-semibold tracking-tight text-ink">
-              Operating snapshot
-            </h2>
-            <dl className="mt-5 space-y-3.5">
-              {(
-                [
-                  ["Open pricing requests", String(snapshot.openRequests)],
-                  ["Awaiting partner", String(snapshot.awaitingPartner)],
-                  ["Scenarios generated", String(snapshot.scenariosThisWeek)],
-                  ["Partner decisions", String(snapshot.approvalsThisWeek)],
-                  [snapshot.scenarioFirstPassLabel || "Pricing scenarios approved first time (not invoices)", snapshot.firstPassAccept],
-                  ["Invoices accepted first time", snapshot.invoiceFirstPass],
-                  ["Comps used in pricing", String(snapshot.compsUsed)],
-                ] as const
-              ).map(([label, value]) => (
-                <div
-                  key={label}
-                  className="flex items-baseline justify-between gap-3 border-b border-border/40 pb-3 last:border-0 last:pb-0"
-                >
-                  <dt className="text-xs font-medium text-ink/60">{label}</dt>
-                  <dd className="text-sm font-semibold tabular-nums text-ink">{value}</dd>
-                </div>
-              ))}
-            </dl>
-            <ClientFirstPassPanel firmWide={{ value: snapshot.invoiceFirstPass === "--" ? snapshot.invoiceFirstPassNote : `${snapshot.invoiceFirstPass} (${snapshot.invoiceFirstPassNote})`, note: snapshot.invoiceFirstPassScope ?? "" }} />
-            <p className="mt-4 text-[11px] leading-relaxed text-ink/60">
-              Invoices accepted first time: {snapshot.invoiceFirstPassNote}. {(snapshot.invoiceFirstPassScope || "Counts every currency, firm-wide").replace(/\.?$/, ".")}{(snapshot.invoiceFirstPassByCurrency?.length ?? 0) > 1 ? ` By currency: ${snapshot.invoiceFirstPassByCurrency?.map((c) => `${c.currency} ${c.accepted} of ${c.decided}`).join(", ")}.` : ""} It reads the same outcome ledger as
-              Analytics and the Preflight reports; a reduced invoice does not count as first time.
-            </p>
-            <p className="mt-3 text-[11px] leading-relaxed text-ink/60">
-              Deep cuts by matter, client, and discount land in Analytics — this
-              page stays the firm-wide pulse.
-            </p>
-          </section>
+          <ThisWeekCard snapshot={snapshot} />
         </div>
       </div>
     </div>

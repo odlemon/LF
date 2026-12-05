@@ -68,6 +68,22 @@ export type FirmDashboard = {
 };
 
 /**
+ * One request in flight at a time. React's development double-mount (and a re-render that flips `enabled`) used
+ * to send /analytics/dashboard twice; callers that arrive while a request is pending share its response. A
+ * finished request is forgotten at once, so a reload always asks the server again and the data is never stale.
+ */
+let inFlight: Promise<FirmDashboard> | null = null;
+function requestDashboard(): Promise<FirmDashboard> {
+  if (!inFlight) {
+    const p = apiClient.get<FirmDashboard>("/api/v1/analytics/dashboard").then((res) => res.data);
+    inFlight = p;
+    const clear = () => { if (inFlight === p) inFlight = null; };
+    p.then(clear, clear);
+  }
+  return inFlight;
+}
+
+/**
  * The firm dashboard, from the API.
  *
  * <p>One request, not six: the panels are different views of the same period, and fetching
@@ -83,10 +99,9 @@ export function useFirmDashboard(enabled: boolean) {
 
   const fetchDashboard = useCallback(
     () =>
-      apiClient
-        .get<FirmDashboard>("/api/v1/analytics/dashboard")
+      requestDashboard()
         .then(
-          (res) => setData(res.data),
+          (res) => setData(res),
           (e: unknown) => {
             const status =
               typeof e === "object" && e !== null && "response" in e
