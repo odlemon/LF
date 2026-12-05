@@ -491,3 +491,16 @@ body {
     animation: none;
   }
 }
+
+/*
+  Sticky headers need a real scrollport. In the workspace shell the column holding <main> is overflow-hidden and
+  <main> is overflow-y:auto, and both are as tall as their content, so the page itself scrolls and anything sticky
+  inside them never sticks. A page that wants a sticky header marks its root with .sticky-header-page; the shell
+  column then clips (which does not create a scroll container) and <main> stops being one.
+*/
+div:has(> main > .sticky-header-page) {
+  overflow: clip;
+}
+main:has(> .sticky-header-page) {
+  overflow-y: visible;
+}
