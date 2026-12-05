@@ -22,7 +22,7 @@ export function SecuritySection() {
       <div className={`${MARKETING_SHELL} pt-20 sm:pt-28 pb-20 sm:pb-28`}>
         <SectionHeader
           eyebrow="Enterprise security"
-          title="Enterprise-grade security and controls"
+          title="Security and controls built for pricing data"
           description="Lysp is built on a non-negotiable principle: protecting the security and confidentiality of your firm’s pricing data. We’ve designed the platform from the ground up to safeguard the most sensitive information - rates, OCGs, realization, and negotiation history."
         />
 

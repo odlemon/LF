@@ -45,7 +45,7 @@ const CONTROL_DOMAINS = [
       "Each firm's data is held in its own workspace, separate from every other firm's",
       "Model provider credentials are encrypted before they are stored and never returned by the API",
       "Bill narratives are not stored, apart from short excerpts in four narrative checks",
-      "Firm workspaces are separated by firm in every query",
+      "Every record belongs to one firm and is read only within that firm",
     ],
   },
   {
@@ -154,7 +154,7 @@ export function SecurityPageContent() {
             eyebrow="Enterprise security"
             title={
               <>
-                Enterprise-grade security
+                Security built for pricing data
                 <span className="text-[#0a0a0a]/60"> for privileged pricing data.</span>
               </>
             }
@@ -441,7 +441,7 @@ export function SecurityPageContent() {
           <div className="rounded-[1.5rem] border border-black/[0.08] bg-white overflow-hidden">
             <div className="px-6 sm:px-8 py-5 border-b border-black/[0.06]">
               <p className="text-[11px] font-semibold tracking-[0.22em] uppercase text-[#0a0a0a]/60">
-                Enterprise-grade protection
+                Protection built for pricing data
               </p>
               <p className="mt-2 text-[15px] text-[#0a0a0a]/60">
                 Controls at every layer - from auth to model providers
