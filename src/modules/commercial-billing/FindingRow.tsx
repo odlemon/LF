@@ -265,7 +265,7 @@ export function FindingRow({ finding, currency, clientProfileUid, canReadRateboo
       {finding.sourceDocumentReference && citationKind !== "AGREEMENT_RATE" && (!structuredTerm || finding.sourceDocumentUid) && <div className="space-y-3 border-t border-border pt-3">
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-xs text-ink/75">Source {finding.sourceDocumentReference}{finding.sourcePageNumber != null ? ` · PDF viewer page ${finding.sourcePageNumber}` : ""}{clauseNumber && !finding.guideline && !clause ? ` · cl. ${clauseNumber}` : ""}{machineCode && !finding.guideline ? <span className="text-[10px] text-ink/45"> · rule code {machineCode}</span> : null}</p>
-          {!structuredTerm && finding.citationStatus && <Badge variant={quoteFound ? "success" : "warning"}>{quoteFound ? "Quote found in PDF text" : "Quote not found in PDF text"}</Badge>}
+          {!structuredTerm && finding.citationStatus && (quoteFound || !!finding.sourceExcerpt?.trim()) && <Badge variant={quoteFound ? "success" : "warning"}>{quoteFound ? "Quote found in PDF text" : "Quote not found in PDF text"}</Badge>}
         </div>
         {finding.sourceDocumentUid && <CitedPdfReview
           sourceDocumentUid={finding.sourceDocumentUid}

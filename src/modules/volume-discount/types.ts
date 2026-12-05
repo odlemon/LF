@@ -71,7 +71,7 @@ export interface VolumeDiscountDashboard {
   billedSpendRecords?: number;
   currentTierUid?: string;
   currentTierName?: string;
-  currentDiscountPct: number;
+  currentDiscountPct: number | null;
   nextTierUid?: string;
   nextTierName?: string;
   nextThreshold?: number;
@@ -182,8 +182,10 @@ export interface CreatePanelAgreementCommand {
 }
 
 export interface MfnCheckResult {
-  compliant: boolean;
-  thisClientDiscountPct: number;
-  bestComparableDiscountPct: number;
+  compliant: boolean | null;
+  thisClientDiscountPct: number | null;
+  bestComparableDiscountPct: number | null;
   bestComparableProgramUid?: string | null;
+  comparable?: boolean;
+  note?: string | null;
 }

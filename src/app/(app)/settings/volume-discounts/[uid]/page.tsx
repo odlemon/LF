@@ -155,6 +155,9 @@ export default function VolumeDiscountDetailPage() {
     b.occurredAt.localeCompare(a.occurredAt),
   );
   const insufficient = dashboard?.insufficientInvoices === true;
+  const restricted = dashboard?.restrictedView === true;
+  const withheldTier = restricted;
+  const NOT_SHOWN = "Not shown: part of this programme is restricted";
   const scope = dashboard?.scope ?? program?.scope ?? null;
   const scopeClients = scope?.includesSubsidiaries ? scope.clients : [];
   const minimumInvoices = dashboard?.minimumInvoices ?? 3;
@@ -293,17 +296,17 @@ export default function VolumeDiscountDetailPage() {
         <div className="min-w-0 rounded-[2rem] border border-border/70 bg-surface p-4">
           <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">Current Tier</p>
           <p className="mt-2 text-xl font-semibold tracking-tight text-ink tabular-nums sm:text-2xl">
-            {insufficient ? "Not calculated" : dashboard.currentTierName || "—"}
+            {insufficient ? "Not calculated" : withheldTier ? NOT_SHOWN : dashboard.currentTierName || "—"}
           </p>
-          <p className="text-xs text-ink/60 mt-1">{insufficient ? `Needs ${minimumInvoices} invoices; ${dashboard.decidedInvoiceCount ?? 0} so far` : `${dashboard.currentDiscountPct}% discount`}</p>
+          <p className="text-xs text-ink/60 mt-1">{withheldTier ? NOT_SHOWN : insufficient ? `Needs ${minimumInvoices} invoices; ${dashboard.decidedInvoiceCount ?? 0} so far` : dashboard.currentDiscountPct == null ? NOT_SHOWN : `${dashboard.currentDiscountPct}% discount`}</p>
         </div>
         <div className="min-w-0 rounded-[2rem] border border-border/70 bg-surface p-4">
           <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">Next Tier</p>
           <p className="mt-2 text-xl font-semibold tracking-tight text-ink tabular-nums sm:text-2xl">
-            {insufficient ? "Not calculated" : dashboard.nextTierName || "—"}
+            {insufficient ? "Not calculated" : withheldTier ? NOT_SHOWN : dashboard.nextTierName || "—"}
           </p>
           <p className="text-xs text-ink/60 mt-1">
-            {insufficient ? "Not enough invoices yet" : dashboard.nextThreshold
+            {withheldTier ? NOT_SHOWN : insufficient ? "Not enough invoices yet" : dashboard.nextThreshold
               ? `${formatMoney(dashboard.nextThreshold, program.currency)} at ${dashboard.nextDiscountPct}%`
               : "Max tier reached"}
           </p>
