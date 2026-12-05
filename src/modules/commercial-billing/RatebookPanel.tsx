@@ -281,8 +281,11 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
           </fieldset>
         </form>
       )}
-      {agreement.status === "PROPOSED" && !!agreement.missingForAgreement?.length && (
-        <p role="status" className={helpClassName}>Before this can be agreed: {agreement.missingForAgreement.join(", ")}.{!agreement.externalClientNumber && " The client's PMS number must also be on record."}</p>
+      {agreement.status === "PROPOSED" && (!!agreement.missingForAgreement?.length || !agreement.externalClientNumber) && (
+        <p role="status" className={helpClassName}>
+          {agreement.missingForAgreement?.length ? <>Before this can be agreed: {agreement.missingForAgreement.join(", ")}.</> : null}
+          {!agreement.externalClientNumber && !agreement.missingForAgreement?.some((item) => item.startsWith("client PMS number")) && `${agreement.missingForAgreement?.length ? " Also, the" : "Before this can be agreed, the"} client's PMS number must be on record (Clients & coverage).`}
+        </p>
       )}
       {agreement.status === "ACTIVE" && agreement.ratesStale && agreement.ratesLoadedAt && (
         <p role="status" className="text-sm font-semibold text-ink">Rates were last confirmed loaded on {formatDate(agreement.ratesLoadedAt)}, more than 45 days ago. Confirm they are still current in the billing system.</p>
