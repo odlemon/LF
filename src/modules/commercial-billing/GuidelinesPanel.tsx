@@ -230,7 +230,7 @@ function GuidelineForm({ clients, onSaved, initialClientUid, initialSourceDocume
             <h4 className="text-sm font-bold text-ink">Source PDFs for this client</h4>
             <p className={`mt-1 ${helpClassName}`}>Citations are checked against text extracted from the selected page (1-based, may differ from printed pagination). Scanned pages are not OCR’d; use a manual reference for those.</p>
           </div>
-          <Field label="Upload a guideline PDF" hint={!clientUid.trim() ? "Select a client profile first." : undefined}><Input type="file" accept="application/pdf,.pdf" className={fileInputClassName} disabled={!clientUid.trim() || sourceAction.busy} onChange={(event) => {
+          <Field label="Upload a guideline PDF" hint={!clientUid.trim() ? "Choose a client first." : undefined}><Input type="file" accept="application/pdf,.pdf" className={fileInputClassName} disabled={!clientUid.trim() || sourceAction.busy} onChange={(event) => {
             const file = event.currentTarget.files?.[0];
             event.currentTarget.value = "";
             if (!file || !clientUid.trim()) return;

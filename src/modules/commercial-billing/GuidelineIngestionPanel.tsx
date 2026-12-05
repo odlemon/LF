@@ -67,7 +67,7 @@ export function GuidelineIngestionPanel({ clients, canWrite, onDraftCreated, ini
   const loadDetail = useCallback((signal: AbortSignal) => getIngestionRun(runUid, signal), [runUid]);
   const detail = useLazyBillingQuery(!!runUid, loadDetail, refreshKey);
   // A reading opened from a link (Billing controls) has no client or PDF picked yet: take both from the reading itself,
-  // so the fields match what is on screen instead of reading "Select a client profile first".
+  // so the fields match what is on screen instead of reading "Choose a client first".
   const openedRun = detail.data && detail.data.run.uid === runUid ? detail.data.run : null;
   const clientUid = pickedClientUid || openedRun?.clientProfileUid || "";
   const documentUid = pickedDocumentUid || openedRun?.sourceDocumentUid || "";
@@ -78,7 +78,7 @@ export function GuidelineIngestionPanel({ clients, canWrite, onDraftCreated, ini
   const reload = () => setRefreshKey((value) => value + 1);
 
   const uploadDisabledReason = !canWrite ? "Your role can read retained PDFs but cannot upload them."
-    : !clientUid ? "Select a client profile first."
+    : !clientUid ? "Choose a client first."
       : undefined;
 
   function uploadPdf(event: ChangeEvent<HTMLInputElement>) {
@@ -123,7 +123,7 @@ export function GuidelineIngestionPanel({ clients, canWrite, onDraftCreated, ini
             label="Source PDF"
             value={documentUid}
             disabled={!clientUid || documents.loading}
-            hint={!clientUid ? "Select a client profile first."
+            hint={!clientUid ? "Choose a client first."
               : documents.loading ? <SkeletonInline label="Loading this client's retained PDFs" className="w-48" />
                 : documents.data?.length === 0 ? "No retained PDFs for this client yet. Upload one below."
                   : undefined}
