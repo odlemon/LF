@@ -59,11 +59,11 @@ export function ClientRateAccessCard({ clientProfileUid }: { clientProfileUid: s
       ) : (
         <div className="flex flex-col gap-3 text-sm text-ink">
           <div className="flex flex-wrap gap-3">
-            <CheckboxCard label="Strategic client" description="Rates are held by the pricing team" checked={access.strategic} disabled={!canEdit || busy} onChange={(checked) => save({ strategic: checked, g30: access.g30 })} />
-            <CheckboxCard label="G30 client" description="Rates are held by the pricing team" checked={access.g30} disabled={!canEdit || busy} onChange={(checked) => save({ strategic: access.strategic, g30: checked })} />
+            <CheckboxCard label="Strategic client" description={routing ? (routing.routeStrategic ? `Rates are handled by ${routing.teamName}` : "Not routed by the firm setting") : "Rates are routed by the firm setting"} checked={access.strategic} disabled={!canEdit || busy} onChange={(checked) => save({ strategic: checked, g30: access.g30 })} />
+            <CheckboxCard label="G30 client" description={routing ? (routing.routeG30 ? `Rates are handled by ${routing.teamName}` : "Not routed by the firm setting") : "Rates are routed by the firm setting"} checked={access.g30} disabled={!canEdit || busy} onChange={(checked) => save({ strategic: access.strategic, g30: checked })} />
           </div>
           <p className="text-xs leading-5 text-ink/60">
-            {routing?.sentence ?? ""} People without rate access who look this client up are sent to a pricing request.
+            {routing?.sentence ?? ""} When a flagged client is routed, people without rate access who look it up are sent to a pricing request.
             {access.actingPartners.length > 0 && ` Partners acting for the client (${access.actingPartners.map((p) => p.name ?? "a partner").join(", ")}) see its rates.`}
           </p>
           {!canEdit && <p className="text-xs text-ink/50">Only pricing and administrators can change these flags.</p>}
