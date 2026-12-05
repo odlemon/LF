@@ -324,6 +324,7 @@ export default function NegotiationDetailPage() {
                   type="button"
                   onClick={() => {
                     setExtendDate(todayIsoDate());
+                    setActionErrors([]);
                     setExtendOpen((v) => !v);
                   }}
                   className="text-xs font-semibold text-ink/70 underline underline-offset-2 hover:text-ink"
@@ -374,7 +375,10 @@ export default function NegotiationDetailPage() {
           <Button variant="cta" loading={acting} onClick={() => void submitExtension()}>
             Extend
           </Button>
-          <Button variant="secondary" disabled={acting} onClick={() => setExtendOpen(false)}>
+          <Button variant="secondary" disabled={acting} onClick={() => {
+              setActionErrors([]);
+              setExtendOpen(false);
+            }}>
             Cancel
           </Button>
           {actionErrors.length > 0 && (
