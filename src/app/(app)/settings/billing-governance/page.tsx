@@ -1,5 +1,6 @@
 "use client";
 
+import { localToday } from "@/lib/utils/format";
 import React, { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { HiOutlineBadgeCheck, HiOutlineClipboardCheck, HiOutlineDocumentText, HiOutlineDownload, HiOutlineHand, HiOutlineLockClosed, HiOutlinePaperAirplane, HiOutlineUserGroup } from "react-icons/hi";
@@ -76,7 +77,7 @@ export default function BillingGovernancePage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    listClientCoverage({ asOf: new Date().toISOString().slice(0, 10), page: 0, size: 200 }, controller.signal)
+    listClientCoverage({ asOf: localToday(), page: 0, size: 200 }, controller.signal)
       .then((page) => setClients(page.items.map((c) => ({ uid: c.clientProfileUid, name: c.clientName })).sort((a, b) => a.name.localeCompare(b.name))))
       .catch(() => { /* The hold picker stays empty; holds already placed still list by name. */ });
     return () => controller.abort();

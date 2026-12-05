@@ -1,5 +1,6 @@
 "use client";
 
+import { localToday } from "@/lib/utils/format";
 import { useCallback, useMemo, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { Badge } from "@/components/ui/Badge";
@@ -47,7 +48,7 @@ const quietActionClassName = `${linkClassName} w-fit cursor-pointer text-xs text
 
 /** Due dates are calendar dates compared in UTC on the server. */
 function todayUtc() {
-  return new Date().toISOString().slice(0, 10);
+  return localToday();
 }
 
 function approverLabel(approval: { external: boolean; approverName: string | null; approverContact: string | null }) {

@@ -153,6 +153,8 @@ export function ClientFirstPassPanel({ firmWide }: { firmWide: { value: string; 
   const [analytics, setAnalytics] = useState<Part<MeasuredOutcomes>>({ state: "idle" });
   const [programme, setProgramme] = useState<Part<{ program: VolumeDiscountProgram; dash: VolumeDiscountDashboard }>>({ state: "idle" });
   const [report, setReport] = useState<Part<PreflightReport>>({ state: "idle" });
+  // The programme figures are fee data some roles (CRM) are refused with a 403: hide the row for them, no error text.
+  const [programmeForbidden, setProgrammeForbidden] = useState(false);
 
   const { firmWide: roleFirmWide } = useAnalyticsScope();
   const financeView = usePermission(PERMISSIONS.ANALYTICS_FINANCE_VIEW);
@@ -183,7 +185,10 @@ export function ClientFirstPassPanel({ firmWide }: { firmWide: { value: string; 
             if (!program) { setProgramme({ state: "none" }); return; }
             const dash = await volumeDiscountApi.getDashboard(program.uid);
             if (!controller.signal.aborted) setProgramme({ state: "idle", data: { program, dash } });
-          }).catch(() => { if (!controller.signal.aborted) setProgramme({ state: "error" }); });
+          }).catch((e: unknown) => {
+            if (controller.signal.aborted) return;
+            if (status(e) === 403) { setProgrammeForbidden(true); setProgramme({ state: "none" }); } else setProgramme({ state: "error" });
+          });
         }
       },
       (e: unknown) => {
@@ -296,7 +301,7 @@ export function ClientFirstPassPanel({ firmWide }: { firmWide: { value: string; 
                 </div>
               )}
 
-              {canProgramme && (
+              {canProgramme && !programmeForbidden && (
                 <div>
                   <dt className="text-[11px] font-semibold text-ink/60">Volume programme{programme.data ? <> <Link className="underline underline-offset-2" href={`/settings/volume-discounts/${programme.data.program.uid}`}>open</Link></> : null}</dt>
                   <dd className="text-ink">

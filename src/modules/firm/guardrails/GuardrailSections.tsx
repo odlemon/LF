@@ -1,5 +1,6 @@
 "use client";
 
+import { localToday } from "@/lib/utils/format";
 import React, { useEffect, useMemo, useState } from "react";
 import { StatCard } from "@/components/ui/StatCard";
 import Link from "next/link";
@@ -116,7 +117,7 @@ export function ClientGuidelinesSection() {
 
   useEffect(() => {
     const controller = new AbortController();
-    listClientCoverage({ asOf: new Date().toISOString().slice(0, 10), page: 0, size: 200 }, controller.signal)
+    listClientCoverage({ asOf: localToday(), page: 0, size: 200 }, controller.signal)
       .then((page) => setClients(page.items))
       .catch((e) => !controller.signal.aborted && setError(message(e, "Client guideline coverage could not be loaded.")));
     return () => controller.abort();

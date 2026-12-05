@@ -1,5 +1,6 @@
 "use client";
 
+import { localToday } from "@/lib/utils/format";
 import { billingRouteHelp } from "./billingRouteHelp";
 import { useEffect, useState } from "react";
 import { getClientCoverage } from "@/lib/api/modules/client-coverage.api";
@@ -68,7 +69,7 @@ export function InvoiceUpload({ clients, previous, previousIdentity, onChecked }
   useEffect(() => {
     if (routeChosen || !clientProfileUid) return;
     const controller = new AbortController();
-    const today = new Date().toISOString().slice(0, 10);
+    const today = localToday();
     getClientCoverage(clientProfileUid, today, controller.signal).then((coverage) => {
       const covered = coverage.billingCoverage.filter((item) => item.status === "COVERED" && item.platform
         && item.effectiveFrom <= today && (!item.effectiveTo || item.effectiveTo >= today));
@@ -93,7 +94,7 @@ export function InvoiceUpload({ clients, previous, previousIdentity, onChecked }
     setRecordedNumber(null);
     if (!clientProfileUid) return;
     const controller = new AbortController();
-    const today = new Date().toISOString().slice(0, 10);
+    const today = localToday();
     getClientCoverage(clientProfileUid, today, controller.signal).then((coverage) => {
       const own = (coverage.externalIdentifiers ?? []).filter((item) => !item.supersededAt && item.systemNamespace === "PMS" && item.identifierType === "CLIENT"
         && item.effectiveFrom <= today && (!item.effectiveTo || item.effectiveTo >= today))

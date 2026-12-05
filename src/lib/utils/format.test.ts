@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { formatCount, formatDate, formatDateTime, formatYearMonth, NO_DATE } from "./format.ts";
+import { localToday, formatCount, formatDate, formatDateTime, formatYearMonth, NO_DATE } from "./format.ts";
 
 test("a calendar date renders as day, short month, year without shifting a day", () => {
   assert.equal(formatDate("2026-11-30"), "30 Nov 2026");
@@ -36,4 +36,10 @@ test("counts take the singular for exactly one", () => {
   assert.equal(formatCount(1, "page"), "1 page");
   assert.equal(formatCount(0, "page"), "0 pages");
   assert.equal(formatCount(12, "page"), "12 pages");
+});
+
+test("today is the local calendar day, not the UTC one", () => {
+  assert.equal(localToday(new Date(2026, 11, 6, 0, 30)), "2026-12-06");
+  assert.equal(localToday(new Date(2026, 11, 5, 23, 59)), "2026-12-05");
+  assert.equal(localToday(new Date(2026, 0, 2, 12, 0)), "2026-01-02");
 });

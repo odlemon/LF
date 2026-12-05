@@ -1,5 +1,6 @@
 "use client";
 
+import { localToday } from "@/lib/utils/format";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getClientCoverage } from "@/lib/api/modules/client-coverage.api";
@@ -78,7 +79,7 @@ export function shortClause(clause: string): string {
 }
 
 function today(): string {
-  return new Date().toISOString().slice(0, 10);
+  return localToday();
 }
 
 /**

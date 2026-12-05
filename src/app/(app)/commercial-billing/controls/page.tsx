@@ -1,5 +1,6 @@
 "use client";
 
+import { localToday } from "@/lib/utils/format";
 import { PermissionGate } from "@/components/shared/PermissionGate";
 import { StatCard } from "@/components/ui/StatCard";
 import React, { useCallback, useEffect, useState } from "react";
@@ -853,7 +854,7 @@ export default function BillingControlsPage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    const asOf = new Date().toISOString().slice(0, 10);
+    const asOf = localToday();
     listClientCoverage({ asOf, page: 0, size: 200 }, controller.signal)
       .then((page) => setClients(page.items.map((c) => ({ uid: c.clientProfileUid, name: c.clientName }))))
       .catch((e) => !controller.signal.aborted && setError(message(e, "Clients could not be loaded.")));

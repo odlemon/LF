@@ -1,5 +1,6 @@
 "use client";
 
+import { localToday } from "@/lib/utils/format";
 import { useCallback, useState } from "react";
 import type { FormEvent } from "react";
 import { Badge } from "@/components/ui/Badge";
@@ -31,7 +32,7 @@ export type CoverageForm = "hierarchy" | "identifier" | "billing" | null;
 export const COVERAGE_FORM_LABELS = { hierarchy: "Add client hierarchy", identifier: "Add external identifier", billing: "Record billing coverage" };
 
 export function today() {
-  return new Date().toISOString().slice(0, 10);
+  return localToday();
 }
 
 export function period(from: string, to?: string | null) {
@@ -201,7 +202,8 @@ export function CoverageEditor({ type, clientProfileUid, onCancel, onSaved }: { 
         <SelectField label="System namespace" name="systemNamespace" required defaultValue="PMS" options={IDENTIFIER_NAMESPACE_OPTIONS} />
         <Field label="Source system"><Input name="sourceSystem" required maxLength={100} placeholder="e.g. Clio Manage" /></Field>
         <SelectField label="Identifier type" name="identifierType" required defaultValue="CLIENT" options={EXTERNAL_IDENTIFIER_TYPE_OPTIONS} />
-        <Field label="Identifier value" hint="A new PMS client ID takes over from its start date. Drafts and new agreements read it; agreements already agreed or live keep the number they were saved with."><Input name="identifierValue" required maxLength={255} /></Field>
+        <Field label="Identifier value"><Input name="identifierValue" required maxLength={255} /></Field>
+        <p className={`${helpClassName} sm:col-span-2`}>A new PMS client ID takes over from its start date. Drafts and new agreements read it; agreements already agreed or live keep the number they were saved with.</p>
       </div>}
       {type === "billing" && <div className={gridClassName}>
         <Field label="Billing platform"><Input name="platform" required maxLength={160} placeholder="Use the platform name supplied by your firm" /></Field>

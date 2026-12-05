@@ -88,7 +88,9 @@ export default function VolumeDiscountDetailPage() {
       } catch (caught) {
         const err = caught as ApiError;
         if (isActive) {
-          setError(err.response?.data?.message || err.message || "Failed to load program");
+          setError(err.response?.status === 403
+            ? "Billed spend and cash received are not available for your role."
+            : err.response?.data?.message || err.message || "Failed to load program");
         }
       } finally {
         if (isActive) {

@@ -1,5 +1,6 @@
 "use client";
 
+import { localToday } from "@/lib/utils/format";
 import { useCallback, useMemo, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { Badge } from "@/components/ui/Badge";
@@ -157,7 +158,7 @@ function revisionNumber(ledger: Ledger, checkUid: string) {
 function CorrectOutcome({ invoiceUid, event, onCorrected }: { invoiceUid: string; event: LedgerEvent; onCorrected: (saved?: RecordedLedgerEvent) => void }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
-  const [occurredOn, setOccurredOn] = useState(() => new Date().toISOString().slice(0, 10));
+  const [occurredOn, setOccurredOn] = useState(() => localToday());
   const action = useBillingAction();
   if (!open) return <button type="button" className="mt-1 block cursor-pointer text-xs font-semibold text-ink underline underline-offset-2" onClick={() => setOpen(true)}>Correct outcome</button>;
   return (
@@ -167,7 +168,7 @@ function CorrectOutcome({ invoiceUid, event, onCorrected }: { invoiceUid: string
     }}>
       <ActionError message={action.error} />
       <Field label="Reason for the correction"><Input value={reason} onChange={(changeEvent) => setReason(changeEvent.target.value)} minLength={10} maxLength={2000} required /></Field>
-      <Field label="Correct outcome date" hint="Defaults to today; change it if the correction applies from another date."><Input type="date" value={occurredOn} max={new Date().toISOString().slice(0, 10)} onChange={(changeEvent) => setOccurredOn(changeEvent.target.value)} required /></Field>
+      <Field label="Correct outcome date" hint="Defaults to today; change it if the correction applies from another date."><Input type="date" value={occurredOn} max={localToday()} onChange={(changeEvent) => setOccurredOn(changeEvent.target.value)} required /></Field>
       <div className="flex gap-2">
         <Button type="submit" loading={action.busy} disabled={reason.trim().length < 10 || !occurredOn}>Correct outcome</Button>
         <Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>

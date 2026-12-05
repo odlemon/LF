@@ -89,3 +89,10 @@ export function formatRelativeTime(dateString: string | Date | null | undefined)
 export function formatCount(n: number, singular: string, plural = `${singular}s`): string {
   return `${n} ${n === 1 ? singular : plural}`;
 }
+
+/** Today as a YYYY-MM-DD calendar date in the user's own timezone (not UTC, which is a day off for part of every day). */
+export function localToday(now: Date = new Date()): string {
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { localToday } from "@/lib/utils/format";
 import React, { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
@@ -34,7 +35,7 @@ export function AddSpendModal({ isOpen, onClose, onSave, defaultCurrency = "USD"
     setInvoiceReference("");
     setAmount("");
     setCurrency(defaultCurrency);
-    setSpendDate(new Date().toISOString().split("T")[0]);
+    setSpendDate(localToday());
     setModalError(null);
   }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { localToday } from "@/lib/utils/format";
 import { useId, useState, type ReactNode } from "react";
 import {
   HiOutlineCalendar,
@@ -80,7 +81,7 @@ export function RequestContextBar({
     }
   };
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localToday();
   const startNote = expectedStartDate
     ? expectedStartDate > today
       ? `Terms in force on ${formatDay(expectedStartDate)} apply.`

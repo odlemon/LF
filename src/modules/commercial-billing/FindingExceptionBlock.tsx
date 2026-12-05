@@ -1,5 +1,6 @@
 "use client";
 
+import { localToday } from "@/lib/utils/format";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Badge } from "@/components/ui/Badge";
@@ -25,7 +26,7 @@ const quietActionClassName = `${linkClassName} w-fit cursor-pointer text-xs text
 
 /** The API compares the expiry against the UTC date. */
 function todayUtc() {
-  return new Date().toISOString().slice(0, 10);
+  return localToday();
 }
 
 function eventTitle(event: ExceptionEvent) {
