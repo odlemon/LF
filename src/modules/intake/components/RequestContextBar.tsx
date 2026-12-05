@@ -18,7 +18,7 @@ import {
 } from "@/modules/ai-config/components/ClientAiPolicyBanner";
 import { AiCallLogList, useRequestAiCalls } from "@/modules/ai-config/components/RequestAiCallLog";
 import { HouseViewCitation } from "./HouseViewCitation";
-import { formatDay, GuidelineTermsList, useGuidelineTerms } from "./IntakeGuidelineTerms";
+import { formatDay, GuidelineTermsList, ParentGuidelineNotice, useGuidelineTerms, useParentGuidelineNotice } from "./IntakeGuidelineTerms";
 
 type PanelKey = "positions" | "ai" | "log" | "guideline" | "start";
 
@@ -62,6 +62,7 @@ export function RequestContextBar({
   const { loading: aiLoading, standing, selfHostedMissing, refusedPending } = useClientAiStanding(clientProfileUid);
   const { log } = useRequestAiCalls(requestUid, refreshKey);
   const terms = useGuidelineTerms(clientProfileUid, expectedStartDate);
+  const parentNotice = useParentGuidelineNotice(clientProfileUid, expectedStartDate, Array.isArray(terms) && terms.length === 0);
   const blocked = isAiBlocked(standing) || refusedPending;
   const calls = log?.calls.length ?? 0;
   const refusals = log?.refusals.length ?? 0;
@@ -98,6 +99,8 @@ export function RequestContextBar({
           className="mb-2"
         />
       )}
+
+      {parentNotice && <ParentGuidelineNotice notice={parentNotice} className="mb-2" />}
 
       <div className="flex flex-wrap items-center gap-1.5" role="toolbar" aria-label="Request context">
         {positionCount > 0 && (
@@ -289,6 +292,9 @@ function Panel({
     <section
       id={id}
       aria-label={title}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") onClose();
+      }}
       className="mt-2 overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_10px_30px_-12px_rgba(0,0,0,0.18)]"
     >
       <header className="flex items-start justify-between gap-3 border-b border-border px-4 py-3">
@@ -308,7 +314,15 @@ function Panel({
           </button>
         </div>
       </header>
-      <div className="max-h-[38vh] overflow-y-auto overscroll-contain">{children}</div>
+      {/* Focusable so a keyboard user can scroll a long list (a 300-term guideline) with the arrow keys. */}
+      <div
+        tabIndex={0}
+        role="group"
+        aria-label={`${title} contents`}
+        className="max-h-[38vh] overflow-y-auto overscroll-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+      >
+        {children}
+      </div>
     </section>
   );
 }

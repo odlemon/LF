@@ -55,8 +55,8 @@ export function GuidelineIngestionPanel({ clients, canWrite, onDraftCreated, ini
   /** Opens this reading directly (linked from Billing controls). */
   initialRunUid?: string;
 }) {
-  const [clientUid, setClientUid] = useState("");
-  const [documentUid, setDocumentUid] = useState("");
+  const [pickedClientUid, setClientUid] = useState("");
+  const [pickedDocumentUid, setDocumentUid] = useState("");
   const [runUid, setRunUid] = useState(initialRunUid ?? "");
   const [open, setOpen] = useState(!!initialRunUid);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -64,12 +64,17 @@ export function GuidelineIngestionPanel({ clients, canWrite, onDraftCreated, ini
   const uploadAction = useBillingAction();
   const [uploadedNotice, setUploadedNotice] = useState<string>();
   // Fetchers must be stable: useLazyBillingQuery reloads whenever its fetcher identity changes, so inline arrows never settle.
+  const loadDetail = useCallback((signal: AbortSignal) => getIngestionRun(runUid, signal), [runUid]);
+  const detail = useLazyBillingQuery(!!runUid, loadDetail, refreshKey);
+  // A reading opened from a link (Billing controls) has no client or PDF picked yet: take both from the reading itself,
+  // so the fields match what is on screen instead of reading "Select a client profile first".
+  const openedRun = detail.data && detail.data.run.uid === runUid ? detail.data.run : null;
+  const clientUid = pickedClientUid || openedRun?.clientProfileUid || "";
+  const documentUid = pickedDocumentUid || openedRun?.sourceDocumentUid || "";
   const loadDocuments = useCallback((signal: AbortSignal) => listGuidelineSourceDocuments(clientUid, signal), [clientUid]);
   const loadRuns = useCallback((signal: AbortSignal) => listIngestionRuns(documentUid, clientUid, signal), [documentUid, clientUid]);
-  const loadDetail = useCallback((signal: AbortSignal) => getIngestionRun(runUid, signal), [runUid]);
   const documents = useLazyBillingQuery(!!clientUid, loadDocuments, refreshKey);
   const runs = useLazyBillingQuery(!!clientUid && !!documentUid, loadRuns, refreshKey);
-  const detail = useLazyBillingQuery(!!runUid, loadDetail, refreshKey);
   const reload = () => setRefreshKey((value) => value + 1);
 
   const uploadDisabledReason = !canWrite ? "Your role can read retained PDFs but cannot upload them."

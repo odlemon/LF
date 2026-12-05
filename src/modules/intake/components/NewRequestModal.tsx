@@ -9,6 +9,7 @@ import { PermissionGate } from "@/components/shared/PermissionGate";
 import { PERMISSIONS } from "@/lib/utils/permissions";
 import { ClientSearchSelect } from "./ClientSearchSelect";
 import { getClientGuidelineTerms, type FrontDoorClientTerm } from "@/lib/api/modules/front-door.api";
+import { ParentGuidelineNotice, useParentGuidelineNotice } from "./IntakeGuidelineTerms";
 import { ClientTermsPanel } from "@/modules/pricing/components/PricingFrontDoor";
 import { ClientAiPolicyBanner } from "@/modules/ai-config/components/ClientAiPolicyBanner";
 import { listClients, getPracticeAreas, getRateCards } from "@/lib/api/modules/firm.api";
@@ -224,6 +225,7 @@ function ClientGuidelineTerms({ clientProfileUid }: { clientProfileUid: string }
   const [terms, setTerms] = useState<FrontDoorClientTerm[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const parentNotice = useParentGuidelineNotice(clientProfileUid, null, terms !== null && terms.length === 0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -251,9 +253,12 @@ function ClientGuidelineTerms({ clientProfileUid }: { clientProfileUid: string }
   if (terms === null) return <div className="h-16 animate-pulse rounded-xl bg-field" aria-busy="true" aria-label="Loading the client's guideline terms" />;
   if (terms.length === 0) {
     return (
-      <p className="rounded-xl border border-border bg-field px-4 py-3 text-xs leading-5 text-ink/75">
-        No published guideline is in force for this client today, so pricing is not checked against guideline terms. A guideline that takes effect later applies once the matter&apos;s start date falls within it.
-      </p>
+      <div className="space-y-2 rounded-xl border border-border bg-field px-4 py-3 text-xs leading-5 text-ink/75">
+        <p>
+          No published guideline is in force for this client today, so pricing is not checked against guideline terms. A guideline that takes effect later applies once the matter&apos;s start date falls within it.
+        </p>
+        {parentNotice && <ParentGuidelineNotice notice={parentNotice} />}
+      </div>
     );
   }
   return <div className="max-h-[50vh] overflow-y-auto"><ClientTermsPanel terms={terms} /></div>;
