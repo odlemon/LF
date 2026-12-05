@@ -227,12 +227,13 @@ export function ClientFirstPassPanel({ firmWide }: { firmWide: { value: string; 
   const allEqual = compared.length > 1 && new Set(compared.map((c) => c.text)).size === 1;
   const names = compared.map((c) => c.name);
   const namesText = names.length > 2 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names.join(" and ");
-  const basis = singleCurrency ? "" : " (all currencies)";
+  const basis = "";
+  const noStop = (s: string) => s.replace(/\.+\s*$/, "");
   const perCurrency = !singleCurrency && analytics.data
     ? ` Analytics is per currency: ${analyticsTotals.map((r) => `${r.currency} ${r.firstPassAcceptancePct != null ? pct(r.firstPassAcceptancePct) : "too few invoices"}`).join(", ")}.`
     : "";
   const agreementLine = compared.length > 1
-    ? (allEqual ? `${namesText} agree${basis}: ${compared[0].text}.${perCurrency}` : `${namesText} differ${basis}: ${compared.map((c) => `${c.name} ${c.text}`).join("; ")}.${perCurrency}`)
+    ? (allEqual ? `${namesText} agree${basis}: ${noStop(compared[0].text)}.${perCurrency}` : `${namesText} differ${basis}: ${compared.map((c) => `${c.name} ${noStop(c.text)}`).join("; ")}.${perCurrency}`)
     : perCurrency.trim() || null;
   const agree = compared.length > 1 ? allEqual : null;
 
@@ -271,7 +272,7 @@ export function ClientFirstPassPanel({ firmWide }: { firmWide: { value: string; 
             )}
             {first.currencyBreakdown.length > 0 && (
               <p className="mt-1 text-[11px] text-ink/60 tabular-nums">
-                {first.currencyBreakdown.length > 1 ? "All currencies counted together. " : ""}By currency: {first.currencyBreakdown.map((c) => `${c.currency} ${c.accepted} of ${c.decided}`).join(", ")}.
+                {first.currencyBreakdown.length > 1 ? "Each currency is counted on its own; nothing is converted. " : ""}By currency: {first.currencyBreakdown.map((c) => `${c.currency} ${c.accepted} of ${c.decided}`).join(", ")}.
               </p>
             )}
             <p className="mt-1 text-[11px] text-ink/60">{first.from} to {first.to}. Decided invoices only; a reduced invoice does not count as first time.</p>
@@ -339,7 +340,7 @@ export function ClientFirstPassPanel({ firmWide }: { firmWide: { value: string; 
             )}
             <p className="mt-2 text-[11px] leading-relaxed text-ink/60">
               {first.scopeNote}
-              {canAnalytics && !singleCurrency ? " This client has more than one currency, so Analytics shows one first-pass figure per currency while the dashboard and the report count all currencies together." : ""}
+              {canAnalytics && !singleCurrency ? " This client has more than one currency, so Analytics shows one first-pass figure per currency; the dashboard and the report show the same figure for the currency named beside it." : ""}
             </p>
           </div>
         </div>
