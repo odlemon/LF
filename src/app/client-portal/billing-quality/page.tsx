@@ -45,6 +45,7 @@ export default function PortalBillingQualityPage() {
                 </article>
               ))}
             </section>}
+            {data.submittedInvoices > 0 && data.currencyNote && <p className="text-xs leading-relaxed text-ink/70">{data.currencyNote}</p>}
             {data.submittedInvoices > 0 && <p className="text-xs tabular-nums text-ink/55">
               Period {data.from} to {data.to}. With few bills, these figures can move a lot.
             </p>}

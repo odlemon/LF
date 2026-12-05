@@ -254,6 +254,11 @@ export default function VolumeDiscountDetailPage() {
         </div>
       </div>
 
+      {dashboard.restrictedView && (
+        <p role="status" className="rounded-2xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-ink">
+          {dashboard.restrictedViewNote || "Some entities of this group are restricted for you, so only the entities you can see are counted."}
+        </p>
+      )}
       {insufficient && (
         <p role="status" className="rounded-2xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-ink">
           {dashboard.insufficientInvoicesMessage || `Not enough invoices yet (${dashboard.decidedInvoiceCount ?? 0} of ${minimumInvoices}): tier is not calculated.`}

@@ -70,6 +70,8 @@ export interface PortalRates { clientProfileUid: string; agreements: PortalAgree
 export interface BillingQuality {
   from: string; to: string; submittedInvoices: number; checkedBeforeSubmission: number; passedFirstTime: number;
   resolvedByPartnerException: number; respondedInvoices: number; acceptedFirstPass: number; statement: string;
+  byCurrency?: { currency: string; respondedInvoices: number; acceptedFirstPass: number }[];
+  currencyNote?: string | null;
 }
 
 const FIRM = "/api/v1/preflight/approvals-needed";

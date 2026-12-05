@@ -290,7 +290,7 @@ export default function DashboardPage() {
                   ["Awaiting partner", String(snapshot.awaitingPartner)],
                   ["Scenarios generated", String(snapshot.scenariosThisWeek)],
                   ["Partner decisions", String(snapshot.approvalsThisWeek)],
-                  ["Pricing scenarios approved first time (not invoices)", snapshot.firstPassAccept],
+                  [snapshot.scenarioFirstPassLabel || "Pricing scenarios approved first time (not invoices)", snapshot.firstPassAccept],
                   ["Invoices accepted first time", snapshot.invoiceFirstPass],
                   ["Comps used in pricing", String(snapshot.compsUsed)],
                 ] as const

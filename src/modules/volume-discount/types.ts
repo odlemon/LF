@@ -89,6 +89,9 @@ export interface VolumeDiscountDashboard {
   decidedInvoiceCount?: number;
   minimumInvoices?: number;
   insufficientInvoicesMessage?: string | null;
+  /** Some entities of a group programme are walled off from you: only the entities you can see are counted. */
+  restrictedView?: boolean;
+  restrictedViewNote?: string | null;
   /** Invoices in other currencies left out of this programme; never converted. */
   skippedForCurrency?: SkippedForCurrency | null;
   /** True when the programme carries seeded sample spend; sample figures are not counted. */

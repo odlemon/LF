@@ -49,6 +49,8 @@ export type DashboardSnapshot = {
   invoiceFirstPassNote: string;
   invoiceFirstPassScope?: string | null;
   invoiceFirstPassByCurrency?: { currency: string; decided: number; accepted: number }[];
+  /** Backend wording for firstPassAccept (pricing scenarios, not invoices). */
+  scenarioFirstPassLabel?: string | null;
 };
 
 export type FirmDashboard = {
