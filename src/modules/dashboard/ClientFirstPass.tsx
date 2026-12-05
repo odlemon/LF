@@ -7,6 +7,7 @@ import { getMeasuredOutcomes, type MeasuredOutcomes } from "@/lib/api/modules/ou
 import { getPreflightReport } from "@/lib/api/modules/preflight-reports.api";
 import { volumeDiscountApi } from "@/lib/api/modules/volumeDiscount.api";
 import { useAnalyticsScope } from "@/modules/analytics/useAnalyticsScope";
+import { Skeleton, SkeletonInline } from "@/components/ui/Skeleton";
 import { usePermission } from "@/hooks/usePermission";
 import { PERMISSIONS } from "@/lib/utils/permissions";
 import type { PreflightReport } from "@/modules/commercial-billing/reports/preflight-reports.types";
@@ -185,7 +186,7 @@ export function ClientFirstPassPanel({ firmWide }: { firmWide: { value: string; 
       {!clientUid ? (
         <p className="mt-3 text-[11px] leading-relaxed text-ink/60" data-testid="first-pass-all">All clients: {firmWide.value}.</p>
       ) : pass.state === "loading" ? (
-        <div className="mt-3 h-16 animate-pulse rounded-2xl bg-field/60" />
+        <div role="status" aria-busy="true" className="mt-3"><span className="sr-only">Loading first-pass figures</span><Skeleton className="h-16 w-full rounded-2xl" /></div>
       ) : pass.state === "error" ? (
         <p role="alert" className="mt-3 text-sm text-ink/70">{notFound ? "That client was not found." : "Could not load this client's first-pass figure."}</p>
       ) : first ? (
@@ -217,7 +218,7 @@ export function ClientFirstPassPanel({ firmWide }: { firmWide: { value: string; 
                 <div>
                   <dt className="text-[11px] font-semibold text-ink/60">Analytics <Link className="underline underline-offset-2" href="/analytics">open</Link></dt>
                   <dd className="text-ink">
-                    {analytics.state === "loading" ? "Loading…" : analytics.state === "error" ? "Could not load." : analytics.data && analyticsTotals.length === 0 ? "No measured outcomes yet" : analyticsTotals.map((r) => (
+                    {analytics.state === "loading" ? <SkeletonInline label="Loading measured outcomes" className="w-40" /> : analytics.state === "error" ? "Could not load." : analytics.data && analyticsTotals.length === 0 ? "No measured outcomes yet" : analyticsTotals.map((r) => (
                       <span key={r.currency} className="block tabular-nums">
                         {r.currency}: first pass {r.firstPassAcceptancePct != null ? pct(r.firstPassAcceptancePct) : tooFew(analytics.data!.minimumSample, r.completeness.decidedInvoices)}, realisation {r.measuredRealisation != null ? pct(r.measuredRealisation * 100) : "—"}
                       </span>
@@ -230,7 +231,7 @@ export function ClientFirstPassPanel({ firmWide }: { firmWide: { value: string; 
                 <div>
                   <dt className="text-[11px] font-semibold text-ink/60">Volume programme{programme.data ? <> <Link className="underline underline-offset-2" href={`/settings/volume-discounts/${programme.data.program.uid}`}>open</Link></> : null}</dt>
                   <dd className="text-ink">
-                    {programme.state === "loading" ? "Loading…" : programme.state === "error" ? "Could not load." : programme.state === "none" ? "No volume programme for this client" : programme.data ? (
+                    {programme.state === "loading" ? <SkeletonInline label="Loading volume programme" className="w-40" /> : programme.state === "error" ? "Could not load." : programme.state === "none" ? "No volume programme for this client" : programme.data ? (
                       programme.data.dash.insufficientInvoices ? (
                         <span>{programme.data.dash.insufficientInvoicesMessage ?? tooFew(programme.data.dash.minimumInvoices ?? 3, programme.data.dash.decidedInvoiceCount ?? 0)}</span>
                       ) : (
@@ -254,7 +255,7 @@ export function ClientFirstPassPanel({ firmWide }: { firmWide: { value: string; 
               {canReport && (
                 <div>
                   <dt className="text-[11px] font-semibold text-ink/60">Check report <Link className="underline underline-offset-2" href="/commercial-billing?view=reports">open</Link></dt>
-                  <dd className="text-ink">{report.state === "loading" ? "Loading…" : report.state === "error" ? "Could not load." : reportText}</dd>
+                  <dd className="text-ink">{report.state === "loading" ? <SkeletonInline label="Loading preflight report" className="w-40" /> : report.state === "error" ? "Could not load." : reportText}</dd>
                 </div>
               )}
             </dl>

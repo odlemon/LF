@@ -9,6 +9,8 @@ import {
   PracticeMixChart,
 } from "@/modules/dashboard/charts";
 import { useFirmDashboard } from "@/modules/dashboard/useFirmDashboard";
+import { DashboardSkeleton } from "@/modules/dashboard/DashboardSkeleton";
+import { LoadError } from "@/components/ui/Skeleton";
 import { WorkspaceDashboard } from "@/modules/dashboard/WorkspaceDashboard";
 import { ClientFirstPassPanel } from "@/modules/dashboard/ClientFirstPass";
 import { canViewFirmDashboard } from "@/lib/utils/dashboardAccess";
@@ -38,46 +40,18 @@ export default function DashboardPage() {
     !roles.includes("SUPER_ADMIN");
 
   const firmMetrics = !!user && canViewFirmDashboard(user.roles, user.permissions);
-  const { data, loading, error } = useFirmDashboard(firmMetrics);
+  const { data, loading, error, reload } = useFirmDashboard(firmMetrics);
 
   if (user && !firmMetrics) {
     return <WorkspaceDashboard firstName={firstName} greeting={greeting} today={today} permissions={user.permissions} />;
   }
 
   if (loading || !user) {
-    return (
-      <div className="relative mx-auto flex w-full max-w-[1400px] flex-col gap-6 px-5 pt-6 sm:gap-7 sm:px-8 sm:pt-8">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div className="flex flex-col gap-2">
-            <div className="h-3 w-40 animate-pulse rounded-full bg-field/60" />
-            <div className="h-7 w-64 animate-pulse rounded-full bg-field/60" />
-          </div>
-        </div>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-24 animate-pulse rounded-[2rem] bg-field/60" />
-          ))}
-        </div>
-        <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-12">
-          <div className="h-64 animate-pulse rounded-[2rem] bg-field/60 xl:col-span-7" />
-          <div className="h-64 animate-pulse rounded-[2rem] bg-field/60 xl:col-span-5" />
-        </div>
-        <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-12">
-          <div className="h-56 animate-pulse rounded-[2rem] bg-field/60 xl:col-span-5" />
-          <div className="h-56 animate-pulse rounded-[2rem] bg-field/60 xl:col-span-7" />
-        </div>
-        <div className="h-72 animate-pulse rounded-[2rem] bg-field/60" />
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
 
   if (error || !data) {
-    return (
-      <div className="mx-auto flex min-h-[60vh] w-full max-w-[1400px] flex-col items-center justify-center gap-2 px-5 text-center">
-        <p className="text-sm font-semibold text-ink/70">Firm overview unavailable</p>
-        <p className="max-w-sm text-sm text-ink/60">{error}</p>
-      </div>
-    );
+    return <LoadError title="Firm overview unavailable" message={error} onRetry={() => void reload()} className="min-h-[60vh] max-w-[1400px]" />;
   }
 
   const { kpis, trend, stages, practices, liveMatters, snapshot, firmName, currency, restricted } = data;
