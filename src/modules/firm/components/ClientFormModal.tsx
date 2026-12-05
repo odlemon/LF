@@ -261,6 +261,12 @@ export function ClientFormModal({
             />
           </div>
 
+          {!client && (
+            <p className="text-xs leading-5 text-ink/65">
+              The client&apos;s PMS client number is not entered here. After saving, record it once on the client record; agreements, rate imports and invoice checks all read it from there.
+            </p>
+          )}
+
           {client && onOpenRecords && (
             <div className="flex items-center justify-between gap-4 rounded-2xl border border-border bg-field/60 px-4 py-3">
               <p className="text-xs leading-5 text-ink/65">

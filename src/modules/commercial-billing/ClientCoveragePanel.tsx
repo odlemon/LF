@@ -259,6 +259,9 @@ export function SelectedClient({ clientProfileUid, asOf, canWrite, onChanged, li
   const detail = useBillingQuery(load);
   const [form, setForm] = useState<CoverageForm>(null);
   const [matterFormOpen, setMatterFormOpen] = useState(false);
+  const { reload } = detail;
+  // Every save re-reads the record, so the client number and lists show the change on any page that embeds it.
+  const changed = useCallback((message?: string) => { reload(); onChanged(message); }, [reload, onChanged]);
   if (!detail.data) return <section className={panelClassName}><h3 className="mb-3 text-lg font-bold tracking-tight text-ink">Client detail</h3><QueryFeedback {...detail} /></section>;
 
   const record = detail.data;
@@ -283,17 +286,17 @@ export function SelectedClient({ clientProfileUid, asOf, canWrite, onChanged, li
 
       <p className={helpClassName}><strong className="text-ink">Recorded relationships only.</strong> Parent links do not inherit client rates, coverage, or other data in this view.</p>
       <Modal isOpen={form !== null} onClose={() => setForm(null)} title={form ? COVERAGE_FORM_LABELS[form] : ""} size="2xl">
-        {form && <CoverageEditor type={form} clientProfileUid={clientProfileUid} onCancel={() => setForm(null)} onSaved={(message) => { setForm(null); onChanged(message); }} />}
+        {form && <CoverageEditor type={form} clientProfileUid={clientProfileUid} onCancel={() => setForm(null)} onSaved={(message) => { setForm(null); changed(message); }} />}
       </Modal>
       <div className="grid min-w-0 gap-4 xl:grid-cols-3">
         <HierarchySection records={record.hierarchy ?? []} subEntities={record.subEntities ?? []} />
         <IdentifierSection records={record.externalIdentifiers ?? []} ownUid={clientProfileUid} />
-        <BillingCoverageSection clientProfileUid={clientProfileUid} records={record.billingCoverage ?? []} asOf={asOf} onChanged={() => onChanged("Second-user confirmation recorded.")} />
+        <BillingCoverageSection clientProfileUid={clientProfileUid} records={record.billingCoverage ?? []} asOf={asOf} onChanged={() => changed("Second-user confirmation recorded.")} />
       </div>
-      <ClientTermsSection clientProfileUid={clientProfileUid} record={record} asOf={asOf} canWrite={canWrite} onChanged={onChanged} />
+      <ClientTermsSection clientProfileUid={clientProfileUid} record={record} asOf={asOf} canWrite={canWrite} onChanged={changed} />
       <ClientAiPolicyCard clientProfileUid={clientProfileUid} />
       <ClientRestrictionCard clientProfileUid={clientProfileUid} />
-      <MatterIdentifierManagement clientProfileUid={clientProfileUid} canWrite={canWrite} formOpen={matterFormOpen} onCloseForm={() => setMatterFormOpen(false)} onChanged={onChanged} />
+      <MatterIdentifierManagement clientProfileUid={clientProfileUid} canWrite={canWrite} formOpen={matterFormOpen} onCloseForm={() => setMatterFormOpen(false)} onChanged={changed} />
     </section>
   );
 }

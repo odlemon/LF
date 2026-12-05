@@ -5,6 +5,7 @@ import { Input, Textarea } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { saveAgreement } from "@/lib/api/modules/ratebook.api";
 import { ActionError, Button, ClientField, Field, fieldText, gridClassName, helpClassName, insetClassName, useBillingAction, useBillingClients } from "./billing-ui";
+import { useRecordedClientNumber } from "./ClientNumberDrift";
 import { gradeLabel, type GradeLabels } from "./gradeLabels";
 import { RATE_TYPE_LABELS, type RatebookAgreement, type RatebookRateType } from "./ratebook.types";
 
@@ -42,6 +43,12 @@ export function AgreementForm({ agreement, clients, onSaved, gradeLabels = EMPTY
   gradeLabels?: GradeLabels;
 }) {
   const action = useBillingAction();
+  const [chosenClient, setChosenClient] = useState(agreement?.clientProfileUid ?? "");
+  const recordedNumber = useRecordedClientNumber(chosenClient || undefined);
+  const clientNumberText = agreement?.externalClientNumber && !chosenClient ? agreement.externalClientNumber
+    : !chosenClient ? "Choose a client"
+    : recordedNumber === undefined ? "Reading the client record…"
+    : recordedNumber === "" ? "Not recorded on the client yet" : recordedNumber;
   const candidates = Object.entries(agreement?.gradeRateCandidates ?? {}).filter(([, values]) => values.length > 1);
   const fixedScope = !!agreement?.previousAgreementUid;
   const [rateType, setRateType] = useState<string>(agreement?.rateType ?? "");
@@ -72,8 +79,8 @@ export function AgreementForm({ agreement, clients, onSaved, gradeLabels = EMPTY
       <ActionError message={action.error} />
       <fieldset disabled={action.busy} className="space-y-5">
         <div className={gridClassName}>
-          <ClientField clients={clients} defaultValue={agreement?.clientProfileUid} readOnly={fixedScope || agreement?.source === "ENGAGEMENT_PACK"} />
-          <Field label="External client number" hint="Taken from the client record."><Input value={agreement?.externalClientNumber ?? "From the client record"} readOnly disabled /></Field>
+          <ClientField clients={clients} defaultValue={agreement?.clientProfileUid} onChange={setChosenClient} readOnly={fixedScope || agreement?.source === "ENGAGEMENT_PACK"} />
+          <Field label="Client number" hint="Never typed here: it is read from the client record, where it is entered once."><Input value={clientNumberText} readOnly disabled /></Field>
           <Field label="Matter reference"><Input name="matterReference" defaultValue={agreement?.matterReference ?? ""} readOnly={fixedScope} placeholder="M-007" /></Field>
           <Field label="Currency"><Input name="currency" pattern="[A-Za-z]{3}" maxLength={3} defaultValue={agreement?.currency} readOnly={fixedScope || agreement?.source === "ENGAGEMENT_PACK"} placeholder="GBP" required /></Field>
           <Field label="Effective from"><Input name="effectiveFrom" type="date" defaultValue={agreement?.effectiveFrom ?? ""} /></Field>

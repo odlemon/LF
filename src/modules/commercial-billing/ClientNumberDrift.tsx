@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { getClientCoverage } from "@/lib/api/modules/client-coverage.api";
 import { localToday } from "@/lib/utils/format";
 import { useBillingQuery } from "./billing-ui";
@@ -28,4 +28,22 @@ export function ClientNumberDrift({ clientProfileUid, savedNumber, status }: { c
   return <span role="status" className="mt-1 block rounded-xl border border-amber-300 bg-amber-50 p-2 text-xs font-semibold text-amber-900">
     The client record now carries the number {current}. This version holds {savedNumber}. {action}
   </span>;
+}
+
+/** The PMS client number on a client's record today: a string, "" when none is recorded, undefined until known. */
+export function useRecordedClientNumber(clientProfileUid: string | undefined): string | undefined {
+  const [found, setFound] = useState<{ uid: string; number: string }>();
+  useEffect(() => {
+    if (!clientProfileUid) return;
+    const controller = new AbortController();
+    const today = localToday();
+    getClientCoverage(clientProfileUid, today, controller.signal).then((record) => {
+      const own = (record.externalIdentifiers ?? []).filter((item) => !item.supersededAt && item.systemNamespace === "PMS" && item.identifierType === "CLIENT"
+        && item.effectiveFrom <= today && (!item.effectiveTo || item.effectiveTo >= today))
+        .sort((a, b) => Number(a.clientProfileUid !== clientProfileUid) - Number(b.clientProfileUid !== clientProfileUid) || b.effectiveFrom.localeCompare(a.effectiveFrom))[0];
+      setFound({ uid: clientProfileUid, number: own?.identifierValue ?? "" });
+    }).catch(() => undefined);
+    return () => controller.abort();
+  }, [clientProfileUid]);
+  return found && found.uid === clientProfileUid ? found.number : undefined;
 }
