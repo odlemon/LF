@@ -163,6 +163,9 @@ export default function VolumeDiscountDetailPage() {
   const NOT_SHOWN = "Not shown: part of this programme is restricted";
   const scope = dashboard?.scope ?? program?.scope ?? null;
   const scopeClients = scope?.includesSubsidiaries ? scope.clients : [];
+  const clientLabel = clientName
+    || (scope?.clients ?? []).find((c) => c.clientProfileUid === program?.clientProfileUid)?.name
+    || program?.clientProfileUid;
   const minimumInvoices = dashboard?.minimumInvoices ?? 3;
   const creditsOwed = insufficient ? 0 : dashboard?.pendingCreditAmount ?? 0;
   const crossingsTotalPages = Math.max(1, Math.ceil(crossings.length / ROWS_PAGE_SIZE));
@@ -229,7 +232,7 @@ export default function VolumeDiscountDetailPage() {
             </Badge>
           </div>
           <p className="text-sm text-ink/60 mt-1">
-            Client: {clientName || program.clientProfileUid} • {program.currency}
+            Client: {clientLabel} • {program.currency}
           </p>
           {scopeClients.length > 0 && (
             <p className="text-sm text-ink/60 mt-1">
@@ -355,7 +358,7 @@ export default function VolumeDiscountDetailPage() {
           </div>
           <div>
             <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">Client</p>
-            <p className="text-ink mt-1">{clientName || program.clientProfileUid}</p>
+            <p className="text-ink mt-1">{clientLabel}</p>
           </div>
         </div>
       </div>

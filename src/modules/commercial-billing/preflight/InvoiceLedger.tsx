@@ -40,6 +40,19 @@ const EVENT_VARIANT: Partial<Record<LedgerEventType, BadgeVariant>> = {
   PAYMENT_REVERSED: "error", REFUND_ISSUED: "warning",
 };
 
+/** The invoice's own status says "Submitted" until money arrives; once the client has accepted it, say so. */
+function statusBadge(data: { events: LedgerEvent[]; reconciliation: { status: LedgerStatus } }): { label: string; variant: BadgeVariant } {
+  const status = data.reconciliation.status;
+  if (status === "SUBMITTED") {
+    const voided = new Set(data.events.filter((event) => event.type === "OUTCOME_VOIDED" && event.reversesEventUid).map((event) => event.reversesEventUid));
+    const decisions = data.events.filter((event) => !voided.has(event.uid) && ["ACCEPTED", "REJECTED", "REDUCED"].includes(event.type));
+    const latest = decisions[decisions.length - 1];
+    if (latest?.type === "ACCEPTED") return { label: "Accepted, awaiting payment", variant: "success" };
+    if (latest?.type === "REDUCED") return { label: "Reduced, awaiting payment", variant: "warning" };
+  }
+  return { label: humanLabel(status), variant: STATUS_VARIANT[status] };
+}
+
 const isMoney = (type: LedgerEventType) => MONEY_EVENT_TYPES.includes(type);
 /** Money leaving the firm's side of the balance is shown negative. */
 const isOutflow = (type: LedgerEventType) => type === "PAYMENT_REVERSED" || type === "REFUND_ISSUED";
@@ -78,7 +91,7 @@ export function InvoiceLedger({ invoiceUid, canWrite, onChanged }: { invoiceUid:
         title="Billing and payment ledger"
         description="Every submission, response, reduction and payment on this invoice, linked to the revision it concerns."
         actions={data && <>
-          <Badge size="md" variant={STATUS_VARIANT[data.reconciliation.status]}>{humanLabel(data.reconciliation.status)}</Badge>
+          {(() => { const badge = statusBadge(data); return <Badge size="md" variant={badge.variant}>{badge.label}</Badge>; })()}
           {canWrite && <Button variant="primary" aria-haspopup="dialog" onClick={() => setFormOpen(true)}>Record outcome</Button>}
         </>}
       />
@@ -354,7 +367,7 @@ function LedgerEventForm({ ledger, invoiceUid, onSaved, onCancel }: { ledger: Le
       <fieldset disabled={action.busy} className="min-w-0 space-y-4">
         <div className={gridClassName}>
           <SelectField label="Outcome" value={type} onChange={(value) => setType(value as LedgerEventType)} options={typeOptions} />
-          <Field label="Date it happened"><Input type="date" name="occurredOn" value={occurredOn} onChange={(event) => setOccurredOn(event.target.value)} required /></Field>
+          <Field label="Date it happened" hint="Required. Today or earlier."><Input type="date" name="occurredOn" value={occurredOn} max={localToday()} onChange={(event) => setOccurredOn(event.target.value)} required /></Field>
           {ledger.revisions.length > 1 && <SelectField label="Revision" value={checkUid} onChange={setCheckUid}
             options={[...ledger.revisions].reverse().map((revision) => ({ value: revision.checkUid, label: `Revision ${revision.revision}${revision.latest ? " (latest)" : ""}` }))} />}
           {type === "PAYMENT_REVERSED" && <SelectField label="Payment reversed" value={reverses} onChange={setReverses} required name="reverses" placeholder="Select payment"
@@ -372,13 +385,13 @@ function LedgerEventForm({ ledger, invoiceUid, onSaved, onCancel }: { ledger: Le
         {foreign && <div className={gridClassName}>
           <Field label={`FX rate (${invoiceCurrency} per ${currency || "unit"})`}><Input name="fxRate" inputMode="decimal" required pattern="[0-9]+([.][0-9]+)?" className="text-right tabular-nums" /></Field>
           <SelectField label="Rate source" value={fxRateSource} onChange={(value) => setFxRateSource(value as FxRateSource)} options={FX_RATE_SOURCES.map((value) => ({ value, label: value === "ECB" ? "ECB reference rate" : humanLabel(value) }))} />
-          <Field label="Rate date"><DatePicker value={fxRateDate} onChange={setFxRateDate} placeholder="Select date" /></Field>
+          <Field label="Rate date" hint="Required. Today or earlier."><DatePicker value={fxRateDate} onChange={setFxRateDate} placeholder="Select date" /></Field>
           <Field label={`Settled in ${invoiceCurrency}`} hint="Optional. Leave empty to apply the rate."><Input name="settled" inputMode="decimal" pattern="[0-9]+([.][0-9]+)?" className="text-right tabular-nums" /></Field>
         </div>}
 
         <div className={gridClassName}>
           <SelectField label="Source" value={namespace} onChange={(value) => setNamespace(value as SourceNamespace)} options={SOURCE_NAMESPACES.map((value) => ({ value, label: value === "PMS" ? "Practice management" : humanLabel(value) }))} />
-          <Field label="Source system" hint={namespace === "MANUAL" ? "Bank, platform or PMS name" : undefined}><Input name="sourceSystem" maxLength={64} placeholder="e.g. TYMETRIX or BARCLAYS" /></Field>
+          <Field label="Source system" hint="Bank, platform or PMS name. Letters, digits and . _ : - only, no spaces."><Input name="sourceSystem" maxLength={64} pattern="[A-Za-z0-9][A-Za-z0-9._:\-]*" title="Letters, digits and . _ : - only, no spaces" placeholder="e.g. TYMETRIX or BARCLAYS" /></Field>
           <Field label="Transaction ID" hint={money_ ? "Optional. A payment without a transaction ID still counts, but is flagged unverified." : "The platform's submission or response ID"}><Input name="sourceTransactionId" maxLength={256} /></Field>
           <Field label="Reference"><Input name="sourceReference" maxLength={256} placeholder="Remittance or document reference" /></Field>
           {type !== "SUBMITTED" && type !== "PAYMENT_RECEIVED" && <>
