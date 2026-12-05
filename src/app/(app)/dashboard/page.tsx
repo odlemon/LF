@@ -10,6 +10,7 @@ import {
 } from "@/modules/dashboard/charts";
 import { useFirmDashboard } from "@/modules/dashboard/useFirmDashboard";
 import { WorkspaceDashboard } from "@/modules/dashboard/WorkspaceDashboard";
+import { ClientFirstPassPanel } from "@/modules/dashboard/ClientFirstPass";
 import { canViewFirmDashboard } from "@/lib/utils/dashboardAccess";
 import { HiOutlineArrowRight, HiOutlineScale } from "react-icons/hi";
 
@@ -304,6 +305,7 @@ export default function DashboardPage() {
                 </div>
               ))}
             </dl>
+            <ClientFirstPassPanel firmWide={{ value: snapshot.invoiceFirstPass === "--" ? snapshot.invoiceFirstPassNote : `${snapshot.invoiceFirstPass} (${snapshot.invoiceFirstPassNote})`, note: snapshot.invoiceFirstPassScope ?? "" }} />
             <p className="mt-4 text-[11px] leading-relaxed text-ink/60">
               Invoices accepted first time: {snapshot.invoiceFirstPassNote}. {(snapshot.invoiceFirstPassScope || "Counts every currency, firm-wide").replace(/\.?$/, ".")}{(snapshot.invoiceFirstPassByCurrency?.length ?? 0) > 1 ? ` By currency: ${snapshot.invoiceFirstPassByCurrency?.map((c) => `${c.currency} ${c.accepted} of ${c.decided}`).join(", ")}.` : ""} It reads the same outcome ledger as
               Analytics and the Preflight reports; a reduced invoice does not count as first time.

@@ -13,8 +13,8 @@ import type {
 } from "@/modules/volume-discount/types";
 
 export const volumeDiscountApi = {
-  listPrograms: async (): Promise<VolumeDiscountProgram[]> => {
-    const res = await apiClient.get(ENDPOINTS.VOLUME_DISCOUNT.LIST);
+  listPrograms: async (clientProfileUid?: string): Promise<VolumeDiscountProgram[]> => {
+    const res = await apiClient.get(ENDPOINTS.VOLUME_DISCOUNT.LIST, clientProfileUid ? { params: { clientProfileUid } } : undefined);
     return res.data as VolumeDiscountProgram[];
   },
 
