@@ -138,14 +138,19 @@ export function RestrictedClientsList() {
           <p className={eyebrowClassName}>Firm policy</p>
           <h2 id="restricted-clients" className="mt-1 text-lg font-bold tracking-tight text-ink">Restricted clients</h2>
           <p className={`${helpClassName} mt-1`}>
-            No AI is used for these clients. Add or lift a restriction from the client&apos;s coverage page.
+            No AI is used for these clients. Each row says why: on the restricted list, policy not permitted, or no policy
+            recorded yet. Add or lift a restriction, or record a policy, from the client&apos;s coverage page.
           </p>
         </div>
-        {data && rows.length > 0 && <Badge variant="neutral">{rows.length} restricted</Badge>}
+        {data && rows.length > 0 && (
+          <Badge variant="neutral">
+            {rows.filter((row) => row.restricted).length} restricted, {rows.length} with AI blocked
+          </Badge>
+        )}
       </div>
       <div className="mt-4">
         {!data ? <QueryFeedback loading={loading} error={error} reload={reload} /> : rows.length === 0 ? (
-          <EmptyNote>No clients are restricted.</EmptyNote>
+          <EmptyNote>No client is blocked from AI.</EmptyNote>
         ) : (
           <>
             {rows.length > 8 && (
@@ -153,14 +158,14 @@ export function RestrictedClientsList() {
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search restricted clients"
-                aria-label="Search restricted clients"
+                placeholder="Search clients"
+                aria-label="Search clients"
                 className="mb-3"
               />
             )}
             <div className="max-h-80 overflow-y-auto rounded-xl border border-border px-4">
               {shown.length === 0 ? (
-                <p className={`${helpClassName} py-4`}>No restricted client matches &ldquo;{query.trim()}&rdquo;.</p>
+                <p className={`${helpClassName} py-4`}>No blocked client matches &ldquo;{query.trim()}&rdquo;.</p>
               ) : (
                 <ul className="divide-y divide-border">
                   {shown.map((row) => (
@@ -169,9 +174,12 @@ export function RestrictedClientsList() {
                         <p className="truncate text-sm font-bold text-ink">{row.clientName}</p>
                         {row.restrictionReason && <p className={`${helpClassName} line-clamp-2`}>{row.restrictionReason}</p>}
                       </div>
-                      <p className="shrink-0 text-xs tabular-nums text-ink/60">
-                        {row.restrictedAt ? formatDate(row.restrictedAt) : ""}
-                      </p>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <Badge variant={row.restricted ? "error" : "neutral"}>{restrictionPill(row)}</Badge>
+                        {row.restrictedAt && (
+                          <span className="text-xs tabular-nums text-ink/60">{formatDate(row.restrictedAt)}</span>
+                        )}
+                      </div>
                     </li>
                   ))}
                 </ul>
