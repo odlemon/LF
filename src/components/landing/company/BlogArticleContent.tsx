@@ -35,7 +35,7 @@ const BODIES: Record<string, string[]> = {
   ],
   "pricing-data-is-privileged": [
     "Rate cards, OCGs, realization, and negotiation history reveal how a firm competes. Treating that data like ordinary SaaS telemetry is a category error.",
-    "Enterprise buyers should insist on workspace isolation, a stated hosting region, ethical wall enforcement, audit logs, and a ban on training models on Customer Data.",
+    "Enterprise buyers should insist on workspace isolation, ethical wall enforcement, audit logs, and a ban on training models on Customer Data.",
     "Lysp is built around those requirements - because privileged commercial data deserves the same seriousness as privileged legal content.",
   ],
   "usage-based-pricing-for-law-firms": [

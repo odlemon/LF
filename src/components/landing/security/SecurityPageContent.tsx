@@ -40,7 +40,7 @@ const CONTROL_DOMAINS = [
   {
     id: "encryption",
     title: "Hosting & storage",
-    summary: "Where firm data lives, and what is kept.",
+    summary: "How firm data is separated, and what is kept.",
     points: [
       "Each firm's data is held in its own workspace, separate from every other firm's",
       "Model provider credentials are encrypted before they are stored and never returned by the API",
@@ -373,14 +373,14 @@ export function SecurityPageContent() {
       </section>
 
       {/* Regions */}
-      <section id="residency" className="relative scroll-mt-28">
+      <section id="data-processing" className="relative scroll-mt-28">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-8 lg:px-10 py-16 sm:py-20">
           <div className="max-w-2xl">
             <p className="text-[11px] font-semibold tracking-[0.22em] uppercase text-[#0a0a0a]/60">
               Data processing
             </p>
             <h2 className="mt-3 text-2xl sm:text-3xl font-semibold tracking-tight text-balance">
-              Where your data lives, and who processes it.
+              How your data is separated, and who processes it.
             </h2>
             <p className="mt-3 text-[15px] text-[#0a0a0a]/60 leading-relaxed">
               {HOSTING_STATEMENT} {AI_PROCESSING_STATEMENT}
@@ -485,7 +485,7 @@ export function SecurityPageContent() {
                 Answers counsel and infosec ask first.
               </h2>
               <p className="mt-3 text-[14px] text-[#0a0a0a]/60 leading-relaxed">
-                Encryption, residency, access, training bans, and audit cadence - in plain language.
+                Encryption, data handling, access, training bans, and audit cadence - in plain language.
               </p>
             </div>
 

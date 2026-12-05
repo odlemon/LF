@@ -82,7 +82,7 @@ const SECTIONS = [
   },
   {
     id: "international",
-    title: "International transfers and residency",
+    title: "International transfers and AI processing",
     body: [
       HOSTING_STATEMENT,
       AI_PROCESSING_STATEMENT,
