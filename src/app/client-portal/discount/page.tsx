@@ -113,7 +113,7 @@ export default function ClientDiscountStatusPage() {
           programs.map((program) => {
             const dashboard = dashboards[program.uid];
             const progress = dashboard?.nextThreshold
-              ? Math.min(100, (dashboard.cumulativeSpend / dashboard.nextThreshold) * 100)
+              ? Math.min(100, ((dashboard.cumulativeSpend ?? 0) / dashboard.nextThreshold) * 100)
               : 100;
 
             return (
@@ -154,9 +154,11 @@ export default function ClientDiscountStatusPage() {
                         {dashboard.currentTierName || "No tier"} ({dashboard.currentDiscountPct}% off)
                       </span>
                       <span className="tabular-nums text-ink/60">
-                        {dashboard.billedSpendRecords === 0
-                          ? "No billed spend recorded"
-                          : `${formatMoney(dashboard.cumulativeSpend, program.currency)} billed`}
+                        {dashboard.cumulativeSpend == null
+                          ? (dashboard.insufficientInvoicesMessage || dashboard.manualSpendNote || "—")
+                          : dashboard.billedSpendRecords === 0
+                            ? "No billed spend recorded"
+                            : `${formatMoney(dashboard.cumulativeSpend, program.currency)} billed`}
                       </span>
                     </div>
                     <div className="h-3 overflow-hidden rounded-full bg-field">
@@ -168,7 +170,7 @@ export default function ClientDiscountStatusPage() {
                     {dashboard.nextTierName && (
                       <p className="text-xs text-ink/60">
                         {formatMoney(
-                          (dashboard.nextThreshold ?? 0) - dashboard.cumulativeSpend,
+                          (dashboard.nextThreshold ?? 0) - (dashboard.cumulativeSpend ?? 0),
                           program.currency
                         )}{" "}
                         more to reach {dashboard.nextTierName} ({dashboard.nextDiscountPct}% off)

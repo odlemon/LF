@@ -249,7 +249,7 @@ export default function VolumeDiscountsPage() {
                           </Badge>
                         </td>
                         <td className="px-6 py-4.5 tabular-nums font-medium">
-                          {dashboard
+                          {dashboard && dashboard.cumulativeSpend != null
                             ? formatMoney(dashboard.cumulativeSpend, program.currency)
                             : "—"}
                         </td>

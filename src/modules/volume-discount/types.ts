@@ -22,7 +22,8 @@ export interface ClientSpendRecord {
   uid: string;
   programUid: string;
   invoiceReference?: string;
-  amount: number;
+  /** Null for a restricted viewer while the visible decided count is below the minimum. */
+  amount: number | null;
   currency: string;
   spendDate: string;
   source: "MANUAL" | "AUTOMATED" | "INVOICE";
@@ -31,6 +32,11 @@ export interface ClientSpendRecord {
   sample?: boolean;
   /** Group programmes: the client (parent or subsidiary) that the invoice belongs to. */
   sourceClientName?: string | null;
+  /** D-103: typed-in spend; never verified against an invoice. */
+  manual?: boolean;
+  verified?: boolean;
+  countedTowardsTier?: boolean;
+  label?: string | null;
 }
 
 export interface TierChangeEvent {
@@ -64,7 +70,7 @@ export interface VolumeDiscountDashboard {
   periodStart: string;
   periodEnd: string;
   /** Billed spend of accepted invoices net of reductions, plus manual entries. Cash is not counted. */
-  cumulativeSpend: number;
+  cumulativeSpend: number | null;
   /** Payments received for this programme; shown beside the tier measure, never counted in it. */
   cashReceived?: number;
   /** Billed or manual spend records behind the tier measure; 0 means no billed spend is recorded. */
@@ -100,6 +106,14 @@ export interface VolumeDiscountDashboard {
   recordedInvoiceCount?: number;
   /** Which clients the programme counts; present on group programmes. */
   scope?: ProgrammeScope | null;
+  /** D-103: typed-in spend listed but not counted because too few invoices are decided. */
+  manualSpendNotCounted?: number | null;
+  /** D-103: typed-in spend included now that the minimum is met. */
+  manualSpendIncluded?: number | null;
+  manualSpendNote?: string | null;
+  excludedBeforePeriod?: number;
+  excludedAfterPeriod?: number;
+  excludedOutcomesNote?: string | null;
 }
 
 export interface ProgrammeScope {

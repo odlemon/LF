@@ -23,6 +23,11 @@ function pct(value: number | null) {
   return value == null ? "—" : `${value.toFixed(1)}%`;
 }
 
+/** D-103: the server's too-few wording where a figure is withheld; the dash alone otherwise. */
+function Withheld({ value, message }: { value: number | null; message?: string | null }) {
+  return value == null && message ? <span className="block text-[11px] font-normal leading-4 text-ink/55">{message}</span> : null;
+}
+
 function Sample({ row }: { row: MeasuredRow }) {
   const c = row.completeness;
   return (
@@ -63,6 +68,7 @@ export function MeasuredOutcomesSection({ period, clientProfileUid, compact = fa
           <EmptyState title="No measured outcomes yet" description="Record submissions, responses and payments on Preflight invoices to measure realisation." />
         ) : (
           <>
+            {data.scopeNote && <p role="note" className={helpClassName}>{data.scopeNote}</p>}
             {data.currencyNote && <p role="note" className={helpClassName}>{data.currencyNote}</p>}
             <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {data.totalsByCurrency.map((row) => (
@@ -73,6 +79,7 @@ export function MeasuredOutcomesSection({ period, clientProfileUid, compact = fa
                   </div>
                   <p className="mt-2 text-2xl font-bold tabular-nums text-ink">{percent(row.measuredRealisation)}</p>
                   <p className={helpClassName}>Measured realisation</p>
+                  <Withheld value={row.measuredRealisation} message={row.realisationMessage} />
                   <p
                     className="mt-1 text-[11px] leading-4 text-ink/65 tabular-nums"
                     title="Realisation is paid net divided by the billed amount of reconciled invoices only. Billed on unreconciled invoices is shown in the Billed figure but is not in the denominator."
@@ -84,7 +91,7 @@ export function MeasuredOutcomesSection({ period, clientProfileUid, compact = fa
                     <div><dt className={labelClassName}>Paid net</dt><dd className="truncate font-semibold">{amount(row.paidNet, row.currency)}</dd></div>
                     <div><dt className={labelClassName}>Reductions</dt><dd className="truncate font-semibold">{amount(row.clientReductions, row.currency)}</dd></div>
                     <div><dt className={labelClassName}>Write-downs / offs</dt><dd className="truncate font-semibold">{amount(row.writeDowns + row.writeOffs, row.currency)}</dd></div>
-                    <div><dt className={labelClassName}>First-pass accepted</dt><dd className="font-semibold">{pct(row.firstPassAcceptancePct)}</dd></div>
+                    <div><dt className={labelClassName}>First-pass accepted</dt><dd className="font-semibold">{pct(row.firstPassAcceptancePct)}<Withheld value={row.firstPassAcceptancePct} message={row.firstPassMessage} /></dd></div>
                     <div><dt className={labelClassName}>Median days to cash</dt><dd className="font-semibold">{days(row.medianDaysToCash)}</dd></div>
                   </dl>
                   <div className="mt-3"><Sample row={row} /></div>
@@ -119,8 +126,8 @@ export function MeasuredOutcomesSection({ period, clientProfileUid, compact = fa
                         <td className={numericTdClassName}>{amount(row.clientReductions, row.currency)}</td>
                         <td className={numericTdClassName}>{amount(row.writeDowns + row.writeOffs, row.currency)}</td>
                         <td className={numericTdClassName}>{amount(row.paidNet, row.currency)}</td>
-                        <td className={numericTdClassName}>{percent(row.measuredRealisation)}</td>
-                        <td className={numericTdClassName}>{pct(row.firstPassAcceptancePct)}<span className="block text-[11px] text-ink/50">n={row.completeness.decidedInvoices}</span></td>
+                        <td className={numericTdClassName}>{percent(row.measuredRealisation)}<Withheld value={row.measuredRealisation} message={row.realisationMessage} /></td>
+                        <td className={numericTdClassName}>{pct(row.firstPassAcceptancePct)}<Withheld value={row.firstPassAcceptancePct} message={row.firstPassMessage} /><span className="block text-[11px] text-ink/50">n={row.completeness.decidedInvoices}</span></td>
                         <td className={numericTdClassName}>{days(row.medianDaysToCash)}<span className="block text-[11px] text-ink/50">n={row.completeness.paidInvoices}</span></td>
                         <td className={tdClassName}><Badge variant={CONFIDENCE[row.completeness.confidence]}>{row.completeness.confidence.toLowerCase()}</Badge><Sample row={row} /></td>
                       </tr>
@@ -130,7 +137,7 @@ export function MeasuredOutcomesSection({ period, clientProfileUid, compact = fa
               </TableCard>
             )}
             <p className={helpClassName}>
-              {data.basis} Ratios need at least {data.minimumSample} observations; below that they show as “—”.
+              {data.basis} Ratios need at least {data.minimumSample} observations; below that they show as “—”.{data.tooFewMessage ? ` ${data.tooFewMessage}` : ""}
               {data.truncated && " Only the most recent invoices were read; narrow the period for a complete view."}
             </p>
           </>

@@ -10,6 +10,7 @@ import { useAnalyticsScope } from "@/modules/analytics/useAnalyticsScope";
 import { Skeleton, SkeletonInline } from "@/components/ui/Skeleton";
 import { usePermission } from "@/hooks/usePermission";
 import { PERMISSIONS } from "@/lib/utils/permissions";
+import { figureLabelText, groupScopeLine, serverMessageOr } from "@/modules/dashboard/firstPassText";
 import type { PreflightReport } from "@/modules/commercial-billing/reports/preflight-reports.types";
 import type { VolumeDiscountDashboard, VolumeDiscountProgram } from "@/modules/volume-discount/types";
 
@@ -18,8 +19,6 @@ type Part<T> = { state: "idle" | "loading" | "error" | "none"; data?: T };
 const pct = (v: number | null | undefined) => (v == null ? null : `${v.toFixed(1)}%`);
 const soFar = (n: number) => (n === 0 ? "none so far" : `${n} so far`);
 const tooFew = (min: number, n: number) => `Too few invoices: needs ${min} with an outcome; ${soFar(n)}`;
-/** The server words an empty count as "0 so far"; the tiles say "none so far", so the strip does too. */
-const plainCount = (text: string) => text.replace(/0 so far/g, "none so far");
 const PICKER_CAP = 50;
 const money = (v: number | null | undefined, currency: string) => {
   if (v == null) return "—";
@@ -208,15 +207,15 @@ export function ClientFirstPassPanel({ firmWide }: { firmWide: { value: string; 
   };
 
   const first = pass.data;
-  const dashboardText = first ? (first.insufficientInvoices ? tooFew(first.minimumInvoices, first.decided) : pct(first.firstPassAcceptance)) : null;
+  const dashboardText = first ? (first.insufficientInvoices ? serverMessageOr(first.message, tooFew(first.minimumInvoices, first.decided)) : pct(first.firstPassAcceptance)) : null;
 
   const reportRate = report.data?.overall.firstPassAcceptance;
-  const reportText = reportRate ? (reportRate.sufficient && reportRate.percent !== null ? pct(reportRate.percent) : tooFew(report.data?.minimumSample ?? 3, reportRate.n)) : null;
+  const reportText = reportRate ? (reportRate.sufficient && reportRate.percent !== null ? pct(reportRate.percent) : serverMessageOr(report.data?.overall.firstPassMessage, tooFew(report.data?.minimumSample ?? 3, reportRate.n))) : null;
   const analyticsTotals = analytics.data?.totalsByCurrency ?? [];
   const analyticsDecided = analyticsTotals.reduce((n, r) => n + r.completeness.decidedInvoices, 0);
   const singleCurrency = analyticsTotals.length <= 1;
   const analyticsMin = analytics.data?.minimumSample ?? 3;
-  const analyticsFigure = (r: (typeof analyticsTotals)[number]) => (r.firstPassAcceptancePct != null ? pct(r.firstPassAcceptancePct) : tooFew(analyticsMin, r.completeness.decidedInvoices));
+  const analyticsFigure = (r: (typeof analyticsTotals)[number]) => (r.firstPassAcceptancePct != null ? pct(r.firstPassAcceptancePct) : serverMessageOr(r.firstPassMessage, tooFew(analyticsMin, r.completeness.decidedInvoices)));
   const analyticsText = analytics.data ? (singleCurrency ? (analyticsTotals[0] ? analyticsFigure(analyticsTotals[0]) : tooFew(analyticsMin, analyticsDecided)) : null) : null;
 
   // Compare like with like. The dashboard and the report count every currency together; Analytics counts one currency
@@ -260,12 +259,15 @@ export function ClientFirstPassPanel({ firmWide }: { firmWide: { value: string; 
           <div className="rounded-2xl border border-border bg-field/40 p-4">
             <p className="text-[10px] font-bold uppercase tracking-wider text-ink/60">{first.clientName ?? "Client"} · invoices accepted first time</p>
             {first.insufficientInvoices ? (
-              <p className="mt-1 text-sm font-semibold text-ink" data-testid="first-pass-value">{plainCount(first.message ?? "")}</p>
+              <p className="mt-1 text-sm font-semibold text-ink" data-testid="first-pass-value">{serverMessageOr(first.message, tooFew(first.minimumInvoices, first.decided))}</p>
             ) : (
               <>
-                <p className="mt-1 text-2xl font-bold tabular-nums text-ink" data-testid="first-pass-value">{pct(first.firstPassAcceptance)}</p>
+                <p className="mt-1 text-2xl font-bold tabular-nums text-ink" data-testid="first-pass-value">{pct(first.firstPassAcceptance)}{figureLabelText(first.figureLabel) && <span className="ml-2 text-xs font-normal text-ink/60" data-testid="first-pass-label">({figureLabelText(first.figureLabel)})</span>}</p>
                 <p className="text-xs text-ink/60 tabular-nums">{first.accepted} of {first.decided} invoices accepted first time</p>
               </>
+            )}
+            {groupScopeLine(first.includesSubsidiaries, first.scope) && (
+              <p className="mt-1 text-[11px] text-ink/60" data-testid="first-pass-scope">{groupScopeLine(first.includesSubsidiaries, first.scope)}{first.restrictedView ? " Some entities are restricted for you and are not counted." : ""}</p>
             )}
             {first.currencyBreakdown.length > 0 && (
               <p className="mt-1 text-[11px] text-ink/60 tabular-nums">
@@ -286,7 +288,7 @@ export function ClientFirstPassPanel({ firmWide }: { firmWide: { value: string; 
                   <dd className="text-ink">
                     {analytics.state === "loading" ? <SkeletonInline label="Loading measured outcomes" className="w-40" /> : analytics.state === "error" ? "Could not load." : analytics.data && analyticsTotals.length === 0 ? "No measured outcomes yet" : analyticsTotals.map((r) => (
                       <span key={r.currency} className="block tabular-nums">
-                        {r.currency}: first pass: {analyticsFigure(r)}; realisation {r.measuredRealisation != null ? pct(r.measuredRealisation * 100) : `— (needs ${analyticsMin} reconciled invoices; ${soFar(r.completeness.reconciledInvoices)})`}
+                        {r.currency}: first pass: {analyticsFigure(r)}; realisation {r.measuredRealisation != null ? pct(r.measuredRealisation * 100) : `— (${serverMessageOr(r.realisationMessage, `needs ${analyticsMin} reconciled invoices; ${soFar(r.completeness.reconciledInvoices)}`)})`}
                       </span>
                     ))}
                   </dd>
@@ -298,8 +300,8 @@ export function ClientFirstPassPanel({ firmWide }: { firmWide: { value: string; 
                   <dt className="text-[11px] font-semibold text-ink/60">Volume programme{programme.data ? <> <Link className="underline underline-offset-2" href={`/settings/volume-discounts/${programme.data.program.uid}`}>open</Link></> : null}</dt>
                   <dd className="text-ink">
                     {programme.state === "loading" ? <SkeletonInline label="Loading volume programme" className="w-40" /> : programme.state === "error" ? "Could not load." : programme.state === "none" ? "No volume programme for this client" : programme.data ? (
-                      programme.data.dash.insufficientInvoices ? (
-                        <span>{plainCount(programme.data.dash.insufficientInvoicesMessage ?? "") || tooFew(programme.data.dash.minimumInvoices ?? 3, programme.data.dash.decidedInvoiceCount ?? 0)}</span>
+                      programme.data.dash.insufficientInvoices || programme.data.dash.cumulativeSpend == null ? (
+                        <span>{serverMessageOr(programme.data.dash.insufficientInvoicesMessage ?? programme.data.dash.manualSpendNote, tooFew(programme.data.dash.minimumInvoices ?? 3, programme.data.dash.decidedInvoiceCount ?? 0))}</span>
                       ) : (
                         <span className="tabular-nums">Billed spend {money(programme.data.dash.cumulativeSpend, programme.data.dash.currency)}, tier {programme.data.dash.currentTierName ?? "none so far"}{programme.data.dash.currentDiscountPct != null ? ` (${programme.data.dash.currentDiscountPct}%)` : ""} · {programme.data.dash.decidedInvoiceCount ?? 0} invoices</span>
                       )

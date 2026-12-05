@@ -58,12 +58,14 @@ function Bar({ percent, label }: { percent: number; label: string }) {
   );
 }
 
-function Insufficient({ n, min }: { n: number; min: number }) {
+function Insufficient({ n, min, message }: { n: number; min: number; message?: string | null }) {
+  // D-103: the server words the too-few state; its message is shown verbatim when it sent one.
+  if (message) return <span className="text-xs text-ink/50" title={`At least ${min} invoices with an outcome are needed`}>{message}</span>;
   return <span className="whitespace-nowrap text-xs text-ink/50" title={`At least ${min} invoices with an outcome are needed`}>Insufficient data: needs {min} invoices with an outcome; {n} so far</span>;
 }
 
-function RateCell({ rate, min, withBar = false }: { rate: ReportRate; min: number; withBar?: boolean }) {
-  if (!rate.sufficient || rate.percent === null) return <Insufficient n={rate.n} min={min} />;
+function RateCell({ rate, min, withBar = false, message }: { rate: ReportRate; min: number; withBar?: boolean; message?: string | null }) {
+  if (!rate.sufficient || rate.percent === null) return <Insufficient n={rate.n} min={min} message={message} />;
   return (
     <div className="flex min-w-28 flex-col gap-1.5">
       <span className="whitespace-nowrap font-semibold tabular-nums text-ink">{rate.percent.toFixed(1)}% <span className="text-xs font-normal text-ink/50">{rate.count} of {rate.n}</span></span>
@@ -243,7 +245,7 @@ function fileStem(report: PreflightReport) {
 
 /** One currency or several: with several, say plainly that the headline combines them and show each. */
 function firstPassNote(row: ReportGroupRow) {
-  const base = `Of ${row.decidedInvoices.toLocaleString()} invoices with a recorded decision`;
+  const base = `Of ${row.decidedInvoices.toLocaleString()} invoices with a recorded decision${row.firstPassLabel ? ` (${row.firstPassLabel})` : ""}`;
   const currencies = row.firstPassByCurrency ?? [];
   if (currencies.length < 2) return base;
   const combined = row.firstPassAcceptance.sufficient && row.firstPassAcceptance.percent !== null
@@ -259,9 +261,10 @@ function ReportBody({ report, groupBy, onGroupBy }: { report: PreflightReport; g
 
   return (
     <>
+      {report.scopeNote && <p role="note" className="text-xs text-ink/60" data-testid="report-scope-note">{report.scopeNote}</p>}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi label="First-pass acceptance" basis="RECORDED" note={firstPassNote(overall)}>
-          {overall.firstPassAcceptance.sufficient && overall.firstPassAcceptance.percent !== null ? `${overall.firstPassAcceptance.percent.toFixed(1)}%` : <Insufficient n={overall.firstPassAcceptance.n} min={min} />}
+          {overall.firstPassAcceptance.sufficient && overall.firstPassAcceptance.percent !== null ? `${overall.firstPassAcceptance.percent.toFixed(1)}%` : <Insufficient n={overall.firstPassAcceptance.n} min={min} message={overall.firstPassMessage} />}
         </Kpi>
         <Kpi label="First check to decision" basis="RECORDED" note={overall.checkToOutcome.sufficient ? `Median · p90 ${days(overall.checkToOutcome.p90Days)} · n=${overall.checkToOutcome.n}` : "Median days to the first recorded decision"}>
           {overall.checkToOutcome.sufficient ? days(overall.checkToOutcome.medianDays) : <Insufficient n={overall.checkToOutcome.n} min={min} />}
@@ -314,7 +317,7 @@ function ReportBody({ report, groupBy, onGroupBy }: { report: PreflightReport; g
                       <td className={`${tdClassName} font-semibold text-ink`}>{row.label}</td>
                       <td className={`${tdClassName} text-right tabular-nums text-ink/70`}>{row.invoicesChecked.toLocaleString()}</td>
                       <td className={`${tdClassName} text-right tabular-nums text-ink/70`}>{row.decidedInvoices.toLocaleString()}</td>
-                      <td className={tdClassName}><RateCell rate={row.firstPassAcceptance} min={min} withBar /></td>
+                      <td className={tdClassName}><RateCell rate={row.firstPassAcceptance} min={min} withBar message={row.firstPassMessage} /></td>
                     </tr>
                   ))}
                 </tbody>

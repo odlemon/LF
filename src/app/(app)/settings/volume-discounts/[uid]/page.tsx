@@ -272,6 +272,18 @@ export default function VolumeDiscountDetailPage() {
           {dashboard.insufficientInvoicesMessage || `Not enough invoices yet (${dashboard.decidedInvoiceCount ?? 0} of ${minimumInvoices}): tier is not calculated.`}
         </p>
       )}
+      {dashboard.manualSpendNote && (
+        <p role="note" className="text-xs text-ink/70" data-testid="manual-spend-note">{dashboard.manualSpendNote}</p>
+      )}
+      {!dashboard.manualSpendNote && (dashboard.manualSpendNotCounted ?? 0) > 0 && (
+        <p role="note" className="text-xs text-ink/70">Manual, unverified spend of {formatMoney(dashboard.manualSpendNotCounted ?? 0, program.currency)} is listed but not counted yet.</p>
+      )}
+      {!dashboard.manualSpendNote && (dashboard.manualSpendIncluded ?? 0) > 0 && (
+        <p role="note" className="text-xs text-ink/70">Includes manual, unverified spend of {formatMoney(dashboard.manualSpendIncluded ?? 0, program.currency)}.</p>
+      )}
+      {dashboard.excludedOutcomesNote && (
+        <p role="note" className="text-xs text-ink/70" data-testid="excluded-outcomes-note">{dashboard.excludedOutcomesNote}</p>
+      )}
       {(dashboard.skippedForCurrency?.count ?? 0) > 0 && (
         <p role="note" className="text-xs text-ink/70">
           {dashboard.skippedForCurrency?.note || `${dashboard.skippedForCurrency?.count} invoices in other currencies are not counted in this ${program.currency} programme.`}
@@ -287,12 +299,17 @@ export default function VolumeDiscountDetailPage() {
           <p className="mt-2 text-xl font-semibold tracking-tight text-ink tabular-nums sm:text-2xl">
             {insufficient
               ? "Not shown until " + minimumInvoices + " invoices"
-              : dashboard.billedSpendRecords === 0
-                ? "No billed spend recorded"
-                : formatMoney(dashboard.cumulativeSpend ?? 0, program.currency)}
+              : dashboard.cumulativeSpend == null
+                ? "—"
+                : dashboard.billedSpendRecords === 0
+                  ? "No billed spend recorded"
+                  : formatMoney(dashboard.cumulativeSpend, program.currency)}
           </p>
           {insufficient && (
             <p className="text-xs text-ink/60 mt-1">{dashboard.recordedInvoiceCount ?? dashboard.decidedInvoiceCount ?? 0} of {minimumInvoices} invoices recorded</p>
+          )}
+          {!insufficient && dashboard.cumulativeSpend == null && (
+            <p className="text-xs text-ink/60 mt-1">{dashboard.insufficientInvoicesMessage || dashboard.restrictedViewNote || "Not shown: counts are limited to the clients you can see."}</p>
           )}
           {!insufficient && dashboard.cashReceived != null && (
             <p className="text-xs text-ink/60 mt-1">Cash received: {formatMoney(dashboard.cashReceived, program.currency)} (not counted towards tiers)</p>
@@ -505,9 +522,9 @@ export default function VolumeDiscountDetailPage() {
                       <td className="px-4 py-3">{formatDate(record.spendDate)}</td>
                       <td className="px-4 py-3">{record.invoiceReference || "—"}</td>
                       {hasClientColumn && <td className="px-4 py-3">{record.sourceClientName || "—"}</td>}
-                      <td className="px-4 py-3 tabular-nums">{formatMoney(record.amount, record.currency)}</td>
+                      <td className="px-4 py-3 tabular-nums">{record.amount == null ? <span title={dashboard.restrictedViewNote || dashboard.insufficientInvoicesMessage || "Not shown: counts are limited to the clients you can see."}>—</span> : formatMoney(record.amount, record.currency)}</td>
                       <td className="px-4 py-3">
-                        <Badge>{spendBasisLabel(record.basis, record.source)}</Badge>{record.sample && record.basis !== "DEMO" && <Badge variant="warning">Sample</Badge>}
+                        <Badge>{spendBasisLabel(record.basis, record.source)}</Badge>{record.manual && !record.verified && <Badge variant="warning">Manual, unverified</Badge>}{record.label && <span className="ml-2 text-xs text-ink/60">{record.label}</span>}{record.sample && record.basis !== "DEMO" && <Badge variant="warning">Sample</Badge>}
                       </td>
                     </tr>
                   ))}

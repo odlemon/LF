@@ -33,6 +33,9 @@ export interface MeasuredRow {
     unverifiedPaymentInvoices?: number;
     confidence: MeasuredConfidence;
   };
+  /** D-103: the server's too-few wording for the figure that is withheld. */
+  firstPassMessage?: string | null;
+  realisationMessage?: string | null;
 }
 
 export interface MeasuredOutcomes {
@@ -50,6 +53,9 @@ export interface MeasuredOutcomes {
   generatedAt: string;
   currencies?: string[];
   currencyNote?: string | null;
+  scope?: { entities?: { uid: string; name: string }[]; group?: boolean; note?: string | null; restricted?: boolean } | null;
+  scopeNote?: string | null;
+  tooFewMessage?: string | null;
 }
 
 export async function getMeasuredOutcomes(

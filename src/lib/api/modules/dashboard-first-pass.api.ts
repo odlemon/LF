@@ -16,6 +16,18 @@ export interface ClientFirstPass {
   message: string | null;
   currencyBreakdown: { currency: string; decided: number; accepted: number }[];
   scopeNote: string;
+  /** D-103: the one currency the figure is computed for, e.g. "USD"; absent on older responses. */
+  currency?: string | null;
+  /** D-103: "USD, n=4"; shown next to the number. */
+  figureLabel?: string | null;
+  /** Decided invoices across every currency; `decided` is the figure currency's count. */
+  decidedAllCurrencies?: number;
+  /** True when the client is a parent measured as its group. */
+  includesSubsidiaries?: boolean;
+  /** The entities counted when includesSubsidiaries. */
+  scope?: { uid: string; name: string }[] | null;
+  /** True when some entities are walled off from the viewer and not counted. */
+  restrictedView?: boolean;
 }
 
 export interface FirstPassClientOption { uid: string; name: string }

@@ -45,6 +45,10 @@ export interface ReportGroupRow {
   /** D22: the same decided invoices split per currency (nothing converted). */
   firstPassByCurrency?: { currency: string; decided: number; accepted: number; firstPassAcceptance?: ReportRate }[];
   currencyNote?: string | null;
+  /** D-103: the one currency the first-pass figure is for, its label ("USD, n=4") and the server's too-few message. */
+  firstPassCurrency?: string | null;
+  firstPassLabel?: string | null;
+  firstPassMessage?: string | null;
 }
 
 export interface ReportOutcomeTotals {
@@ -91,6 +95,9 @@ export interface PreflightReport {
   reasons: ReportReasons;
   themes: ReportTheme[];
   generatedAt: string;
+  /** D-103: the entities a client filter covers, and the note naming them. */
+  scope?: { entities?: { uid: string; name: string }[]; group?: boolean; note?: string | null; restricted?: boolean } | null;
+  scopeNote?: string | null;
 }
 
 export interface ReportQuery {
