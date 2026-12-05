@@ -36,7 +36,9 @@ export interface NegotiationRound {
   comment?: string | null;
   currency?: string | null;
   grossFees?: number | null;
+  /** Null for roles that cannot see cost and margin (and always for the client portal). */
   estimatedCost?: number | null;
+  /** Null for roles that cannot see cost and margin (and always for the client portal). */
   marginPct?: number | null;
   discountPct?: number | null;
   createdByEmail?: string | null;
@@ -60,6 +62,7 @@ export interface NegotiationListItem {
 
 export interface NegotiationDetail {
   id: string;
+  /** Firm view only: the portal negotiation does not carry it. */
   firmUid?: string | null;
   pricingRequestUid?: string | null;
   scenarioUid?: string | null;
@@ -70,6 +73,8 @@ export interface NegotiationDetail {
   coverMessage?: string | null;
   scopeSummary?: string | null;
   responseDeadline?: string | null;
+  /** True once the response deadline has passed: the client can only reject until the firm extends it. */
+  responseDeadlinePassed?: boolean;
   currentRound?: number | null;
   status: NegotiationStatus | string;
   sentAt?: string | null;
@@ -79,6 +84,7 @@ export interface NegotiationDetail {
   createdAt?: string | null;
   updatedAt?: string | null;
   latestGrossFees?: number | null;
+  /** Null for roles that cannot see cost and margin (and always for the client portal). */
   latestMarginPct?: number | null;
   latestDiscountPct?: number | null;
   rounds: NegotiationRound[];
@@ -98,7 +104,12 @@ export interface NegotiationActionCommand {
   comment?: string | null;
   discountPct?: number | null;
   lines?: NegotiationLineCommand[];
+  /** Firm counter only: ISO date-time that extends the client's response deadline. */
+  responseDeadline?: string | null;
 }
+
+/** What the client portal receives: the firm's internal identifiers are left out. */
+export type PortalNegotiationDetail = Omit<NegotiationDetail, "firmUid">;
 
 export interface SendToClientCommand {
   clientProfileUid?: string | null;
@@ -157,6 +168,7 @@ export interface EngagementPackTeamMember {
 
 export interface EngagementPack {
   id: string;
+  /** Firm view only; see PortalEngagementPack. */
   firmUid?: string | null;
   negotiationUid: string;
   clientProfileUid?: string | null;
@@ -188,3 +200,8 @@ export interface EngagementPack {
   updatedAt?: string | null;
 }
 
+/** What the client portal receives: no firm identifiers and no staff e-mails. */
+export type PortalEngagementPack = Omit<
+  EngagementPack,
+  "firmUid" | "generatedByEmail" | "sentByEmail" | "termsReviewedByEmail"
+>;

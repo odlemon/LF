@@ -9,6 +9,12 @@ import type { NegotiationDetail } from "../types";
 import { useDialog } from "@/components/ui/useDialog";
 import { apiErrorMessage } from "@/lib/apiError";
 import { SkeletonInline } from "@/components/ui/Skeleton";
+import {
+  MAX_COVER_MESSAGE_LENGTH,
+  isTodayOrLater,
+  isValidEmail,
+  todayIsoDate,
+} from "../validation";
 
 interface SendToClientModalProps {
   open: boolean;
@@ -39,6 +45,7 @@ export function SendToClientModal({
   const [resolving, setResolving] = useState(false);
   const [sending, setSending] = useState(false);
   const [currencyConfirmed, setCurrencyConfirmed] = useState(false);
+  const [responseDate, setResponseDate] = useState("");
   const [sendError, setSendError] = useState<string | null>(null);
 
   // Reset the form whenever it opens or its inputs change (adjusting state during render).
@@ -55,6 +62,7 @@ export function SendToClientModal({
       );
       setCurrencyConfirmed(false);
       setPortalEmail(null);
+      setResponseDate("");
       setSendError(null);
       if (defaultClientProfileUid) setResolving(true);
     }
@@ -85,7 +93,15 @@ export function SendToClientModal({
 
   const lockedName = clientName || "this client";
   const hasScenarioCurrency = Boolean(scenarioCurrency?.trim());
-  const canSend = !!defaultClientProfileUid && hasScenarioCurrency && currencyConfirmed;
+  const emailInvalid = !!portalEmail && !isValidEmail(portalEmail);
+  const deadlineInvalid = !!responseDate && !isTodayOrLater(responseDate);
+  const canSend =
+    !!defaultClientProfileUid &&
+    hasScenarioCurrency &&
+    currencyConfirmed &&
+    !emailInvalid &&
+    !deadlineInvalid &&
+    coverMessage.length <= MAX_COVER_MESSAGE_LENGTH;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-fade-in">
@@ -113,7 +129,14 @@ export function SendToClientModal({
           </p>
         </div>
 
-        {!canSend && (
+        {emailInvalid && (
+          <p role="alert" className="mt-4 text-xs text-red-600 dark:text-red-400">
+            The client&apos;s contact email ({portalEmail}) is not a valid address. Correct it on the
+            client profile before sending.
+          </p>
+        )}
+
+        {!canSend && !emailInvalid && !deadlineInvalid && coverMessage.length <= MAX_COVER_MESSAGE_LENGTH && (
           <p className="mt-4 text-xs text-red-600 dark:text-red-400">
             {!defaultClientProfileUid
               ? "This pricing request has no client linked. Fix the request before sending."
@@ -150,8 +173,31 @@ export function SendToClientModal({
             value={coverMessage}
             onChange={(e) => setCoverMessage(e.target.value)}
             rows={3}
+            maxLength={MAX_COVER_MESSAGE_LENGTH}
             className="w-full rounded-xl border border-border bg-field px-3 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/15 resize-none"
           />
+          <p className="mt-1 text-right text-[11px] tabular-nums text-ink/50">
+            {coverMessage.length.toLocaleString("en-US")} / {MAX_COVER_MESSAGE_LENGTH.toLocaleString("en-US")}
+          </p>
+        </div>
+
+        <div className="mt-3">
+          <label className="block text-[11px] font-semibold text-ink/60 mb-1.5">
+            Respond by (optional; defaults to 14 days)
+          </label>
+          <input
+            type="date"
+            aria-label="Response deadline"
+            value={responseDate}
+            min={todayIsoDate()}
+            onChange={(e) => setResponseDate(e.target.value)}
+            className="h-10 rounded-xl border border-border bg-field px-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/15"
+          />
+          {deadlineInvalid && (
+            <p role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">
+              The deadline must be today or later.
+            </p>
+          )}
         </div>
 
         {sendError && (
@@ -185,6 +231,9 @@ export function SendToClientModal({
                   {
                     clientProfileUid: defaultClientProfileUid,
                     coverMessage: coverMessage || undefined,
+                    responseDeadline: responseDate
+                      ? new Date(`${responseDate}T23:59:59`).toISOString()
+                      : undefined,
                     quoteCurrencyConfirmed: currencyConfirmed,
                   }
                 );

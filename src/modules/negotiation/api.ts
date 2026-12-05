@@ -5,6 +5,7 @@ import type {
   NegotiationAiSuggest,
   NegotiationDetail,
   NegotiationListItem,
+  PortalNegotiationDetail,
   SendToClientCommand,
 } from "./types";
 
@@ -44,6 +45,17 @@ export async function firmCounter(
   const res = await apiClient.post<NegotiationDetail>(
     ENDPOINTS.NEGOTIATIONS.COUNTER(uid),
     command
+  );
+  return res.data;
+}
+
+export async function extendDeadline(
+  uid: string,
+  responseDeadline: string
+): Promise<NegotiationDetail> {
+  const res = await apiClient.post<NegotiationDetail>(
+    ENDPOINTS.NEGOTIATIONS.EXTEND_DEADLINE(uid),
+    { responseDeadline }
   );
   return res.data;
 }
@@ -104,8 +116,8 @@ export async function listPortalNegotiations(
 
 export async function getPortalNegotiation(
   uid: string
-): Promise<NegotiationDetail> {
-  const res = await apiClient.get<NegotiationDetail>(
+): Promise<PortalNegotiationDetail> {
+  const res = await apiClient.get<PortalNegotiationDetail>(
     ENDPOINTS.NEGOTIATIONS.PORTAL_DETAIL(uid)
   );
   return res.data;
@@ -114,8 +126,8 @@ export async function getPortalNegotiation(
 export async function portalAccept(
   uid: string,
   command: NegotiationActionCommand = {}
-): Promise<NegotiationDetail> {
-  const res = await apiClient.post<NegotiationDetail>(
+): Promise<PortalNegotiationDetail> {
+  const res = await apiClient.post<PortalNegotiationDetail>(
     ENDPOINTS.NEGOTIATIONS.PORTAL_ACCEPT(uid),
     command
   );
@@ -125,8 +137,8 @@ export async function portalAccept(
 export async function portalReject(
   uid: string,
   command: NegotiationActionCommand = {}
-): Promise<NegotiationDetail> {
-  const res = await apiClient.post<NegotiationDetail>(
+): Promise<PortalNegotiationDetail> {
+  const res = await apiClient.post<PortalNegotiationDetail>(
     ENDPOINTS.NEGOTIATIONS.PORTAL_REJECT(uid),
     command
   );
@@ -136,8 +148,8 @@ export async function portalReject(
 export async function portalCounter(
   uid: string,
   command: NegotiationActionCommand
-): Promise<NegotiationDetail> {
-  const res = await apiClient.post<NegotiationDetail>(
+): Promise<PortalNegotiationDetail> {
+  const res = await apiClient.post<PortalNegotiationDetail>(
     ENDPOINTS.NEGOTIATIONS.PORTAL_COUNTER(uid),
     command
   );
@@ -213,7 +225,7 @@ export async function sendEngagementPack(
 
 export async function getPortalEngagementPack(
   uid: string
-): Promise<import("./types").EngagementPack> {
+): Promise<import("./types").PortalEngagementPack> {
   const res = await apiClient.get(
     ENDPOINTS.NEGOTIATIONS.PORTAL_ENGAGEMENT_PACK(uid)
   );
@@ -222,7 +234,7 @@ export async function getPortalEngagementPack(
 
 export async function acknowledgeEngagementPack(
   uid: string
-): Promise<import("./types").EngagementPack> {
+): Promise<import("./types").PortalEngagementPack> {
   const res = await apiClient.post(
     ENDPOINTS.NEGOTIATIONS.PORTAL_ENGAGEMENT_PACK_ACK(uid)
   );

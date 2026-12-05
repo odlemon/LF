@@ -14,8 +14,8 @@ import { RateCardEditor } from "@/modules/negotiation/components/RateCardEditor"
 import { EngagementPackWorkspace } from "@/modules/negotiation/components/EngagementPackWorkspace";
 import { RateCoachWorkspace } from "@/modules/client-portal/components/RateCoachWorkspace";
 import type {
-  EngagementPack,
   NegotiationDetail,
+  PortalEngagementPack,
   NegotiationLineCommand,
   RateLevelDraft,
 } from "@/modules/negotiation/types";
@@ -30,6 +30,12 @@ import {
   openingOffer,
 } from "@/modules/negotiation/utils";
 import { formatDateTime } from "@/modules/client-portal/format";
+import { apiErrorMessage } from "@/lib/apiError";
+import {
+  MAX_COMMENT_LENGTH,
+  validateCounter,
+  validateRejectReason,
+} from "@/modules/negotiation/validation";
 
 type RailTab = "rates" | "history";
 
@@ -48,7 +54,9 @@ export default function PortalNegotiationDetailPage() {
   const [mobilePane, setMobilePane] = useState<"coach" | "rates">("coach");
   const [selectedRoundId, setSelectedRoundId] = useState<string | null>(null);
   const [packOpen, setPackOpen] = useState(false);
-  const [pack, setPack] = useState<EngagementPack | null>(null);
+  const [pack, setPack] = useState<PortalEngagementPack | null>(null);
+  // Server or client-side problems with the last action, shown next to the form instead of only in a toast.
+  const [actionErrors, setActionErrors] = useState<string[]>([]);
 
   // Applies a freshly fetched proposal: selects the latest offer and, once agreed, loads the pack.
   const applyDetail = useCallback(
@@ -113,6 +121,13 @@ export default function PortalNegotiationDetailPage() {
   }, [offers, selectedRoundId]);
   const open = isOpenStatus(detail?.status);
   const currency = detail?.currency || "USD";
+  const deadlinePassed = detail?.responseDeadlinePassed === true;
+
+  const fail = (err: unknown, fallback: string) => {
+    const message = apiErrorMessage(err, fallback);
+    setActionErrors([message]);
+    toast.error(message);
+  };
 
   const selectOffer = (roundId: string) => {
     if (counterMode) return;
@@ -217,7 +232,7 @@ export default function PortalNegotiationDetailPage() {
           </div>
           <p className="mt-0.5 text-xs text-ink/60">
             {formatMoney(detail.latestGrossFees, currency)}
-            {detail.responseDeadline
+            {detail.responseDeadline && !deadlinePassed
               ? ` · respond by ${formatDateTime(detail.responseDeadline)}`
               : ""}
           </p>
@@ -259,6 +274,16 @@ export default function PortalNegotiationDetailPage() {
         </div>
       )}
 
+      {open && deadlinePassed && (
+        <div
+          role="alert"
+          className="shrink-0 border-b border-amber-300/70 bg-amber-50 px-4 py-3 text-sm text-amber-950 sm:px-5"
+        >
+          The response deadline of {formatDateTime(detail.responseDeadline)} has passed. Contact the
+          firm to extend it.
+        </div>
+      )}
+
       {/* Split workspace */}
       <div className="grid min-h-0 flex-1 lg:grid-cols-12">
         {/* AI coach */}
@@ -274,6 +299,13 @@ export default function PortalNegotiationDetailPage() {
             open={open}
             onApplyRates={applySuggestion}
             onSubmitRates={async (lines) => {
+              const problems = validateCounter({ lines, comment, party: "CLIENT" });
+              if (problems.length) {
+                setActionErrors(problems);
+                toast.error(problems[0]);
+                throw new Error(problems[0]);
+              }
+              setActionErrors([]);
               setActing(true);
               try {
                 const updated = await negotiationApi.portalCounter(uid, {
@@ -286,13 +318,7 @@ export default function PortalNegotiationDetailPage() {
                 setComment("");
                 toast.success("Counter sent to the firm");
               } catch (err: unknown) {
-                const e = err as {
-                  response?: { data?: { message?: string } };
-                  message?: string;
-                };
-                toast.error(
-                  e.response?.data?.message || e.message || "Could not send counter"
-                );
+                fail(err, "Could not send counter.");
                 throw err;
               } finally {
                 setActing(false);
@@ -408,6 +434,7 @@ export default function PortalNegotiationDetailPage() {
                     {open && !counterMode && (
                       <Button
                         variant="secondary"
+                        disabled={deadlinePassed}
                         onClick={() => {
                           const baseline =
                             latestCommercialOffer(detail.rounds) || last;
@@ -466,25 +493,47 @@ export default function PortalNegotiationDetailPage() {
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
                 rows={2}
-                placeholder="Note to the firm (optional)"
+                maxLength={MAX_COMMENT_LENGTH}
+                placeholder="Note to the firm (optional; required if you reject)"
                 className="w-full resize-none rounded-[2rem] border border-border bg-field px-3 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/15"
               />
+              <p className="text-right text-[11px] tabular-nums text-ink/50">
+                {comment.length.toLocaleString("en-US")} / {MAX_COMMENT_LENGTH.toLocaleString("en-US")}
+              </p>
+              {actionErrors.length > 0 && (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-xs leading-relaxed text-red-700 dark:border-red-800 dark:bg-red-950/30 dark:text-red-300"
+                >
+                  {actionErrors.length === 1 ? (
+                    actionErrors[0]
+                  ) : (
+                    <ul className="list-disc pl-4">
+                      {actionErrors.map((m) => (
+                        <li key={m}>{m}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
               <div className="flex flex-wrap justify-end gap-2">
                 <Button
                   variant="secondary"
                   loading={acting}
                   onClick={async () => {
+                    const reasonProblem = validateRejectReason(comment);
+                    if (reasonProblem) {
+                      setActionErrors([`To reject, add a note to the firm. ${reasonProblem}`]);
+                      return;
+                    }
+                    setActionErrors([]);
                     setActing(true);
                     try {
-                      await negotiationApi.portalReject(uid, { comment });
+                      await negotiationApi.portalReject(uid, { comment: comment.trim() });
                       toast.success("Proposal declined");
                       await load();
                     } catch (err: unknown) {
-                      const e = err as {
-                        response?: { data?: { message?: string } };
-                        message?: string;
-                      };
-                      toast.error(e.response?.data?.message || e.message || "Reject failed");
+                      fail(err, "Reject failed.");
                     } finally {
                       setActing(false);
                     }
@@ -496,24 +545,23 @@ export default function PortalNegotiationDetailPage() {
                   <Button
                     variant="cta"
                     loading={acting}
+                    disabled={deadlinePassed}
                     onClick={async () => {
                       if (!last) return;
+                      const lines = linesFromRateDrafts(last.lines, drafts);
+                      const problems = validateCounter({ lines, comment, party: "CLIENT" });
+                      if (problems.length) {
+                        setActionErrors(problems);
+                        return;
+                      }
+                      setActionErrors([]);
                       setActing(true);
                       try {
-                        await negotiationApi.portalCounter(uid, {
-                          comment,
-                          lines: linesFromRateDrafts(last.lines, drafts),
-                        });
+                        await negotiationApi.portalCounter(uid, { comment, lines });
                         toast.success("Counter submitted");
                         await load();
                       } catch (err: unknown) {
-                        const e = err as {
-                          response?: { data?: { message?: string } };
-                          message?: string;
-                        };
-                        toast.error(
-                          e.response?.data?.message || e.message || "Counter failed"
-                        );
+                        fail(err, "Counter failed.");
                       } finally {
                         setActing(false);
                       }
@@ -525,20 +573,16 @@ export default function PortalNegotiationDetailPage() {
                   <Button
                     variant="cta"
                     loading={acting}
+                    disabled={deadlinePassed}
                     onClick={async () => {
+                      setActionErrors([]);
                       setActing(true);
                       try {
                         await negotiationApi.portalAccept(uid, { comment });
                         toast.success("Rates accepted");
                         await load();
                       } catch (err: unknown) {
-                        const e = err as {
-                          response?: { data?: { message?: string } };
-                          message?: string;
-                        };
-                        toast.error(
-                          e.response?.data?.message || e.message || "Accept failed"
-                        );
+                        fail(err, "Accept failed.");
                       } finally {
                         setActing(false);
                       }

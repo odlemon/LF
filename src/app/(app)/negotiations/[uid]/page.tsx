@@ -11,6 +11,9 @@ import {
 import { Button } from "@/components/ui/Button";
 import { Tabs } from "@/components/ui/Tabs";
 import { Textarea } from "@/components/ui/Input";
+import { useAuth } from "@/hooks/useAuth";
+import { hasAnyPermission } from "@/lib/utils/permissions";
+import { Badge } from "@/components/ui/Badge";
 import { AuditTrailPanel } from "@/components/shared/AuditTrailPanel";
 import * as negotiationApi from "@/modules/negotiation/api";
 import { FirmAdvisorWorkspace } from "@/modules/negotiation/components/FirmAdvisorWorkspace";
@@ -39,12 +42,25 @@ import {
   openingOffer,
 } from "@/modules/negotiation/utils";
 
+import {
+  MAX_COMMENT_LENGTH,
+  isTodayOrLater,
+  serverErrorLines,
+  todayIsoDate,
+  validateCounter,
+  validateRejectReason,
+} from "@/modules/negotiation/validation";
+
 type RailTab = "rates" | "history";
 
 export default function NegotiationDetailPage() {
   const params = useParams();
   const router = useRouter();
   const uid = params.uid as string;
+  const { user } = useAuth();
+  const canUpdateNegotiation =
+    hasAnyPermission(user?.permissions, ["NEGOTIATION_UPDATE", "SCENARIO_APPROVE"]) ||
+    (user?.roles || []).some((r) => ["ADMIN", "SUPER_ADMIN", "PARTNER"].includes(r));
 
   const [detail, setDetail] = useState<NegotiationDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -52,6 +68,10 @@ export default function NegotiationDetailPage() {
   const [comment, setComment] = useState("");
   const [drafts, setDrafts] = useState<RateLevelDraft[]>([]);
   const [mode, setMode] = useState<"view" | "counter">("view");
+  // Server or client-side problems with the last action, shown beside the form instead of only in a toast.
+  const [actionErrors, setActionErrors] = useState<string[]>([]);
+  const [extendOpen, setExtendOpen] = useState(false);
+  const [extendDate, setExtendDate] = useState("");
   const [rail, setRail] = useState<RailTab>("rates");
   const [mobilePane, setMobilePane] = useState<"advisor" | "rates">("advisor");
   const [selectedRoundId, setSelectedRoundId] = useState<string | null>(null);
@@ -185,6 +205,46 @@ export default function NegotiationDetailPage() {
   const canAcceptClient =
     open && lastClient != null && last?.party === "CLIENT";
   const currency = detail?.currency || "USD";
+  const deadlinePassed = detail?.responseDeadlinePassed === true;
+
+  const fail = (err: unknown, fallback: string) => {
+    const lines = serverErrorLines(err, fallback);
+    setActionErrors(lines);
+    toast.error(lines.join(" "));
+  };
+
+  // Live check of the counter being edited, mirroring the server's rules so problems show before sending.
+  const counterProblems = useMemo(() => {
+    if (mode !== "counter" || !last) return [];
+    return validateCounter({
+      lines: linesFromRateDrafts(last.lines, drafts),
+      comment,
+      party: "FIRM",
+    });
+  }, [mode, last, drafts, comment]);
+  const counterHasNoLines = mode === "counter" && (last?.lines?.length ?? 0) === 0;
+
+  const submitExtension = async () => {
+    if (!extendDate || !isTodayOrLater(extendDate)) {
+      setActionErrors(["Pick a deadline that is today or later."]);
+      return;
+    }
+    setActionErrors([]);
+    setActing(true);
+    try {
+      const updated = await negotiationApi.extendDeadline(
+        uid,
+        new Date(`${extendDate}T23:59:59`).toISOString()
+      );
+      setDetail((d) => (d ? { ...d, ...updated, rounds: updated.rounds ?? d.rounds } : d));
+      setExtendOpen(false);
+      toast.success("Deadline extended");
+    } catch (err: unknown) {
+      fail(err, "Could not extend the deadline.");
+    } finally {
+      setActing(false);
+    }
+  };
 
   const selectOffer = (roundId: string) => {
     if (mode === "counter") return;
@@ -258,6 +318,19 @@ export default function NegotiationDetailPage() {
                 {detail.matterTitle || "Negotiation"}
               </h1>
               <NegotiationStatusBadge status={detail.status} />
+              {open && deadlinePassed && <Badge variant="error">Deadline passed</Badge>}
+              {open && canUpdateNegotiation && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setExtendDate(todayIsoDate());
+                    setExtendOpen((v) => !v);
+                  }}
+                  className="text-xs font-semibold text-ink/70 underline underline-offset-2 hover:text-ink"
+                >
+                  Extend deadline
+                </button>
+              )}
             </div>
             <p className="mt-0.5 truncate text-xs text-ink/60">
               {detail.clientName}
@@ -285,6 +358,32 @@ export default function NegotiationDetailPage() {
           onChange={setMobilePane}
         />
       </div>
+
+      {open && extendOpen && canUpdateNegotiation && (
+        <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-border/60 bg-canvas px-4 py-3 sm:px-5">
+          <label className="text-xs font-semibold text-ink/70">
+            New response deadline
+            <input
+              type="date"
+              value={extendDate}
+              min={todayIsoDate()}
+              onChange={(e) => setExtendDate(e.target.value)}
+              className="ml-2 h-9 rounded-xl border border-border bg-field px-3 text-sm font-normal text-ink outline-none focus:ring-2 focus:ring-primary/15"
+            />
+          </label>
+          <Button variant="cta" loading={acting} onClick={() => void submitExtension()}>
+            Extend
+          </Button>
+          <Button variant="secondary" disabled={acting} onClick={() => setExtendOpen(false)}>
+            Cancel
+          </Button>
+          {actionErrors.length > 0 && (
+            <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+              {actionErrors[0]}
+            </p>
+          )}
+        </div>
+      )}
 
       {agreed && (
         <div className="relative z-10 flex shrink-0 flex-wrap items-center justify-between gap-3 bg-ink px-4 py-3 text-canvas shadow-[0_4px_14px_rgba(0,0,0,0.18)] sm:px-5">
@@ -369,6 +468,7 @@ export default function NegotiationDetailPage() {
             }}
             onSubmitRates={async (lines) => {
               if (!last) return;
+              setActionErrors([]);
               setActing(true);
               try {
                 const baseline = latestCommercialOffer(detail.rounds) || last;
@@ -389,23 +489,25 @@ export default function NegotiationDetailPage() {
                       : line;
                   })
                 );
+                const counterLines = linesFromRateDrafts(baseLines, edited);
+                const problems = validateCounter({ lines: counterLines, comment, party: "FIRM" });
+                if (problems.length) {
+                  setActionErrors(problems);
+                  throw new Error(problems[0]);
+                }
                 await negotiationApi.firmCounter(uid, {
                   comment: comment || undefined,
-                  lines: linesFromRateDrafts(baseLines, edited),
+                  lines: counterLines,
                 });
                 toast.success("Counter sent to client");
                 setComment("");
                 await load({ silent: true });
               } catch (err: unknown) {
-                const e = err as {
-                  response?: { data?: { message?: string } };
-                  message?: string;
-                };
-                toast.error(
-                  e.response?.data?.message ||
-                    e.message ||
-                    "Counter failed - rates may breach margin floor"
-                );
+                if (err instanceof Error && !("response" in err)) {
+                  toast.error(err.message);
+                } else {
+                  fail(err, "Counter failed - rates may breach margin floor.");
+                }
                 throw err;
               } finally {
                 setActing(false);
@@ -584,26 +686,51 @@ export default function NegotiationDetailPage() {
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
                 rows={2}
-                placeholder="Note to client (optional)"
+                maxLength={MAX_COMMENT_LENGTH}
+                placeholder="Note to client (required if you reject)"
               />
+              <p className="text-right text-[11px] tabular-nums text-ink/50">
+                {comment.length.toLocaleString("en-US")} / {MAX_COMMENT_LENGTH.toLocaleString("en-US")}
+              </p>
+              {(actionErrors.length > 0 || counterProblems.length > 0 || counterHasNoLines) &&
+                !extendOpen && (
+                  <div
+                    role="alert"
+                    className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-xs leading-relaxed text-red-700 dark:border-red-800 dark:bg-red-950/30 dark:text-red-300"
+                  >
+                    {counterHasNoLines && (
+                      <p>
+                        This negotiation has no rate lines, so a counter cannot be sent. Open the
+                        pricing scenario to add rates first.
+                      </p>
+                    )}
+                    {(() => {
+                      const all = [...new Set([...counterProblems, ...actionErrors])];
+                      return all.length === 1 ? (
+                        <p>{all[0]}</p>
+                      ) : all.length > 1 ? (
+                        <ul className="list-disc pl-4">
+                          {all.map((m) => (
+                            <li key={m}>{m}</li>
+                          ))}
+                        </ul>
+                      ) : null;
+                    })()}
+                  </div>
+                )}
               <div className="flex flex-wrap justify-end gap-2">
                 <Button
                   variant="secondary"
                   loading={acting}
                   onClick={async () => {
+                    setActionErrors([]);
                     setActing(true);
                     try {
                       await negotiationApi.firmWithdraw(uid, { comment });
                       toast.success("Proposal withdrawn");
                       await load();
                     } catch (err: unknown) {
-                      const e = err as {
-                        response?: { data?: { message?: string } };
-                        message?: string;
-                      };
-                      toast.error(
-                        e.response?.data?.message || e.message || "Withdraw failed"
-                      );
+                      fail(err, "Withdraw failed.");
                     } finally {
                       setActing(false);
                     }
@@ -615,19 +742,19 @@ export default function NegotiationDetailPage() {
                   variant="secondary"
                   loading={acting}
                   onClick={async () => {
+                    const reasonProblem = validateRejectReason(comment);
+                    if (reasonProblem) {
+                      setActionErrors([`To reject, add a note. ${reasonProblem}`]);
+                      return;
+                    }
+                    setActionErrors([]);
                     setActing(true);
                     try {
-                      await negotiationApi.firmReject(uid, { comment });
+                      await negotiationApi.firmReject(uid, { comment: comment.trim() });
                       toast.success("Rejected");
                       await load();
                     } catch (err: unknown) {
-                      const e = err as {
-                        response?: { data?: { message?: string } };
-                        message?: string;
-                      };
-                      toast.error(
-                        e.response?.data?.message || e.message || "Reject failed"
-                      );
+                      fail(err, "Reject failed.");
                     } finally {
                       setActing(false);
                     }
@@ -640,21 +767,14 @@ export default function NegotiationDetailPage() {
                     variant="cta"
                     loading={acting}
                     onClick={async () => {
+                      setActionErrors([]);
                       setActing(true);
                       try {
                         await negotiationApi.firmAcceptCounter(uid, { comment });
                         toast.success("Client counter accepted");
                         await load();
                       } catch (err: unknown) {
-                        const e = err as {
-                          response?: { data?: { message?: string } };
-                          message?: string;
-                        };
-                        toast.error(
-                          e.response?.data?.message ||
-                            e.message ||
-                            "Cannot accept - check margin floor"
-                        );
+                        fail(err, "Cannot accept - check margin floor.");
                       } finally {
                         setActing(false);
                       }
@@ -667,8 +787,10 @@ export default function NegotiationDetailPage() {
                   <Button
                     variant="cta"
                     loading={acting}
+                    disabled={counterHasNoLines || counterProblems.length > 0}
                     onClick={async () => {
                       if (!last) return;
+                      setActionErrors([]);
                       setActing(true);
                       try {
                         await negotiationApi.firmCounter(uid, {
@@ -678,15 +800,7 @@ export default function NegotiationDetailPage() {
                         toast.success("Counter sent to client");
                         await load();
                       } catch (err: unknown) {
-                        const e = err as {
-                          response?: { data?: { message?: string } };
-                          message?: string;
-                        };
-                        toast.error(
-                          e.response?.data?.message ||
-                            e.message ||
-                            "Counter failed - rates may breach margin floor"
-                        );
+                        fail(err, "Counter failed - rates may breach margin floor.");
                       } finally {
                         setActing(false);
                       }

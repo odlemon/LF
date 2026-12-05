@@ -91,6 +91,7 @@ export const ENDPOINTS = {
     COUNTER: (uid: string) => `/api/v1/negotiations/${uid}/counter`,
     ACCEPT_COUNTER: (uid: string) => `/api/v1/negotiations/${uid}/accept-counter`,
     REJECT: (uid: string) => `/api/v1/negotiations/${uid}/reject`,
+    EXTEND_DEADLINE: (uid: string) => `/api/v1/negotiations/${uid}/extend-deadline`,
     WITHDRAW: (uid: string) => `/api/v1/negotiations/${uid}/withdraw`,
     AI_SUGGEST: (uid: string) => `/api/v1/negotiations/${uid}/ai/suggest`,
     AI_MESSAGES: (uid: string) => `/api/v1/negotiations/${uid}/ai/messages`,
