@@ -111,6 +111,9 @@ export function AgreementStatusList({ negotiationUid, clientProfileUid, emptyTex
                   {STATUS_NOTE[agreement.status] ?? ""}
                   {agreement.effectiveFrom ? ` From ${fmtDate(agreement.effectiveFrom)}.` : ""}
                 </p>
+                {agreement.status === "PROPOSED" && !!agreement.missingForAgreement?.length && (
+                  <p className="mt-0.5 text-xs font-semibold text-ink">Before it can be agreed: {agreement.missingForAgreement.join(", ")}</p>
+                )}
                 {agreement.status === "PROPOSED" && !!agreement.missingRateLevels?.length && (
                   <p className="mt-0.5 text-xs font-semibold text-ink">
                     Needs completing: {agreement.missingRateLevels.join(", ")} {agreement.missingRateLevels.length === 1 ? "has" : "have"} no rate

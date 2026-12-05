@@ -42,10 +42,12 @@ function PortalLoginHandler() {
       } catch (err) {
         const e = err as ApiError;
         setStatus("error");
+        const serverMessage = e.response?.data?.message || "";
+        // The invitation is single-use and valid for 72 hours; say that instead of echoing the token wording.
         setErrorMessage(
-          e.response?.data?.message ||
-          e.message ||
-          "The invitation token is invalid or has expired (validity limit is 72 hours)."
+          /token/i.test(serverMessage) || !serverMessage
+            ? "This invitation link has already been used or has expired (links are single-use and valid for 72 hours). Sign in with your email and password, or ask your firm to send a new invitation."
+            : serverMessage,
         );
       }
     }

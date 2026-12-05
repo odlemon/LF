@@ -8,7 +8,7 @@ import type { FormEvent } from "react";
 import { HiOutlineDocumentText } from "react-icons/hi";
 import { Drawer } from "@/components/ui/Drawer";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Textarea } from "@/components/ui/Input";
+import { Input, Textarea, fieldClassName } from "@/components/ui/Input";
 import { useAuth } from "@/hooks/useAuth";
 import { usePermission } from "@/hooks/usePermission";
 import { activate, agree, amend, getAgreement, getAgreementHistory, importAgreement, listAgreements, listRatebookGrades, returnToDraft, withdraw } from "@/lib/api/modules/ratebook.api";
@@ -18,6 +18,7 @@ import { AwaitingImportPanel } from "./AwaitingImportPanel";
 import { AgreementForm } from "./AgreementForm";
 import { ApprovedTimekeepersSection } from "./ApprovedTimekeepersSection";
 import { ClientCoverageStrip } from "./ClientCoverageStrip";
+import { ClientNumberDrift } from "./ClientNumberDrift";
 import { RateImportDrawer } from "./RateImportDrawer";
 import { RateResolutionTool } from "./RateResolutionTool";
 import { RateTermsSection } from "./RateTermsSection";
@@ -62,6 +63,15 @@ export function RatebookPanel({ agreementUid, negotiationUid }: { agreementUid?:
   const [notice, setNotice] = useState<string>();
   // Bumped whenever an agreement changes, so the queue and "agreed, not yet live" panels never show stale rows.
   const [listVersion, setListVersion] = useState(0);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const needle = search.trim().toLowerCase();
+  const shownAgreements = (agreements.data ?? []).filter((agreement) => {
+    if (statusFilter && agreement.status !== statusFilter) return false;
+    if (!needle) return true;
+    const client = clients.find((candidate) => candidate.uid === agreement.clientProfileUid)?.name ?? "";
+    return [client, agreement.matterReference, agreement.matterTitle, agreement.externalClientNumber].some((value) => (value ?? "").toLowerCase().includes(needle));
+  });
   const reloadAgreements = agreements.reload;
   const refreshLists = useCallback(() => {
     reloadAgreements();
@@ -113,8 +123,25 @@ export function RatebookPanel({ agreementUid, negotiationUid }: { agreementUid?:
         <QueryFeedback {...agreements} />
         {!agreements.loading && agreements.data?.length === 0 && <EmptyState title="No Ratebook agreements found." description={canWrite ? "Agreements negotiated in Lysp appear here when the client acknowledges the engagement. Create one by hand, or import a file, for an agreement that was never negotiated here." : undefined} icon={<HiOutlineDocumentText className="h-5 w-5" />} />}
         {!!agreements.data?.length && (
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="flex min-w-[14rem] flex-1 flex-col gap-1 text-xs font-semibold text-ink/70">
+              Search client or matter
+              <Input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Client, matter reference or PMS number" />
+            </label>
+            <label className="flex flex-col gap-1 text-xs font-semibold text-ink/70">
+              Status
+              <select className={fieldClassName} value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
+                <option value="">All statuses</option>
+                {["PROPOSED", "AGREED", "ACTIVE", "EXPIRED", "WITHDRAWN"].map((status) => <option key={status} value={status}>{agreementStatusLabel(status)}</option>)}
+              </select>
+            </label>
+            <p role="status" className="pb-2 text-xs text-ink/60">{shownAgreements.length === agreements.data.length ? `${agreements.data.length} agreements` : `${shownAgreements.length} of ${agreements.data.length} agreements`}</p>
+          </div>
+        )}
+        {!!agreements.data?.length && shownAgreements.length === 0 && <p className="text-sm text-ink/70">No agreement matches this search and status. Clear them to see every agreement.</p>}
+        {!!shownAgreements.length && (
           <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border sm:hidden" aria-label="Ratebook agreements">
-            {agreements.data.map((agreement) => (
+            {shownAgreements.map((agreement) => (
               <li key={agreement.agreementUid} className={agreementUid === agreement.agreementUid ? "bg-field" : undefined}>
                 <Link href={agreementHref(agreement.agreementUid)} scroll={false} className="block space-y-2 px-5 py-4" aria-current={agreementUid === agreement.agreementUid ? "true" : undefined}>
                   <span className="block font-semibold text-ink">{clients.find((client) => client.uid === agreement.clientProfileUid)?.name ?? agreement.externalClientNumber ?? agreement.clientProfileUid}</span>
@@ -129,14 +156,14 @@ export function RatebookPanel({ agreementUid, negotiationUid }: { agreementUid?:
             ))}
           </ul>
         )}
-        {!!agreements.data?.length && (
+        {!!shownAgreements.length && (
           <TableCard className="hidden sm:block">
             <table className="w-full min-w-[560px] border-collapse text-left text-sm">
               <thead>
                 <tr className={tableHeadRowClassName}><th scope="col" className={thClassName}>Client and matter</th><th scope="col" className={thClassName}>Status</th><th scope="col" className={thClassName}>Currency</th><th scope="col" className={thClassName}>Effective from</th></tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {agreements.data.map((agreement) => (
+                {shownAgreements.map((agreement) => (
                   <tr key={agreement.agreementUid} className={`transition-colors ${agreementUid === agreement.agreementUid ? "bg-field" : "hover:bg-field/50"}`}>
                     <td className={tdClassName}>
                       <Link href={agreementHref(agreement.agreementUid)} scroll={false} className={linkClassName} aria-current={agreementUid === agreement.agreementUid ? "true" : undefined}>
@@ -295,7 +322,7 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
       {canWrite && agreement.status === "AGREED" && <p className={helpClassName}>Return to draft to correct this agreement. It must be agreed again before activation.</p>}
       {returnedToDraft && agreement.status === "PROPOSED" && <p role="status" className="text-sm text-ink/65">Agreement returned to draft. Update the terms as needed, then mark it agreed again before activation.</p>}
       <dl className={`${gridClassName} lg:grid-cols-4`}>
-        <Detail label="Client">{clientName ?? <Uid>{agreement.clientProfileUid}</Uid>}{agreement.externalClientNumber ? ` · ${agreement.externalClientNumber}` : ""}{clientName && <Uid className="block">{agreement.clientProfileUid}</Uid>}{agreement.externalClientNumber && <span className="mt-1 block text-xs font-normal text-ink/60">Client number as read from the client record when this version was saved. It is not entered here; correct it on the client record.</span>}</Detail>
+        <Detail label="Client">{clientName ?? <Uid>{agreement.clientProfileUid}</Uid>}{agreement.externalClientNumber ? ` · ${agreement.externalClientNumber}` : ""}{clientName && <Uid className="block">{agreement.clientProfileUid}</Uid>}{agreement.externalClientNumber && <span className="mt-1 block text-xs font-normal text-ink/60">Client number as read from the client record when this version was saved. It is not entered here; correct it on the client record.</span>}{agreement.externalClientNumber && <ClientNumberDrift clientProfileUid={agreement.clientProfileUid} savedNumber={agreement.externalClientNumber} status={agreement.status} />}</Detail>
         {agreement.matterTitle && <Detail label="Matter">{agreement.matterTitle}</Detail>}
         <Detail label="Matter reference">
           {agreement.matterReference ?? "Pending"}

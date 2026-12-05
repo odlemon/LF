@@ -129,6 +129,12 @@ export function SendToClientModal({
           </p>
         </div>
 
+        <p className="mt-3 text-xs text-ink/65">
+          If this contact has no portal access yet, they receive an email with a single-use sign-in link, valid for 72 hours,
+          that opens the proposal. If the link expires, send a new invitation from the client record. Existing contacts
+          sign in as usual.
+        </p>
+
         {emailInvalid && (
           <p role="alert" className="mt-4 text-xs text-red-600 dark:text-red-400">
             The client&apos;s contact email ({portalEmail}) is not a valid address. Correct it on the
