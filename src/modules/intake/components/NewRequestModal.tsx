@@ -222,15 +222,39 @@ export function NewRequestModal({ isOpen, onClose, onCreate }: NewRequestModalPr
 /** The client's guideline terms, shown as soon as the client is chosen so pricing starts from what it must respect. */
 function ClientGuidelineTerms({ clientProfileUid }: { clientProfileUid: string }) {
   const [terms, setTerms] = useState<FrontDoorClientTerm[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
-    getClientGuidelineTerms(clientProfileUid, controller.signal).then(setTerms).catch(() => {
-      if (!controller.signal.aborted) setTerms([]);
-    });
+    getClientGuidelineTerms(clientProfileUid, controller.signal)
+      .then(setTerms)
+      .catch(() => {
+        if (!controller.signal.aborted) setFailed(true);
+      });
     return () => controller.abort();
-  }, [clientProfileUid]);
+  }, [clientProfileUid, attempt]);
 
-  if (terms === null) return <div className="h-16 animate-pulse rounded-xl bg-field" aria-busy="true" />;
+  if (failed) {
+    return (
+      <div role="alert" className="rounded-xl border border-border bg-field px-4 py-3 text-xs leading-5 text-ink/75">
+        The client&apos;s guideline terms could not be loaded, so they are not shown here. This does not mean the client has none.{" "}
+        <button type="button" onClick={() => {
+            setFailed(false);
+            setAttempt((n) => n + 1);
+          }} className="font-semibold text-ink underline underline-offset-2">
+          Try again
+        </button>
+      </div>
+    );
+  }
+  if (terms === null) return <div className="h-16 animate-pulse rounded-xl bg-field" aria-busy="true" aria-label="Loading the client's guideline terms" />;
+  if (terms.length === 0) {
+    return (
+      <p className="rounded-xl border border-border bg-field px-4 py-3 text-xs leading-5 text-ink/75">
+        No published guideline is in force for this client today, so pricing will not be checked against guideline terms.
+      </p>
+    );
+  }
   return <div className="max-h-[50vh] overflow-y-auto"><ClientTermsPanel terms={terms} /></div>;
 }

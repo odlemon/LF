@@ -10,15 +10,15 @@ import { getClientGuidelineTerms, type FrontDoorClientTerm } from "@/lib/api/mod
  */
 
 /**
- * The terms in force for a client as at a date, or null while they load. Held with the client and date they were
+ * The terms in force for a client as at a date, null while they load, or "error" when they could not be read (which must never read as "no guideline"). Held with the client and date they were
  * read for, so a change of either shows the loading state again instead of stale terms.
  */
 export function useGuidelineTerms(
   clientProfileUid: string,
   expectedStartDate: string | null,
-): FrontDoorClientTerm[] | null {
+): FrontDoorClientTerm[] | "error" | null {
   const loadKey = `${clientProfileUid}|${expectedStartDate ?? ""}`;
-  const [loaded, setLoaded] = useState<{ key: string; terms: FrontDoorClientTerm[] } | null>(null);
+  const [loaded, setLoaded] = useState<{ key: string; terms: FrontDoorClientTerm[] | "error" } | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -26,7 +26,7 @@ export function useGuidelineTerms(
     getClientGuidelineTerms(clientProfileUid, controller.signal, expectedStartDate)
       .then((result) => setLoaded({ key, terms: result }))
       .catch(() => {
-        if (!controller.signal.aborted) setLoaded({ key, terms: [] });
+        if (!controller.signal.aborted) setLoaded({ key, terms: "error" });
       });
     return () => controller.abort();
   }, [clientProfileUid, expectedStartDate]);

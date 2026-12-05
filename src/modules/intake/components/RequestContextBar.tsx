@@ -128,7 +128,7 @@ export function RequestContextBar({
         />
         <Pill
           icon={guidelineOpen ? <HiOutlineEyeOff className="h-3.5 w-3.5" /> : <HiOutlineEye className="h-3.5 w-3.5" />}
-          label={terms === null ? "Client guideline" : `Client guideline · ${terms.length === 0 ? "none" : terms.length}`}
+          label={terms === null ? "Client guideline" : terms === "error" ? "Client guideline · unavailable" : `Client guideline · ${terms.length === 0 ? "none" : terms.length}`}
           active={guidelineOpen}
           controls={`${panelId}-guideline`}
           onClick={() => toggle("guideline")}
@@ -175,10 +175,10 @@ export function RequestContextBar({
         <Panel
           id={`${panelId}-guideline`}
           title="Client guideline"
-          subtitle={terms ? `What this pricing has to respect · ${terms.length} ${terms.length === 1 ? "term" : "terms"}` : undefined}
+          subtitle={terms && terms !== "error" ? `What this pricing has to respect · ${terms.length} ${terms.length === 1 ? "term" : "terms"}` : undefined}
           onClose={() => setActive(null)}
           action={
-            terms && terms.length > 0 ? (
+            terms && terms !== "error" && terms.length > 0 ? (
               <button
                 type="button"
                 onClick={() => setQuotes((value) => !value)}
@@ -191,6 +191,11 @@ export function RequestContextBar({
         >
           {terms === null ? (
             <div className="m-4 h-16 animate-pulse rounded-lg bg-field" aria-busy="true" aria-label="Loading the client's guideline terms" />
+          ) : terms === "error" ? (
+            <p role="alert" className="px-4 py-4 text-xs leading-5 text-ink/65">
+              The client&apos;s guideline terms could not be loaded. This does not mean the client has none; reload the
+              page to try again.
+            </p>
           ) : terms.length === 0 ? (
             <p className="px-4 py-4 text-xs leading-5 text-ink/65">
               No published guideline is in force for this client
