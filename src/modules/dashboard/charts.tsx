@@ -17,7 +17,7 @@ import {
 } from "recharts";
 import type { TooltipPayloadEntry } from "recharts";
 import { Tabs } from "@/components/ui/Tabs";
-import type { PracticePoint, StagePoint, TrendPoint } from "./demoData";
+import type { PracticePoint, StagePoint, TrendPoint } from "./chartTypes";
 
 const INK = "#0a0a0a";
 const MUTED = "rgba(10,10,10,0.35)";

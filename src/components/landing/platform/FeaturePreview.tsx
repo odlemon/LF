@@ -11,6 +11,9 @@ function Stage({ children }: { children: React.ReactNode }) {
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_80%_0%,rgba(254,254,252,0.06),transparent_45%)]"
       />
+      <p className="absolute bottom-2 right-4 z-10 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/40">
+        Illustrative example, fictional matter and client
+      </p>
       <div className="relative flex h-full min-h-0 flex-col">{children}</div>
     </div>
   );
