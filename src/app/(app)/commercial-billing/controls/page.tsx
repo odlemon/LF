@@ -157,12 +157,14 @@ function RoutingSettingCard({ routing, onSaved }: { routing: RoutingSetting | nu
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  useEffect(() => {
-    if (!routing) return;
+  // Copy a newly loaded or saved setting into the form while rendering, not in an effect.
+  const [shown, setShown] = useState<RoutingSetting | null>(null);
+  if (routing && routing !== shown) {
+    setShown(routing);
     setStrategic(routing.routeStrategic);
     setG30(routing.routeG30);
     setTeam(routing.teamName);
-  }, [routing]);
+  }
   const save = async () => {
     setBusy(true);
     setError(null);
