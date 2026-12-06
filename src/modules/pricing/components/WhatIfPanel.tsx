@@ -464,6 +464,9 @@ export function WhatIfPanel({
               </ul>
               <p className="mt-1.5 text-[11px] text-ink/60">
                 People at each level. The client&apos;s staffing limits are checked against these numbers.
+                {Object.keys(scenario.team ?? {}).length === 0
+                  ? " No team has been saved for this scenario yet: 1 per level is shown as a starting point and is not checked until you apply it."
+                  : ""}
               </p>
             </div>
           )}

@@ -77,7 +77,7 @@ const CONTROL_DOMAINS = [
     points: [
       "Lysp does not train models on your data",
       "Only the text a feature needs is sent; bill checks and rate lookups run without a model",
-      "Each client can be set to allow AI, allow self-hosted AI only, or refuse it",
+      "Each client can be set to allow AI, allow AI only through a model deployment your firm connects and marks as its own, or refuse it",
       "Your firm's AI settings show the active provider and whose agreement governs retention",
     ],
   },

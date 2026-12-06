@@ -54,6 +54,7 @@ export function adaptClientCoverageSummary(dto: ClientCoverageSummaryDto): Clien
     coverageGaps: dto.coverageGaps ?? [],
     ratesStatus: dto.ratesStatus ?? "NONE",
     guidelineRequestStatus: dto.guidelineRequestStatus ?? null,
+    subEntityCount: dto.subEntityCount ?? 0,
   };
 }
 

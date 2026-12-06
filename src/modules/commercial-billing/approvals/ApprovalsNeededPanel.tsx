@@ -57,7 +57,7 @@ export function ApprovalsNeededPanel() {
     <div className="flex min-w-0 flex-col gap-6">
       <section className={panelClassName}>
         <PanelHeader eyebrow="Before bills are drafted" title="Approvals needed"
-          description="Upload unbilled time and the planned bill date. Lysp compares each entry with the client's active agreement, approved team and guidelines in force, and lists what needs the client's approval, citing the rule each one rests on. The narrative column is not read and is never stored." />
+          description="Upload unbilled time and the planned bill date. Lysp compares each entry with the client's active agreement, approved team and guidelines in force, and lists what needs the client's approval, citing the rule each one rests on. If the file has a narrative column it is ignored and never stored." />
         {canWrite && (
           <form onSubmit={submitUpload} className="mt-5 flex min-w-0 flex-wrap items-center gap-3">
             <label className="flex min-w-0 items-center gap-2 text-xs text-ink/70">Planned bill date
@@ -70,7 +70,7 @@ export function ApprovalsNeededPanel() {
           </form>
         )}
         <p className={`mt-3 ${helpClassName}`}>
-          Columns: matter_reference, timekeeper_id, timekeeper_name, grade, work_date, hours, rate, currency (narrative optional). CSV or XLSX, up to 2 MB.
+          Columns: matter_reference, timekeeper_id, timekeeper_name, grade, work_date, hours, rate, currency (a narrative column is ignored). CSV or XLSX, up to 2 MB.
         </p>
         <ActionError message={upload.error} />
         <QueryFeedback loading={uploads.loading} error={uploads.error} reload={uploads.reload} />

@@ -104,6 +104,8 @@ export interface ClientCoverageSummaryDto {
   ratesStatus?: RatesCoverageStatus;
   /** Status of the client's open tracked guideline request, if any. */
   guidelineRequestStatus?: string | null;
+  /** Clients recorded as sub-entities of this client at the date (same rule as the record's hierarchy). */
+  subEntityCount?: number;
 }
 
 export type RatesCoverageStatus = "LIVE" | "AGREED_NOT_LIVE" | "PROPOSED" | "NONE";
@@ -134,6 +136,7 @@ export interface ClientCoverageSummary {
   coverageGaps: string[];
   ratesStatus: RatesCoverageStatus;
   guidelineRequestStatus: string | null;
+  subEntityCount: number;
 }
 
 export interface ClientCoveragePage {

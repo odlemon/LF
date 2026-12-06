@@ -32,7 +32,7 @@ export function DataHandlingPanel({ config }: { config: AiProviderConfig | null 
     {
       label: "What is not sent",
       value:
-        "User credentials and API keys. Bill checks, rate lookups and rejection-log matching run without a model, and bill narratives are not stored for a model to read.",
+        "User credentials and API keys. Bill checks, rate lookups and rejection-log matching run without a model, and bill narratives are not stored, apart from short excerpts kept by four narrative checks.",
     },
     {
       label: "Retention and training",

@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { hierarchyLabel } from "./hierarchyLabel";
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import type { ReactNode } from "react";
@@ -163,7 +164,7 @@ export function ClientCoveragePanel({ initialClientUid }: { initialClientUid?: s
                     <CoverageSummaryBadges statuses={client.billingCoverageStatuses} pendingConfirmation={client.billingCoveragePendingConfirmation} />
                   </div>
                   <dl className="mt-4 grid min-w-0 grid-cols-1 gap-3 border-t border-border pt-3 text-sm sm:grid-cols-3">
-                    <div className="min-w-0"><dt className={labelClassName}>Hierarchy</dt><dd className="mt-1 wrap-anywhere text-ink/75">{client.parentClientName || client.parentClientProfileUid ? `Parent: ${client.parentClientName || client.parentClientProfileUid}` : "No recorded parent"}</dd></div>
+                    <div className="min-w-0"><dt className={labelClassName}>Hierarchy</dt><dd className="mt-1 wrap-anywhere text-ink/75">{hierarchyLabel(client)}</dd></div>
                     <div className="min-w-0"><dt className={labelClassName}>PMS mappings</dt><dd className="mt-1 tabular-nums text-ink/75">{client.pmsMappingCount}</dd></div>
                     <div className="min-w-0"><dt className={labelClassName}>E-billing mappings</dt><dd className="mt-1 tabular-nums text-ink/75">{client.ebillingMappingCount}</dd></div>
                     <div className="min-w-0"><dt className={labelClassName}>Rates</dt><dd className="mt-1 text-ink/75">{RATES_STATUS_LABELS[client.ratesStatus]}</dd></div>
@@ -191,7 +192,7 @@ export function ClientCoveragePanel({ initialClientUid }: { initialClientUid?: s
                           <Uid className="mt-0.5 block">{client.clientProfileUid}</Uid>
                         </button>
                       </td>
-                      <td className={`${tdClassName} text-ink/70`}>{client.parentClientName || client.parentClientProfileUid ? `Parent: ${client.parentClientName || client.parentClientProfileUid}` : "No recorded parent"}</td>
+                      <td className={`${tdClassName} text-ink/70`}>{hierarchyLabel(client)}</td>
                       <td className={tdClassName}><CoverageSummaryBadges statuses={client.billingCoverageStatuses} pendingConfirmation={client.billingCoveragePendingConfirmation} /></td>
                       <td className={`${tdClassName} ${client.ratesStatus === "LIVE" ? "text-ink" : "text-ink/70"}`}>{RATES_STATUS_LABELS[client.ratesStatus]}</td>
                       <td className={`${tdClassName} text-ink/70`}>{guidelineSummary(client)}</td>
