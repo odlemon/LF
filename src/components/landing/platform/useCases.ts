@@ -99,7 +99,7 @@ export const USE_CASES: UseCase[] = [
     brief: "Relationship economics that stay true as matters close.",
     title: "Volume promises that match the books.",
     description:
-      "Strategic clients expect tiers. Finance expects truth. Lysp keeps both on the same number as matters close, so BD never sells a discount finance cannot recognize.",
+      "Strategic clients expect tiers. Finance expects truth. Lysp keeps both on the same number: tiers count billed spend from checked invoices, so BD never sells a discount finance cannot recognize.",
     outcomes: [
       {
         n: "01",
@@ -108,8 +108,8 @@ export const USE_CASES: UseCase[] = [
       },
       {
         n: "02",
-        title: "Progress moves with closed work",
-        body: "YTD spend and savings update when matters finish. No catch-up spreadsheet at quarter end.",
+        title: "Progress moves with billed spend",
+        body: "Spend is counted from invoices checked and recorded in Lysp, net of reductions; cash and estimates are never counted toward a tier. No catch-up spreadsheet at quarter end.",
       },
       {
         n: "03",

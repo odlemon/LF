@@ -619,7 +619,7 @@ function DiscountsMock() {
               ))}
             </div>
             <p className="mt-auto pt-6 text-[12px] text-white/45 leading-relaxed">
-              Same number for BD and finance. Updates as matters close.
+              Same number for BD and finance. Counted from billed invoices.
             </p>
           </div>
         )}
