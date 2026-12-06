@@ -67,9 +67,11 @@ export function FirmAdvisorWorkspace({
   } = useNegotiationChat(negotiationUid, "FIRM", {
     onNegotiationUpdated: (info) => onUpdatedRef.current?.(info),
   });
-  const { standing, selfHostedMissing, refusedPending } = useClientAiStanding(clientProfileUid);
+  const { standing, selfHostedMissing, refusedPending, loading: standingLoading } = useClientAiStanding(clientProfileUid);
   const live = clientProfileUid ? liveDenialFromStanding(standing, selfHostedMissing, clientProfileUid) : null;
   const aiOff = Boolean(live) || refusedPending;
+  // Until the client's AI standing has been read the chat stays shut, so a blocked client is never offered a send.
+  const checkingPolicy = standingLoading && !aiOff;
   const [input, setInput] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -236,16 +238,16 @@ export function FirmAdvisorWorkspace({
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
-                if (aiOff) return;
+                if (aiOff || checkingPolicy) return;
                 void send(input);
                 setInput("");
               }
             }}
             rows={1}
-            disabled={aiOff}
-            aria-label={aiOff ? "Chat is off because AI is not available for this client" : "Message the negotiation advisor"}
+            disabled={aiOff || checkingPolicy}
+            aria-label={checkingPolicy ? "Checking this client's AI policy" : aiOff ? "Chat is off because AI is not available for this client" : "Message the negotiation advisor"}
             placeholder={
-              aiOff ? "Chat is off for this client" : open ? "Ask — or say submit / accept" : "Ask about this closed negotiation…"
+              checkingPolicy ? "Checking this client's AI policy…" : aiOff ? "Chat is off for this client" : open ? "Ask — or say submit / accept" : "Ask about this closed negotiation…"
             }
             className="max-h-24 min-h-[36px] flex-1 resize-none bg-transparent px-1 py-1.5 text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1 focus-visible:ring-offset-surface"
           />
@@ -257,7 +259,7 @@ export function FirmAdvisorWorkspace({
             <Button
               variant="cta"
               className="!h-9 !w-9 !min-w-0 !rounded-full !p-0"
-              disabled={!input.trim() || aiOff}
+              disabled={!input.trim() || aiOff || checkingPolicy}
               onClick={() => {
                 void send(input);
                 setInput("");
