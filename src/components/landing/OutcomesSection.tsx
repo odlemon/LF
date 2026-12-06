@@ -175,7 +175,7 @@ export function OutcomesSection() {
 
         <div className="mt-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
           <p className="text-[12px] text-[#0a0a0a]/60 max-w-xl leading-relaxed">
-            Illustrative for a typical large-matter book. In a demo we run the same math on
+            Illustrative assumptions for a typical large-matter book: not measured results, and not a promise of any particular outcome. In a demo we run the same math on
             your last twenty deals.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 self-start sm:self-auto">

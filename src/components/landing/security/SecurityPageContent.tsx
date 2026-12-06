@@ -154,8 +154,8 @@ export function SecurityPageContent() {
             eyebrow="Enterprise security"
             title={
               <>
-                Security built for pricing data
-                <span className="text-[#0a0a0a]/60"> for privileged pricing data.</span>
+                Security built for
+                <span className="text-[#0a0a0a]/60"> privileged pricing data.</span>
               </>
             }
             description="Rates, OCGs, realization, and negotiation history are among the most sensitive assets in a firm. Lysp is built so that information stays yours - separate per firm, auditable, and never used to train models."
@@ -485,7 +485,7 @@ export function SecurityPageContent() {
                 Answers counsel and infosec ask first.
               </h2>
               <p className="mt-3 text-[14px] text-[#0a0a0a]/60 leading-relaxed">
-                Encryption, data handling, access, training bans, and audit cadence - in plain language.
+                Data handling, access, model training and what is stored - in plain language.
               </p>
             </div>
 
@@ -544,7 +544,7 @@ export function SecurityPageContent() {
               Security pack
             </p>
             <h2 className="mt-3 text-2xl sm:text-3xl font-semibold tracking-tight text-balance">
-              Get the questionnaire answers, architecture overview, and cert evidence.
+              Get the questionnaire answers and the architecture overview, and ask what evidence we can show today.
             </h2>
             <p className="mt-4 text-[15px] text-white/45 leading-relaxed">
               For procurement, infosec, and risk - packaged for enterprise review.
