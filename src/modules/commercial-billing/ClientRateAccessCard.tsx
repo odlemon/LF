@@ -58,6 +58,7 @@ export function ClientRateAccessCard({ clientProfileUid }: { clientProfileUid: s
         <div className="flex flex-col gap-2" aria-label="Loading rate access"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-4 w-1/2" /></div>
       ) : (
         <div className="flex flex-col gap-3 text-sm text-ink">
+          <p className="text-xs text-ink/60">These two boxes decide who sees this client&apos;s rates. They are separate from the client&apos;s tier label above; changing the tier does not change who sees the rates.</p>
           <div className="flex flex-wrap gap-3">
             <CheckboxCard label="Strategic client" description={routing ? (routing.routeStrategic ? `Rates are handled by ${routing.teamName}` : "Not routed by the firm setting") : "Rates are routed by the firm setting"} checked={access.strategic} disabled={!canEdit || busy} onChange={(checked) => save({ strategic: checked, g30: access.g30 })} />
             <CheckboxCard label="G30 client" description={routing ? (routing.routeG30 ? `Rates are handled by ${routing.teamName}` : "Not routed by the firm setting") : "Rates are routed by the firm setting"} checked={access.g30} disabled={!canEdit || busy} onChange={(checked) => save({ strategic: access.strategic, g30: checked })} />
