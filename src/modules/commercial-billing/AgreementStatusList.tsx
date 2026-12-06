@@ -14,6 +14,7 @@ const STATUS_NOTE: Record<string, string> = {
   PROPOSED: "Created from the acknowledgement; some terms are still missing.",
   AGREED: "Agreed. Waiting for the rates team to load the rates into the PMS and confirm them live.",
   ACTIVE: "Live. Billing is checked against these rates.",
+  SUPERSEDED: "Replaced by a newer version; it still governs work dated before the newer version starts.",
   EXPIRED: "Past its end date.",
   WITHDRAWN: "Withdrawn; never enforced.",
 };

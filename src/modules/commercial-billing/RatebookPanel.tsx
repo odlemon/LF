@@ -75,7 +75,7 @@ export function RatebookPanel({ agreementUid, negotiationUid }: { agreementUid?:
   });
   if (sortBy !== "recent") {
     const clientName = (agreement: RatebookAgreement) => clients.find((candidate) => candidate.uid === agreement.clientProfileUid)?.name ?? agreement.externalClientNumber ?? "";
-    const statusOrder = ["PROPOSED", "AGREED", "ACTIVE", "EXPIRED", "WITHDRAWN"];
+    const statusOrder = ["PROPOSED", "AGREED", "ACTIVE", "SUPERSEDED", "EXPIRED", "WITHDRAWN"];
     shownAgreements.sort((a, b) => sortBy === "client"
       ? clientName(a).localeCompare(clientName(b)) || (a.matterReference ?? "").localeCompare(b.matterReference ?? "") || a.version - b.version
       : sortBy === "start"
@@ -142,7 +142,7 @@ export function RatebookPanel({ agreementUid, negotiationUid }: { agreementUid?:
               Status
               <select className={fieldClassName} value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
                 <option value="">All statuses</option>
-                {["PROPOSED", "AGREED", "ACTIVE", "EXPIRED", "WITHDRAWN"].map((status) => <option key={status} value={status}>{agreementStatusLabel(status)}</option>)}
+                {["PROPOSED", "AGREED", "ACTIVE", "SUPERSEDED", "EXPIRED", "WITHDRAWN"].map((status) => <option key={status} value={status}>{agreementStatusLabel(status)}</option>)}
               </select>
             </label>
             <label className="flex flex-col gap-1 text-xs font-semibold text-ink/70">

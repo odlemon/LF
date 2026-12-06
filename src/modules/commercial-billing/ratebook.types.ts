@@ -46,7 +46,7 @@ export interface RatebookAgreement extends AgreementInput {
   matterTitle?: string | null;
   version: number;
   /** PROPOSED -> AGREED -> ACTIVE (live) -> EXPIRED; PROPOSED and AGREED can be WITHDRAWN. */
-  status: "PROPOSED" | "AGREED" | "ACTIVE" | "EXPIRED" | "WITHDRAWN";
+  status: "PROPOSED" | "AGREED" | "ACTIVE" | "SUPERSEDED" | "EXPIRED" | "WITHDRAWN";
   source: "MANUAL" | "ENGAGEMENT_PACK" | "RATE_IMPORT";
   negotiationUid: string | null;
   engagementPackUid: string | null;
