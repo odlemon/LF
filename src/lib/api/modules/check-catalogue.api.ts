@@ -1,11 +1,16 @@
 import { apiClient } from "@/lib/api/client";
-import type { CheckCatalogue, ClientPack, ClientPackDraft, GuidelineTermsProposal, PackApplication, VersionDiff } from "@/modules/commercial-billing/check-catalogue.types";
+import type { CheckCatalogue, CheckResultSheet, ClientPack, ClientPackDraft, GuidelineTermsProposal, PackApplication, VersionDiff } from "@/modules/commercial-billing/check-catalogue.types";
 
 const PREFLIGHT = "/api/v1/preflight";
 
 /** R15: the read-only check catalogue with its platform packs. */
 export async function getCheckCatalogue(signal?: AbortSignal) {
   return (await apiClient.get<CheckCatalogue>(`${PREFLIGHT}/check-catalogue`, { signal })).data;
+}
+
+/** UAT 6.4: the published proof sheet: a seeded breach per check and format, run through the real check path. */
+export async function getCheckResultSheet(signal?: AbortSignal) {
+  return (await apiClient.get<CheckResultSheet>(`${PREFLIGHT}/check-catalogue/result-sheet`, { signal })).data;
 }
 
 /** R15: published client-pack versions for a client, newest first. */

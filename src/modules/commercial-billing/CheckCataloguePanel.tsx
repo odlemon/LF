@@ -3,12 +3,12 @@
 import { useCallback, useMemo, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Drawer } from "@/components/ui/Drawer";
-import { getCheckCatalogue, getCheckPacks, getCheckRatesFreshness } from "@/lib/api/modules/check-catalogue.api";
+import { getCheckCatalogue, getCheckPacks, getCheckResultSheet, getCheckRatesFreshness } from "@/lib/api/modules/check-catalogue.api";
 import { Button, EmptyNote, PanelHeader, QueryFeedback, StatusBadge, Uid, focusRingClassName, humanLabel, panelClassName, useBillingQuery } from "./billing-ui";
 import {
   CATEGORY_LABELS, OWNER_ROLE_LABELS, RULE_BASIS_LABELS, SOURCE_TYPE_LABELS,
 } from "./check-catalogue.types";
-import type { CatalogueCategory, CheckCatalogue, CheckDefinition, PlatformPack } from "./check-catalogue.types";
+import type { CatalogueCategory, CheckCatalogue, CheckDefinition, CheckResultCell, CheckResultSheet, PlatformPack } from "./check-catalogue.types";
 
 /** R15: the read-only Preflight check catalogue, reachable from the Preflight area. */
 export function CheckCataloguePanel() {
@@ -36,6 +36,8 @@ export function CheckCataloguePanel() {
 function CatalogueBody() {
   const load = useCallback((signal: AbortSignal) => getCheckCatalogue(signal), []);
   const catalogue = useBillingQuery(load);
+  const loadSheet = useCallback((signal: AbortSignal) => getCheckResultSheet(signal), []);
+  const sheet = useBillingQuery(loadSheet).data;
   const [category, setCategory] = useState<CatalogueCategory | "ALL">("ALL");
   const [query, setQuery] = useState("");
   const data = catalogue.data;
@@ -50,6 +52,7 @@ function CatalogueBody() {
         Catalogue <span className="font-semibold tabular-nums text-ink">v{data.version}</span> · <span className="tabular-nums">{data.checks.length}</span> checks · an invoice with no finding is <StatusBadge status="READY" />
       </p>
       <p className="text-xs text-ink/60">Findings keep narrative excerpts of up to 80 characters only for the narrative checks (block billing, vague narrative, internal activity, several attendees). Every other check stores no narrative text.</p>
+      {sheet && <ResultSheetBanner sheet={sheet} />}
       <div className="space-y-1">
         <label htmlFor="check-catalogue-search" className="text-xs font-semibold text-ink">Search checks</label>
         <input
@@ -81,7 +84,7 @@ function CatalogueBody() {
         <section key={key} aria-label={CATEGORY_LABELS[key]} className="space-y-3">
           <h3 className="text-sm font-bold text-ink">{CATEGORY_LABELS[key]} <span className="font-normal tabular-nums text-ink/50">· {checks.length}</span></h3>
           <ul className="space-y-2">
-            {checks.map((check) => <CheckRow key={check.code} check={check} packs={data.platformPacks} />)}
+            {checks.map((check) => <CheckRow key={check.code} check={check} packs={data.platformPacks} proof={sheet?.results[check.code]} />)}
           </ul>
         </section>
       ))}
@@ -104,7 +107,7 @@ function CatalogueBody() {
   );
 }
 
-function CheckRow({ check, packs }: { check: CheckDefinition; packs: PlatformPack[] }) {
+function CheckRow({ check, packs, proof }: { check: CheckDefinition; packs: PlatformPack[]; proof?: CheckResultSheet["results"][string] }) {
   const platformRules = packs.flatMap((pack) => pack.rules.filter((rule) => rule.code === check.code).map((rule) => ({ pack, rule })));
   return (
     <li className="min-w-0 space-y-2 rounded-2xl border border-border bg-surface p-4 text-sm">
@@ -128,12 +131,55 @@ function CheckRow({ check, packs }: { check: CheckDefinition; packs: PlatformPac
         <div className="min-w-0 wrap-anywhere sm:col-span-2"><dt className="inline font-semibold">Narrative </dt><dd className="inline">{narrativeStatement(check.narrativeRetention)}</dd></div>
         <div className="min-w-0"><dt className="inline font-semibold">Risk </dt><dd className="inline">{check.currencyBearing ? "Amount in the invoice currency" : "No amount"}</dd></div>
       </dl>
+      {proof && <p className="border-t border-border pt-2 text-xs text-ink/70 wrap-anywhere">
+        <span className="font-semibold text-ink">Proven on seeded bills </span>
+        {check.appliesTo.map((type) => `${SOURCE_TYPE_LABELS[type]}: ${proofLabel(proof[type])}`).join(" · ")}
+      </p>}
       {platformRules.length > 0 && <ul className="space-y-1 border-t border-border pt-2 text-xs text-ink/70">
         {platformRules.map(({ pack, rule }) => <li key={`${pack.id}-${rule.ruleId}`} className="wrap-anywhere">
           {pack.name} v{pack.version} · {rule.ruleId} · {humanLabel(rule.verdict)}{rule.confirmation === "UNCONFIRMED" ? " · Unconfirmed" : ""}
         </li>)}
       </ul>}
     </li>
+  );
+}
+
+function proofLabel(cell?: CheckResultCell) {
+  if (!cell) return "not run";
+  if (cell.status === "FOUND") return cell.unexpected === 0 ? "found, no false positive" : `found, ${cell.unexpected} unexpected`;
+  if (cell.status === "EXCEPTION") return `cannot be built or cannot fire (${cell.reason ?? "see result sheet"})`;
+  if (cell.status === "MISSED") return "MISSED";
+  return humanLabel(cell.status);
+}
+
+/** UAT 6.4: the headline of the published result sheet, with the full sheet one click away. */
+function ResultSheetBanner({ sheet }: { sheet: CheckResultSheet }) {
+  const [show, setShow] = useState(false);
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([sheet.markdown], { type: "text/markdown" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "PREFLIGHT_CHECK_RESULT_SHEET.md";
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+  return (
+    <section aria-label="Check result sheet" className="space-y-2 rounded-2xl border border-border bg-field/40 p-4 text-sm">
+      <p className="font-bold text-ink">Result sheet · proof that each check finds what it claims</p>
+      <p className="text-ink/80">
+        One breach was seeded per check and file format on an otherwise clean bill and run through the real check path:
+        <span className="font-semibold tabular-nums"> {sheet.found} of {sheet.inScope}</span> found,
+        <span className="font-semibold tabular-nums"> {sheet.missed}</span> missed,
+        <span className="font-semibold tabular-nums"> {sheet.exceptions}</span> cannot be built or cannot fire (reasons in the sheet),
+        <span className="font-semibold tabular-nums"> {sheet.unexpectedFindings}</span> unexpected findings of {sheet.findingsRaised} raised,
+        <span className="font-semibold tabular-nums"> {sheet.controlFalsePositives}</span> false positives on {sheet.controlBills} clean control bills.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="secondary" aria-expanded={show} onClick={() => setShow((value) => !value)}>{show ? "Hide full result sheet" : "Read full result sheet"}</Button>
+        <Button variant="secondary" onClick={download}>Download (Markdown)</Button>
+      </div>
+      {show && <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-xl border border-border bg-surface p-3 text-xs text-ink/80">{sheet.markdown}</pre>}
+    </section>
   );
 }
 

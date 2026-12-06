@@ -186,3 +186,26 @@ export interface VersionDiff {
   changed: DiffEntry[];
   unchanged: number;
 }
+
+/** UAT 6.4: the proof that each catalogue check finds its seeded breach (GET /api/v1/preflight/check-catalogue/result-sheet). */
+export type CheckResultStatus = "FOUND" | "MISSED" | "EXCEPTION" | "ERROR" | "NO_SCENARIO";
+
+export interface CheckResultCell {
+  status: CheckResultStatus;
+  unexpected: number;
+  reason?: string;
+}
+
+export interface CheckResultSheet {
+  catalogueVersion: number;
+  inScope: number;
+  found: number;
+  missed: number;
+  exceptions: number;
+  unexpectedFindings: number;
+  findingsRaised: number;
+  controlBills: number;
+  controlFalsePositives: number;
+  results: Record<string, Partial<Record<CatalogueSourceType, CheckResultCell>>>;
+  markdown: string;
+}
