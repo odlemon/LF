@@ -313,8 +313,8 @@ function HierarchySection({ records, subEntities }: { records: ClientCoverageDet
   return <DataSection title="Hierarchy" count={records.length + subEntities.length}>
     {records.length === 0 && subEntities.length === 0 && <EmptyNote>No parent or sub-entity recorded.</EmptyNote>}
     {records.map((item, index) => <article key={`${item.parentClientProfileUid}:${item.effectiveFrom}:${index}`} className="rounded-2xl border border-border bg-surface p-3 text-sm">
-      <p className="text-xs font-bold uppercase tracking-wide text-ink/55">Parent</p>
-      <p className="font-semibold text-ink">{item.parentClientName || "A client no longer on record"}</p>
+      <p className="text-xs font-bold uppercase tracking-wide text-ink/55">{item.parentClientProfileUid ? "Parent" : "Top of group"}</p>
+      <p className="font-semibold text-ink">{item.parentClientProfileUid ? (item.parentClientName || "A client no longer on record") : "No parent: this client is the top of its group"}</p>
       <p className="mt-1 text-xs text-ink/60">{period(item.effectiveFrom, item.effectiveTo)}</p>
       {item.changeReason && <p className="mt-2 leading-5">{item.changeReason}</p>}
       {item.sourceReference && <p className="mt-1 wrap-anywhere text-xs text-ink/55">Source: {item.sourceReference}</p>}
