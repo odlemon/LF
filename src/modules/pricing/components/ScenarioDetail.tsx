@@ -102,6 +102,8 @@ export function ScenarioDetail({
   const [feeEarnerLevels, setFeeEarnerLevels] = useState<FeeEarnerLevel[]>([]);
 
   const canReadLevels = usePermission(PERMISSIONS.FEE_EARNER_READ);
+  // The server refuses scenario edits without this permission (403), so the editor is not offered without it.
+  const canUpdateScenario = usePermission(PERMISSIONS.SCENARIO_UPDATE);
 
   useEffect(() => {
     if (!canReadLevels) return;
@@ -132,9 +134,10 @@ export function ScenarioDetail({
     );
   }
 
-  const editable =
+  const draftStatus =
     scenario.status === "DRAFT" ||
     scenario.status === "RETURNED_FOR_CORRECTION";
+  const editable = draftStatus && canUpdateScenario;
 
   const lines = scenario.lines ?? [];
   const byPhase = new Map<string, typeof lines>();
@@ -296,15 +299,21 @@ export function ScenarioDetail({
                 Editing locked
               </p>
               <p className="mt-1 text-[11px] text-ink/60 leading-relaxed">
-                This scenario is{" "}
-                <span className="font-semibold text-ink/60">
-                  {scenarioStatusMeta(scenario.status).label.toLowerCase()}
-                </span>
-                . Adjustments are only available while drafting or correcting
-                {isAwaitingDecision(scenario.status)
-                  ? " — ask the reviewer to return it first"
-                  : ""}
-                .
+                {draftStatus ? (
+                  "Your role can read this scenario but not change it. The person who prepared it edits it."
+                ) : (
+                  <>
+                    This scenario is{" "}
+                    <span className="font-semibold text-ink/60">
+                      {scenarioStatusMeta(scenario.status).label.toLowerCase()}
+                    </span>
+                    . Adjustments are only available while drafting or correcting
+                    {isAwaitingDecision(scenario.status)
+                      ? " — ask the reviewer to return it first"
+                      : ""}
+                    .
+                  </>
+                )}
               </p>
             </div>
 
