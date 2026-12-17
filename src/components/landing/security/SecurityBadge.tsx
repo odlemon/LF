@@ -6,10 +6,7 @@ export type SecurityBadgeId =
   | "iso-27001"
   | "gdpr"
   | "iso-27701"
-  | "iso-42001"
-  | "hipaa"
-  | "data-residency"
-  | "data-retention";
+  | "iso-42001";
 
 type SecurityBadgeProps = {
   id: SecurityBadgeId | string;
@@ -59,7 +56,7 @@ function BadgeSvg({
   );
 }
 
-/** Inline security-topic badges that render without a network request. */
+/** Inline cert badges - no network fetch, paint with first HTML. */
 export function SecurityBadge({ id, title, className }: SecurityBadgeProps) {
   switch (id) {
     case "soc-2":
@@ -140,7 +137,7 @@ export function SecurityBadge({ id, title, className }: SecurityBadgeProps) {
               fillOpacity="0.5"
               letterSpacing="0.1em"
             >
-              PRIVACY
+              READY
             </text>
           </Frame>
         </BadgeSvg>
@@ -185,7 +182,7 @@ export function SecurityBadge({ id, title, className }: SecurityBadgeProps) {
               fillOpacity="0.5"
               letterSpacing="0.1em"
             >
-              PRIVACY
+              READY
             </text>
           </Frame>
         </BadgeSvg>
@@ -275,7 +272,7 @@ export function SecurityBadge({ id, title, className }: SecurityBadgeProps) {
               fillOpacity="0.5"
               letterSpacing="0.14em"
             >
-              CERTIFIED
+              PRIVACY
             </text>
           </Frame>
         </BadgeSvg>
@@ -320,103 +317,7 @@ export function SecurityBadge({ id, title, className }: SecurityBadgeProps) {
               fillOpacity="0.5"
               letterSpacing="0.18em"
             >
-              CERTIFIED
-            </text>
-          </Frame>
-        </BadgeSvg>
-      );
-    case "hipaa":
-      return (
-        <BadgeSvg title={title} className={className}>
-          <Frame>
-            <text
-              x="60"
-              y="46"
-              textAnchor="middle"
-              fontFamily="system-ui,Segoe UI,sans-serif"
-              fontSize="9"
-              fontWeight="600"
-              fill="currentColor"
-              fillOpacity="0.55"
-              letterSpacing="0.16em"
-            >
-              HEALTH
-            </text>
-            <text
-              x="60"
-              y="68"
-              textAnchor="middle"
-              fontFamily="system-ui,Segoe UI,sans-serif"
-              fontSize="15"
-              fontWeight="700"
-              fill="currentColor"
-              letterSpacing="0.04em"
-            >
-              HIPAA
-            </text>
-          </Frame>
-        </BadgeSvg>
-      );
-    case "data-residency":
-      return (
-        <BadgeSvg title={title} className={className}>
-          <Frame>
-            <text
-              x="60"
-              y="49"
-              textAnchor="middle"
-              fontFamily="system-ui,Segoe UI,sans-serif"
-              fontSize="9"
-              fontWeight="600"
-              fill="currentColor"
-              fillOpacity="0.55"
-              letterSpacing="0.16em"
-            >
-              DATA
-            </text>
-            <text
-              x="60"
-              y="68"
-              textAnchor="middle"
-              fontFamily="system-ui,Segoe UI,sans-serif"
-              fontSize="10"
-              fontWeight="700"
-              fill="currentColor"
-              letterSpacing="0.07em"
-            >
-              REGION
-            </text>
-          </Frame>
-        </BadgeSvg>
-      );
-    case "data-retention":
-      return (
-        <BadgeSvg title={title} className={className}>
-          <Frame>
-            <text
-              x="60"
-              y="49"
-              textAnchor="middle"
-              fontFamily="system-ui,Segoe UI,sans-serif"
-              fontSize="9"
-              fontWeight="600"
-              fill="currentColor"
-              fillOpacity="0.55"
-              letterSpacing="0.16em"
-            >
-              DATA
-            </text>
-            <text
-              x="60"
-              y="68"
-              textAnchor="middle"
-              fontFamily="system-ui,Segoe UI,sans-serif"
-              fontSize="8.5"
-              fontWeight="700"
-              fill="currentColor"
-              letterSpacing="0.05em"
-            >
-              RETENTION
+              AI
             </text>
           </Frame>
         </BadgeSvg>

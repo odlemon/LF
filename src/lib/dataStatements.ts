@@ -3,7 +3,8 @@
  * page, the privacy page and the AI "Data handling" panel cannot disagree. Change a statement here only
  * when the system's behaviour changes.
  *
- * Keep these statements aligned with the controls and policy implemented in Lysp.
+ * Certification badges stay hidden behind SHOW_CERTIFICATIONS (landing/security/certifications.ts) until
+ * they are evidenced, so nothing here may claim a certification or an audit.
  */
 
 /** How Lysp holds firm data. No hosting location is claimed publicly. */
