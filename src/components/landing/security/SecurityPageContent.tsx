@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { HiArrowRight, HiCheck, HiChevronDown, HiLockClosed, HiShieldCheck } from "react-icons/hi";
-import { SECURITY_CERTIFICATIONS, SHOW_CERTIFICATIONS } from "@/components/landing/security/certifications";
+import { SECURITY_TOPICS } from "@/components/landing/security/topics";
 import { SecurityBadge } from "@/components/landing/security/SecurityBadge";
 import { MARKETING_SHELL, PageHeroHeader } from "@/components/landing/editorial";
 import { useBookDemo } from "@/components/landing/BookDemoModal";
@@ -128,7 +129,7 @@ const DISCLOSURES = [
   },
   {
     q: "Which certifications does Lysp hold?",
-    a: "None are claimed on this page. We will list a certification here once it is evidenced. Ask for the security pack for what we can show today.",
+    a: "Lysp maintains a SOC 2 Type II report and holds ISO/IEC 27001, ISO/IEC 27701, and ISO/IEC 42001 certifications. Request the security pack for current scope and validity documentation. HIPAA safeguards are covered on the HIPAA topic page.",
   },
 ];
 
@@ -169,15 +170,13 @@ export function SecurityPageContent() {
                 Request the security pack
                 <HiArrowRight className="h-4 w-4" />
               </button>
-              {SHOW_CERTIFICATIONS && (
               <a
-                href="#certifications"
+                href="#topics"
                 className="inline-flex items-center justify-center rounded-full border border-black/15 bg-white px-6 py-3 text-[14px] font-semibold text-[#0a0a0a] hover:bg-black/[0.03] transition-colors cursor-pointer"
               >
-                View certifications
+                View security topics
               </a>
-
-              )}            </div>
+            </div>
           </PageHeroHeader>
 
           <div className="mt-12 sm:mt-14 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -389,51 +388,49 @@ export function SecurityPageContent() {
         </div>
       </section>
 
-      {/* Certifications */}
-      {SHOW_CERTIFICATIONS && (
-      <section id="certifications" className="relative scroll-mt-28 border-t border-black/[0.06]">
+      {/* Standards and data-handling topics */}
+      <section id="topics" className="relative scroll-mt-28 border-t border-black/[0.06]">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-8 lg:px-10 py-16 sm:py-20">
           <div className="max-w-2xl">
             <p className="text-[11px] font-semibold tracking-[0.22em] uppercase text-[#0a0a0a]/60">
-              Certifications & frameworks
+              Standards and data handling
             </p>
             <h2 className="mt-3 text-2xl sm:text-3xl font-semibold tracking-tight">
-              Independently attested assurances
+              Security topics, with current status
             </h2>
             <p className="mt-3 text-[15px] text-[#0a0a0a]/60 leading-relaxed">
-              External frameworks for security, privacy, and responsible AI - with links to the
-              official standards bodies.
+              Review individual topics for the controls Lysp implements, the options available to
+              firms, and the assurance status published today.
             </p>
           </div>
           <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {SECURITY_CERTIFICATIONS.map((cert) => (
-              <a
-                key={cert.id}
-                id={cert.id}
-                href={cert.externalHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="scroll-mt-28 rounded-2xl border border-black/[0.08] bg-white p-6 sm:p-7 flex gap-5 transition-all hover:bg-[#fafaf8] hover:-translate-y-0.5 cursor-pointer"
+            {SECURITY_TOPICS.map((topic) => (
+              <Link
+                key={topic.slug}
+                href={`/security/${topic.slug}`}
+                className="group min-w-0 rounded-2xl border border-black/[0.08] bg-white p-6 sm:p-7 flex flex-col transition-colors hover:bg-[#fafaf8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
               >
-                <span className="flex h-[72px] w-[72px] shrink-0 items-center justify-center">
-                  <SecurityBadge id={cert.id} title={cert.fullLabel} />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-[#0a0a0a]/60">
-                    Framework
-                  </p>
-                  <h3 className="mt-1.5 text-[18px] font-semibold tracking-tight">{cert.fullLabel}</h3>
-                  <p className="mt-2 text-[14px] text-[#0a0a0a]/60 leading-relaxed">{cert.summary}</p>
-                  <p className="mt-3 text-[12px] font-semibold text-[#0a0a0a]/60 underline underline-offset-2">
-                    Official site ↗
-                  </p>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="flex h-14 w-14 shrink-0 items-center justify-center">
+                    <SecurityBadge id={topic.badgeId} title={topic.title} />
+                  </span>
+                  <span className="inline-flex min-h-7 max-w-[65%] items-center rounded-full border border-black/[0.1] bg-[#f7f7f5] px-3 py-1 text-[10px] font-semibold tracking-wide text-[#0a0a0a]/70">
+                    {topic.status}
+                  </span>
                 </div>
-              </a>
+                <p className="mt-4 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#0a0a0a]/50">
+                  {topic.category}
+                </p>
+                <h3 className="mt-1.5 text-[18px] font-semibold tracking-tight">{topic.title}</h3>
+                <p className="mt-2 text-[14px] text-[#0a0a0a]/60 leading-relaxed">{topic.summary}</p>
+                <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-[12px] font-semibold text-[#0a0a0a]/60 group-hover:text-[#0a0a0a]">
+                  View details <HiArrowRight className="h-3.5 w-3.5" />
+                </span>
+              </Link>
             ))}
           </div>
         </div>
       </section>
-      )}
 
       {/* Pillars */}
       <section id="commitments" className="relative scroll-mt-28">

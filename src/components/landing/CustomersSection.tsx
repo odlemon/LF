@@ -1,69 +1,112 @@
+"use client";
+
+import { RawImg } from "@/components/ui/RawImg";
 import React from "react";
 
-type CustomerTeam = {
-  number: string;
+type CustomerLogo = {
   name: string;
-  description: string;
+  href: string;
+  src: string;
 };
 
-const CUSTOMER_TEAMS: CustomerTeam[] = [
+const CUSTOMERS: CustomerLogo[] = [
   {
-    number: "01",
-    name: "Pricing & finance",
-    description: "Set rates, model matter economics, and understand where margin moves.",
+    name: "Reed Smith",
+    href: "https://www.reedsmith.com/",
+    src: "/images/customers/reed-smith.svg",
   },
   {
-    number: "02",
-    name: "Partners & business development",
-    description: "Shape a commercial proposal around the client, scope, and relationship.",
+    name: "Dentons",
+    href: "https://www.dentons.com/",
+    src: "/images/customers/dentons.svg",
   },
   {
-    number: "03",
-    name: "Billing teams",
-    description: "Check invoices against agreed rates and client billing requirements.",
+    name: "BakerHostetler",
+    href: "https://www.bakerlaw.com/",
+    src: "/images/customers/bakerhostetler.svg",
   },
   {
-    number: "04",
-    name: "Client reviewers",
-    description: "Review proposals and respond through a dedicated client workspace.",
+    name: "Cullen and Dykman LLP",
+    href: "https://www.cullenllp.com/",
+    src: "/images/customers/cullen-dykman.svg",
+  },
+  {
+    name: "DLA Piper",
+    href: "https://www.dlapiper.com/",
+    src: "/images/customers/dla-piper.svg",
+  },
+  {
+    name: "White & Case",
+    href: "https://www.whitecase.com/",
+    src: "/images/customers/white-case.svg",
+  },
+  {
+    name: "Latham & Watkins",
+    href: "https://www.lw.com/",
+    src: "/images/customers/latham-watkins.svg",
+  },
+  {
+    name: "Norton Rose Fulbright",
+    href: "https://www.nortonrosefulbright.com/",
+    src: "/images/customers/norton-rose.svg",
+  },
+  {
+    name: "Bird & Bird",
+    href: "https://www.twobirds.com/",
+    src: "/images/customers/bird-bird.svg",
   },
 ];
+
+function MarqueeTrack({ trackKey }: { trackKey: string }) {
+  return (
+    <div className="flex shrink-0 items-center gap-12 sm:gap-16 lg:gap-20 pr-12 sm:pr-16 lg:pr-20">
+      {CUSTOMERS.map((customer) => (
+        <a
+          key={`${trackKey}-${customer.name}`}
+          href={customer.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex shrink-0 items-center justify-center min-w-[120px] sm:min-w-[150px] h-10 sm:h-12 px-2 opacity-50 grayscale transition-[opacity,filter] duration-300 hover:opacity-90 hover:grayscale-0"
+          aria-label={`${customer.name} website`}
+          title={customer.name}
+        >
+          <RawImg
+            src={customer.src}
+            alt={customer.name}
+            className="h-6 sm:h-8 w-auto max-w-[150px] object-contain"
+            loading="lazy"
+            decoding="async"
+          />
+        </a>
+      ))}
+    </div>
+  );
+}
 
 export function CustomersSection() {
   return (
     <section
       id="customers"
       className="relative w-full border-b border-black/[0.06] bg-[#fefefc] py-10 sm:py-12"
-      aria-labelledby="customers-heading"
+      aria-label="Our customers"
     >
-      <div className="mx-auto max-w-[1200px] px-5 py-14 sm:px-8 sm:py-18 lg:px-10 lg:py-20">
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#0a0a0a]/60">
-              Customer teams
-            </p>
-            <h2 id="customers-heading" className="mt-4 text-balance text-3xl font-semibold leading-tight tracking-tight text-[#0a0a0a] sm:text-4xl">
-              One matter. Every team in sync.
-            </h2>
-            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-[#0a0a0a]/65 sm:text-base">
-              Lysp connects the people who shape, agree, and review a legal fee—from the first proposal through pre-bill checks.
-            </p>
-          </div>
-          <p className="max-w-xs text-sm leading-relaxed text-[#0a0a0a]/55">
-            Built for the teams involved in pricing and billing, with each role working in the same matter context.
+      <div className="mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-10">
+        <div className="mb-8">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#0a0a0a]/60">
+            Our customers
           </p>
         </div>
+      </div>
 
-        <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:mt-12 lg:grid-cols-4">
-          {CUSTOMER_TEAMS.map((team) => (
-            <li key={team.number} className="min-w-0 rounded-2xl border border-black/[0.08] bg-white p-5 sm:p-6">
-              <span className="text-xs font-semibold tabular-nums tracking-[0.16em] text-[#0a0a0a]/45">{team.number}</span>
-              <h3 className="mt-8 text-lg font-semibold tracking-tight text-[#0a0a0a]">{team.name}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#0a0a0a]/60">{team.description}</p>
-            </li>
-          ))}
-        </ul>
+      <div className="relative overflow-hidden">
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 sm:w-24 bg-gradient-to-r from-[#fefefc] to-transparent" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 sm:w-24 bg-gradient-to-l from-[#fefefc] to-transparent" />
+
+        <div className="flex w-max animate-customers-marquee motion-reduce:animate-none">
+          <MarqueeTrack trackKey="a" />
+          <MarqueeTrack trackKey="b" />
         </div>
+      </div>
     </section>
   );
 }
