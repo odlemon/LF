@@ -37,6 +37,7 @@ import type { BatchDetail, InvoiceCheckDetail, PreflightReviewer } from "./prefl
 import { PersonName } from "./PersonName";
 import { PairedPdfPanel } from "./PairedPdfPanel";
 import { InvoiceLedger } from "./preflight/InvoiceLedger";
+import { OutcomeImportPanel } from "./preflight/OutcomeImportPanel";
 import { formatDateTime } from "@/lib/utils/format";
 import { formatDate as fmtDate } from "@/lib/utils/format";
 
@@ -103,6 +104,8 @@ export function PreflightPanel({ agreementUid, initialCheckUid, initialRunUid }:
         <QueryFeedback {...summary} />
         {!summary.loading && summary.data && <PreflightSummary summary={summary.data} />}
       </section>
+
+      <OutcomeImportPanel canWrite={canWrite} />
 
       <DataHealthPanel clients={clients} refreshKey={dataRefresh} />
 
