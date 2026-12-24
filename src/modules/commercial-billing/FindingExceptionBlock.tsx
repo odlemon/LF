@@ -161,12 +161,16 @@ export function FindingExceptionBlock({ findingKey, exception, events, currency,
       </div>}
 
       {accepted && exception && <div role="status" className="space-y-1">
-        <p className="font-semibold text-ink">Accepted as a firm exception{decidedBy ? ` by ${decidedBy}` : ""}{decidedOn ? ` · ${formatDate(decidedOn)}` : ""}</p>
+        <div className="flex flex-wrap items-center gap-2">
+          {exception.standingExceptionUid && <Badge variant="info">Standing exception</Badge>}
+          <p className="font-semibold text-ink">{exception.standingExceptionUid ? "Accepted by standing exception" : "Accepted as a firm exception"}{decidedBy ? `${exception.standingExceptionUid ? " created by" : " by"} ${decidedBy}` : ""}{decidedOn ? ` · ${formatDate(decidedOn)}` : ""}</p>
+        </div>
         {exception.reason && <p className="text-ink/80">{exception.reason}</p>}
         {exception.conditions && <p className="text-ink/80">Conditions: {exception.conditions}</p>}
-        {exception.expiresOn && <p className="text-ink/80">Expires on {fmtDate(exception.expiresOn)}</p>}
+        {exception.expiresOn && <p className="text-ink/80">Covers until {fmtDate(exception.expiresOn)}</p>}
         <p className="text-ink/80">Expected write-down <span className="font-semibold tabular-nums text-ink">{money(exception.acceptedExposure ?? exception.exposure, currency)}</span></p>
         {exception.carriedFromCheckUid && <p className={helpClassName}>Carried forward from an earlier revision</p>}
+        {exception.standingExceptionUid && <p className={helpClassName}>Auto-accepted under a standing partner exception. Each use is recorded in the use audit trail under Preflight Exceptions.</p>}
         <p className={helpClassName}>The finding stays on record. This is the firm&apos;s internal decision and does not record client approval.</p>
       </div>}
 

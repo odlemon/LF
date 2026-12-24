@@ -27,6 +27,7 @@ import { InvoiceUpload } from "./InvoiceUploadForm";
 import { PrebillApprovalQueue, PrebillApprovalsSection } from "./PrebillApprovals";
 import { RequestQueue } from "./RequestQueue";
 import { PreflightSummary } from "./PreflightSummary";
+import { StandingExceptionsPanel } from "./StandingExceptionsPanel";
 import { RevisionDiffSection } from "./RevisionDiffSection";
 import {
   BILLING_ROUTE_LABELS, Button, CollapsibleSection, CoverageGapNote, Detail, EmptyNote, IncompleteCoverageChip, Pager, PanelHeader, QueryFeedback, StatusBadge, TableCard, Uid,
@@ -104,6 +105,12 @@ export function PreflightPanel({ agreementUid, initialCheckUid, initialRunUid }:
         <QueryFeedback {...summary} />
         {!summary.loading && summary.data && <PreflightSummary summary={summary.data} />}
       </section>
+
+      <StandingExceptionsPanel
+        clients={clients}
+        canReview={canReview}
+        onChanged={() => { checks.reload(); summary.reload(); assigned.reload(); }}
+      />
 
       <OutcomeImportPanel canWrite={canWrite} />
 

@@ -741,6 +741,56 @@ export interface FindingException {
   acceptedExposure: number | null;
   /** The revision where the acceptance was recorded, when it applies here by carry-forward. */
   carriedFromCheckUid: string | null;
+  /** Set when a standing partner exception auto-accepted this finding (REQ-095). */
+  standingExceptionUid?: string | null;
+}
+
+/* ---------- Standing partner exceptions (REQ-095) ---------- */
+
+export type StandingExceptionStatus = "ACTIVE" | "REVOKED";
+
+export interface StandingExceptionUse {
+  uid: string;
+  standingExceptionUid: string;
+  checkUid: string;
+  invoiceReference: string;
+  findingCode: string;
+  findingKey: string;
+  exposureAmount: number;
+  currency: string;
+  usedAt: string;
+}
+
+export interface StandingException {
+  uid: string;
+  clientProfileUid: string;
+  findingCode: string;
+  effectiveFrom: string;
+  effectiveTo: string;
+  capAmount: number | null;
+  capCurrency: string | null;
+  reason: string;
+  status: StandingExceptionStatus;
+  createdBy: string;
+  createdByName: string;
+  createdAt: string;
+  revokedBy: string | null;
+  revokedByName: string | null;
+  revokedAt: string | null;
+  revokeReason: string | null;
+  usedAmount: number;
+  uses: StandingExceptionUse[];
+}
+
+export interface CreateStandingException {
+  clientProfileUid: string;
+  findingCode: string;
+  effectiveFrom: string;
+  effectiveTo: string;
+  capAmount?: number;
+  capCurrency?: string;
+  reason: string;
+  clientApprovalNotImplied: true;
 }
 
 export interface CreateExceptionRequest {

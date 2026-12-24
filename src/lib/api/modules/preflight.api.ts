@@ -3,6 +3,7 @@ import type {
   ActionList, BatchDetail, BatchPage, DataHealth, RevisionDiff,
   AssignedReview, CheckPage, CreateExceptionDecision, CreateExceptionRequest, CheckSummary, CreateGuideline, CreateGuidelineRequest, CreateManualReviewRequest, CreateManualReviewDecision, CreateOutcome, Guideline, GuidelineRequest,
   GuidelineCoverageGap, GuidelineRequestReminder, GuidelineRequestEvent, GuidelineSourceDocument, UpdateGuidelineRequest,
+  CreateStandingException, StandingException,
   IdentityNamespace, InvoiceCheckDetail, InvoiceIdentityPreview, InvoiceUploadInput, Outcome, PreflightReviewer,
   ApprovePrebillApproval, CreatePrebillApproval, PrebillApprovalQueueItem, PrebillApprovalScope,
   InvoiceRequestLifecycle, NeedsReissue, InvoiceListPage, InvoiceListSource,
@@ -142,6 +143,24 @@ export async function decideFindingException(checkUid: string, requestUid: strin
 
 export async function withdrawFindingException(checkUid: string, requestUid: string, reason: string) {
   return (await apiClient.post<InvoiceCheckDetail>(`${CHECKS}/${encodeURIComponent(checkUid)}/exception-requests/${encodeURIComponent(requestUid)}/withdrawal`, { reason })).data;
+}
+
+/* ---------- Standing partner exceptions (REQ-095) ---------- */
+
+export async function listStandingExceptions(signal?: AbortSignal) {
+  return (await apiClient.get<StandingException[]>("/api/v1/preflight/standing-exceptions", { signal })).data;
+}
+
+export async function listStandingExceptionEligibleCodes(signal?: AbortSignal) {
+  return (await apiClient.get<string[]>("/api/v1/preflight/standing-exceptions/eligible-codes", { signal })).data;
+}
+
+export async function createStandingException(input: CreateStandingException) {
+  return (await apiClient.post<StandingException>("/api/v1/preflight/standing-exceptions", input)).data;
+}
+
+export async function revokeStandingException(uid: string, reason: string) {
+  return (await apiClient.post<StandingException>(`/api/v1/preflight/standing-exceptions/${encodeURIComponent(uid)}/revocation`, { reason })).data;
 }
 
 /* ---------- Requests across corrected revisions (R35) ---------- */
