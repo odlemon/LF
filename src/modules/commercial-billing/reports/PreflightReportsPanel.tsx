@@ -15,6 +15,7 @@ import {
   tableHeadRowClassName, tdClassName, thClassName, useBillingQuery,
 } from "../billing-ui";
 import { BeforeAfterReport } from "./BeforeAfterReport";
+import { amountsText, outcomeCsv } from "./outcome-report";
 import { saveCsv } from "./report-csv";
 import type { CsvCell } from "./report-csv";
 import type {
@@ -94,10 +95,6 @@ function DurationCells({ duration, min }: { duration: ReportDuration; min: numbe
 function Amounts({ amounts }: { amounts: AmountByCurrency[] }) {
   if (amounts.length === 0) return <span className="text-ink/40">—</span>;
   return <span className="flex flex-col tabular-nums">{amounts.map((a) => <span key={a.currency} className="whitespace-nowrap">{money(a.amount, a.currency)}</span>)}</span>;
-}
-
-function amountsText(amounts: AmountByCurrency[]) {
-  return amounts.map((a) => `${a.currency} ${a.amount.toFixed(2)}`).join("; ");
 }
 
 function rateText(rate: ReportRate) {
@@ -366,38 +363,57 @@ function ReportBody({ report, groupBy, onGroupBy }: { report: PreflightReport; g
         </Section>
 
         <Section
-          title="Rejections and reductions"
+          title="Rejections, reductions and write-downs"
           bases={["RECORDED"]}
-          description={<>From recorded outcome events only. {reasons.recorded.rejectionEvents.toLocaleString()} rejection and {reasons.recorded.reductionEvents.toLocaleString()} reduction events across {reasons.recorded.decidedInvoices.toLocaleString()} decided invoices.</>}
-          onExport={() => saveCsv(`${stem}-rejections-by-${noun.toLowerCase()}.csv`,
-            [noun, "Decided (n)", "Rejected invoices", "Rejection %", "Reduced invoices", "Reduction %", "Recorded reductions", "Basis"],
-            groups.map((row): CsvCell[] => [row.label, row.decidedInvoices, row.rejectedInvoices, rateText(row.rejectionRate), row.reducedInvoices, rateText(row.reductionRate), amountsText(row.recordedReductions), "RECORDED"]))}
+          description={<>From recorded outcomes. {reasons.recorded.rejectionEvents.toLocaleString()} rejection and {reasons.recorded.reductionEvents.toLocaleString()} reduction events across {reasons.recorded.decidedInvoices.toLocaleString()} decided invoices. Client reductions and firm write-downs and write-offs are shown separately in each recorded currency.</>}
+          onExport={() => {
+            const csv = outcomeCsv(noun, groups);
+            saveCsv(`${stem}-rejections-by-${noun.toLowerCase()}.csv`, csv.header, csv.rows);
+          }}
         >
-          {overall.decidedInvoices === 0 ? (
-            <EmptyNote>No rejections or reductions can be reported until outcomes are recorded.</EmptyNote>
+          {groups.length === 0 ? (
+            <EmptyNote>No grouped outcomes to report.</EmptyNote>
           ) : (
-            <TableCard>
-              <table className="w-full min-w-[720px] border-collapse text-left text-sm">
-                <thead><tr className={tableHeadRowClassName}>
-                  <th scope="col" className={thClassName}>{noun}</th>
-                  <th scope="col" className={`${thClassName} text-right`}>Decided (n)</th>
-                  <th scope="col" className={thClassName}>Rejected</th>
-                  <th scope="col" className={thClassName}>Reduced</th>
-                  <th scope="col" className={`${thClassName} text-right`}>Recorded reductions</th>
-                </tr></thead>
-                <tbody className="divide-y divide-border">
-                  {groups.map((row) => (
-                    <tr key={row.key} className="transition-colors hover:bg-field/50">
-                      <td className={`${tdClassName} font-semibold text-ink`}>{row.label}</td>
-                      <td className={`${tdClassName} text-right tabular-nums text-ink/70`}>{row.decidedInvoices.toLocaleString()}</td>
-                      <td className={tdClassName}><RateCell rate={row.rejectionRate} min={min} /></td>
-                      <td className={tdClassName}><RateCell rate={row.reductionRate} min={min} /></td>
-                      <td className={`${tdClassName} text-right`}><Amounts amounts={row.recordedReductions} /></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </TableCard>
+            <>
+              <div className="grid gap-3 lg:hidden">
+                {groups.map((row) => (
+                  <div key={row.key} className="min-w-0 space-y-3 rounded-2xl border border-border bg-surface p-4">
+                    <p className="break-words font-semibold text-ink">{row.label}</p>
+                    <dl className="grid grid-cols-1 gap-x-4 gap-y-3 text-sm sm:grid-cols-2">
+                      <div><dt className={labelClassName}>Decided (n)</dt><dd className="mt-1 tabular-nums text-ink/70">{row.decidedInvoices.toLocaleString()}</dd></div>
+                      <div><dt className={labelClassName}>Rejected</dt><dd className="mt-1"><RateCell rate={row.rejectionRate} min={min} /></dd></div>
+                      <div><dt className={labelClassName}>Reduced</dt><dd className="mt-1"><RateCell rate={row.reductionRate} min={min} /></dd></div>
+                      <div><dt className={labelClassName}>Recorded reductions</dt><dd className="mt-1"><Amounts amounts={row.recordedReductions} /></dd></div>
+                      <div><dt className={labelClassName}>Write-downs and write-offs</dt><dd className="mt-1"><Amounts amounts={row.writeDowns} /></dd></div>
+                    </dl>
+                  </div>
+                ))}
+              </div>
+              <TableCard className="hidden lg:block">
+                <table className="w-full min-w-[900px] border-collapse text-left text-sm">
+                  <thead><tr className={tableHeadRowClassName}>
+                    <th scope="col" className={thClassName}>{noun}</th>
+                    <th scope="col" className={`${thClassName} text-right`}>Decided (n)</th>
+                    <th scope="col" className={thClassName}>Rejected</th>
+                    <th scope="col" className={thClassName}>Reduced</th>
+                    <th scope="col" className={`${thClassName} text-right`}>Recorded reductions</th>
+                    <th scope="col" className={`${thClassName} text-right`}>Write-downs and write-offs</th>
+                  </tr></thead>
+                  <tbody className="divide-y divide-border">
+                    {groups.map((row) => (
+                      <tr key={row.key} className="transition-colors hover:bg-field/50">
+                        <td className={`${tdClassName} font-semibold text-ink`}>{row.label}</td>
+                        <td className={`${tdClassName} text-right tabular-nums text-ink/70`}>{row.decidedInvoices.toLocaleString()}</td>
+                        <td className={tdClassName}><RateCell rate={row.rejectionRate} min={min} /></td>
+                        <td className={tdClassName}><RateCell rate={row.reductionRate} min={min} /></td>
+                        <td className={`${tdClassName} text-right`}><Amounts amounts={row.recordedReductions} /></td>
+                        <td className={`${tdClassName} text-right`}><Amounts amounts={row.writeDowns} /></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </TableCard>
+            </>
           )}
         </Section>
 

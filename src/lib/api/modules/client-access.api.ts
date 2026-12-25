@@ -163,6 +163,14 @@ export interface MatterView {
   clientProfileUid: string;
   clientName: string | null;
   matterReference: string;
+  financials: {
+    currency: string;
+    clientReductions: number;
+    writeDowns: number;
+    writeOffs: number;
+    unclassifiedReductions: number;
+    rejectionEvents: number;
+  }[];
   /** REQ-128: the pricing request and negotiation behind the agreement for this matter. */
   pricing: { pricingRequestUid: string; title: string | null; status: string | null; createdAt: string | null }[];
   negotiations: {
@@ -214,6 +222,10 @@ export interface MatterView {
     invoiceReference: string;
     eventType: string;
     occurredOn: string;
+    reductionKind: string | null;
+    reductionAmount: number | null;
+    currency: string;
+    voided: boolean;
   }[];
 }
 

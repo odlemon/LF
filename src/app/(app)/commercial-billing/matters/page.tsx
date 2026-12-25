@@ -18,7 +18,7 @@ import {
 import { Select } from "@/components/ui/Select";
 import { fieldClassName } from "@/components/ui/Input";
 import { formatDate } from "@/lib/utils/format";
-import { humanLabel } from "@/modules/commercial-billing/billing-ui";
+import { humanLabel, money } from "@/modules/commercial-billing/billing-ui";
 import { getMatterView, listMatterDirectory, type MatterSummary, type MatterView } from "@/lib/api/modules/client-access.api";
 
 function message(error: unknown, fallback: string) {
@@ -283,6 +283,34 @@ function MatterDetail({ client, matter, onBack }: { client: string; matter: stri
         </ol>
       </nav>
 
+      <section aria-label="Recorded financial adjustments" className={`${surface} space-y-4 p-6`}>
+        <div>
+          <p className={eyebrow}>Outcomes</p>
+          <h2 className="mt-1 text-lg font-bold text-ink">Recorded financial adjustments</h2>
+          <p className="mt-1 text-sm text-ink/60">Amounts are separated by invoice currency. Rejected bills do not reduce value. Corrected outcomes are excluded.</p>
+        </div>
+        {view.financials.length === 0 && <Empty text="No reductions or rejections recorded for this matter." />}
+        {view.financials.map((amounts) => (
+          <div key={amounts.currency} className="rounded-2xl border border-border/70 p-4">
+            <p className="text-sm font-semibold text-ink">{amounts.currency}</p>
+            <dl className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {([
+                ["Client reductions", amounts.clientReductions],
+                ["Write-downs", amounts.writeDowns],
+                ["Write-offs", amounts.writeOffs],
+                ["Unclassified reductions", amounts.unclassifiedReductions],
+              ] as const).map(([label, value]) => (
+                <div key={label}>
+                  <dt className="text-xs text-ink/60">{label}</dt>
+                  <dd className="mt-1 font-semibold tabular-nums text-ink">{money(value, amounts.currency)}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-3 text-xs text-ink/60">Rejected events <span className="tabular-nums">{amounts.rejectionEvents}</span></p>
+          </div>
+        ))}
+      </section>
+
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Section id="price" title="Price" count={view.pricing.length} icon={<HiOutlineCurrencyPound />}>
           {view.pricing.length === 0 && <Empty text="No pricing request is linked; the agreement was not made from a Lysp negotiation." />}
@@ -345,8 +373,8 @@ function MatterDetail({ client, matter, onBack }: { client: string; matter: stri
             <Row
               key={o.outcomeUid}
               left={<Link className={linkClass} href={`/commercial-billing?view=preflight&check=${encodeURIComponent(o.checkUid)}`}>{o.invoiceReference}</Link>}
-              sub={formatDate(o.occurredOn)}
-              right={<Pill strong={/REJECT|REDUC/i.test(o.eventType)}>{humanLabel(o.eventType)}</Pill>}
+              sub={<>{formatDate(o.occurredOn)}{o.reductionAmount != null ? ` · ${o.reductionKind ? humanLabel(o.reductionKind) : "Unclassified reduction"} · ${money(o.reductionAmount, o.currency)}` : ""}</>}
+              right={<Pill strong={!o.voided && /REJECT|REDUC/i.test(o.eventType)}>{o.voided ? "Corrected" : humanLabel(o.eventType)}</Pill>}
             />
           ))}
         </Section>
