@@ -14,6 +14,7 @@ import {
   helpClassName, humanLabel, labelClassName, linkClassName, money, panelClassName, tableHeadRowClassName, tdClassName, thClassName,
   useBillingAction, useBillingClients, useBillingQuery,
 } from "./billing-ui";
+import { STANDING_EXCEPTION_LIFECYCLE_LABELS, standingExceptionLifecycle } from "./standingExceptionLifecycle";
 import type { StandingException } from "./preflight.types";
 
 function plusDaysIso(days: number) {
@@ -170,6 +171,14 @@ function StandingExceptionCard({ exception, clientName, canReview, onRevoked }: 
   const [showRevoke, setShowRevoke] = useState(false);
   const [revokeReason, setRevokeReason] = useState("");
   const active = exception.status === "ACTIVE";
+  const lifecycle = standingExceptionLifecycle(exception, localToday());
+  const lifecycleEyebrow = lifecycle === "EFFECTIVE" ? "Standing exception" : `${humanLabel(lifecycle)} standing exception`;
+  const lifecycleVariant = lifecycle === "EFFECTIVE" ? "success" : lifecycle === "SCHEDULED" ? "info" : lifecycle === "EXPIRED" ? "warning" : undefined;
+  const lifecycleNote = lifecycle === "SCHEDULED"
+    ? `Starts ${formatDate(exception.effectiveFrom)}. New checks before then are not accepted under this exception.`
+    : lifecycle === "EXPIRED"
+      ? `Ended ${formatDate(exception.effectiveTo)}. Recorded uses stay visible; later checks are not accepted under this exception.`
+      : null;
   const capText = exception.capAmount != null
     ? `${money(exception.usedAmount, exception.capCurrency ?? "USD")} of ${money(exception.capAmount, exception.capCurrency ?? "USD")} cap used`
     : `No cap · ${exception.uses.length} ${exception.uses.length === 1 ? "use" : "uses"} recorded`;
@@ -189,7 +198,7 @@ function StandingExceptionCard({ exception, clientName, canReview, onRevoked }: 
     <li className="space-y-4 rounded-2xl border border-border bg-field/40 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className={eyebrowClassName}>{active ? "Standing exception" : "Revoked standing exception"}</p>
+          <p className={eyebrowClassName}>{lifecycleEyebrow}</p>
           <h3 className="mt-0.5 flex flex-wrap items-center gap-2 font-bold text-ink">
             {clientName} · {humanLabel(exception.findingCode)}
           </h3>
@@ -197,11 +206,12 @@ function StandingExceptionCard({ exception, clientName, canReview, onRevoked }: 
           <p className="mt-1 text-xs text-ink/60">Created by {exception.createdByName} · {formatDateTime(exception.createdAt)}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant={active ? "primary" : undefined}>{active ? "Active" : "Revoked"}</Badge>
+          <Badge variant={lifecycleVariant}>{STANDING_EXCEPTION_LIFECYCLE_LABELS[lifecycle]}</Badge>
           {canReview && active && !showRevoke && <Button variant="secondary" onClick={() => setShowRevoke(true)}>Revoke</Button>}
         </div>
       </div>
       <p className="text-sm text-ink/80">{exception.reason}</p>
+      {lifecycleNote && <p className="text-xs text-ink/60">{lifecycleNote}</p>}
       {exception.status === "REVOKED" && <p className="text-xs text-ink/60">
         Revoked by {exception.revokedByName} · {formatDateTime(exception.revokedAt)}{exception.revokeReason ? ` · ${exception.revokeReason}` : ""}
       </p>}
@@ -219,7 +229,7 @@ function StandingExceptionCard({ exception, clientName, canReview, onRevoked }: 
       <div className="space-y-2 border-t border-border pt-3">
         <h4 className={labelClassName}>Use audit trail <span className="font-normal">· {exception.uses.length}</span></h4>
         {exception.uses.length === 0
-          ? <p className={helpClassName}>No uses recorded yet. A matching finding on a later check is auto-accepted and listed here.</p>
+          ? <p className={helpClassName}>{lifecycle === "REVOKED" || lifecycle === "EXPIRED" ? "No uses were recorded under this exception." : "No uses recorded yet. A matching finding on a later check is auto-accepted and listed here."}</p>
           : <TableCard>
             <table className="w-full min-w-[720px] border-collapse text-left text-sm" aria-label="Standing exception use audit trail">
               <thead>
