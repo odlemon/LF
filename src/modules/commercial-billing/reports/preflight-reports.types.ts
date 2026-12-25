@@ -61,7 +61,14 @@ export interface ReportOutcomeTotals {
   reductionAmounts: AmountByCurrency[];
 }
 
-export interface AssociatedFinding { code: string; label: string; rejectedInvoices: number; reducedInvoices: number }
+export interface AssociatedFinding {
+  code: string;
+  label: string;
+  ruleUid?: string | null;
+  ruleLabel?: string | null;
+  rejectedInvoices: number;
+  reducedInvoices: number;
+}
 
 export interface ReportReasons {
   recorded: ReportOutcomeTotals;

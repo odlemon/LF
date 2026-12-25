@@ -15,7 +15,7 @@ import {
   tableHeadRowClassName, tdClassName, thClassName, useBillingQuery,
 } from "../billing-ui";
 import { BeforeAfterReport } from "./BeforeAfterReport";
-import { amountsText, outcomeCsv } from "./outcome-report";
+import { amountsText, cashDelayCsv, filterAssociatedFindings, filterThemes, outcomeCsv } from "./outcome-report";
 import { saveCsv } from "./report-csv";
 import type { CsvCell } from "./report-csv";
 import type {
@@ -182,7 +182,7 @@ export function PreflightReportsPanel() {
         <PanelHeader
           eyebrow="Preflight"
           title="Reports"
-          description="First-pass acceptance, cycle time, rejections and recurring guideline themes for invoices first checked in the period. Recorded figures come from outcomes and checks stored in Lysp; estimates come from findings and are never added to recorded amounts."
+          description="First-pass acceptance, cycle time, cash timing, rejections and recurring guideline themes for invoices first checked in the period. Recorded figures come from outcomes and checks stored in Lysp; estimates come from findings and are never added to recorded amounts."
         />
 
         <div className="mt-6 flex flex-wrap items-end gap-3">
@@ -252,9 +252,19 @@ function firstPassNote(row: ReportGroupRow) {
 
 function ReportBody({ report, groupBy, onGroupBy }: { report: PreflightReport; groupBy: ReportGroupBy; onGroupBy: (id: ReportGroupBy) => void }) {
   const { overall, groups, reasons, themes, minimumSample: min } = report;
+  const [findingRuleKey, setFindingRuleKey] = useState("");
   const noun = GROUP_NOUN[report.filter.groupBy];
   const stem = fileStem(report);
-  const maxTheme = Math.max(1, ...themes.map((theme) => theme.invoices));
+  const visibleThemes = filterThemes(themes, findingRuleKey);
+  const visibleAssociations = filterAssociatedFindings(reasons.associatedFindings, findingRuleKey);
+  const findingRuleOptions = [...themes, ...reasons.associatedFindings].reduce<{ value: string; label: string }[]>((options, item) => {
+    const value = `${item.code}:${item.ruleUid ?? ""}`;
+    if (!options.some((option) => option.value === value)) {
+      options.push({ value, label: item.ruleLabel ? `${item.label} · ${item.ruleLabel}` : item.label });
+    }
+    return options;
+  }, []).sort((a, b) => a.label.localeCompare(b.label));
+  const maxTheme = Math.max(1, ...visibleThemes.map((theme) => theme.invoices));
 
   return (
     <>
@@ -363,6 +373,58 @@ function ReportBody({ report, groupBy, onGroupBy }: { report: PreflightReport; g
         </Section>
 
         <Section
+          title="Days to cash"
+          bases={["RECORDED"]}
+          description="Calendar days from the first recorded submission to the last payment for settled invoices with no reversal or refund. Rejected invoices are shown as cash delayed; they are not counted as reductions of invoice value."
+          onExport={() => {
+            const csv = cashDelayCsv(noun, groups);
+            saveCsv(`${stem}-days-to-cash-by-${noun.toLowerCase()}.csv`, csv.header, csv.rows);
+          }}
+        >
+          {groups.length === 0 ? (
+            <EmptyNote>No grouped invoices to report.</EmptyNote>
+          ) : (
+            <>
+              <div className="grid gap-3 lg:hidden">
+                {groups.map((row) => (
+                  <div key={row.key} className="min-w-0 space-y-3 rounded-2xl border border-border bg-surface p-4">
+                    <p className="break-words font-semibold text-ink">{row.label}</p>
+                    <dl className="grid grid-cols-1 gap-x-4 gap-y-3 text-sm sm:grid-cols-2">
+                      <div><dt className={labelClassName}>Settled invoices (n)</dt><dd className="mt-1 tabular-nums text-ink/70">{row.daysToCash.n.toLocaleString()}</dd></div>
+                      <div><dt className={labelClassName}>Median days to cash</dt><dd className="mt-1 font-semibold tabular-nums text-ink">{row.daysToCash.sufficient ? days(row.daysToCash.medianDays) : `Insufficient data (${row.daysToCash.n}/${min})`}</dd></div>
+                      <div><dt className={labelClassName}>p90 days to cash</dt><dd className="mt-1 tabular-nums text-ink/70">{row.daysToCash.sufficient ? days(row.daysToCash.p90Days) : `Insufficient data (${row.daysToCash.n}/${min})`}</dd></div>
+                      <div><dt className={labelClassName}>Rejected invoices (cash delayed)</dt><dd className="mt-1 tabular-nums text-ink/70">{row.rejectedInvoices.toLocaleString()}</dd></div>
+                    </dl>
+                  </div>
+                ))}
+              </div>
+              <TableCard className="hidden lg:block">
+                <table className="w-full min-w-[900px] border-collapse text-left text-sm">
+                  <thead><tr className={tableHeadRowClassName}>
+                    <th scope="col" className={thClassName}>{noun}</th>
+                    <th scope="col" className={`${thClassName} text-right`}>Settled invoices (n)</th>
+                    <th scope="col" className={`${thClassName} text-right`}>Median days to cash</th>
+                    <th scope="col" className={`${thClassName} text-right`}>p90 days to cash</th>
+                    <th scope="col" className={`${thClassName} text-right`}>Rejected invoices (cash delayed)</th>
+                  </tr></thead>
+                  <tbody className="divide-y divide-border">
+                    {groups.map((row) => (
+                      <tr key={row.key} className="transition-colors hover:bg-field/50">
+                        <td className={`${tdClassName} font-semibold text-ink`}>{row.label}</td>
+                        <td className={`${tdClassName} text-right tabular-nums text-ink/70`}>{row.daysToCash.n.toLocaleString()}</td>
+                        <td className={`${tdClassName} text-right font-semibold tabular-nums`}>{row.daysToCash.sufficient ? days(row.daysToCash.medianDays) : <Insufficient n={row.daysToCash.n} min={min} />}</td>
+                        <td className={`${tdClassName} text-right tabular-nums text-ink/70`}>{row.daysToCash.sufficient ? days(row.daysToCash.p90Days) : <Insufficient n={row.daysToCash.n} min={min} />}</td>
+                        <td className={`${tdClassName} text-right tabular-nums text-ink/70`}>{row.rejectedInvoices.toLocaleString()}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </TableCard>
+            </>
+          )}
+        </Section>
+
+        <Section
           title="Rejections, reductions and write-downs"
           bases={["RECORDED"]}
           description={<>From recorded outcomes. {reasons.recorded.rejectionEvents.toLocaleString()} rejection and {reasons.recorded.reductionEvents.toLocaleString()} reduction events across {reasons.recorded.decidedInvoices.toLocaleString()} decided invoices. Client reductions and firm write-downs and write-offs are shown separately in each recorded currency.</>}
@@ -417,28 +479,44 @@ function ReportBody({ report, groupBy, onGroupBy }: { report: PreflightReport; g
           )}
         </Section>
 
+        <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-border bg-surface p-4">
+          <Select
+            className="w-full min-w-0 sm:max-w-2xl"
+            label="Finding or guideline rule"
+            ariaLabel="Filter finding and guideline rule associations"
+            value={findingRuleKey}
+            onChange={setFindingRuleKey}
+            options={[{ value: "", label: "All findings and rules" }, ...findingRuleOptions]}
+          />
+          <p className="min-w-0 flex-1 pb-2 text-xs leading-relaxed text-ink/60">
+            This filter applies to both finding associations and recurring guideline themes. Recorded outcome totals and cash timing remain for the full report scope.
+          </p>
+        </div>
+
         <Section
           title="Findings on rejected or reduced revisions"
           bases={["ESTIMATE"]}
           description="Lysp does not record the client's stated reason. These are the findings present on the exact revision the client rejected or reduced — a likely cause, not a confirmed one."
-          onExport={reasons.associatedFindings.length === 0 ? undefined : () => saveCsv(`${stem}-findings-on-rejected-revisions.csv`,
-            ["Finding", "Code", "Rejected invoices", "Reduced invoices", "Basis"],
-            reasons.associatedFindings.map((row): CsvCell[] => [row.label, row.code, row.rejectedInvoices, row.reducedInvoices, "ESTIMATE"]))}
+          onExport={visibleAssociations.length === 0 ? undefined : () => saveCsv(`${stem}-findings-on-rejected-revisions.csv`,
+            ["Finding", "Code", "Guideline rule", "Rule UID", "Rejected invoices", "Reduced invoices", "Basis"],
+            visibleAssociations.map((row): CsvCell[] => [row.label, row.code, row.ruleLabel, row.ruleUid, row.rejectedInvoices, row.reducedInvoices, "ESTIMATE"]))}
         >
-          {reasons.associatedFindings.length === 0 ? (
-            <EmptyNote>{reasons.recorded.rejectedInvoices + reasons.recorded.reducedInvoices === 0 ? "No rejected or reduced invoices in scope." : "The rejected or reduced revisions had no findings."}</EmptyNote>
+          {visibleAssociations.length === 0 ? (
+            <EmptyNote>{findingRuleKey ? "No rejected or reduced revision associations match this finding and rule." : reasons.recorded.rejectedInvoices + reasons.recorded.reducedInvoices === 0 ? "No rejected or reduced invoices in scope." : "The rejected or reduced revisions had no findings."}</EmptyNote>
           ) : (
             <TableCard>
-              <table className="w-full min-w-[520px] border-collapse text-left text-sm">
+              <table className="w-full min-w-[700px] border-collapse text-left text-sm">
                 <thead><tr className={tableHeadRowClassName}>
                   <th scope="col" className={thClassName}>Finding</th>
+                  <th scope="col" className={thClassName}>Guideline rule</th>
                   <th scope="col" className={`${thClassName} text-right`}>Rejected invoices</th>
                   <th scope="col" className={`${thClassName} text-right`}>Reduced invoices</th>
                 </tr></thead>
                 <tbody className="divide-y divide-border">
-                  {reasons.associatedFindings.map((row) => (
-                    <tr key={row.code} className="transition-colors hover:bg-field/50">
+                  {visibleAssociations.map((row) => (
+                    <tr key={`${row.code}:${row.ruleUid ?? ""}`} className="transition-colors hover:bg-field/50">
                       <td className={`${tdClassName} font-semibold text-ink`}>{row.label}</td>
+                      <td className={`${tdClassName} text-ink/70`}>{row.ruleLabel ?? <span className="text-ink/40">No linked rule</span>}</td>
                       <td className={`${tdClassName} text-right tabular-nums`}>{row.rejectedInvoices.toLocaleString()}</td>
                       <td className={`${tdClassName} text-right tabular-nums`}>{row.reducedInvoices.toLocaleString()}</td>
                     </tr>
@@ -453,12 +531,12 @@ function ReportBody({ report, groupBy, onGroupBy }: { report: PreflightReport; g
           title="Recurring guideline themes"
           bases={["RECORDED", "ESTIMATE"]}
           description="The most frequent findings by number of invoices affected, across every revision. Counts and partner rulings are recorded; potential exposure is an estimate. An invoice flagged at both levels counts under Hold and Review."
-          onExport={themes.length === 0 ? undefined : () => saveCsv(`${stem}-recurring-themes.csv`,
+          onExport={visibleThemes.length === 0 ? undefined : () => saveCsv(`${stem}-recurring-themes.csv`,
             ["Theme", "Code", "Guideline rule", "Invoices", "Hold", "Review", "On first revision", "Still on latest revision", "Partner verified compliant", "Partner not compliant", "Estimated exposure (ESTIMATE)"],
-            themes.map((row): CsvCell[] => [row.label, row.code, row.ruleLabel, row.invoices, row.holdInvoices, row.reviewInvoices, row.firstRevisionInvoices, row.openOnLatestInvoices, row.partnerVerifiedCompliant, row.partnerNotCompliant, amountsText(row.estimatedExposure)]))}
+            visibleThemes.map((row): CsvCell[] => [row.label, row.code, row.ruleLabel, row.invoices, row.holdInvoices, row.reviewInvoices, row.firstRevisionInvoices, row.openOnLatestInvoices, row.partnerVerifiedCompliant, row.partnerNotCompliant, amountsText(row.estimatedExposure)]))}
         >
-          {themes.length === 0 ? (
-            <EmptyNote>No findings on the invoices in scope.</EmptyNote>
+          {visibleThemes.length === 0 ? (
+            <EmptyNote>{findingRuleKey ? "No recurring themes match this finding and rule." : "No findings on the invoices in scope."}</EmptyNote>
           ) : (
             <TableCard>
               <table className="w-full min-w-[900px] border-collapse text-left text-sm">
@@ -473,7 +551,7 @@ function ReportBody({ report, groupBy, onGroupBy }: { report: PreflightReport; g
                   <th scope="col" className={`${thClassName} text-right`}>Exposure <span className="font-normal">(est.)</span></th>
                 </tr></thead>
                 <tbody className="divide-y divide-border">
-                  {themes.map((row) => (
+                  {visibleThemes.map((row) => (
                     <tr key={`${row.code}:${row.ruleUid ?? ""}`} className="transition-colors hover:bg-field/50">
                       <td className={tdClassName}>
                         <p className="font-semibold text-ink">{row.label}</p>
