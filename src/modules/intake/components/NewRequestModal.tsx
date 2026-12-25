@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
 import { Alert } from "@/components/ui/Alert";
 import { PermissionGate } from "@/components/shared/PermissionGate";
 import { PERMISSIONS } from "@/lib/utils/permissions";
@@ -29,6 +30,7 @@ export function NewRequestModal({ isOpen, onClose, onCreate }: NewRequestModalPr
   const [clientsLoading, setClientsLoading] = useState(false);
   const [clientProfileUid, setClientProfileUid] = useState("");
   const [title, setTitle] = useState("");
+  const [matterReference, setMatterReference] = useState("");
   const [practiceAreaUid, setPracticeAreaUid] = useState("");
   const [officeCode, setOfficeCode] = useState("");
   const [offices, setOffices] = useState<string[]>([]);
@@ -44,6 +46,7 @@ export function NewRequestModal({ isOpen, onClose, onCreate }: NewRequestModalPr
     if (isOpen) {
       setClientProfileUid("");
       setTitle("");
+      setMatterReference("");
       setPracticeAreaUid("");
       setOfficeCode("");
       setClientError(null);
@@ -94,6 +97,7 @@ export function NewRequestModal({ isOpen, onClose, onCreate }: NewRequestModalPr
       const command: CreatePricingRequestCommand = {
         clientProfileUid,
         title: title.trim(),
+        ...(matterReference.trim() ? { matterReference: matterReference.trim() } : {}),
         ...(practiceAreaUid ? { practiceAreaUid } : {}),
         ...(officeCode ? { officeCode } : {}),
       };
@@ -174,6 +178,23 @@ export function NewRequestModal({ isOpen, onClose, onCreate }: NewRequestModalPr
           {titleError && (
             <span className="text-[10px] font-bold text-red-500 pl-1">{titleError}</span>
           )}
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="pricing-request-matter-reference" className="text-xs font-semibold uppercase tracking-wider text-ink/80">
+            Matter reference <span className="font-normal normal-case tracking-normal text-ink/50">(optional)</span>
+          </label>
+          <Input
+            id="pricing-request-matter-reference"
+            value={matterReference}
+            onChange={(e) => setMatterReference(e.target.value)}
+            maxLength={255}
+            placeholder="Client or firm matter ID"
+            disabled={isSubmitting || clientsLoading}
+          />
+          <p className="px-1 text-[11px] leading-relaxed text-ink/55">
+              Your reference carries through pricing, negotiation, Ratebook and bill checks. If you leave it blank, Lysp assigns a stable internal reference.
+          </p>
         </div>
 
         <Select

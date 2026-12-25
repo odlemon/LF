@@ -1,4 +1,5 @@
 import { apiClient } from "@/lib/api/client";
+import { requireMatterFinancials, type MatterFinancials } from "@/modules/commercial-billing/matterViewContract";
 
 /* Per-client ethical walls, usage, retention and the per-matter view (commercial billing governance). */
 
@@ -153,6 +154,7 @@ export interface MatterSummary {
   matterReference: string;
   checks: number;
   agreements: number;
+  pricingRequests?: number;
   approvals: number;
   lastActivityAt: string | null;
   latestVerdict: string | null;
@@ -163,14 +165,7 @@ export interface MatterView {
   clientProfileUid: string;
   clientName: string | null;
   matterReference: string;
-  financials: {
-    currency: string;
-    clientReductions: number;
-    writeDowns: number;
-    writeOffs: number;
-    unclassifiedReductions: number;
-    rejectionEvents: number;
-  }[];
+  financials: MatterFinancials[];
   /** REQ-128: the pricing request and negotiation behind the agreement for this matter. */
   pricing: { pricingRequestUid: string; title: string | null; status: string | null; createdAt: string | null }[];
   negotiations: {
@@ -236,6 +231,8 @@ export async function listMatterDirectory(signal?: AbortSignal) {
 }
 
 export async function getMatterView(clientProfileUid: string, matterReference: string, signal?: AbortSignal) {
-  return (await apiClient.get<MatterView>(`${MATTERS}/view`, { params: { clientProfileUid, matterReference }, signal }))
-    .data;
+  const view = (await apiClient.get<MatterView>(`${MATTERS}/view`, {
+    params: { clientProfileUid, matterReference }, signal,
+  })).data;
+  return { ...view, financials: requireMatterFinancials(view?.financials) };
 }

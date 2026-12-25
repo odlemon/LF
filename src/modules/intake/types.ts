@@ -34,6 +34,7 @@ export interface PricingRequest {
   createdByUid?: string;
   /** BR-1.1: ISO date the matter is expected to start; the client's terms are read as at this date. */
   expectedStartDate?: string | null;
+  matterReference?: string | null;
 }
 
 export interface IntakeMessage {
@@ -122,6 +123,7 @@ export interface CreatePricingRequestCommand {
   clientProfileUid: string;
   /** Sent to API as `title` */
   title: string;
+  matterReference?: string;
   practiceAreaUid?: string;
   officeCode?: string;
 }

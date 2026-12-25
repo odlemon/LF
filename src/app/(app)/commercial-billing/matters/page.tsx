@@ -72,6 +72,7 @@ function Directory({ matters, error, onOpen }: { matters: MatterSummary[] | null
     matters: shown.length,
     clients: new Set(shown.map((m) => m.clientProfileUid)).size,
     checks: shown.reduce((n, m) => n + m.checks, 0),
+    pricingRequests: shown.reduce((n, m) => n + (m.pricingRequests ?? 0), 0),
     approvals: shown.reduce((n, m) => n + m.approvals, 0),
   }), [shown]);
 
@@ -104,9 +105,10 @@ function Directory({ matters, error, onOpen }: { matters: MatterSummary[] | null
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <Stat label="Matters" value={totals.matters} />
         <Stat label="Clients" value={totals.clients} />
+        <Stat label="Pricing requests" value={totals.pricingRequests} />
         <Stat label="Bill checks" value={totals.checks} />
         <Stat label="Approval requests" value={totals.approvals} />
       </div>
@@ -146,8 +148,8 @@ function Directory({ matters, error, onOpen }: { matters: MatterSummary[] | null
                   </div>
                   {m.latestVerdict && <Pill strong={verdictStrong(m.latestVerdict)}>{humanLabel(m.latestVerdict)}</Pill>}
                 </div>
-                <dl className="grid grid-cols-3 gap-2 border-t border-border/70 pt-3 text-xs">
-                  {([["Checks", m.checks], ["Agreements", m.agreements], ["Approvals", m.approvals]] as const).map(([label, n]) => (
+                <dl className="grid grid-cols-4 gap-2 border-t border-border/70 pt-3 text-xs">
+                  {([["Pricing", m.pricingRequests ?? 0], ["Checks", m.checks], ["Agreements", m.agreements], ["Approvals", m.approvals]] as const).map(([label, n]) => (
                     <div key={label}>
                       <dt className="text-ink/50">{label}</dt>
                       <dd className={`mt-0.5 text-lg font-bold tabular-nums ${n > 0 ? "text-ink" : "text-ink/30"}`}>{n}</dd>
@@ -217,16 +219,20 @@ function Empty({ text }: { text: string }) {
 }
 
 function MatterDetail({ client, matter, onBack }: { client: string; matter: string; onBack: () => void }) {
-  const [view, setView] = useState<MatterView | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<{ scope: string; view?: MatterView; error?: string } | null>(null);
+  const scope = `${client}\u0000${matter}`;
 
   useEffect(() => {
     const controller = new AbortController();
     getMatterView(client, matter, controller.signal)
-      .then(setView)
-      .catch((e) => !controller.signal.aborted && setError(message(e, "This matter could not be loaded.")));
+      .then((view) => setResult({ scope, view }))
+      .catch((e) => !controller.signal.aborted
+        && setResult({ scope, error: message(e, "This matter could not be loaded.") }));
     return () => controller.abort();
-  }, [client, matter]);
+  }, [client, matter, scope]);
+
+  const view = result?.scope === scope ? result.view ?? null : null;
+  const error = result?.scope === scope ? result.error ?? null : null;
 
   const back = (
     <button type="button" onClick={onBack} className="inline-flex w-fit items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-bold text-ink transition hover:bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">

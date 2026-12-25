@@ -77,6 +77,9 @@ export const intakeApi = {
     if (command.officeCode) {
       body.officeCode = command.officeCode;
     }
+    if (command.matterReference?.trim()) {
+      body.matterReference = command.matterReference.trim();
+    }
     const res = await apiClient.post(ENDPOINTS.PRICING_REQUESTS.CREATE, body);
     return normalizePricingRequest(res.data as Record<string, unknown>);
   },
