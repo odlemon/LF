@@ -18,6 +18,7 @@ import { AwaitingImportPanel } from "./AwaitingImportPanel";
 import { AgreementForm } from "./AgreementForm";
 import { ApprovedTimekeepersSection } from "./ApprovedTimekeepersSection";
 import { ClientCoverageStrip } from "./ClientCoverageStrip";
+import { CommercialTermsSection } from "./CommercialTermsSection";
 import { ClientNumberDrift } from "./ClientNumberDrift";
 import { RateImportDrawer } from "./RateImportDrawer";
 import { RateResolutionTool } from "./RateResolutionTool";
@@ -363,6 +364,15 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
         {agreement.publishedGuidelineAtActivation === false && <Detail label="Activated without a published guideline">{agreement.activationReason}</Detail>}
       </dl>
       <ClientCoverageStrip clientProfileUid={agreement.clientProfileUid} />
+      <section aria-label="Ratebook agreement terms" className="min-w-0 space-y-4 border-t border-border pt-5">
+        <CommercialTermsSection
+          clientProfileUid={agreement.clientProfileUid}
+          asOf={agreement.effectiveFrom ?? undefined}
+          canWrite={canWrite}
+          heading="Terms"
+          description="Commercial terms for this client by source and audience, read at the agreement start date. Published guideline terms show their clause and quote and are read-only; manual terms show their audience flags and document reference."
+        />
+      </section>
       {(canReadPreflight || agreement.previousAgreementUid) && <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
         {canReadPreflight && <Link href={{ pathname: "/commercial-billing", query: { view: "preflight", agreement: uid } }} className={linkClassName}>View related invoice checks</Link>}
         {agreement.previousAgreementUid && <Link href={agreementHref(agreement.previousAgreementUid)} scroll={false} className={linkClassName}>Open previous agreement version</Link>}

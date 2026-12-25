@@ -896,6 +896,8 @@ export interface Batch {
   identityNamespace: IdentityNamespace | null;
   identitySourceSystem: string | null;
   clientProfileUid: string | null;
+  /** REQ-086: month-end submission deadline recorded when the batch was uploaded. */
+  deadline?: string | null;
 }
 
 export interface BatchItem {
@@ -924,6 +926,11 @@ export interface BatchItem {
   awaitingReview: boolean;
   coverageGaps: FindingCode[];
   fullyChecked: boolean;
+  /** REQ-086: persisted route/platform, uploader/biller and deadline dimensions. */
+  billingRoute?: BillingRoute | null;
+  billingPlatform?: string | null;
+  billerUid?: string | null;
+  billerName?: string | null;
 }
 
 export interface ReasonCount {

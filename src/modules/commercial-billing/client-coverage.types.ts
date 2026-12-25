@@ -325,3 +325,51 @@ export interface CreateClientBillingCoverage {
   changeReason: string;
   sourceReference: string | null;
 }
+
+/* ---------- REQ-052: commercial terms by source and audience ---------- */
+
+export type CommercialTermsGuidelineStatus = "PUBLISHED" | "MISSING" | "AMBIGUOUS";
+
+/** A term read from a published guideline. Read-only in Ratebook; carries its clause and quote. */
+export interface GuidelineCommercialTerm {
+  guidelineUid: string;
+  guidelineVersion: number;
+  effectiveFrom: string | null;
+  effectiveTo: string | null;
+  code: string;
+  title: string;
+  statement: string;
+  clause: string | null;
+  quote: string | null;
+  documentReference: string | null;
+}
+
+export interface ManualCommercialTerm {
+  uid: string;
+  clientProfileUid: string;
+  title: string;
+  termText: string;
+  audienceInternal: boolean;
+  audienceClientFacing: boolean;
+  documentReference: string;
+  recordedBy: string | null;
+  recordedAt: string | null;
+  updatedBy: string | null;
+  updatedAt: string | null;
+}
+
+export interface CommercialTerms {
+  clientProfileUid: string;
+  asOf: string;
+  guidelineStatus: CommercialTermsGuidelineStatus;
+  guidelineTerms: GuidelineCommercialTerm[];
+  manualTerms: ManualCommercialTerm[];
+}
+
+export interface SaveManualCommercialTerm {
+  title: string;
+  termText: string;
+  audienceInternal: boolean;
+  audienceClientFacing: boolean;
+  documentReference: string;
+}

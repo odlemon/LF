@@ -15,6 +15,9 @@ import type {
   CreateClientBillingCoverage,
   CreateClientExternalIdentifier,
   CreateClientHierarchy,
+  CommercialTerms,
+  ManualCommercialTerm,
+  SaveManualCommercialTerm,
 } from "@/modules/commercial-billing/client-coverage.types";
 
 const CLIENT_COVERAGE = "/api/v1/ratebook/client-coverage";
@@ -152,4 +155,20 @@ export async function addClientApprovalRequirement(clientProfileUid: string, inp
 export async function addClientMissingTermReason(clientProfileUid: string, input: CreateClientMissingTermReason) {
   const dto = (await apiClient.post<ClientCoverageDetailDto>(`${clientCoveragePath(clientProfileUid)}/missing-term-reasons`, input)).data;
   return adaptClientCoverageDetail(dto);
+}
+
+/** REQ-052: commercial terms for a client on a date, from published guidelines and manual records. */
+export async function getClientCommercialTerms(clientProfileUid: string, asOf?: string, signal?: AbortSignal) {
+  return (await apiClient.get<CommercialTerms>(`${clientCoveragePath(clientProfileUid)}/commercial-terms`, {
+    params: asOf ? { asOf } : undefined,
+    signal,
+  })).data;
+}
+
+export async function addClientCommercialTerm(clientProfileUid: string, input: SaveManualCommercialTerm) {
+  return (await apiClient.post<ManualCommercialTerm>(`${clientCoveragePath(clientProfileUid)}/commercial-terms`, input)).data;
+}
+
+export async function updateClientCommercialTerm(clientProfileUid: string, termUid: string, input: SaveManualCommercialTerm) {
+  return (await apiClient.put<ManualCommercialTerm>(`${clientCoveragePath(clientProfileUid)}/commercial-terms/${encodeURIComponent(termUid)}`, input)).data;
 }

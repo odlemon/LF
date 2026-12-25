@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Input, Textarea } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { addClientApprovalRequirement, addClientMissingTermReason } from "@/lib/api/modules/client-coverage.api";
+import { CommercialTermsSection } from "./CommercialTermsSection";
 import { period } from "./ClientCoverageForms";
 import {
   ActionError, Button, EmptyNote, Field, SelectField, fieldText, focusRingClassName, gridClassName, helpClassName, humanLabel,
@@ -151,6 +152,14 @@ export function ClientTermsSection({ clientProfileUid, record, asOf, canWrite, o
         <ReasonHistory items={record.missingTermReasonHistory} />
       </TermCard>
     </div>
+
+    <CommercialTermsSection
+      clientProfileUid={clientProfileUid}
+      asOf={asOf}
+      canWrite={canWrite}
+      heading="Commercial terms"
+      description="Manual terms with audience flags and document references, alongside terms read from published guidelines."
+    />
 
     <Modal isOpen={approvalForm !== null && canWrite} onClose={() => setApprovalForm(null)} title={approvalForm === "replace" ? "Replace approval requirements" : "Record approval requirements"} size="2xl">
       {approvalForm && <ApprovalForm

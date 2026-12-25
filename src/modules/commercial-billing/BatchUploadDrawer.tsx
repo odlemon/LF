@@ -60,6 +60,7 @@ function BatchUploadForm({ clients, onBusyChange, onCreated }: {
   const action = useBillingAction();
   const [files, setFiles] = useState<File[]>([]);
   const [label, setLabel] = useState("");
+  const [deadline, setDeadline] = useState("");
   const [billingRoute, setBillingRoute] = useState<BillingRoute>("UNKNOWN");
   const [billingPlatform, setBillingPlatform] = useState("");
   const [identitySourceSystem, setIdentitySourceSystem] = useState("");
@@ -108,6 +109,7 @@ function BatchUploadForm({ clients, onBusyChange, onCreated }: {
     const body = new FormData();
     for (const file of files) body.append("files", file);
     if (label.trim()) body.set("label", label.trim());
+    if (deadline) body.set("deadline", deadline);
     body.set("billingRoute", billingRoute);
     if (ebilling) body.set("billingPlatform", billingPlatform.trim());
     if (sourceSystem) {
@@ -154,7 +156,10 @@ function BatchUploadForm({ clients, onBusyChange, onCreated }: {
               })}
             </ul>
           </>}
-          <Field label="Label (optional)"><Input name="label" value={label} onChange={(event) => setLabel(event.target.value)} maxLength={200} placeholder="e.g. June billing run" /></Field>
+          <div className={gridClassName}>
+            <Field label="Label (optional)"><Input name="label" value={label} onChange={(event) => setLabel(event.target.value)} maxLength={200} placeholder="e.g. June billing run" /></Field>
+            <Field label="Submission deadline (optional)" hint="Shown on the batch board by client, platform, biller and deadline."><Input name="deadline" type="date" value={deadline} onChange={(event) => setDeadline(event.target.value)} /></Field>
+          </div>
         </FormSection>
 
         <FormSection step="2" title="Billing route" help={billingRouteHelp(billingRoute, "batch")}>
