@@ -89,13 +89,16 @@ export function InvoiceLedger({ invoiceUid, canWrite, onChanged }: { invoiceUid:
         as="h3"
         eyebrow="Ledger"
         title="Billing and payment ledger"
-        description="Every submission, response, reduction and payment on this invoice, linked to the revision it concerns."
+        description="Recorded invoice events linked to the revision they concern. This history is separate from the Preflight check."
         actions={data && <>
           {(() => { const badge = statusBadge(data); return <Badge size="md" variant={badge.variant}>{badge.label}</Badge>; })()}
           {canWrite && <Button variant="primary" aria-haspopup="dialog" onClick={() => setFormOpen(true)}>Record outcome</Button>}
         </>}
       />
       <QueryFeedback {...ledger} />
+      {data && <p role="note" className="rounded-2xl border border-border bg-surface px-4 py-3 text-sm leading-relaxed text-ink/75">
+        Recording an event here records something that already happened outside Lysp. It does not submit the invoice or change its Preflight result. Submit in the client’s billing platform only when the latest check is READY or every remaining finding is a partner-confirmed exception.
+      </p>}
       {warnings.length > 0 && <div role="status" className="space-y-1 rounded-2xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-ink">
         <p className="font-semibold">Saved, with {warnings.length === 1 ? "a warning" : `${warnings.length} warnings`}:</p>
         <ul className="list-disc pl-5">{warnings.map((text) => <li key={text}>{text}</li>)}</ul>
@@ -106,7 +109,7 @@ export function InvoiceLedger({ invoiceUid, canWrite, onChanged }: { invoiceUid:
           isOpen={canWrite && formOpen}
           onClose={() => setFormOpen(false)}
           title="Record invoice outcome"
-          description="A submission, response, reduction or payment on this invoice."
+          description="Record a submission, response, reduction or payment that already happened outside Lysp. This does not submit the invoice."
           size="lg"
         >
           {canWrite && <LedgerEventForm
