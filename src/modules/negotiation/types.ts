@@ -54,6 +54,9 @@ export interface NegotiationListItem {
   status: NegotiationStatus | string;
   currency?: string | null;
   latestGrossFees?: number | null;
+  clientProfileUid?: string | null;
+  ratesRouted?: boolean;
+  pricingRequestUrl?: string | null;
   currentRound?: number | null;
   sentAt?: string | null;
   updatedAt?: string | null;
@@ -67,6 +70,8 @@ export interface NegotiationDetail {
   pricingRequestUid?: string | null;
   scenarioUid?: string | null;
   clientProfileUid?: string | null;
+  ratesRouted?: boolean;
+  pricingRequestUrl?: string | null;
   matterTitle?: string | null;
   clientName?: string | null;
   currency?: string | null;

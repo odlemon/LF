@@ -81,6 +81,10 @@ export interface RatebookAgreement extends AgreementInput {
   ratesStale?: boolean;
   /** True on the summary view (REQ-047): the agreement has rates this viewer may not see. */
   ratesHidden?: boolean;
+  /** True when this agreement belongs to a client routed to Pricing for this viewer. */
+  ratesRouted?: boolean;
+  /** Client-specific prefilled pricing request route, present when ratesRouted is true. */
+  pricingRequestUrl?: string | null;
 }
 
 export type EndReason = "LEFT_FIRM" | "ROLE_CHANGED" | "REPLACED" | "OTHER";

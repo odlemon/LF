@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
+import Link from "next/link";
 import type { RateLevelDraft } from "@/modules/negotiation/types";
 import { formatDate } from "@/lib/utils/format";
 import type {
@@ -8,6 +9,7 @@ import type {
   NegotiationRateIntelligence,
   RateLevelIntelligence,
 } from "@/modules/analytics/types";
+import { routedPricingRequestLink } from "@/modules/commercial-billing/clientRateRequestLink";
 
 interface Props {
   intelligence: NegotiationRateIntelligence | null;
@@ -92,6 +94,9 @@ function DeltaChip({ value }: { value: number | null }) {
  * the field being edited, compared against the draft rather than against the sent offer.
  */
 export function RateIntelligencePanel({ intelligence, isLoading, drafts, currency, ownAgreementShown }: Props) {
+  const pricingRequestUrl = intelligence
+    ? routedPricingRequestLink(intelligence.ratesHidden === true, intelligence.pricingRequestUrl, intelligence.clientProfileUid)
+    : null;
   const draftByCode = useMemo(() => {
     const map = new Map<string, number>();
     drafts.forEach((d) => {
@@ -109,8 +114,27 @@ export function RateIntelligencePanel({ intelligence, isLoading, drafts, currenc
     );
   }
 
-  if (!intelligence || intelligence.levels.length === 0) {
-    return null;
+  if (intelligence?.ratesHidden) {
+    return (
+      <div className="rounded-[1.25rem] border border-border bg-surface p-5">
+        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60">Rate intelligence</p>
+        <p className="mt-3 text-sm text-ink/60">Rates for this client are handled by Pricing.</p>
+        {pricingRequestUrl && <Link className="mt-2 inline-flex text-xs font-semibold text-brand underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" href={pricingRequestUrl}>Open a prefilled pricing request</Link>}
+      </div>
+    );
+  }
+
+  if (!intelligence) return null;
+  if (intelligence.levels.length === 0) {
+    return pricingRequestUrl ? (
+      <div className="rounded-[1.25rem] border border-border bg-surface p-5">
+        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60">Rate intelligence</p>
+        <p className="mt-3 text-sm text-ink/60">Rates for this client are handled by Pricing.</p>
+        <Link className="mt-2 inline-flex text-xs font-semibold text-brand underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" href={pricingRequestUrl}>
+          Open a prefilled pricing request
+        </Link>
+      </div>
+    ) : null;
   }
 
   // One most relevant agreement feeds the column; show it once under the header, and per level only when it differs.
@@ -150,6 +174,14 @@ export function RateIntelligencePanel({ intelligence, isLoading, drafts, currenc
             : intelligence.note}
         </p>
       </div>
+      {pricingRequestUrl && (
+        <Link
+          className="mt-2 inline-flex text-xs font-semibold text-brand hover:underline"
+          href={pricingRequestUrl}
+        >
+          Open a prefilled pricing request
+        </Link>
+      )}
 
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[620px] text-sm">

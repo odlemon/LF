@@ -406,6 +406,10 @@ function DecisionForm({ suggestion, onDecided }: { suggestion: Suggestion; onDec
           <Field label="Rate cap"><Input inputMode="decimal" value={rateCap} onChange={(event) => setRateCap(event.target.value)} /></Field>
           <Field label="Currency"><Input value={currency} maxLength={3} onChange={(event) => setCurrency(event.target.value.toUpperCase())} placeholder="USD" /></Field>
         </>}
+        {kind === "RATE_ADJUSTMENT_BASIS" && <div role="note" className="rounded-2xl border border-border bg-field/40 p-3 text-sm text-ink/70 sm:col-span-2">
+          <strong className="mb-1 block text-ink">Rate calculation source</strong>
+          <p>This source explains how to compare an adjusted fee with the agreed rate. The numeric cap still comes from the rate agreement; this source adds citation and does not create a separate invoice hold.</p>
+        </div>}
         <Field label="Source clause text" className="sm:col-span-2" hint="Optional. Defaults to the cited clause and summary.">
           <Input value={clause} onChange={(event) => setClause(event.target.value)} />
         </Field>

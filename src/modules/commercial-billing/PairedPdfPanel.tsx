@@ -14,6 +14,7 @@ const STATUS_LABEL: Record<string, string> = {
   MATCHED: "Matches the checked file",
   DIFFERENCES: "Differs: bill on hold",
   NO_TEXT: "Could not be read",
+  INCOMPLETE: "Comparison incomplete",
 };
 
 function StatusPill({ status }: { status: string }) {
@@ -49,7 +50,7 @@ export function PairedPdfPanel({ checkUid, canWrite, isLatest, onChanged }: {
         <p className={helpClassName}>
           Upload the PDF the client will receive. Lysp reads its labelled invoice number, date, matter, total and tax and compares them with
           the checked file. A difference puts the bill on hold until a corrected PDF matches, or a partner accepts the difference as an exception.
-          Only field names are kept, never the PDF or its values.
+          The PDF and compared values are not stored. Field results remain available after refresh. When a matching PDF supplies a missing tax reference, the references and source quote are retained with the comparison.
         </p>
         <QueryFeedback loading={latest.loading && !latest.data && !result} error={latest.error} reload={latest.reload} />
         {!latest.loading && !latest.error && !shown && <EmptyNote>No PDF has been compared with this check yet.</EmptyNote>}
@@ -61,13 +62,21 @@ export function PairedPdfPanel({ checkUid, canWrite, isLatest, onChanged }: {
             </div>
             {shown.message && <p className="text-ink/80">{shown.message}</p>}
             {shown.differingFields.length > 0 && <p className="text-xs text-ink/70">Differs: {shown.differingFields.map(humanLabel).join(", ")}</p>}
-            {shown.missingFields.length > 0 && <p className="text-xs text-ink/60">Not found in the PDF, so not compared: {shown.missingFields.map(humanLabel).join(", ")}</p>}
+            {shown.missingFields.length > 0 && <p className="text-xs text-ink/60">Could not compare: {shown.missingFields.map(humanLabel).join(", ")}</p>}
+            {shown.taxEvidence && <div className="rounded-lg border border-border p-3 text-xs">
+              <p className="font-semibold text-ink">Tax reference presence verified from the matching PDF</p>
+              <p>Client {shown.taxEvidence.clientTaxId} · Firm {shown.taxEvidence.firmTaxId}</p>
+              <p className="text-ink/70">{shown.taxEvidence.sourceQuote}</p>
+              <p className="text-ink/60">Presence only. Registration validity has not been verified.</p>
+            </div>}
             {shown.fields.length > 0 && (
               <ul className="divide-y divide-border rounded-2xl border border-border bg-surface text-xs">
                 {shown.fields.map((f) => (
                   <li key={f.field} className="grid grid-cols-1 gap-1 px-3 py-2 sm:grid-cols-[9rem_1fr_auto] sm:items-center sm:gap-3">
                     <span className="font-semibold text-ink">{humanLabel(f.field)}</span>
-                    <span className="min-w-0 wrap-anywhere tabular-nums text-ink/70">File {f.inFile ?? "—"} · PDF {f.inPdf ?? "—"}</span>
+                    <span className="min-w-0 wrap-anywhere tabular-nums text-ink/70">
+                      {f.inFile == null && f.inPdf == null ? "Values not retained" : `File ${f.inFile ?? "—"} · PDF ${f.inPdf ?? "—"}`}
+                    </span>
                     <span className={f.result === "DIFFERS" ? "font-bold text-ink" : "text-ink/60"}>{humanLabel(f.result)}</span>
                   </li>
                 ))}

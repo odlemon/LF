@@ -13,5 +13,8 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
     ...devices['Desktop Chrome'],
+    channel: 'msedge',
+    headless: true,
+    launchOptions: { slowMo: 400 },
   },
 });

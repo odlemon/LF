@@ -14,6 +14,7 @@ import {
 } from "./billing-ui";
 import type { Batch, BatchDetail, BatchItem, BillingRoute } from "./preflight.types";
 import { formatDate } from "@/lib/utils/format";
+import { batchDurationLabel } from "./batchDuration";
 
 type Clients = ReturnType<typeof useBillingClients>;
 type ItemFilter = "ALL" | "HOLD" | "REVIEW" | "READY" | "INCOMPLETE";
@@ -107,6 +108,7 @@ export function BatchBoard({ uid, initial, refreshKey, clients, onOpenCheck }: {
   }
 
   const { batch, items, totals } = detail;
+  const duration = batchDurationLabel(batch.durationMs);
   const clientDisplay = (item: BatchItem) => item.clientName
     ?? (item.clientProfileUid ? clients.find((client) => client.uid === item.clientProfileUid)?.name ?? item.clientProfileUid : "Unattributed");
   // Sentinel keys keep an empty filter value as "all" while still allowing Unattributed / No deadline rows.
@@ -158,7 +160,7 @@ export function BatchBoard({ uid, initial, refreshKey, clients, onOpenCheck }: {
         as="h3"
         eyebrow="Batch check"
         title={batchTitle(batch)}
-        description={<>Created {formatDate(batch.createdAt)}{batch.createdByName ? ` by ${batch.createdByName}` : ""} · {batch.fileCount} {batch.fileCount === 1 ? "file" : "files"} · Deadline {deadlineLabel(batch)}. Verdicts are the current state of each check.</>}
+        description={<>Created {formatDate(batch.createdAt)}{batch.createdByName ? ` by ${batch.createdByName}` : ""} · {batch.fileCount} {batch.fileCount === 1 ? "file" : "files"} · Deadline {deadlineLabel(batch)}. {duration && <span data-testid="batch-duration">{duration}. </span>}Verdicts are the current state of each check.</>}
         actions={<>
           <Button variant="secondary" disabled={download.busy} onClick={() => void download.run(() => saveBatchResultsCsv(batch.uid))}>Download results (CSV)</Button>
         </>}

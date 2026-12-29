@@ -144,18 +144,20 @@ export interface Scorecard {
   decidedInvoices: number;
   readyThenRejected: number;
   rules: RuleScore[];
+  coverageGaps?: { code: string; title: string; invoices: number }[];
 }
 
 export interface PairedPdfComparison {
   uid: string;
   checkUid: string;
-  status: string;
+  status: "MATCHED" | "DIFFERENCES" | "NO_TEXT" | "INCOMPLETE";
   holdsBill: boolean;
   fields: { field: string; inFile: string | null; inPdf: string | null; result: string }[];
   differingFields: string[];
   missingFields: string[];
   message: string | null;
   comparedAt: string;
+  taxEvidence?: { clientTaxId: string; firmTaxId: string; basis: string; sourceQuote: string } | null;
 }
 
 export interface RiskRow {
@@ -248,11 +250,28 @@ export async function importRejectionLog(file: File, remap?: string) {
   const form = new FormData();
   form.append("file", file);
   if (remap) form.append("mapping", remap);
-  return (await apiClient.post<RejectionImport>(`${PF}/rejection-logs`, form)).data;
+  return (await apiClient.postForm<RejectionImport>(`${PF}/rejection-logs`, form)).data;
 }
 
 export const listRejectionLogs = async (signal?: AbortSignal) =>
   (await apiClient.get<RejectionImport[]>(`${PF}/rejection-logs`, { signal })).data;
+
+export interface RejectionRow {
+  rowNumber: number;
+  invoiceReference: string;
+  outcome: string;
+  reasonText: string | null;
+  reasonCode: string | null;
+  vendor: string | null;
+  findingCode: string | null;
+  group: "CAUGHT" | "CATCHABLE" | "NOT_PREVENTABLE" | "NOT_CLASSIFIED";
+  groupNote: string | null;
+  matchedCheckUid: string | null;
+  matchedRevision: number | null;
+}
+
+export const getRejectionRows = async (uid: string, signal?: AbortSignal) =>
+  (await apiClient.get<RejectionRow[]>(`${PF}/rejection-logs/${encodeURIComponent(uid)}/rows`, { signal })).data;
 
 export const deleteRejectionLog = async (uid: string) =>
   apiClient.delete(`${PF}/rejection-logs/${encodeURIComponent(uid)}`);
@@ -290,7 +309,7 @@ export const getRuleScorecard = async (clientProfileUid: string | undefined, sig
 export async function comparePairedPdf(checkUid: string, file: File) {
   const form = new FormData();
   form.append("file", file);
-  return (await apiClient.post<PairedPdfComparison>(`${PF}/checks/${encodeURIComponent(checkUid)}/paired-pdf`, form)).data;
+  return (await apiClient.postForm<PairedPdfComparison>(`${PF}/checks/${encodeURIComponent(checkUid)}/paired-pdf`, form)).data;
 }
 
 /** The latest comparison of a check (field names only, no values), or null when none was made. */

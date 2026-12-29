@@ -13,10 +13,12 @@ import { Modal } from "@/components/ui/Modal";
 import { useAuth } from "@/hooks/useAuth";
 import { usePermission } from "@/hooks/usePermission";
 import { confirmClientBillingCoverage, getClientCoverage, listClientCoverage } from "@/lib/api/modules/client-coverage.api";
+import { listClientCoverageGapHistory } from "@/lib/api/modules/client-coverage.api";
 import { PERMISSIONS } from "@/lib/utils/permissions";
 import { COVERAGE_FORM_LABELS, CoverageEditor, MatterIdentifierManagement, period, today } from "./ClientCoverageForms";
 import type { CoverageForm } from "./ClientCoverageForms";
 import { ClientGapBadges, ClientTermsSection, MISSING_REASON_LABELS, approvalSummaryText } from "./ClientTermsSection";
+import { RecordedGapList } from "./ApprovedTimekeepersSection";
 import { ClientAiPolicyCard } from "./coverage/ClientAiPolicyCard";
 import { ClientRestrictionCard } from "./coverage/RestrictedClients";
 import {
@@ -286,6 +288,14 @@ export function SelectedClient({ clientProfileUid, asOf, canWrite, onChanged, li
       </header>
 
       <p className={helpClassName}><strong className="text-ink">Recorded relationships only.</strong> Parent links do not inherit client rates, coverage, or other data in this view.</p>
+      <section aria-label="Recorded coverage gaps" className="space-y-2 border-t border-border pt-4">
+        <h4 className="text-base font-bold text-ink">Recorded coverage gaps</h4>
+        {record.recordedGaps.length ? <RecordedGapList gaps={record.recordedGaps} /> : <EmptyNote>No open recorded gaps.</EmptyNote>}
+        <details>
+          <summary className="cursor-pointer text-sm font-semibold">Coverage gap history</summary>
+          <ClientGapHistory clientUid={clientProfileUid} />
+        </details>
+      </section>
       <Modal isOpen={form !== null} onClose={() => setForm(null)} title={form ? COVERAGE_FORM_LABELS[form] : ""} size="2xl">
         {form && <CoverageEditor type={form} clientProfileUid={clientProfileUid} onCancel={() => setForm(null)} onSaved={(message) => { setForm(null); changed(message); }} />}
       </Modal>
@@ -300,6 +310,20 @@ export function SelectedClient({ clientProfileUid, asOf, canWrite, onChanged, li
       <MatterIdentifierManagement clientProfileUid={clientProfileUid} canWrite={canWrite} formOpen={matterFormOpen} onCloseForm={() => setMatterFormOpen(false)} onChanged={changed} />
     </section>
   );
+}
+
+function ClientGapHistory({ clientUid }: { clientUid: string }) {
+  const load = useCallback((signal: AbortSignal) => listClientCoverageGapHistory(clientUid, signal), [clientUid]);
+  const query = useBillingQuery(load);
+  return <div className="space-y-2">
+    <QueryFeedback {...query} />
+    {query.data?.filter(gap => gap.resolvedAt).map(gap => <div key={gap.uid} className="text-sm text-ink">
+      <p className="font-semibold">{gap.label} · Resolved</p>
+      <p>First seen {gap.firstSeenAt} · {gap.reason}</p>
+      <p>Resolved {gap.resolvedAt} by {gap.resolvedBy ?? "Unknown"} · {gap.resolutionSource ?? "No source recorded"}</p>
+    </div>)}
+    {query.data && !query.data.some(gap => gap.resolvedAt) && <EmptyNote>No resolved gaps recorded.</EmptyNote>}
+  </div>;
 }
 
 function DataSection({ title, count, children }: { title: string; count: number; children: ReactNode }) {

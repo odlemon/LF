@@ -38,9 +38,10 @@ function actorRole(event: RequestLifecycleEvent) {
 }
 
 /** Entries for one finding: requests recorded on this revision, plus stale ones from earlier revisions awaiting reissue. */
-export function lifecycleForFinding(entries: RequestLifecycle[] | undefined, kind: RequestLifecycle["kind"], key: string | null | undefined, checkUid: string, checkIsLatest: boolean) {
-  if (!entries || !key) return [];
-  return entries.filter((entry) => entry.kind === kind && (kind === "EXCEPTION" ? entry.findingKey === key : entry.ruleUid === key)
+export function lifecycleForFinding(entries: RequestLifecycle[] | undefined, kind: RequestLifecycle["kind"], key: string | null | undefined, findingKey: string | null | undefined, checkUid: string, checkIsLatest: boolean) {
+  if (!entries || !key || !findingKey) return [];
+  return entries.filter((entry) => entry.kind === kind && (kind === "EXCEPTION" ? entry.findingKey === key
+    : entry.ruleUid === key && (entry.findingKey ? entry.findingKey === findingKey : true))
     && (entry.checkUid === checkUid || (checkIsLatest && entry.status === "STALE" && entry.reissueAvailable)));
 }
 

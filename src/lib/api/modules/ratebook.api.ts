@@ -73,6 +73,48 @@ export async function withdraw(uid: string, reason: string) {
 const timekeepersPath = (agreementUid: string) => `${agreementPath(agreementUid)}/timekeepers`;
 const timekeeperPath = (agreementUid: string, uid: string) => `${timekeepersPath(agreementUid)}/${encodeURIComponent(uid)}`;
 
+export interface TimekeeperImportResult {
+  agreementUid: string;
+  fileName: string;
+  format: string;
+  imported: boolean;
+  rowsRead: number;
+  additions: { rowNumber: number; timekeeperId: string; displayName: string | null; grade: string | null; sourceLevel: string | null; effectiveFrom: string; effectiveTo: string | null }[];
+  matches: { rowNumber: number; timekeeperId: string; sourceLevel: string | null; grade: string | null; note: string }[];
+  rejections: { rowNumber: number; timekeeperId: string | null; reason: string }[];
+  discrepancies: { rowNumber: number; timekeeperId: string; exportRate: number; agreedRate: number }[];
+  sourceReference: string | null;
+  gapResolved: boolean;
+}
+
+export interface RecordedCoverageGap {
+  uid: string;
+  scope: string;
+  scopeUid: string;
+  code: string;
+  label: string;
+  firstSeenAt: string;
+  lastSeenAt: string;
+  reason: string;
+  acceptedReason: string | null;
+  acceptedBy: string | null;
+  acceptedAt: string | null;
+  resolvedAt: string | null;
+  resolvedBy: string | null;
+  resolutionSource: string | null;
+}
+
+/** Preview and import use the same file. Only the confirmed request writes records. */
+export async function importApprovedTimekeepers(agreementUid: string, file: File, dryRun: boolean) {
+  const body = new FormData();
+  body.set("file", file);
+  return (await apiClient.postForm<TimekeeperImportResult>(`${timekeepersPath(agreementUid)}/import?dryRun=${dryRun}`, body)).data;
+}
+
+export async function listAgreementCoverageGaps(agreementUid: string, signal?: AbortSignal) {
+  return (await apiClient.get<RecordedCoverageGap[]>(`${timekeepersPath(agreementUid)}/coverage-gaps`, { signal })).data;
+}
+
 /** Dated approval records. With `asOf` (YYYY-MM-DD) only the records effective that day are returned. */
 export async function listApprovedTimekeepers(agreementUid: string, asOf?: string, signal?: AbortSignal) {
   return (await apiClient.get<ApprovedTimekeeper[]>(timekeepersPath(agreementUid), { params: asOf ? { asOf } : undefined, signal })).data;

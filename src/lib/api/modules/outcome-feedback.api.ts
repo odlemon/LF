@@ -6,7 +6,7 @@ function compact<T extends object>(query: T) {
   return Object.fromEntries(Object.entries(query).filter(([, value]) => value !== undefined && value !== null && value !== ""));
 }
 
-export type MeasuredConfidence = "HIGH" | "MEDIUM" | "LOW" | "NONE";
+export type MeasuredConfidence = "HIGH" | "MEDIUM" | "LOW" | "NONE" | "UNAVAILABLE";
 
 export interface MeasuredRow {
   clientProfileUid: string | null;
@@ -32,6 +32,7 @@ export interface MeasuredRow {
     paidInvoices: number;
     unverifiedPaymentInvoices?: number;
     confidence: MeasuredConfidence;
+    confidenceExplanation: string;
   };
   /** D-103: the server's too-few wording for the figure that is withheld. */
   firstPassMessage?: string | null;

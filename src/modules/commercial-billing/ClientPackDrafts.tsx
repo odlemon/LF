@@ -15,7 +15,8 @@ import {
   ActionError, Button, ClientField, EmptyNote, QueryFeedback, StatusBadge, helpClassName, insetClassName, labelClassName,
   useBillingAction, useBillingClients, useBillingQuery,
 } from "./billing-ui";
-import type { ClientPackDraft, ClientPackTerm, ClientPackTermType, GuidelineTermsProposal, VersionDiff } from "./check-catalogue.types";
+import type { ClientPackDraft, ClientPackTerm, GuidelineTermsProposal, VersionDiff } from "./check-catalogue.types";
+import { parseClientPackTermsText } from "./clientPackTermsText";
 import { formatDateTime } from "@/lib/utils/format";
 
 /** Rule/term-level diff shown before publishing (client packs and guidelines). */
@@ -47,21 +48,8 @@ export function GuidelineDiff({ guidelineUid }: { guidelineUid: string }) {
 
 /**
  * Parses one term per line: TYPE = value, optionally "| amount CUR" for EXPENSE_CAP, BUDGET_AMOUNT and
- * RECEIPT_THRESHOLD, optionally "# source reference".
+ * RECEIPT_THRESHOLD values stay global unless prefixed CODE: with a comma-separated exact expense-code list.
  */
-function parseTerms(text: string): ClientPackTerm[] {
-  return text.split("\n").map((line) => line.trim()).filter((line) => line && !line.startsWith("//")).map((line) => {
-    const [body, source] = line.split("#").map((part) => part.trim());
-    const [typed, money] = body.split("|").map((part) => part.trim());
-    const at = typed.indexOf("=");
-    if (at < 0) throw new Error(`"${line}" needs TYPE = value`);
-    const type = typed.slice(0, at).trim().toUpperCase() as ClientPackTermType;
-    const value = typed.slice(at + 1).trim() || null;
-    const [amount, currency] = money ? money.split(/\s+/) : [];
-    return { type, value, amount: amount ? Number(amount) : null, currency: currency ?? null, sourceReference: source || null };
-  });
-}
-
 /** One term as a line of the draft box: TYPE = value | amount CUR # source. */
 function termLine(term: ClientPackTerm): string {
   const money = term.amount != null && term.currency ? ` | ${term.amount} ${term.currency}` : "";
@@ -108,7 +96,7 @@ export function ClientPackDrafts({ clients }: { clients: ReturnType<typeof useBi
     const form = new FormData(event.currentTarget);
     const target = event.currentTarget;
     void action.run(async () => {
-      const terms = parseTerms(String(form.get("terms") ?? ""));
+      const terms = parseClientPackTermsText(String(form.get("terms") ?? ""));
       await apiClient.post("/api/v1/preflight/client-packs/drafts", { clientProfileUid: client, terms, note: String(form.get("note") ?? "") || null });
       target.reset();
       setTermsText("");
@@ -137,7 +125,7 @@ export function ClientPackDrafts({ clients }: { clients: ReturnType<typeof useBi
           </div>
           <ActionError message={fill.error} />
           {proposal && <GuidelineFillNote proposal={proposal} />}
-          <textarea id="client-pack-terms" name="terms" required rows={proposal ? 14 : 6} value={termsText} onChange={(event) => setTermsText(event.target.value)} className="w-full rounded-xl border border-border bg-surface p-3 font-mono text-xs" placeholder={"BILLING_INCREMENT_HOURS = 0.1 # OCG 3.3\nEXPENSE_CAP = hotel | 150 GBP # OCG 6.2\nGRADES_NOT_ALLOWED = NONE"} />
+          <textarea id="client-pack-terms" name="terms" required rows={proposal ? 14 : 6} value={termsText} onChange={(event) => setTermsText(event.target.value)} className="w-full rounded-xl border border-border bg-surface p-3 font-mono text-xs" placeholder={"BILLING_INCREMENT_HOURS = 0.1 # OCG 3.3\nEXPENSE_CAP = hotel | 150 GBP # OCG 6.2\nRECEIPT_THRESHOLD = CODE:E201 | 50 EUR # receipt policy\nRECEIPT_THRESHOLD = CODE:50 | 50 EUR # numeric expense-code example\nGRADES_NOT_ALLOWED = NONE"} />
           <input name="note" placeholder="Note (optional)" className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm" />
           <Button type="submit" variant="secondary" disabled={action.busy}>Save draft</Button>
         </form>}

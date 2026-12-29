@@ -41,7 +41,15 @@
     ".next-portal/types/**/*.ts",
     ".next-portal/dev/types/**/*.ts",
     ".next-app/types/**/*.ts",
-    ".next-app/dev/types/**/*.ts"
+    ".next-app/dev/types/**/*.ts",
+    ".next-test1/types/**/*.ts",
+    ".next-test1/dev/types/**/*.ts",
+    ".next-pm-test1-3004/types/**/*.ts",
+    ".next-pm-test1-3004/dev/types/**/*.ts",
+    ".next-test1-isolated/types/**/*.ts",
+    ".next-test1-isolated/dev/types/**/*.ts",
+    ".next-test1-visible/types/**/*.ts",
+    ".next-test1-visible/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",

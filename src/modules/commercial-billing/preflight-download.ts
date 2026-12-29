@@ -1,4 +1,4 @@
-import { downloadActionListCsv, downloadBatchResultsCsv, downloadGuidelineSourceDocument } from "@/lib/api/modules/preflight.api";
+import { downloadActionListCsv, downloadBatchResultsCsv, downloadExpenseEvidenceDocument, downloadGuidelineSourceDocument, downloadManualReviewEvidence, downloadPhaseBudgetSchedule } from "@/lib/api/modules/preflight.api";
 
 function saveBlob(blob: Blob, fileName: string) {
   const url = URL.createObjectURL(blob);
@@ -13,6 +13,10 @@ export async function saveGuidelinePdf(uid: string, clientProfileUid: string, fi
   saveBlob(await downloadGuidelineSourceDocument(uid, clientProfileUid), fileName);
 }
 
+export async function saveExpenseEvidencePdf(uid: string, kind: "policy" | "approvals" | "phase-schedule") {
+  saveBlob(kind === "phase-schedule" ? await downloadPhaseBudgetSchedule(uid) : await downloadExpenseEvidenceDocument(uid, kind), `expense-${kind}.pdf`);
+}
+
 /** Saves the action-list CSV under the server's file name; the fallback mirrors the server's naming rule. */
 export async function saveActionListCsv(checkUid: string, invoiceReference: string, revision: number) {
   const { blob, fileName } = await downloadActionListCsv(checkUid);
@@ -23,4 +27,9 @@ export async function saveActionListCsv(checkUid: string, invoiceReference: stri
 export async function saveBatchResultsCsv(batchUid: string) {
   const { blob, fileName } = await downloadBatchResultsCsv(batchUid);
   saveBlob(blob, fileName ?? `preflight-batch-${batchUid}-results.csv`);
+}
+
+/** Saves a firm-scoped manual review evidence PDF under the name recorded at upload. */
+export async function saveManualReviewEvidence(checkUid: string, fileUid: string, fileName: string) {
+  saveBlob(await downloadManualReviewEvidence(checkUid, fileUid), fileName);
 }

@@ -456,12 +456,14 @@ export interface RateLevelIntelligence {
 
 export interface NegotiationRateIntelligence {
   negotiationUid: string;
+  clientProfileUid: string | null;
   practiceAreaUid: string | null;
   currency: string;
   levels: RateLevelIntelligence[];
   clientMatterCount: number | null;
   practiceAreaMatterCount: number | null;
   note: string;
+  pricingRequestUrl?: string | null;
   /** Set by the server when this role may not see rates (flag name assumed: ratesHidden). */
   ratesHidden?: boolean;
 }

@@ -119,7 +119,10 @@ async function signInBrowser(page: Page, app: string, publicBackend: string, cre
 test.use({
   ...localContextOptions,
   browserName: "chromium",
+  channel: "msedge",
+  headless: true,
   launchOptions: {
+    slowMo: 400,
     args: ["--host-resolver-rules=MAP localhost 127.0.0.1, MAP * ~NOTFOUND", "--disable-background-networking"],
   },
   trace: "off",

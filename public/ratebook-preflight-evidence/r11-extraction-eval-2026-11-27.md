@@ -20,9 +20,9 @@ Scoring follows the prototype's eval: a golden rule is matched by a suggestion o
 | Client | Golden (checkable, in PDF) | Matched | Recall | Recall on mappable types | Suggestions | Correct | Precision | Unmatched golden surfaced to reviewer | Reviewer visibility | Quotes verbatim |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | meridian | 21 | 7 | 33.3% | 35.0% (7/20) | 20 | 14 | 70.0% | 9/14 | 76.2% | 48/48 |
-| northwind | 23 | 15 | 65.2% | 71.4% (15/21) | 32 | 28 | 87.5% | 7/8 | 95.7% | 47/47 |
+| northwind | 23 | 15 | 65.2% | 71.4% (15/21) | 32 | 28 | 87.5% | 7/8 | 95.7% | 48/48 |
 | orrinvale | 19 | 9 | 47.4% | 50.0% (9/18) | 11 | 10 | 90.9% | 8/10 | 89.5% | 16/16 |
-| **All** | 63 | 31 | 49.2% | 52.5% (31/59) | 63 | 52 | 82.5% | 24/32 | 87.3% | 111/111 |
+| **All** | 63 | 31 | 49.2% | 52.5% (31/59) | 63 | 52 | 82.5% | 24/32 | 87.3% | 112/112 |
 
 Platform-validation golden rules out of scope (no page in the guideline PDF): 9.
 
@@ -31,7 +31,7 @@ Platform-validation golden rules out of scope (no page in the guideline PDF): 9.
 Page / chunk summary:
 
 - meridian_ocg_v4.1.pdf: FULL_TEXT, 19 pages, 82 chunks, 19 rule / 1 conflict / 28 unmapped-clause suggestions
-- northwind_ocg_2026.pdf: FULL_TEXT, 5 pages, 46 chunks, 31 rule / 1 conflict / 15 unmapped-clause suggestions
+- northwind_ocg_2026.pdf: FULL_TEXT, 5 pages, 46 chunks, 31 rule / 1 conflict / 16 unmapped-clause suggestions
 - orrinvale_ocg_2026.pdf: FULL_TEXT, 3 pages, 20 chunks, 11 rule / 0 conflict / 5 unmapped-clause suggestions
 
 Missed golden rules:

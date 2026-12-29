@@ -178,12 +178,13 @@ export interface ClientExternalIdentifier {
   supersededAt?: string | null;
 }
 
-export type MatterIdentifierNamespace = "PMS" | "EBILLING";
+export type MatterIdentifierNamespace = "PMS" | "EBILLING" | "CLIO_MANAGE";
 /** Mirrors ClientCoverageModels.IdentifierType on the backend; any other value is rejected. */
 export type ExternalIdentifierType = "CLIENT" | "ENTITY";
 
 /** Mirrors ClientCoverageModels.IdentifierNamespace. */
 export const IDENTIFIER_NAMESPACE_OPTIONS: { value: MatterIdentifierNamespace; label: string }[] = [
+  { value: "CLIO_MANAGE", label: "Clio Manage" },
   { value: "PMS", label: "Practice management (PMS)" },
   { value: "EBILLING", label: "E-billing" },
 ];
@@ -232,6 +233,7 @@ export interface ClientBillingCoverage {
 
 /** Raw detail DTO from GET/POST /api/v1/ratebook/client-coverage/{clientProfileUid}. */
 export interface ClientCoverageDetailDto {
+  recordedGaps?: import("@/lib/api/modules/ratebook.api").RecordedCoverageGap[];
   clientProfileUid: string;
   clientName: string;
   asOf: string;
@@ -269,6 +271,7 @@ export interface ClientBillingCoverageDto extends Omit<ClientBillingCoverage, "c
 
 /** Normalized view model used by the existing panel. */
 export interface ClientCoverageDetail {
+  recordedGaps: import("@/lib/api/modules/ratebook.api").RecordedCoverageGap[];
   clientProfileUid: string;
   clientName: string;
   asOf: string;

@@ -569,7 +569,14 @@ export default function DocumentDetailPage() {
                                 ).map((err, i) => (
                                   <tr key={i}>
                                     <td className="px-4 py-2 text-red-700 font-bold dark:text-red-400">#{err.rowNumber}</td>
-                                    <td className="px-4 py-2 break-all">{err.errorMessage}</td>
+                                    <td className="px-4 py-2 break-words">
+                                      {err.field && err.errorCode ? (
+                                        <span className="mr-1 text-xs font-semibold text-neutral-500 dark:text-neutral-400">
+                                          {err.field} · {err.errorCode}:
+                                        </span>
+                                      ) : null}
+                                      {err.errorMessage}
+                                    </td>
                                   </tr>
                                 ))}
                               </tbody>

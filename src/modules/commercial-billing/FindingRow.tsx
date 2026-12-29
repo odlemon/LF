@@ -5,16 +5,17 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Textarea } from "@/components/ui/Input";
-import { decideManualFindingReview, requestManualFindingReview, withdrawManualFindingReview } from "@/lib/api/modules/preflight.api";
+import { decideManualFindingReview, requestManualFindingReview, uploadManualReviewEvidence, withdrawManualFindingReview } from "@/lib/api/modules/preflight.api";
 import { CitedPdfReview } from "./CitedPdfReview";
 import { FindingExceptionBlock } from "./FindingExceptionBlock";
 import { RequestRevisionBadges, RequestRevisionNotes, lifecycleForFinding } from "./RequestRevisionNotes";
-import { saveGuidelinePdf } from "./preflight-download";
+import { saveExpenseEvidencePdf, saveGuidelinePdf, saveManualReviewEvidence } from "./preflight-download";
 import {
   ActionError, Button, Field, SelectField, StatusBadge, Timeline, TimelineItem, helpClassName, humanLabel, labelClassName,
   linkClassName, money, useBillingAction,
 } from "./billing-ui";
 import { findingLineLabel } from "./findingLineLabel";
+import { rateMoney } from "./rateMoney";
 import type { ExceptionEvent, Finding, FindingException, ManualReviewEvent, ManualReviewEventType, PreflightReviewer, RequestLifecycle } from "./preflight.types";
 import { OWNER_ROLE_LABELS, ownerRoleOf } from "./check-catalogue.types";
 import { formatDateTime } from "@/lib/utils/format";
@@ -60,6 +61,7 @@ export function FindingRow({ finding, currency, clientProfileUid, canReadRateboo
   const [decision, setDecision] = useState<Decision>("VERIFIED_COMPLIANT");
   const [decisionReason, setDecisionReason] = useState("");
   const [correctiveAction, setCorrectiveAction] = useState("");
+  const [reviewEvidenceFile, setReviewEvidenceFile] = useState<File | null>(null);
   const [requestReviewerUid, setRequestReviewerUid] = useState("");
   const [requestReason, setRequestReason] = useState("");
   const [showFollowUpRequest, setShowFollowUpRequest] = useState(false);
@@ -67,24 +69,30 @@ export function FindingRow({ finding, currency, clientProfileUid, canReadRateboo
   const [withdrawReason, setWithdrawReason] = useState("");
   const citationKind = finding.citationKind ?? null;
   const quoteFound = finding.citationVerified ?? finding.citationStatus === "QUOTE_FOUND_IN_PDF_TEXT";
+  const expenseDocumentKind = finding.checkSource?.startsWith("Published phase budget evidence ") ? "phase-schedule" as const : finding.ruleUid?.startsWith("expense-evidence:")
+    ? finding.sourceDocumentReference?.startsWith("Published expense approval evidence ") ? "approvals" as const : "policy" as const
+    : undefined;
   const sourceQuoteVerified = Boolean(finding.sourceDocumentUid && finding.sourcePageNumber && finding.sourceExcerpt?.trim() && quoteFound);
   const latestReview = reviewHistory.at(-1);
   const awaitingPartner = latestReview?.type === "REQUESTED";
   const assignedToCurrentUser = awaitingPartner && latestReview.reviewerUid === currentUserUid;
   // A partner ruling stands until another ruling replaces it, even if a later request is pending or was withdrawn.
   const currentRuling = reviewHistory.findLast((event) => event.type === "VERIFIED_COMPLIANT" || event.type === "NOT_COMPLIANT");
-  const canRequest = canWrite && checkIsLatest && !awaitingPartner;
+  const canRequest = canWrite && checkIsLatest && !awaitingPartner && Boolean(finding.findingKey);
   const requestFormOpen = reviewHistory.length === 0 || latestReview?.type === "WITHDRAWN" || showFollowUpRequest;
   const otherReviewers = reviewers.filter((reviewer) => reviewer.uid !== currentUserUid);
-  const reviewLifecycle = lifecycleForFinding(requestLifecycle, "MANUAL_REVIEW", finding.ruleUid, checkUid, checkIsLatest);
+  const reviewLifecycle = lifecycleForFinding(requestLifecycle, "MANUAL_REVIEW", finding.ruleUid,
+    finding.findingKey, checkUid, checkIsLatest);
   // A corrected revision closed the request on this revision (carried or stale); the lifecycle badges say which.
   const closedByRevision = latestReview?.type === "CARRIED_FORWARD" || latestReview?.type === "INVALIDATED_BY_REVISION";
 
   function submitReviewRequest(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!finding.ruleUid) return;
+    const ruleUid = finding.ruleUid;
+    const findingKey = finding.findingKey;
+    if (!ruleUid || !findingKey) return;
     void sourceAction.run(async () => {
-      await requestManualFindingReview(checkUid, { ruleUid: finding.ruleUid!, reviewerUid: requestReviewerUid, reason: requestReason.trim() });
+      await requestManualFindingReview(checkUid, { ruleUid, findingKey, reviewerUid: requestReviewerUid, reason: requestReason.trim() });
       setRequestReason("");
       setShowFollowUpRequest(false);
       onDispositionSaved();
@@ -106,11 +114,19 @@ export function FindingRow({ finding, currency, clientProfileUid, canReadRateboo
     event.preventDefault();
     if (!latestReview || latestReview.type !== "REQUESTED") return;
     void sourceAction.run(async () => {
+      let evidenceUid: string | null = null;
+      if (decision === "VERIFIED_COMPLIANT") {
+        if (!reviewEvidenceFile || !finding.findingKey) return;
+        const evidence = await uploadManualReviewEvidence(checkUid, finding.findingKey, reviewEvidenceFile);
+        evidenceUid = evidence.uid;
+      }
       await decideManualFindingReview(checkUid, latestReview.requestUid, {
         decision, reason: decisionReason.trim(), nextAction: decision === "NOT_COMPLIANT" ? correctiveAction.trim() : null,
+        evidenceUid,
       });
       setDecisionReason("");
       setCorrectiveAction("");
+      setReviewEvidenceFile(null);
       onDispositionSaved();
     });
   }
@@ -127,7 +143,7 @@ export function FindingRow({ finding, currency, clientProfileUid, canReadRateboo
   const pageNumber = clause?.pageNumber ?? finding.sourcePageNumber;
 
   const facts = [
-    finding.actualRate != null && finding.expectedRate != null && <span key="rate">Actual rate {money(finding.actualRate, currency)} · Expected rate {money(finding.expectedRate, currency)}</span>,
+    finding.actualRate != null && finding.expectedRate != null && <span key="rate">Actual rate {rateMoney(finding.actualRate, currency)} · Expected rate {rateMoney(finding.expectedRate, currency)}</span>,
     finding.exposureAmount > 0 && <span key="exposure" className="tabular-nums">Risk {money(finding.exposureAmount, finding.riskCurrency || currency)}</span>,
   ].filter(Boolean);
 
@@ -180,6 +196,7 @@ export function FindingRow({ finding, currency, clientProfileUid, canReadRateboo
           <p className="text-ink/80">{latestReview.reason}</p>
         </div>}
         {currentRuling?.type === "VERIFIED_COMPLIANT" && <p role="status" className="font-semibold text-ink">Verified compliant by {currentRuling.recordedByName} · this manual finding is resolved.</p>}
+        {currentRuling?.type === "VERIFIED_COMPLIANT" && currentRuling.evidenceFileUid && <button type="button" className={`${linkClassName} w-fit cursor-pointer text-xs`} onClick={() => void sourceAction.run(() => saveManualReviewEvidence(checkUid, currentRuling.evidenceFileUid!, "manual-review-evidence.pdf"))}>Download attached review evidence PDF</button>}
         {currentRuling?.type === "NOT_COMPLIANT" && <div role="status" className="space-y-1">
           <p className="font-semibold text-ink">Not compliant · corrective action remains required. Decision by {currentRuling.recordedByName}.</p>
           <p className="text-ink/80">Owner {humanLabel(finding.owner)} · Next action: {currentRuling.nextAction ?? finding.suggestedAction}</p>
@@ -190,13 +207,17 @@ export function FindingRow({ finding, currency, clientProfileUid, canReadRateboo
             <SelectField label="Partner review decision" value={decision} onChange={(value) => setDecision(value as Decision)} options={DECISION_OPTIONS} />
           </div>
           {decision === "VERIFIED_COMPLIANT" && !sourceQuoteVerified && <p role="note" className={helpClassName}>To verify compliance, the finding needs a source PDF page and an excerpt confirmed against its text. You can still record “Not compliant.”</p>}
+          {decision === "VERIFIED_COMPLIANT" && <Field label="Supporting approval or receipt PDF">
+            <input type="file" accept="application/pdf,.pdf" required aria-label="Supporting approval or receipt PDF" onChange={(event) => setReviewEvidenceFile(event.currentTarget.files?.[0] ?? null)} />
+            <span className="block pt-1 text-xs text-ink/60">Attach the document that supports this decision. The file is stored against this finding and invoice revision.</span>
+          </Field>}
           {decision === "NOT_COMPLIANT" && <Field label="Corrective action / next step">
             <Textarea rows={2} minLength={10} maxLength={2000} required value={correctiveAction} onChange={(event) => setCorrectiveAction(event.target.value)} placeholder="State what the billing team must do before resubmission." />
           </Field>}
           <Field label="Reason for this decision">
             <Textarea rows={3} minLength={10} maxLength={2000} required value={decisionReason} onChange={(event) => setDecisionReason(event.target.value)} placeholder="Record what you reviewed and why you reached this decision." />
           </Field>
-          <Button type="submit" disabled={sourceAction.busy || decisionReason.trim().length < 10 || (decision === "VERIFIED_COMPLIANT" && !sourceQuoteVerified) || (decision === "NOT_COMPLIANT" && correctiveAction.trim().length < 10)}>
+          <Button type="submit" disabled={sourceAction.busy || decisionReason.trim().length < 10 || (decision === "VERIFIED_COMPLIANT" && (!sourceQuoteVerified || !reviewEvidenceFile || !finding.findingKey)) || (decision === "NOT_COMPLIANT" && correctiveAction.trim().length < 10)}>
             {sourceAction.busy ? "Saving partner decision…" : "Record partner decision"}
           </Button>
         </form>}
@@ -258,7 +279,8 @@ export function FindingRow({ finding, currency, clientProfileUid, canReadRateboo
         currentUserUid={currentUserUid}
         reviewers={reviewers}
         checkUid={checkUid}
-        requestLifecycle={lifecycleForFinding(requestLifecycle, "EXCEPTION", finding.findingKey, checkUid, checkIsLatest)}
+        requestLifecycle={lifecycleForFinding(requestLifecycle, "EXCEPTION", finding.findingKey,
+          finding.findingKey, checkUid, checkIsLatest)}
         onSaved={onDispositionSaved}
       />}
 
@@ -273,10 +295,18 @@ export function FindingRow({ finding, currency, clientProfileUid, canReadRateboo
           fileName={finding.sourceDocumentReference}
           pageNumber={finding.sourcePageNumber}
           excerpt={finding.sourceExcerpt}
+          expenseDocumentKind={expenseDocumentKind}
         />}
         {finding.sourceDocumentUid && <Button variant="secondary" disabled={sourceAction.busy} onClick={() => void sourceAction.run(async () => {
-          await saveGuidelinePdf(finding.sourceDocumentUid!, clientProfileUid, finding.sourceDocumentReference || "guideline.pdf");
+          if (expenseDocumentKind) await saveExpenseEvidencePdf(finding.sourceDocumentUid!, expenseDocumentKind);
+          else await saveGuidelinePdf(finding.sourceDocumentUid!, clientProfileUid, finding.sourceDocumentReference || "guideline.pdf");
         })}>Download cited PDF</Button>}
+      </div>}
+      {finding.supportingCitation && <div className="space-y-2 border-t border-border pt-3">
+        <p className="text-xs font-semibold text-ink/75">Transaction evidence · {finding.supportingCitation.documentReference} · PDF viewer page {finding.supportingCitation.page}</p>
+        <CitedPdfReview sourceDocumentUid={finding.supportingCitation.documentUid} clientProfileUid={clientProfileUid}
+          fileName={finding.supportingCitation.documentReference} pageNumber={finding.supportingCitation.page}
+          excerpt={finding.supportingCitation.quote} expenseDocumentKind={finding.supportingCitation.documentKind === "approvals" ? "approvals" : undefined} />
       </div>}
     </li>
   );

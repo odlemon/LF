@@ -63,3 +63,6 @@ _*.sql
 
 playwright-report/
 test-results/
+
+# Generated local requirement and verification snapshot
+/public/build-tracker-data.json

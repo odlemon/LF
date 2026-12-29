@@ -8,7 +8,7 @@ import { Drawer } from "@/components/ui/Drawer";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useAuth } from "@/hooks/useAuth";
 import { usePermission } from "@/hooks/usePermission";
-import { getCheck, getCheckSummary, getRequestLifecycle, listChecks, listPreflightReviewers, listRequestsNeedingReissue, listReviewsAssignedToMe } from "@/lib/api/modules/preflight.api";
+import { getCheck, getCheckSummary, getPhaseBudgetSummary, getRequestLifecycle, listChecks, listPreflightReviewers, listRequestsNeedingReissue, listReviewsAssignedToMe } from "@/lib/api/modules/preflight.api";
 import { PERMISSIONS } from "@/lib/utils/permissions";
 import { ActionListSection } from "./ActionListSection";
 import { CheckExportButtons } from "./ExportButtons";
@@ -32,7 +32,7 @@ import { RevisionDiffSection } from "./RevisionDiffSection";
 import {
   BILLING_ROUTE_LABELS, Button, CollapsibleSection, CoverageGapNote, Detail, EmptyNote, IncompleteCoverageChip, Pager, PanelHeader, QueryFeedback, StatusBadge, TableCard, Uid,
   checkboxClassName, eyebrowClassName, focusRingClassName, helpClassName, humanLabel, labelClassName, linkClassName, money,
-  panelClassName, tableHeadRowClassName, tdClassName, thClassName, useBillingClients, useBillingQuery,
+  panelClassName, tableHeadRowClassName, tdClassName, thClassName, useBillingClients, useBillingQuery, useLazyBillingQuery,
 } from "./billing-ui";
 import type { BatchDetail, InvoiceCheckDetail, PreflightReviewer } from "./preflight.types";
 import { PersonName } from "./PersonName";
@@ -41,6 +41,7 @@ import { InvoiceLedger } from "./preflight/InvoiceLedger";
 import { OutcomeImportPanel } from "./preflight/OutcomeImportPanel";
 import { formatDateTime } from "@/lib/utils/format";
 import { formatDate as fmtDate } from "@/lib/utils/format";
+import { PreflightNarrativeModelLog } from "./PreflightNarrativeModelLog";
 
 const PAGE_SIZE = 25;
 
@@ -261,6 +262,9 @@ function CheckDetails({ uid, canWrite, canReview, currentUserUid, reviewers, cli
   const loadLifecycle = useCallback((signal: AbortSignal) => getRequestLifecycle(uid, signal), [uid]);
   const requestLifecycle = useBillingQuery(loadLifecycle);
   const canReadRatebook = usePermission(PERMISSIONS.RATEBOOK_READ);
+  const canReadFullRates = usePermission(PERMISSIONS.RATEBOOK_FULL_VIEW);
+  const loadPhaseBudget = useCallback((signal: AbortSignal) => getPhaseBudgetSummary(uid, signal), [uid]);
+  const phaseBudget = useLazyBillingQuery(canReadFullRates, loadPhaseBudget, 0);
   const [showRevision, setShowRevision] = useState(false);
   const [outcomesOpen, setOutcomesOpen] = useState(false);
   const [reviewRefresh, setReviewRefresh] = useState(0);
@@ -272,6 +276,7 @@ function CheckDetails({ uid, canWrite, canReview, currentUserUid, reviewers, cli
   const coverageFindings = detail.data.coverageFindings ?? [];
   const identity = detail.data.identity;
   const effectiveVerdict = detail.data.effectiveVerdict ?? check.verdict;
+  const effectiveFindingCount = detail.data.findings.length;
   const clientName = clients.find((client) => client.uid === check.clientProfileUid)?.name;
   const exposureIssues = Object.entries(check.exposure.byIssue);
   const findingGroups = groupFindings(detail.data.findings);
@@ -299,7 +304,9 @@ function CheckDetails({ uid, canWrite, canReview, currentUserUid, reviewers, cli
             <span className={labelClassName}>Effective invoice status</span>
             <StatusBadge status={effectiveVerdict} size="md" />
           </div>
-          <p className={helpClassName}>Automated result: {humanLabel(check.verdict)} · Verified partner decisions resolve only their matching manual finding.</p>
+          <p className={helpClassName}>{effectiveVerdict !== check.verdict
+            ? <>Original automated result: {humanLabel(check.verdict)} · Effective status includes evidence and decisions recorded for this revision.</>
+            : <>Automated result: {humanLabel(check.verdict)} · Verified partner decisions resolve only their matching manual finding.</>}</p>
           {detail.data.approvalRejected && <p className={helpClassName}>On hold: a pre-bill approval was rejected</p>}
           {!detail.data.approvalRejected && detail.data.awaitingApproval && <p className={helpClassName}>Awaiting pre-bill approval</p>}
           {(detail.data.valueAtRisk ?? []).length > 0 && <p className={helpClassName}>Value at risk{" "}
@@ -314,7 +321,62 @@ function CheckDetails({ uid, canWrite, canReview, currentUserUid, reviewers, cli
         </dl>
       </div>
 
-      <CollapsibleSection title={`Findings (${check.findingCount})`} defaultOpen>
+      {canReadFullRates && <CollapsibleSection title="Phase spending" ariaLabel="Reviewed phase spending for this invoice">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <p className={helpClassName}>Totals are tied to this checked invoice revision.</p>
+          <Button variant="secondary" onClick={phaseBudget.reload}>Refresh phase totals</Button>
+        </div>
+        {phaseBudget.loading ? <p role="status" className={helpClassName}>Loading the reviewed phase totals…</p> :
+          phaseBudget.error ? <p role="status" className={helpClassName}>Phase totals could not be loaded. {phaseBudget.error}</p> :
+            !phaseBudget.data ? <p role="status" className={helpClassName}>Phase totals are not available for this invoice.</p> :
+              phaseBudget.data.status !== "AVAILABLE" ? <p role="status" className={helpClassName}>{phaseBudget.data.message}</p> :
+                <div className="space-y-3">
+                  <p className={helpClassName}>{phaseBudget.data.message}</p>
+                  <div className="grid gap-3 md:grid-cols-2">
+                    {phaseBudget.data.expenseAllowance && <article aria-label="Matter expense allowance" className="rounded-xl border border-border bg-field/40 p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h4 className="font-bold text-ink">Matter expense allowance</h4>
+                        <span className="text-xs font-bold">{phaseBudget.data.expenseAllowance.status === "REVIEW" ? "Support needs review" : phaseBudget.data.expenseAllowance.status === "OVER_CAP" ? "Over cap" : "Within cap"}</span>
+                      </div>
+                      <p className="mt-2 text-sm text-ink/70">{phaseBudget.data.expenseAllowance.periodStart} to {phaseBudget.data.expenseAllowance.periodEnd}</p>
+                      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                        <Detail label="Earlier supported expenses">{money(phaseBudget.data.expenseAllowance.priorExpenses, phaseBudget.data.expenseAllowance.currency)}</Detail>
+                        <Detail label="This bill billed expenses">{money(phaseBudget.data.expenseAllowance.currentExpenses, phaseBudget.data.expenseAllowance.currency)}</Detail>
+                        <Detail label="This bill supported expenses">{phaseBudget.data.expenseAllowance.supportedCurrentExpenses == null ? "Not established" : money(phaseBudget.data.expenseAllowance.supportedCurrentExpenses, phaseBudget.data.expenseAllowance.currency)}</Detail>
+                        <Detail label="Projected expenses used">{money(phaseBudget.data.expenseAllowance.used, phaseBudget.data.expenseAllowance.currency)}</Detail>
+                        <Detail label="Expense allowance">{money(phaseBudget.data.expenseAllowance.cap, phaseBudget.data.expenseAllowance.currency)}</Detail>
+                      </dl>
+                      <p className="mt-3 text-sm font-semibold text-ink">{phaseBudget.data.expenseAllowance.status === "REVIEW"
+                        ? "The billed projection includes charges whose support is not established. Review the expense findings before relying on the balance."
+                        : phaseBudget.data.expenseAllowance.status === "OVER_CAP"
+                        ? `${money(phaseBudget.data.expenseAllowance.overCap, phaseBudget.data.expenseAllowance.currency)} over the expense allowance`
+                        : `${money(phaseBudget.data.expenseAllowance.remaining, phaseBudget.data.expenseAllowance.currency)} remains in the expense allowance`}</p>
+                    </article>}
+                    {phaseBudget.data.phases.map((phase) => <article key={phase.phaseCode} aria-label={`Phase ${phase.phaseCode} spending`} className="rounded-xl border border-border bg-field/40 p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h4 className="font-bold text-ink">Phase {phase.phaseCode}</h4>
+                        <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${phase.status === "OVER_CAP" ? "bg-danger/10 text-danger" : "bg-success/10 text-success"}`}>
+                          {phase.status === "OVER_CAP" ? "Over cap" : "Within cap"}
+                        </span>
+                      </div>
+                      <p className="mt-2 text-sm text-ink/70">{phase.periodStart} to {phase.periodEnd}</p>
+                      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                        <Detail label="Earlier fees">{money(phase.priorFees, phase.currency)}</Detail>
+                        <Detail label="This bill">{money(phase.currentFees, phase.currency)}</Detail>
+                        <Detail label="Fees used">{money(phase.used, phase.currency)}</Detail>
+                        <Detail label="Phase cap">{money(phase.cap, phase.currency)}</Detail>
+                      </dl>
+                      <p className="mt-3 text-sm font-semibold text-ink">
+                        {phase.status === "OVER_CAP"
+                          ? `${money(phase.overCap, phase.currency)} over the phase cap`
+                          : `${money(phase.remaining, phase.currency)} remains in the phase cap`}
+                      </p>
+                    </article>)}
+                  </div>
+                </div>}
+      </CollapsibleSection>}
+
+      <CollapsibleSection title={`Findings (${effectiveFindingCount})`} defaultOpen>
         <div className="space-y-4">
           <div className="rounded-2xl border border-border bg-field/40 px-4 py-3 text-sm">
             <h4 className="font-bold text-ink">Potential exposure · {money(check.exposure.total, check.exposure.currency)}</h4>
@@ -351,6 +413,7 @@ function CheckDetails({ uid, canWrite, canReview, currentUserUid, reviewers, cli
       <PairedPdfPanel key={`pdf-${check.uid}`} checkUid={check.uid} canWrite={canWrite} isLatest={check.latest} onChanged={() => { detail.reload(); onReviewChanged(); }} />
 
       <CheckExportButtons checkUid={check.uid} invoiceReference={check.invoiceReference} revision={check.revision} />
+      <PreflightNarrativeModelLog clientUid={check.clientProfileUid} />
       <ActionListSection checkUid={check.uid} invoiceReference={check.invoiceReference} revision={check.revision} refreshKey={reviewRefresh} />
       {previousCheckUid && <RevisionDiffSection checkUid={check.uid} previousRevision={check.revision - 1} refreshKey={reviewRefresh} />}
 
@@ -365,6 +428,23 @@ function CheckDetails({ uid, canWrite, canReview, currentUserUid, reviewers, cli
       <CollapsibleSection title="Imported file & reconciliation" ariaLabel="Imported file and reconciliation evidence" badge={<IntakeBadge source={check.source} intake={detail.data.intake} />}>
         <IntakeEvidence source={check.source} intake={detail.data.intake} currency={check.currency} />
       </CollapsibleSection>
+
+      {detail.data.clioSource && canReadRatebook && (
+        <CollapsibleSection title="Clio activity and agreement rates">
+          <div className="space-y-3 text-sm">
+            <p>Clio bill {detail.data.clioSource.billExternalId} · Connection {detail.data.clioSource.connectorUid}</p>
+            <p>Currency {detail.data.clioSource.currency} · {detail.data.clioSource.currencyBasis}
+              {detail.data.clioSource.currencyEvidence && ` · ${detail.data.clioSource.currencyEvidence}`}</p>
+            {detail.data.clioSource.lines.map((line) => (
+              <p key={line.sourceLineId}>
+                Line {line.sourceLineId} · Activity {line.activityExternalId ?? "none"} ·
+                {" "}Activity rate {line.activityRate ?? "unknown"} · Agreement rate {line.agreedRate ?? "unknown"} ·
+                {" "}Bill rate {line.billRate ?? "unknown"} · Hours {line.activityHours ?? "unknown"}
+              </p>
+            ))}
+          </div>
+        </CollapsibleSection>
+      )}
 
       <CollapsibleSection title={`Invoice lines (${detail.data.lines.length})`}>
         <InvoiceLines lines={detail.data.lines} currency={check.currency} canReadRatebook={canReadRatebook} />

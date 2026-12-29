@@ -66,11 +66,17 @@ export function NegotiationRoundTimeline({
   currency,
   partyLabels = { FIRM: "Firm", CLIENT: "You" },
   showMargin = false,
+  showFinancials = true,
+  showComments = true,
 }: {
   rounds: NegotiationRound[];
   currency: string;
   partyLabels?: { FIRM: string; CLIENT: string };
   showMargin?: boolean;
+  /** False for routed clients: keep round status/timing but suppress all monetary and margin text. */
+  showFinancials?: boolean;
+  /** False for routed clients because free-form comments can repeat financial terms. */
+  showComments?: boolean;
 }) {
   const sorted = [...(rounds || [])].sort(
     (a, b) => (b.roundNumber || 0) - (a.roundNumber || 0)
@@ -113,8 +119,7 @@ export function NegotiationRoundTimeline({
           const older = chronological.find(
             (r) => (r.roundNumber || 0) < (round.roundNumber || 0)
           );
-          const delta =
-            older?.grossFees != null && round.grossFees != null
+          const delta = showFinancials && older?.grossFees != null && round.grossFees != null
               ? Number(round.grossFees) - Number(older.grossFees)
               : null;
 
@@ -161,7 +166,7 @@ export function NegotiationRoundTimeline({
                     </p>
                   </div>
 
-                  <div className="shrink-0 text-right">
+                  {showFinancials && <div className="shrink-0 text-right">
                     <p className="text-[15px] font-semibold tabular-nums tracking-tight text-ink">
                       {formatMoney(round.grossFees, currency)}
                     </p>
@@ -180,10 +185,10 @@ export function NegotiationRoundTimeline({
                         {Number(round.marginPct).toFixed(1)}% margin
                       </p>
                     )}
-                  </div>
+                  </div>}
                 </div>
 
-                {round.comment && (
+                {showComments && round.comment && (
                   <p className="mt-2 border-l-2 border-ink/10 pl-3 text-[13px] leading-relaxed text-ink/60">
                     {round.comment}
                   </p>

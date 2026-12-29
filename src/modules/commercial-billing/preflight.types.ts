@@ -1,4 +1,4 @@
-export const RULE_KINDS = ["REQUIRED_MATTER_REFERENCE", "BLOCKED_TASK_CODE", "HOURLY_RATE_CAP", "MANUAL_REVIEW_REQUIRED"] as const;
+export const RULE_KINDS = ["REQUIRED_MATTER_REFERENCE", "BLOCKED_TASK_CODE", "HOURLY_RATE_CAP", "RATE_ADJUSTMENT_BASIS", "APPROVED_TIMEKEEPER_REQUIRED", "MANUAL_REVIEW_REQUIRED"] as const;
 export const OUTCOME_TYPES = ["SUBMITTED", "FIRST_RESPONSE", "REJECTED", "ACCEPTED", "REDUCED", "PAYMENT_RECEIVED"] as const;
 
 export type RuleKind = (typeof RULE_KINDS)[number];
@@ -274,6 +274,7 @@ export interface Finding {
   riskCurrency?: string | null;
   agreementReference?: AgreementCitation | null;
   guidelineClause?: GuidelineClauseCitation | null;
+  supportingCitation?: { documentUid: string; documentKind: string; documentReference: string; page: number; quote: string } | null;
   /** What the citation points at: a quoted PDF passage, a structured client-pack term, or an agreement rate line. */
   citationKind?: CitationKind | null;
   /** True only when a PDF quote was found in the PDF text; not meaningful for the other kinds. */
@@ -378,6 +379,58 @@ export interface InvoiceCheckDetail {
   satisfiedByApproval?: FindingCode[];
   /** R14: LEDES intake and reconciliation evidence; null for CSV uploads. */
   intake?: InvoiceIntake | null;
+  clioSource?: ClioSourceSnapshot | null;
+}
+
+export interface PhaseBudgetBalance {
+  phaseCode: string;
+  currency: string;
+  periodStart: string;
+  periodEnd: string;
+  priorFees: number;
+  currentFees: number;
+  used: number;
+  cap: number;
+  remaining: number;
+  overCap: number;
+  status: "WITHIN_CAP" | "OVER_CAP";
+}
+
+export interface PhaseBudgetSummary {
+  status: "AVAILABLE" | "MISSING" | "STALE" | "AMBIGUOUS";
+  message: string;
+  phases: PhaseBudgetBalance[];
+  expenseAllowance?: {
+    currency: string;
+    periodStart: string;
+    periodEnd: string;
+    priorExpenses: number;
+    currentExpenses: number;
+    supportedCurrentExpenses: number | null;
+    used: number;
+    cap: number;
+    remaining: number;
+    overCap: number;
+    status: "WITHIN_CAP" | "OVER_CAP" | "REVIEW";
+  } | null;
+}
+
+export interface ClioSourceSnapshot {
+  connectorUid: string;
+  billExternalId: string;
+  billVersionHash: string;
+  currency: string;
+  currencyBasis: string;
+  currencyEvidence: string | null;
+  lines: {
+    sourceLineId: string;
+    activityExternalId: string | null;
+    userExternalId: string | null;
+    billRate: number | null;
+    activityRate: number | null;
+    activityHours: number | null;
+    agreedRate: number | null;
+  }[];
 }
 
 /* ---------- Invoice file intake (R14) ---------- */
@@ -699,6 +752,21 @@ export interface ManualReviewEvent {
   recordedBy: string;
   recordedByName: string;
   recordedAt: string;
+  evidenceFileUid?: string | null;
+  evidenceSha256?: string | null;
+}
+
+export interface ManualReviewEvidence {
+  uid: string;
+  checkUid: string;
+  findingKey: string;
+  fileUid: string;
+  sha256: string;
+  fileName: string;
+  contentType: string;
+  size: number;
+  uploadedBy: string;
+  uploadedAt: string;
 }
 
 /* ---------- Partner exceptions (the firm's internal decision to bill despite a finding) ---------- */
@@ -812,12 +880,14 @@ export interface CreateManualReviewRequest {
   ruleUid: string;
   reviewerUid: string;
   reason: string;
+  findingKey: string;
 }
 
 export interface CreateManualReviewDecision {
   decision: "VERIFIED_COMPLIANT" | "NOT_COMPLIANT";
   reason: string;
   nextAction?: string | null;
+  evidenceUid?: string | null;
 }
 
 export interface CheckSummary {
@@ -898,6 +968,8 @@ export interface Batch {
   clientProfileUid: string | null;
   /** REQ-086: month-end submission deadline recorded when the batch was uploaded. */
   deadline?: string | null;
+  /** Elapsed processing time from the completed batch, in milliseconds. */
+  durationMs?: number | null;
 }
 
 export interface BatchItem {

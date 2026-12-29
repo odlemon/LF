@@ -1,4 +1,9 @@
 import { apiClient } from "@/lib/api/client";
+import type { RecordedCoverageGap } from "@/lib/api/modules/ratebook.api";
+
+export async function listClientCoverageGapHistory(clientUid: string, signal?: AbortSignal) {
+  return (await apiClient.get<RecordedCoverageGap[]>(`/api/v1/ratebook/client-coverage/${encodeURIComponent(clientUid)}/coverage-gap-history`, { signal })).data;
+}
 import type {
   BillingCoverageStatus,
   ClientBillingCoverageDto,
@@ -86,6 +91,7 @@ export function adaptClientCoverageDetail(dto: ClientCoverageDetailDto): ClientC
     latestGuidelineRequest: dto.latestGuidelineRequest ?? null,
     coverageGaps: dto.coverageGaps ?? [],
     subEntities: dto.subEntities ?? [],
+    recordedGaps: dto.recordedGaps ?? [],
   };
 }
 

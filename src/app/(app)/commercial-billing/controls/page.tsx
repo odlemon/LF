@@ -6,6 +6,7 @@ import { StatCard } from "@/components/ui/StatCard";
 import React, { useCallback, useEffect, useState } from "react";
 import { Select } from "@/components/ui/Select";
 import { humanLabel } from "@/modules/commercial-billing/billing-ui";
+import { rejectionRowPresentation } from "@/modules/commercial-billing/rejectionRowPresentation";
 import { listClientCoverage } from "@/lib/api/modules/client-coverage.api";
 import {
   completeRenewal,
@@ -13,6 +14,7 @@ import {
   draftNotice,
   getRejectionBaseline,
   getRejectionCoverage,
+  getRejectionRows,
   getRoutingSetting,
   saveRoutingSetting,
   type RoutingSetting,
@@ -32,6 +34,7 @@ import {
   type RatebookLookup,
   type RejectionCoverage,
   type RejectionImport,
+  type RejectionRow,
   type RejectionRecheck,
   type RenewalTask,
   type Scorecard,
@@ -666,6 +669,7 @@ function RejectionLogs({ client }: { client: string }) {
                   <button type="button" className={ghost} disabled={busy || rechecking !== null} onClick={() => act(() => deleteRejectionLog(i.uid), "The log could not be deleted.")}>Delete</button>
                 </div>
               </div>
+              <RejectionRowsView uid={i.uid} />
               {rechecked[i.uid] && <RecheckSummary result={rechecked[i.uid]} />}
             </li>
           ))}
@@ -673,6 +677,54 @@ function RejectionLogs({ client }: { client: string }) {
       )}
       <p className="border-t border-border/70 pt-3 text-xs leading-5 text-ink/50">Re-checking runs today&apos;s rates, guidelines and notices against the stored lines of each bill named in the log that Lysp has checked, as a new revision. LEDES and Word bills need their file uploaded again.</p>
     </Card>
+  );
+}
+
+function RejectionRowsView({ uid }: { uid: string }) {
+  const [open, setOpen] = useState(false);
+  const [rows, setRows] = useState<RejectionRow[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!open) return;
+    const controller = new AbortController();
+    getRejectionRows(uid, controller.signal)
+      .then((result) => { setRows(result); setError(null); })
+      .catch((e) => { if (!controller.signal.aborted) setError(message(e, "The classified rows could not be loaded.")); });
+    return () => controller.abort();
+  }, [uid, open, attempt]);
+  return (
+    <div className="min-w-0">
+      <button type="button" className={ghost} aria-expanded={open} onClick={() => setOpen(!open)}>
+        {open ? "Hide classified rows" : "View classified rows"}
+      </button>
+      {open && (
+        <div className="mt-3 space-y-2">
+          {error && <><Problem text={error} /><button type="button" className={ghost} onClick={() => { setError(null); setAttempt(attempt + 1); }}>Retry</button></>}
+          {!rows && !error && <SkeletonLines label="Loading classified rows" />}
+          {rows?.length === 0 && <State text="This import has no classified rows." />}
+          {rows && rows.length > 0 && (
+            <ul className="divide-y divide-border rounded-[2rem] border border-border bg-surface px-4">
+              {rows.map((row) => {
+                const display = rejectionRowPresentation(row);
+                return (
+                <li key={row.rowNumber} className="space-y-1 py-3 text-xs">
+                  <p className="font-semibold text-ink"><span className="tabular-nums">Row {row.rowNumber}</span> · {row.invoiceReference} · {display.group}</p>
+                  <p className="break-words text-ink/75">{display.reason}</p>
+                  {display.finding && <p className="text-ink/60">Finding: {humanLabel(display.finding)}</p>}
+                  {display.note && <p className="text-ink/60">{display.note}</p>}
+                  {row.matchedCheckUid && <p className="wrap-anywhere text-ink/60">
+                    <a className="underline underline-offset-2" href={`/commercial-billing?view=preflight&check=${encodeURIComponent(row.matchedCheckUid)}`}>
+                      Matched check{row.matchedRevision != null && <> · revision <span className="tabular-nums">{row.matchedRevision}</span></>}
+                    </a>
+                  </p>}
+                </li>
+              );})}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -754,6 +806,20 @@ function RuleScorecardCard({ client }: { client: string }) {
                 </tbody>
               </table>
             </div>
+          )}
+          {!!card.coverageGaps?.length && (
+            <section className="space-y-2" aria-label="Coverage observations">
+              <h3 className="text-sm font-semibold text-ink">Coverage observations — excluded from precision</h3>
+              <p className="text-xs text-ink/65">These observations belong to the decided checks in this period. They may remain after current coverage gaps are resolved.</p>
+              <ul className="divide-y divide-border/60 rounded-xl border border-border">
+                {card.coverageGaps.map((gap) => (
+                  <li key={gap.code} className="flex items-center justify-between gap-3 px-3 py-2 text-xs">
+                    <span className="font-semibold text-ink">{gap.title}</span>
+                    <span className="text-ink/65">{gap.invoices} decided {gap.invoices === 1 ? "invoice" : "invoices"}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
         </>
       )}

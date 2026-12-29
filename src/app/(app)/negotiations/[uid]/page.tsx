@@ -22,6 +22,8 @@ import { NegotiationStatusBadge } from "@/modules/negotiation/components/Negotia
 import { OfferCompareRail } from "@/modules/negotiation/components/OfferCompareRail";
 import { RateCardEditor } from "@/modules/negotiation/components/RateCardEditor";
 import { RateIntelligencePanel } from "@/modules/negotiation/components/RateIntelligencePanel";
+import Link from "next/link";
+import { routedPricingRequestLink } from "@/modules/commercial-billing/clientRateRequestLink";
 import { analyticsApi } from "@/lib/api/modules/analytics.api";
 import type { NegotiationRateIntelligence } from "@/modules/analytics/types";
 import { AgreementStatusList } from "@/modules/commercial-billing/AgreementStatusList";
@@ -206,6 +208,9 @@ export default function NegotiationDetailPage() {
     open && lastClient != null && last?.party === "CLIENT";
   const currency = detail?.currency || "USD";
   const deadlinePassed = detail?.responseDeadlinePassed === true;
+  const negotiationPricingRequestUrl = detail
+    ? routedPricingRequestLink(detail.ratesRouted === true, detail.pricingRequestUrl, detail.clientProfileUid)
+    : null;
 
   const fail = (err: unknown, fallback: string) => {
     const lines = serverErrorLines(err, fallback);
@@ -318,6 +323,7 @@ export default function NegotiationDetailPage() {
                 {detail.matterTitle || "Negotiation"}
               </h1>
               <NegotiationStatusBadge status={detail.status} />
+              {negotiationPricingRequestUrl && <Link href={negotiationPricingRequestUrl} className="rounded-sm text-xs font-semibold text-brand underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Request pricing help</Link>}
               {open && deadlinePassed && <Badge variant="error">Deadline passed</Badge>}
               {open && canUpdateNegotiation && (
                 <button
@@ -336,11 +342,11 @@ export default function NegotiationDetailPage() {
             <p className="mt-0.5 truncate text-xs text-ink/60">
               {detail.clientName}
               {detail.portalUserEmail ? ` · ${detail.portalUserEmail}` : ""}
-              <span className="mx-1.5 text-ink/20">·</span>
+              {!detail.ratesRouted && <><span className="mx-1.5 text-ink/20">·</span>
               <span className="tabular-nums font-semibold text-ink/65">
                 {formatMoney(detail.latestGrossFees, currency)}
-              </span>
-              {detail.latestMarginPct != null && (
+              </span></>}
+              {!detail.ratesRouted && detail.latestMarginPct != null && (
                 <span className="ml-1.5 tabular-nums text-ink/60">
                   {Number(detail.latestMarginPct).toFixed(1)}% margin
                 </span>
@@ -550,7 +556,7 @@ export default function NegotiationDetailPage() {
           <div className="rates-scrollable min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
             {rail === "rates" ? (
               <div className="space-y-6 animate-fade-in">
-                {detail.scopeSummary && (
+                {!detail.ratesRouted && detail.scopeSummary && (
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60">
                       Scope
@@ -587,7 +593,12 @@ export default function NegotiationDetailPage() {
                   </div>
                 )}
 
-                <div>
+                {detail.ratesRouted ? (
+                  <div role="status" className="rounded-[1.25rem] border border-border bg-surface p-5">
+                    <p className="text-sm font-semibold text-ink">Rates and financial terms are handled by Pricing.</p>
+                    {negotiationPricingRequestUrl && <Link href={negotiationPricingRequestUrl} className="mt-2 inline-flex rounded-sm text-sm font-semibold text-brand underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Open a prefilled pricing request</Link>}
+                  </div>
+                ) : <div>
                   <OfferCompareRail
                     rounds={detail.rounds || []}
                     currency={currency}
@@ -666,7 +677,7 @@ export default function NegotiationDetailPage() {
                       currency={currency}
                     />
                   </div>
-                </div>
+                </div>}
               </div>
             ) : (
               <div className="space-y-8 animate-fade-in">
@@ -675,6 +686,8 @@ export default function NegotiationDetailPage() {
                   currency={currency}
                   partyLabels={{ FIRM: "Firm", CLIENT: "Client" }}
                   showMargin
+                  showFinancials={!detail.ratesRouted}
+                  showComments={!detail.ratesRouted}
                 />
                 <AuditTrailPanel
                   entityUid={uid}

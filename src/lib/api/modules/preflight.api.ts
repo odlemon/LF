@@ -1,10 +1,10 @@
 import { apiClient } from "@/lib/api/client";
 import type {
   ActionList, BatchDetail, BatchPage, DataHealth, RevisionDiff,
-  AssignedReview, CheckPage, CreateExceptionDecision, CreateExceptionRequest, CheckSummary, CreateGuideline, CreateGuidelineRequest, CreateManualReviewRequest, CreateManualReviewDecision, CreateOutcome, Guideline, GuidelineRequest,
+  AssignedReview, CheckPage, CreateExceptionDecision, CreateExceptionRequest, CheckSummary, CreateGuideline, CreateGuidelineRequest, CreateManualReviewRequest, CreateManualReviewDecision, CreateOutcome, Guideline, GuidelineRequest, ManualReviewEvidence,
   GuidelineCoverageGap, GuidelineRequestReminder, GuidelineRequestEvent, GuidelineSourceDocument, UpdateGuidelineRequest,
   CreateStandingException, StandingException,
-  IdentityNamespace, InvoiceCheckDetail, InvoiceIdentityPreview, InvoiceUploadInput, Outcome, PreflightReviewer,
+  IdentityNamespace, InvoiceCheckDetail, InvoiceIdentityPreview, InvoiceUploadInput, Outcome, PreflightReviewer, PhaseBudgetSummary,
   ApprovePrebillApproval, CreatePrebillApproval, PrebillApprovalQueueItem, PrebillApprovalScope,
   InvoiceRequestLifecycle, NeedsReissue, InvoiceListPage, InvoiceListSource,
 } from "@/modules/commercial-billing/preflight.types";
@@ -84,6 +84,18 @@ export async function previewGuidelineSourcePage(uid: string, clientProfileUid: 
   })).data;
 }
 
+export async function downloadExpenseEvidenceDocument(uid: string, kind: "policy" | "approvals") {
+  return (await apiClient.get<Blob>(`/api/v1/preflight/expense-evidence/${encodeURIComponent(uid)}/documents/${kind}`, {
+    responseType: "blob",
+  })).data;
+}
+
+export async function downloadPhaseBudgetSchedule(uid: string) {
+  return (await apiClient.get<Blob>(`/api/v1/preflight/phase-budget-evidence/${encodeURIComponent(uid)}/documents/schedule`, {
+    responseType: "blob",
+  })).data;
+}
+
 export async function listChecks(params: { latestOnly: boolean; limit: number; offset: number; agreementUid?: string; clientProfileUid?: string }, signal?: AbortSignal) {
   return (await apiClient.get<CheckPage>(CHECKS, { params, signal })).data;
 }
@@ -99,6 +111,11 @@ export async function listInvoices(params: { source: InvoiceListSource; q?: stri
 
 export async function getCheck(uid: string, signal?: AbortSignal) {
   return (await apiClient.get<InvoiceCheckDetail>(`${CHECKS}/${encodeURIComponent(uid)}`, { signal })).data;
+}
+
+/** Returns only verified fee totals for the exact checked invoice revision; never returns source documents. */
+export async function getPhaseBudgetSummary(checkUid: string, signal?: AbortSignal) {
+  return (await apiClient.get<PhaseBudgetSummary>(`${CHECKS}/${encodeURIComponent(checkUid)}/phase-budget-summary`, { signal })).data;
 }
 
 export async function getRevisionDiff(uid: string, signal?: AbortSignal) {
@@ -123,6 +140,22 @@ export async function listPreflightReviewers(signal?: AbortSignal) {
 
 export async function requestManualFindingReview(checkUid: string, input: CreateManualReviewRequest) {
   return (await apiClient.post<InvoiceCheckDetail>(`${CHECKS}/${encodeURIComponent(checkUid)}/manual-review-requests`, input)).data;
+}
+
+export async function uploadManualReviewEvidence(checkUid: string, findingKey: string, file: File) {
+  const form = new FormData();
+  form.append("findingKey", findingKey);
+  form.append("file", file);
+  return (await apiClient.post<ManualReviewEvidence>(
+    `${CHECKS}/${encodeURIComponent(checkUid)}/manual-review-evidence`, form,
+  )).data;
+}
+
+export async function downloadManualReviewEvidence(checkUid: string, fileUid: string) {
+  return (await apiClient.get<Blob>(
+    `${CHECKS}/${encodeURIComponent(checkUid)}/manual-review-evidence/${encodeURIComponent(fileUid)}`,
+    { responseType: "blob" },
+  )).data;
 }
 
 export async function decideManualFindingReview(checkUid: string, requestUid: string, input: CreateManualReviewDecision) {

@@ -1,8 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { Badge } from "@/components/ui/Badge";
-import type { BadgeVariant } from "@/components/ui/Badge";
+import { ConfidenceTooltip } from "@/components/ui/ConfidenceTooltip";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { Input } from "@/components/ui/Input";
 import { getRateVarianceMeasures } from "@/lib/api/modules/rate-variance.api";
@@ -13,7 +12,6 @@ import {
 import type { Confidence, CurrencyMeasures, ExclusionReason, MeasuresQuery, VolumeTierProgress } from "./rate-variance.types";
 import { amount, percent } from "./variance-ui";
 
-const CONFIDENCE_VARIANTS: Record<Confidence["level"], BadgeVariant> = { HIGH: "success", MEDIUM: "warning", LOW: "error", NONE: "neutral" };
 const EXCLUSION_LABELS: Record<ExclusionReason, string> = {
   UNVERIFIED: "Ledger not reconciled",
   NO_LEDGER_RECORD: "Not in Preflight",
@@ -48,13 +46,14 @@ export function MeasuresCard({ clientProfileUid, refreshKey }: { clientProfileUi
         as="h3"
         eyebrow="Measures"
         title="Billed, agreed and realized"
-        description="Each currency on its own. Realization counts only invoices whose outcome ledger is reconciled."
+        description="Each currency stands alone. Confidence uses latest check receipt dates in UTC; extract amounts use service dates. Realization requires a reconciled ledger and matching extract."
       />
+      <p className={helpClassName}>The date window scopes billed-rate amounts by service date and shared confidence by latest check receipt date in UTC.</p>
       <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-3">
         <Input aria-label="Matter reference" placeholder="All matters" value={filters.matterReference ?? ""}
           onChange={(event) => setFilters((previous) => ({ ...previous, matterReference: event.target.value }))} />
-        <DatePicker value={filters.from} placeholder="From service date" onChange={(from) => setFilters((previous) => ({ ...previous, from }))} />
-        <DatePicker value={filters.to} placeholder="To service date" onChange={(to) => setFilters((previous) => ({ ...previous, to }))} />
+        <DatePicker value={filters.from} placeholder="From UTC date" onChange={(from) => setFilters((previous) => ({ ...previous, from }))} />
+        <DatePicker value={filters.to} placeholder="To UTC date" onChange={(to) => setFilters((previous) => ({ ...previous, to }))} />
       </div>
       {invalidWindow ? <p className={helpClassName}>The end date is before the start date.</p>
         : !query.data ? <QueryFeedback loading={query.loading} error={query.error} reload={query.reload} />
@@ -76,7 +75,7 @@ function CurrencyBlock({ measures }: { measures: CurrencyMeasures }) {
     <article className={`${insetClassName} min-w-0 space-y-4`} aria-label={`${c} measures`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="text-sm font-bold tracking-wide text-ink">{c}</h4>
-        <Badge variant={CONFIDENCE_VARIANTS[confidence.level]} className="whitespace-nowrap">{humanLabel(confidence.level)} confidence</Badge>
+        <ConfidenceTooltip level={confidence.level} explanation={confidence.confidenceExplanation} />
       </div>
       <dl className="grid min-w-0 grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-4">
         <Figure label="Billed" value={amount(measures.billed, c)} />
@@ -98,7 +97,7 @@ function ConfidenceBlock({ confidence }: { confidence: Confidence }) {
   return (
     <div className="min-w-0 space-y-2 border-t border-border pt-4">
       <p className="text-xs leading-5 text-ink/70">
-        <span className="font-bold tabular-nums text-ink">{confidence.invoicesIncluded}</span> of <span className="tabular-nums">{confidence.invoicesInScope}</span> invoices included in realization ·{" "}
+        <span className="font-bold tabular-nums text-ink">{confidence.invoicesIncluded}</span> matched invoices of <span className="tabular-nums">{confidence.invoicesInScope}</span> combined extract and ledger references included in realization ·{" "}
         <span className="font-bold tabular-nums text-ink">{confidence.linesWithAgreedRate}</span> of <span className="tabular-nums">{confidence.linesTotal}</span> lines with one agreed rate
       </p>
       {counts.length > 0 && (

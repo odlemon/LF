@@ -288,6 +288,10 @@ function GuidelineForm({ clients, onSaved, initialClientUid, initialSourceDocume
                   <strong className="mb-1 block text-ink">Manual rule · always REVIEW</strong>
                   <p>This obligation is retained with its source citation. Lysp does not evaluate it or record a manual approval in this workflow, so it cannot become PASS here.</p>
                 </div>}
+                {kind === "RATE_ADJUSTMENT_BASIS" && <div role="note" className="rounded-2xl border border-border bg-surface p-3 text-sm text-ink/70 sm:col-span-2">
+                  <strong className="mb-1 block text-ink">Rate calculation source</strong>
+                  <p>This source explains how to compare an adjusted fee with the agreed rate. The numeric cap still comes from the rate agreement; this source adds citation and does not create a separate invoice hold.</p>
+                </div>}
                 {row.sourceDocumentUid ? <>
                   <Field label="Source page (1-based PDF viewer page)"><Input name={`page-${id}`} type="number" min="1" max={selectedDocument?.pageCount} step="1" required value={row.pageNumber} onChange={(event) => {
                     const value = event.currentTarget.value;

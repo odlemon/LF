@@ -2,16 +2,17 @@
 
 import { RawImg } from "@/components/ui/RawImg";
 import { useEffect, useState } from "react";
-import { previewGuidelineSourcePage } from "@/lib/api/modules/preflight.api";
+import { downloadExpenseEvidenceDocument, downloadPhaseBudgetSchedule, previewGuidelineSourcePage } from "@/lib/api/modules/preflight.api";
 import { ActionError, Button, helpClassName, labelClassName, useBillingAction } from "./billing-ui";
 
-export function CitedPdfReview({ sourceDocumentUid, clientProfileUid, fileName, pageNumber, excerpt, className = "" }: {
+export function CitedPdfReview({ sourceDocumentUid, clientProfileUid, fileName, pageNumber, excerpt, className = "", expenseDocumentKind }: {
   sourceDocumentUid: string;
   clientProfileUid: string;
   fileName: string;
   pageNumber?: number | null;
   excerpt?: string | null;
   className?: string;
+  expenseDocumentKind?: "policy" | "approvals" | "phase-schedule";
 }) {
   const [preview, setPreview] = useState<{ url: string; documentUid: string; clientUid: string; pageNumber: number }>();
   const action = useBillingAction();
@@ -35,7 +36,9 @@ export function CitedPdfReview({ sourceDocumentUid, clientProfileUid, fileName, 
             setPreview(undefined);
             return;
           }
-          const page = await previewGuidelineSourcePage(sourceDocumentUid, clientProfileUid, pageNumber!);
+          const page = expenseDocumentKind === "phase-schedule" ? await downloadPhaseBudgetSchedule(sourceDocumentUid) : expenseDocumentKind
+            ? await downloadExpenseEvidenceDocument(sourceDocumentUid, expenseDocumentKind)
+            : await previewGuidelineSourcePage(sourceDocumentUid, clientProfileUid, pageNumber!);
           setPreview({ url: URL.createObjectURL(page), documentUid: sourceDocumentUid, clientUid: clientProfileUid, pageNumber: pageNumber! });
         })}>{previewUrl ? "Hide PDF page" : "Review cited PDF page"}</Button>
       </div>
@@ -48,13 +51,13 @@ export function CitedPdfReview({ sourceDocumentUid, clientProfileUid, fileName, 
         </div>
         {previewUrl && validPage ? (
           <div className="flex min-h-40 items-center justify-center overflow-auto rounded-2xl border border-border bg-surface p-2">
-            {/* The selected PDF page has arbitrary aspect ratio and arrives as an authenticated blob. */}
+            {expenseDocumentKind ? <iframe title={`PDF viewer page ${pageNumber} from ${fileName}`} src={`${previewUrl}#page=${pageNumber}`} className="h-96 w-full" /> :
             <RawImg
               key={pageNumber}
               src={previewUrl}
               alt={"PDF viewer page " + pageNumber + " from " + fileName}
               className="max-h-[32rem] max-w-full object-contain"
-            />
+            />}
           </div>
         ) : (
           <div className="flex min-h-40 items-center justify-center rounded-2xl border border-dashed border-border p-4 text-center text-sm text-ink/60">

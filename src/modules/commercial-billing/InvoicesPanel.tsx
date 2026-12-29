@@ -8,6 +8,9 @@ import { Badge } from "@/components/ui/Badge";
 import { Drawer } from "@/components/ui/Drawer";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Input } from "@/components/ui/Input";
+import { usePermission } from "@/hooks/usePermission";
+import { PERMISSIONS } from "@/lib/utils/permissions";
+import { ClioBillCheck } from "./ClioBillCheck";
 import { listInvoices } from "@/lib/api/modules/preflight.api";
 import { formatDate } from "@/lib/utils/format";
 import {
@@ -281,6 +284,8 @@ function InvoiceOpenLink({ item, onOpen, className }: { item: InvoiceListItem; o
 }
 
 function ClioInvoiceDetail({ item }: { item: InvoiceListItem }) {
+  const canReadRates = usePermission(PERMISSIONS.RATEBOOK_READ);
+  const canWrite = usePermission(PERMISSIONS.PREFLIGHT_WRITE);
   return (
     <div className="space-y-5">
       <p className={helpClassName}>Line detail is available for invoices checked in Lysp. Imported Clio invoices show their totals and payment status.</p>
@@ -297,6 +302,7 @@ function ClioInvoiceDetail({ item }: { item: InvoiceListItem }) {
         <Detail label="Invoice date">{dateText(item.invoiceDate)}</Detail>
         <Detail label="Due date">{dateText(item.dueDate)}</Detail>
       </dl>
+      {canReadRates && <ClioBillCheck key={item.id} invoiceReference={item.invoiceReference} canWrite={canWrite} />}
     </div>
   );
 }

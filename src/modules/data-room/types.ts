@@ -93,6 +93,10 @@ export interface DataRoomDocument {
 
 export interface RowError {
   rowNumber: number;
+  /** Canonical mapped field only; never an uploaded header or value. */
+  field?: string;
+  /** Stable category such as INVALID_FIELD_FORMAT or ROW_VALIDATION_FAILED. */
+  errorCode?: string;
   errorMessage: string;
 }
 

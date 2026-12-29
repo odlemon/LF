@@ -13,11 +13,10 @@ import toast from "react-hot-toast";
 import { HiArrowLeft, HiMail, HiUser, HiPlus, HiPencil, HiLink } from "react-icons/hi";
 import { AuditTrailPanel } from "@/components/shared/AuditTrailPanel";
 import { ClientIntelligencePanel } from "@/modules/analytics/components/ClientIntelligencePanel";
-import { MeasuredOutcomesSection } from "@/modules/analytics/components/MeasuredOutcomesSection";
+import { ClientMeasuredFigures } from "@/modules/analytics/components/ClientMeasuredFigures";
 import { useAnalyticsScope } from "@/modules/analytics/useAnalyticsScope";
 import { usePermission } from "@/hooks/usePermission";
 import { PERMISSIONS } from "@/lib/utils/permissions";
-import { NegotiatedRatesCard } from "@/modules/commercial-billing/variance/NegotiatedRatesCard";
 import { ClientTierBadge } from "@/modules/firm/components/ClientTierBadge";
 import { ClientAiPolicyBanner } from "@/modules/ai-config/components/ClientAiPolicyBanner";
 import { AgreementStatusList } from "@/modules/commercial-billing/AgreementStatusList";
@@ -265,8 +264,7 @@ export default function ClientDetailPage({ params }: ClientDetailPageProps) {
 
       {/* Stage 6: negotiated rates vs what is actually billed (read-only; hidden without RATEBOOK_READ). */}
       <div className="mt-2 flex flex-col gap-4">
-        <NegotiatedRatesCard clientProfileUid={uid} />
-        {canSeeMeasured && <MeasuredOutcomesSection clientProfileUid={uid} compact />}
+        <ClientMeasuredFigures clientProfileUid={uid} canSeeMeasured={canSeeMeasured} />
       </div>
 
       {/* Activity History timeline compliance panel */}

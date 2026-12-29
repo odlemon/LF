@@ -75,7 +75,7 @@ export default function AnalyticsFirmHealthPage() {
       )}
 
       {/* Stage 6: what billing outcomes measured, beside the projected-at-pricing figures above. */}
-      {canSeeMeasured && <MeasuredOutcomesSection period={period} />}
+      {canSeeMeasured && <MeasuredOutcomesSection period={period} allowClientFilter />}
     </div>
   );
 }

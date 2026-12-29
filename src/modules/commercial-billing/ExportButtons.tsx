@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { downloadCheckExport, downloadClientCoverageExport, downloadRateCardExport, downloadRiskRegisterExport, type CheckExportKind, type RateCardExportKind, type RiskRegisterExportKind } from "@/lib/api/modules/exports.api";
 import { ActionError, Button, helpClassName, useBillingAction } from "./billing-ui";
+import Link from "next/link";
 
 function saveBlob(blob: Blob, fileName: string) {
   const url = URL.createObjectURL(blob);
@@ -48,8 +49,8 @@ const RATE_CARD_EXPORTS: { kind: RateCardExportKind; label: string }[] = [
 ];
 
 /** REQ-130: rate card downloads for one stored agreement version. */
-export function RateCardExportButtons({ agreementUid, version }: { agreementUid: string; version: number }) {
-  const action = useBillingAction();
+export function RateCardExportButtons({ agreementUid, version, clientProfileUid }: { agreementUid: string; version: number; clientProfileUid: string }) {
+  const action = useBillingAction(clientProfileUid);
   return (
     <>
       {RATE_CARD_EXPORTS.map(({ kind, label }) => (
@@ -59,7 +60,10 @@ export function RateCardExportButtons({ agreementUid, version }: { agreementUid:
             saveBlob(blob, fileName ?? `rate-card-${safe(agreementUid)}-v${version}.${kind.split(".")[1]}`);
           })}>{label}</Button>
       ))}
-      {action.error && <div className="basis-full"><ActionError message={action.error} /></div>}
+      {action.error && <div className="basis-full space-y-2">
+        <ActionError message={action.error} />
+        {action.pricingRequestUrl && <Link href={action.pricingRequestUrl} className="inline-flex rounded-sm text-sm font-semibold text-ink underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">Open a prefilled pricing request</Link>}
+      </div>}
     </>
   );
 }

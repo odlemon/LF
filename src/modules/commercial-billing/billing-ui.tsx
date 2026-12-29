@@ -14,6 +14,7 @@ import { usePermission } from "@/hooks/usePermission";
 import { listClients } from "@/lib/api/modules/firm.api";
 import { PERMISSIONS } from "@/lib/utils/permissions";
 import { SkeletonLines } from "@/components/ui/Skeleton";
+import { pricingRequestLinkFromApiError } from "./clientRateRequestLink";
 
 /* ---------- Shared presentation tokens for the Commercial Billing workspace ---------- */
 
@@ -59,24 +60,27 @@ function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : "The request could not be completed.";
 }
 
-export function useBillingQuery<T>(load: (signal: AbortSignal) => Promise<T>) {
+export function useBillingQuery<T>(load: (signal: AbortSignal) => Promise<T>, clientProfileUid?: string | null) {
   const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState<{ load: typeof load; attempt: number; data?: T; error?: string }>();
+  const [result, setResult] = useState<{ load: typeof load; attempt: number; data?: T; error?: string; pricingRequestUrl?: string | null }>();
   const reload = useCallback(() => setAttempt((previous) => previous + 1), []);
 
   useEffect(() => {
     const controller = new AbortController();
     load(controller.signal).then(
       (data) => { if (!controller.signal.aborted) setResult({ load, attempt, data }); },
-      (error: unknown) => { if (!controller.signal.aborted) setResult({ load, attempt, error: errorMessage(error) }); },
+      (error: unknown) => { if (!controller.signal.aborted) setResult({
+        load, attempt, error: errorMessage(error), pricingRequestUrl: pricingRequestLinkFromApiError(error, clientProfileUid),
+      }); },
     );
     return () => controller.abort();
-  }, [load, attempt]);
+  }, [load, attempt, clientProfileUid]);
 
   const current = result?.load === load ? result : undefined;
   return {
     data: current?.data,
     error: current?.attempt === attempt ? current.error : undefined,
+    pricingRequestUrl: current?.attempt === attempt ? current.pricingRequestUrl : undefined,
     loading: current?.attempt !== attempt,
     reload,
   };
@@ -86,9 +90,9 @@ export function useBillingQuery<T>(load: (signal: AbortSignal) => Promise<T>) {
  * A query that stays idle until `enabled` is first true (e.g. a section is expanded) and refetches
  * whenever `refreshKey` changes. `fetcher` must be stable (useCallback).
  */
-export function useLazyBillingQuery<T>(enabled: boolean, fetcher: (signal: AbortSignal) => Promise<T>, refreshKey: number) {
+export function useLazyBillingQuery<T>(enabled: boolean, fetcher: (signal: AbortSignal) => Promise<T>, refreshKey: number, clientProfileUid?: string | null) {
   const load = useCallback((signal: AbortSignal): Promise<T | undefined> => enabled ? fetcher(signal) : Promise.resolve(undefined), [enabled, fetcher]);
-  const query = useBillingQuery(load);
+  const query = useBillingQuery(load, clientProfileUid);
   const { reload } = query;
   const seenKey = useRef(refreshKey);
 
@@ -103,27 +107,30 @@ export function useLazyBillingQuery<T>(enabled: boolean, fetcher: (signal: Abort
 
 export { findingLineLabel } from "./findingLineLabel";
 
-export function useBillingAction() {
+export function useBillingAction(clientProfileUid?: string | null) {
   const inFlight = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+  const [pricingRequestUrl, setPricingRequestUrl] = useState<string | null>(null);
 
   async function run(action: () => Promise<void>) {
     if (inFlight.current) return;
     inFlight.current = true;
     setBusy(true);
     setError(undefined);
+      setPricingRequestUrl(null);
     try {
       await action();
     } catch (error) {
       setError(errorMessage(error));
+        setPricingRequestUrl(pricingRequestLinkFromApiError(error, clientProfileUid));
     } finally {
       inFlight.current = false;
       setBusy(false);
     }
   }
 
-  return { busy, error, run };
+  return { busy, error, pricingRequestUrl, run };
 }
 
 /* ---------- Controls ---------- */

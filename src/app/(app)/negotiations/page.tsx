@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { HiOutlineScale } from "react-icons/hi";
 import { Button } from "@/components/ui/Button";
 import { FilterBar } from "@/components/ui/FilterBar";
@@ -12,6 +13,7 @@ import * as negotiationApi from "@/modules/negotiation/api";
 import { NegotiationStatusBadge } from "@/modules/negotiation/components/NegotiationStatusBadge";
 import type { NegotiationListItem } from "@/modules/negotiation/types";
 import { formatMoney } from "@/modules/negotiation/utils";
+import { routedPricingRequestLink } from "@/modules/commercial-billing/clientRateRequestLink";
 import {
   PortalAtmosphere,
   PortalPageHeader,
@@ -154,7 +156,13 @@ export default function NegotiationsPage() {
                     </td>
                   </tr>
                 ) : (
-                  pageItems.map((item) => (
+                  pageItems.map((item) => {
+                    const pricingRequestUrl = routedPricingRequestLink(
+                      item.ratesRouted === true,
+                      item.pricingRequestUrl,
+                      item.clientProfileUid
+                    );
+                    return (
                     <tr
                       key={item.id}
                       onClick={() => router.push(`/negotiations/${item.id}`)}
@@ -171,10 +179,24 @@ export default function NegotiationsPage() {
                         {item.currentRound != null ? item.currentRound : "—"}
                       </td>
                       <td className="px-6 py-4.5 text-right font-semibold tabular-nums">
-                        {formatMoney(item.latestGrossFees, item.currency || "USD")}
+                        {item.ratesRouted ? (
+                          <div className="flex flex-col items-end gap-1 text-xs font-medium tabular-nums">
+                            <span className="text-ink/60">Handled by Pricing</span>
+                            {pricingRequestUrl && (
+                              <Link
+                                href={pricingRequestUrl}
+                                onClick={(event) => event.stopPropagation()}
+                                className="rounded-sm text-brand underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                              >
+                                Request pricing help
+                              </Link>
+                            )}
+                          </div>
+                        ) : item.latestGrossFees == null ? "—" : formatMoney(item.latestGrossFees, item.currency || "USD")}
                       </td>
                     </tr>
-                  ))
+                    );
+                  })
                 )}
               </tbody>
             </table>

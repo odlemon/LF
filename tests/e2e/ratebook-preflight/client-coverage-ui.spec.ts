@@ -146,6 +146,67 @@ async function mockApp(page: import("@playwright/test").Page, permissions: strin
   });
 }
 
+test("imports an approval export from an empty agreement only after preview and confirmation", async ({ page }) => {
+  await mockApp(page, ["RATEBOOK_READ", "RATEBOOK_WRITE"]);
+  const calls: string[] = [];
+  const agreement = {
+    agreementUid: "agreement-001", clientProfileUid: "client-001", version: 1, status: "ACTIVE",
+    source: "MANUAL", currency: "GBP", matterReference: "MAT-001", gradeRates: { ASSOC: 400 },
+    timekeeperRates: {}, gradeRateCandidates: {}, approvedTimekeeperIds: [], approvedTimekeeperCount: 0,
+  };
+  await page.route("**/api/v1/ratebook/agreements**", async route => {
+    const url = new URL(route.request().url());
+    const path = url.pathname;
+    if (path.endsWith("/timekeepers/import")) {
+      const dryRun = url.searchParams.get("dryRun");
+      calls.push(dryRun ?? "");
+      return route.fulfill({ json: {
+        agreementUid: "agreement-001", imported: dryRun === "false", rowsRead: 2,
+        additions: [{ rowNumber: 2, timekeeperId: "TK-1", sourceLevel: "Associate", grade: "ASSOC", effectiveFrom: "2026-12-01" }],
+        matches: [], rejections: [{ rowNumber: 3, timekeeperId: "TK-2", reason: "Not approved: Pending" }], discrepancies: [],
+      } });
+    }
+    if (path.endsWith("/timekeepers/coverage-gaps")) return route.fulfill({ json: [{
+      uid: "gap-1", scope: "AGREEMENT", code: "TIMEKEEPER_LIST_NOT_LOADED", label: "Timekeeper list not loaded",
+      firstSeenAt: "2026-12-01T10:00:00Z", reason: "Approval list not supplied.",
+    }] });
+    if (path.endsWith("/agreement-001")) return route.fulfill({ json: agreement });
+    if (path.endsWith("/agreements")) return route.fulfill({ json: [agreement] });
+    return route.fulfill({ json: [] });
+  });
+  await page.goto(`${app}/commercial-billing?view=ratebook&agreement=agreement-001`);
+  await expect(page.getByText("No dated approvals yet")).toBeVisible();
+  await expect(page.getByText("Approval list not supplied.")).toBeVisible();
+  await page.getByRole("button", { name: "Import approval export" }).click();
+  await page.getByRole("dialog", { name: "Import approval export" }).locator('input[type="file"]').setInputFiles({
+    name: "approvals.csv", mimeType: "text/csv", buffer: Buffer.from("Timekeeper ID,Level,Status\nTK-1,Associate,Approved\nTK-2,Associate,Pending"),
+  });
+  await page.getByRole("button", { name: "Preview export" }).click();
+  await expect(page.getByText(/Associate → ASSOC/)).toBeVisible();
+  await expect(page.getByText(/Not approved: Pending/)).toBeVisible();
+  expect(calls).toEqual(["true"]);
+  await page.getByRole("button", { name: "Confirm import" }).click();
+  await expect.poll(() => calls).toEqual(["true", "false"]);
+});
+
+test("shows historical coverage separately from rule precision", async ({ page }) => {
+  await mockApp(page, ["PREFLIGHT_READ"]);
+  await page.route("**/api/v1/preflight/reports/rule-scorecard**", route => route.fulfill({ json: {
+    from: "2026-12-01", to: "2026-12-31", decidedInvoices: 2, readyThenRejected: 0,
+    rules: [{ code: "RATE_EXCEEDED", title: "Rate exceeded", flagged: 2, confirmed: 1,
+      falseAlarms: 1, missed: 0, precisionPercent: 50, keepsMissing: false }],
+    coverageGaps: [{ code: "BILLING_ROUTE_UNKNOWN", title: "Billing route not confirmed", invoices: 2 }],
+  } }));
+  await page.goto(`${app}/commercial-billing/controls`);
+  const observations = page.getByRole("region", { name: "Coverage observations" });
+  await expect(observations).toBeVisible();
+  await expect(observations.getByText("Billing route not confirmed")).toBeVisible();
+  await expect(observations.getByText("2 decided invoices")).toBeVisible();
+  await expect(observations.getByText(/precision/i)).toHaveCount(1);
+  await expect(observations.getByText("50%")).toHaveCount(0);
+  await expect(page.getByRole("row", { name: /Rate exceeded/ })).toContainText("50%");
+});
+
 function multipartField(body: string, name: string) {
   return body.match(new RegExp(`name="${name}"\\r\\n\\r\\n([^\\r\\n]*)`))?.[1] ?? "";
 }

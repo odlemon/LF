@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { Badge, type BadgeVariant } from "@/components/ui/Badge";
+import { ConfidenceTooltip } from "@/components/ui/ConfidenceTooltip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Select } from "@/components/ui/Select";
-import { getMeasuredOutcomes, type MeasuredConfidence, type MeasuredRow } from "@/lib/api/modules/outcome-feedback.api";
+import { getMeasuredOutcomes, type MeasuredRow } from "@/lib/api/modules/outcome-feedback.api";
 import {
   PanelHeader, QueryFeedback, TableCard, helpClassName, labelClassName, numericTdClassName, panelClassName,
   tableHeadRowClassName, tdClassName, thClassName, useLazyBillingQuery,
@@ -12,7 +12,6 @@ import {
 import { amount, percent } from "@/modules/commercial-billing/variance/variance-ui";
 import type { PeriodParams } from "@/modules/analytics/types";
 
-const CONFIDENCE: Record<MeasuredConfidence, BadgeVariant> = { HIGH: "success", MEDIUM: "warning", LOW: "error", NONE: "neutral" };
 const GRANULARITY = [{ value: "MONTH", label: "By month" }, { value: "QUARTER", label: "By quarter" }];
 
 function days(value: number | null) {
@@ -38,18 +37,28 @@ function Sample({ row }: { row: MeasuredRow }) {
 }
 
 /** Stage 6: realisation and leakage MEASURED from the outcome ledger, never summed across currencies. */
-export function MeasuredOutcomesSection({ period, clientProfileUid, compact = false }: {
+export function MeasuredOutcomesSection({ period, clientProfileUid, compact = false, allowClientFilter = false }: {
   period?: PeriodParams;
   clientProfileUid?: string;
   compact?: boolean;
+  allowClientFilter?: boolean;
 }) {
+  const [selectedClient, setSelectedClient] = useState("");
   const [granularity, setGranularity] = useState<"MONTH" | "QUARTER">("MONTH");
   const load = useCallback(
-    (signal: AbortSignal) => getMeasuredOutcomes({ from: period?.from, to: period?.to, clientProfileUid, granularity }, signal),
-    [period?.from, period?.to, clientProfileUid, granularity],
+    (signal: AbortSignal) => getMeasuredOutcomes({ from: period?.from, to: period?.to, clientProfileUid: clientProfileUid || selectedClient || undefined, granularity }, signal),
+    [period?.from, period?.to, clientProfileUid, selectedClient, granularity],
   );
   const query = useLazyBillingQuery(true, load, 0);
   const data = query.data;
+  // Keep the unfiltered client choices available after selecting a client.
+  const allLoad = useCallback((signal: AbortSignal) =>
+    getMeasuredOutcomes({ from: period?.from, to: period?.to, granularity }, signal),
+    [period?.from, period?.to, granularity]);
+  const allQuery = useLazyBillingQuery(allowClientFilter && !!selectedClient, allLoad, 0);
+  const clientRows = selectedClient ? allQuery.data?.rows ?? [] : data?.rows ?? [];
+  const clients = Array.from(new Map(clientRows.filter(row => row.clientProfileUid)
+    .map(row => [row.clientProfileUid!, row.clientName ?? "Client"])).entries());
 
   return (
     <section className={panelClassName} aria-labelledby="measured-outcomes-title">
@@ -63,6 +72,10 @@ export function MeasuredOutcomesSection({ period, clientProfileUid, compact = fa
           </div>
         )}
       />
+      {allowClientFilter && <div className="mt-4 max-w-sm">
+        <Select ariaLabel="Measured client" value={selectedClient} onChange={setSelectedClient}
+          options={[{ value: "", label: "All clients" }, ...clients.map(([value, label]) => ({ value, label }))]} />
+      </div>}
       <div className="mt-5 space-y-5">
         {!data ? <QueryFeedback loading={query.loading} error={query.error} reload={query.reload} /> : !data.available || data.totalsByCurrency.length === 0 ? (
           <EmptyState title="No measured outcomes yet" description="Record submissions, responses and payments on Preflight invoices to measure realisation." />
@@ -75,7 +88,7 @@ export function MeasuredOutcomesSection({ period, clientProfileUid, compact = fa
                 <div key={row.currency} className="min-w-0 rounded-[2rem] border border-border bg-field/40 p-5">
                   <div className="flex items-center justify-between gap-2">
                     <p className={labelClassName}>{row.currency} · measured</p>
-                    <Badge variant={CONFIDENCE[row.completeness.confidence]}>{row.completeness.confidence.toLowerCase()} confidence</Badge>
+                    <ConfidenceTooltip level={row.completeness.confidence} explanation={row.completeness.confidenceExplanation} />
                   </div>
                   <p className="mt-2 text-2xl font-bold tabular-nums text-ink">{percent(row.measuredRealisation)}</p>
                   <p className={helpClassName}>Measured realisation</p>
@@ -129,7 +142,7 @@ export function MeasuredOutcomesSection({ period, clientProfileUid, compact = fa
                         <td className={numericTdClassName}>{percent(row.measuredRealisation)}<Withheld value={row.measuredRealisation} message={row.realisationMessage} /></td>
                         <td className={numericTdClassName}>{pct(row.firstPassAcceptancePct)}<Withheld value={row.firstPassAcceptancePct} message={row.firstPassMessage} /><span className="block text-[11px] text-ink/50">n={row.completeness.decidedInvoices}</span></td>
                         <td className={numericTdClassName}>{days(row.medianDaysToCash)}<span className="block text-[11px] text-ink/50">n={row.completeness.paidInvoices}</span></td>
-                        <td className={tdClassName}><Badge variant={CONFIDENCE[row.completeness.confidence]}>{row.completeness.confidence.toLowerCase()}</Badge><Sample row={row} /></td>
+                        <td className={tdClassName}><ConfidenceTooltip level={row.completeness.confidence} explanation={row.completeness.confidenceExplanation} /><Sample row={row} /></td>
                       </tr>
                     ))}
                   </tbody>

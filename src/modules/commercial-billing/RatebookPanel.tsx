@@ -24,6 +24,7 @@ import { RateImportDrawer } from "./RateImportDrawer";
 import { RateResolutionTool } from "./RateResolutionTool";
 import { RateTermsSection } from "./RateTermsSection";
 import { RateCardExportButtons } from "./ExportButtons";
+import { agreementRateRequestLink } from "./clientRateRequestLink";
 import {
   ActionError, Button, Detail, Field, PanelHeader, QueryFeedback, StatusBadge, TableCard, Timeline, TimelineItem, Uid, checkboxClassName,
   eyebrowClassName, fieldText, focusRingClassName, gridClassName, helpClassName, humanLabel, insetClassName, labelClassName, linkClassName,
@@ -163,15 +164,18 @@ export function RatebookPanel({ agreementUid, negotiationUid }: { agreementUid?:
           <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border sm:hidden" aria-label="Ratebook agreements">
             {shownAgreements.map((agreement) => (
               <li key={agreement.agreementUid} className={agreementUid === agreement.agreementUid ? "bg-field" : undefined}>
-                <Link href={agreementHref(agreement.agreementUid)} scroll={false} className="block space-y-2 px-5 py-4" aria-current={agreementUid === agreement.agreementUid ? "true" : undefined}>
-                  <span className="block font-semibold text-ink">{clients.find((client) => client.uid === agreement.clientProfileUid)?.name ?? agreement.externalClientNumber ?? agreement.clientProfileUid}</span>
-                  <span className="block break-all text-xs text-ink/70">{matterLabel(agreement)} · v{agreement.version}</span>
-                  <span className="flex flex-wrap items-center gap-2 text-xs text-ink/70">
-                    <StatusBadge status={agreement.status} label={agreementStatusLabel(agreement.status)} />
-                    <span>{agreement.currency}</span>
-                    <span className="tabular-nums">{agreement.effectiveFrom ? `from ${fmtDate(agreement.effectiveFrom)}${agreement.effectiveTo ? ` to ${fmtDate(agreement.effectiveTo)}` : ""}` : "No start date"}</span>
-                  </span>
-                </Link>
+                <div className="space-y-2 px-5 py-4">
+                  <Link href={agreementHref(agreement.agreementUid)} scroll={false} className="block rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink" aria-current={agreementUid === agreement.agreementUid ? "true" : undefined}>
+                    <span className="block font-semibold text-ink">{clients.find((client) => client.uid === agreement.clientProfileUid)?.name ?? agreement.externalClientNumber ?? agreement.clientProfileUid}</span>
+                    <span className="block break-all text-xs text-ink/70">{matterLabel(agreement)} · v{agreement.version}</span>
+                    <span className="flex flex-wrap items-center gap-2 text-xs text-ink/70">
+                      <StatusBadge status={agreement.status} label={agreementStatusLabel(agreement.status)} />
+                      <span>{agreement.currency}</span>
+                      <span className="tabular-nums">{agreement.effectiveFrom ? `from ${fmtDate(agreement.effectiveFrom)}${agreement.effectiveTo ? ` to ${fmtDate(agreement.effectiveTo)}` : ""}` : "No start date"}</span>
+                    </span>
+                  </Link>
+                  {agreementRateRequestLink(agreement) && <Link href={agreementRateRequestLink(agreement)!} className={linkClassName}>Open a prefilled pricing request</Link>}
+                </div>
               </li>
             ))}
           </ul>
@@ -186,9 +190,12 @@ export function RatebookPanel({ agreementUid, negotiationUid }: { agreementUid?:
                 {shownAgreements.map((agreement) => (
                   <tr key={agreement.agreementUid} className={`transition-colors ${agreementUid === agreement.agreementUid ? "bg-field" : "hover:bg-field/50"}`}>
                     <td className={tdClassName}>
-                      <Link href={agreementHref(agreement.agreementUid)} scroll={false} className={linkClassName} aria-current={agreementUid === agreement.agreementUid ? "true" : undefined}>
-                        {clients.find((client) => client.uid === agreement.clientProfileUid)?.name ?? agreement.externalClientNumber ?? agreement.clientProfileUid} · {matterLabel(agreement)} · v{agreement.version}
-                      </Link>
+                      <div className="flex flex-col items-start gap-1">
+                        <Link href={agreementHref(agreement.agreementUid)} scroll={false} className={linkClassName} aria-current={agreementUid === agreement.agreementUid ? "true" : undefined}>
+                          {clients.find((client) => client.uid === agreement.clientProfileUid)?.name ?? agreement.externalClientNumber ?? agreement.clientProfileUid} · {matterLabel(agreement)} · v{agreement.version}
+                        </Link>
+                        {agreementRateRequestLink(agreement) && <Link href={agreementRateRequestLink(agreement)!} className={linkClassName}>Open a prefilled pricing request</Link>}
+                      </div>
                     </td>
                     <td className={tdClassName}><StatusBadge status={agreement.status} label={agreementStatusLabel(agreement.status)} /></td>
                     <td className={`${tdClassName} text-ink/80`}>{agreement.currency}</td>
@@ -309,7 +316,7 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
           <div className="mt-1 flex flex-wrap items-center gap-3"><h2 className="text-xl font-bold tracking-tight text-ink">Agreement v{agreement.version}</h2><StatusBadge status={agreement.status} label={agreementStatusLabel(agreement.status)} size="md" /></div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <RateCardExportButtons agreementUid={uid} version={agreement.version} />
+          <RateCardExportButtons agreementUid={uid} version={agreement.version} clientProfileUid={agreement.clientProfileUid} />
           {canEdit && <>
             <Button variant="secondary" disabled={detail.loading || action.busy} onClick={() => setEditing(!editing)} aria-expanded={editing}>{editing ? "Close draft editor" : "Edit proposed agreement"}</Button>
             {!editing && <Button disabled={detail.loading || action.busy} onClick={() => void action.run(async () => { await agree(uid); onSaved(); })}>Mark agreed</Button>}
@@ -319,6 +326,11 @@ function AgreementDetails({ uid, clients, onUpdated, onOpen }: {
           {canWrite && (agreement.status === "PROPOSED" || agreement.status === "AGREED") && !editing && <Button variant="secondary" disabled={detail.loading || action.busy} onClick={() => setWithdrawing(!withdrawing)} aria-expanded={withdrawing}>{withdrawing ? "Keep agreement" : "Withdraw"}</Button>}
         </div>
       </div>
+      {agreementRateRequestLink(agreement) && (
+        <p role="status" className={helpClassName}>
+          This client&apos;s rates are handled by Pricing. <Link href={agreementRateRequestLink(agreement)!} className={linkClassName}>Open a prefilled pricing request</Link>.
+        </p>
+      )}
       {withdrawing && (agreement.status === "PROPOSED" || agreement.status === "AGREED") && (
         <form onSubmit={submitWithdrawal} className={`${insetClassName} space-y-4`}>
           <h3 className="text-sm font-bold text-ink">Withdraw this agreement</h3>

@@ -138,7 +138,10 @@ export interface ExcludedInvoice {
 }
 
 export interface Confidence {
-  level: "HIGH" | "MEDIUM" | "LOW" | "NONE";
+  level: "HIGH" | "MEDIUM" | "LOW" | "NONE" | "UNAVAILABLE";
+  ledgerInvoices: number;
+  ledgerReconciled: number;
+  confidenceExplanation: string;
   invoicesInScope: number;
   invoicesIncluded: number;
   invoicesExcluded: number;

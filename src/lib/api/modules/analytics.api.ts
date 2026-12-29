@@ -472,11 +472,13 @@ export const analyticsApi = {
     };
     return {
       negotiationUid: d.negotiationUid,
+      clientProfileUid: d.clientProfileUid ?? null,
       practiceAreaUid: d.practiceAreaUid ?? null,
       currency: d.currency || "USD",
       clientMatterCount: (d.clientMatterCount as number | null) ?? null,
       practiceAreaMatterCount: (d.practiceAreaMatterCount as number | null) ?? null,
       note: d.note || "",
+      pricingRequestUrl: d.pricingRequestUrl ?? null,
       ratesHidden: !!((d as { clientRatesHidden?: boolean; ratesHidden?: boolean }).clientRatesHidden ?? (d as { ratesHidden?: boolean }).ratesHidden),
       levels: (d.levels || []).map((l) => ({
         feeEarnerLevelCode: l.feeEarnerLevelCode,

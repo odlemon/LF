@@ -8,7 +8,8 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Input } from "@/components/ui/Input";
 import type { InputProps } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
-import { addApprovedTimekeeper, endApprovedTimekeeper, listApprovedTimekeepers, replaceApprovedTimekeeperId } from "@/lib/api/modules/ratebook.api";
+import { addApprovedTimekeeper, endApprovedTimekeeper, listApprovedTimekeepers, replaceApprovedTimekeeperId, importApprovedTimekeepers, listAgreementCoverageGaps } from "@/lib/api/modules/ratebook.api";
+import type { TimekeeperImportResult } from "@/lib/api/modules/ratebook.api";
 import {
   ActionError, Button, Detail, EmptyNote, Field, QueryFeedback, SelectField, TableCard, checkboxClassName, fieldText, gridClassName, helpClassName,
   linkClassName, money, tableHeadRowClassName, tdClassName, thClassName, useBillingAction, useBillingQuery,
@@ -77,6 +78,7 @@ export function ApprovedTimekeepersSection({ agreement, canWrite, onChanged }: {
   const [asOfInput, setAsOfInput] = useState(today);
   const [showEnded, setShowEnded] = useState(false);
   const [dialog, setDialog] = useState<Dialog>(null);
+  const [importOpen, setImportOpen] = useState(false);
   const asOf = asOfInput || today;
   // The API's asOf filter returns only the records effective that day, so "Show ended" loads the full list instead.
   const load = useCallback(
@@ -84,6 +86,8 @@ export function ApprovedTimekeepersSection({ agreement, canWrite, onChanged }: {
     [agreementUid, asOf, hasRecords, showEnded],
   );
   const query = useBillingQuery(load);
+  const loadGaps = useCallback((signal: AbortSignal) => listAgreementCoverageGaps(agreementUid, signal), [agreementUid]);
+  const gaps = useBillingQuery(loadGaps);
   const { reload } = query;
   const records = query.data ?? NO_RECORDS;
   const sourceRequired = agreement.status !== "PROPOSED";
@@ -92,6 +96,7 @@ export function ApprovedTimekeepersSection({ agreement, canWrite, onChanged }: {
   function done(message: string) {
     setDialog(null);
     reload();
+    gaps.reload();
     onChanged(message);
   }
 
@@ -102,6 +107,7 @@ export function ApprovedTimekeepersSection({ agreement, canWrite, onChanged }: {
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="text-sm font-bold text-ink">Approved timekeepers</h3>
         {hasRecords && <Badge>{count} on record</Badge>}
+        {canWrite && <Button variant="secondary" onClick={() => setImportOpen(true)}>Import approval export</Button>}
       </div>
       {!hasRecords ? (
         <div className="space-y-4">
@@ -129,6 +135,7 @@ export function ApprovedTimekeepersSection({ agreement, canWrite, onChanged }: {
         {!query.loading && !query.error && records.length === 0 && (
           <EmptyNote>{showEnded ? "No approval records found." : `No timekeepers are approved on ${asOf}. Turn on “Show ended” to see every record, including approvals that have ended or not yet started.`}</EmptyNote>
         )}
+
         {records.length > 0 && <>
           <TableCard>
             <table className="w-full min-w-[920px] border-collapse text-left text-sm">
@@ -172,6 +179,14 @@ export function ApprovedTimekeepersSection({ agreement, canWrite, onChanged }: {
         </>}
       </>}
 
+      <RecordedAgreementGaps query={gaps} />
+      <Modal isOpen={canWrite && importOpen} onClose={() => setImportOpen(false)} title="Import approval export" size="2xl">
+        {importOpen && <ApprovalImportForm agreementUid={agreementUid} onCancel={() => setImportOpen(false)} onDone={() => {
+          setImportOpen(false);
+          done("Approval export imported. Agreement rates were unchanged.");
+        }} />}
+      </Modal>
+
       <Modal isOpen={canWrite && dialog?.type === "add"} onClose={close} title="Add timekeeper" size="2xl">
         <AddTimekeeperForm agreement={agreement} sourceRequired={sourceRequired} onClose={close} onDone={done} />
       </Modal>
@@ -183,6 +198,72 @@ export function ApprovedTimekeepersSection({ agreement, canWrite, onChanged }: {
       </Modal>
     </section>
   );
+}
+
+function RecordedAgreementGaps({ query }: { query: ReturnType<typeof useBillingQuery<import("@/lib/api/modules/ratebook.api").RecordedCoverageGap[]>> }) {
+  return <section aria-label="Recorded agreement coverage gaps" className="space-y-2">
+    <h4 className="text-sm font-bold text-ink">Recorded coverage gaps</h4>
+    <QueryFeedback {...query} />
+    {!query.loading && !query.error && query.data?.length === 0 && <EmptyNote>No open recorded agreement gaps.</EmptyNote>}
+    <RecordedGapList gaps={query.data ?? []} />
+  </section>;
+}
+
+export function RecordedGapList({ gaps }: { gaps: import("@/lib/api/modules/ratebook.api").RecordedCoverageGap[] }) {
+  return <ul className="divide-y divide-border">
+    {gaps.map(gap => <li key={gap.uid} className="space-y-1 py-2 text-sm text-ink">
+      <p className="font-semibold">{gap.label} · {gap.scope === "CLIENT" ? "Client" : "Agreement"}</p>
+      <p>First seen {fmtDate(gap.firstSeenAt)}</p>
+      <p>{gap.reason}</p>
+      {gap.acceptedReason && <p>Accepted {gap.acceptedAt ? fmtDate(gap.acceptedAt) : ""} · {gap.acceptedReason}</p>}
+    </li>)}
+  </ul>;
+}
+
+function ApprovalImportForm({ agreementUid, onCancel, onDone }: { agreementUid: string; onCancel: () => void; onDone: () => void }) {
+  const action = useBillingAction();
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState<TimekeeperImportResult | null>(null);
+  function runPreview() {
+    if (!file) return;
+    void action.run(async () => {
+      setPreview(null);
+      const result = await importApprovedTimekeepers(agreementUid, file, true);
+      if (result.imported) throw new Error("The preview returned an unexpected import status.");
+      setPreview(result);
+    });
+  }
+  function confirm() {
+    if (!file || !preview || preview.imported || !preview.additions.length) return;
+    void action.run(async () => {
+      const result = await importApprovedTimekeepers(agreementUid, file, false);
+      if (!result.imported) throw new Error("The import was not confirmed. Refresh the approvals before retrying.");
+      onDone();
+    });
+  }
+  return <div className="space-y-4">
+    <p className={helpClassName}>Preview the CSV or XLSX before confirming. Only approved rows can be added. Agreement rates are never changed.</p>
+    <Field label="Approval export">
+      <Input type="file" accept=".csv,.xlsx" disabled={action.busy} onChange={event => {
+        setFile(event.currentTarget.files?.[0] ?? null);
+        setPreview(null);
+      }} />
+    </Field>
+    <ActionError message={action.error} />
+    <Button onClick={runPreview} disabled={!file || action.busy}>Preview export</Button>
+    {preview && <div aria-live="polite" className="space-y-2">
+      <h4 className="font-bold">Preview · {preview.rowsRead} rows</h4>
+      <p>{preview.additions.length} to add · {preview.matches.length} already recorded · {preview.rejections.length} rejected</p>
+      <ul className="space-y-1 text-sm">
+        {preview.additions.map(row => <li key={row.rowNumber}>Row {row.rowNumber} · {row.timekeeperId} · {row.sourceLevel ?? "No source level"} → {row.grade ?? "No agreement grade"} · from {row.effectiveFrom}</li>)}
+        {preview.matches.map(row => <li key={row.rowNumber}>Row {row.rowNumber} · {row.timekeeperId} · {row.sourceLevel ?? "No source level"} → {row.grade ?? "No agreement grade"} · {row.note}</li>)}
+        {preview.rejections.map(row => <li key={row.rowNumber}>Row {row.rowNumber} · {row.timekeeperId ?? "Missing ID"} · {row.reason}</li>)}
+        {preview.discrepancies.map(row => <li key={`rate-${row.rowNumber}`}>Row {row.rowNumber} · {row.timekeeperId} · Rate differs from agreement</li>)}
+      </ul>
+      <Button onClick={confirm} disabled={action.busy || !preview.additions.length}>Confirm import</Button>
+    </div>}
+    <Button variant="secondary" onClick={onCancel} disabled={action.busy}>Cancel</Button>
+  </div>;
 }
 
 /* ---------- Dialog plumbing ---------- */
