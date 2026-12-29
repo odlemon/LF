@@ -3,9 +3,9 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 
 const origin = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3001";
-const evidence = join(process.cwd(), "public", "ratebook-preflight-evidence");
 
-test("firm admin can configure Clio without redisplaying the secret", async ({ page }) => {
+test("firm admin can configure Clio without redisplaying the secret", async ({ page }, testInfo) => {
+  const evidence = testInfo.outputPath("captures");
   test.setTimeout(90_000);
   const token = Buffer.from(JSON.stringify({ sub: "qa@lysp.local", exp: Math.floor(Date.now() / 1000) + 3600 })).toString("base64url");
   await page.addInitScript((value) => localStorage.setItem("token", value), `qa.${token}.mock-signature`);
@@ -49,17 +49,19 @@ test("firm admin can configure Clio without redisplaying the secret", async ({ p
   await page.getByLabel("Client ID").fill("firm-app-id");
   await page.getByLabel("Client secret", { exact: true }).fill("example-secret-for-test");
   await page.getByLabel("Clio account region").click();
-  await page.getByRole("button", { name: "Europe", exact: true }).click();
+  await page.getByRole("option", { name: "Europe", exact: true }).click();
   await page.getByRole("button", { name: "Save settings" }).click();
   await expect(page.getByText("Client secret saved")).toBeVisible();
   await expect(page.getByText("Clio authorization needs to be renewed. Reconnect the account below.")).toBeVisible();
-  await expect(page.locator('input[type="password"]')).toHaveCount(0);
+  await expect(page.getByLabel("Client secret", { exact: true })).toHaveCount(0);
+  await expect(page.locator("input").filter({ visible: true }).evaluateAll((inputs) => inputs.some((input) => (input as HTMLInputElement).value === "example-secret-for-test"))).resolves.toBe(false);
   expect(requestBody).toEqual({ clientId: "firm-app-id", clientSecret: "example-secret-for-test", region: "EU" });
   await page.reload();
   await expect(page.locator("#clio-settings-title")).toBeVisible();
   await expect(page.getByLabel("Client ID")).toHaveValue("firm-app-id");
   await expect(page.getByText("Client secret saved")).toBeVisible();
-  await expect(page.locator('input[type="password"]')).toHaveCount(0);
+  await expect(page.getByLabel("Client secret", { exact: true })).toHaveCount(0);
+  await expect(page.locator("input").filter({ visible: true }).evaluateAll((inputs) => inputs.some((input) => (input as HTMLInputElement).value === "example-secret-for-test"))).resolves.toBe(false);
   const mark = page.getByRole("img", { name: "Clio", exact: true }).first();
   await expect(mark).toBeVisible();
   await expect.poll(() => mark.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0)).toBe(true);
@@ -68,7 +70,7 @@ test("firm admin can configure Clio without redisplaying the secret", async ({ p
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: join(evidence, "clio-settings-mobile.png"), fullPage: true, animations: "disabled" });
   await page.getByLabel("Destination dataset").click();
-  await page.getByRole("button", { name: "Clio time entries", exact: true }).click();
+  await page.getByRole("option", { name: "Clio time entries", exact: true }).click();
   await page.getByRole("button", { name: "Connect to Clio Manage" }).click();
   await expect(page.getByText("Mock Clio consent page")).toBeVisible();
   expect(authorizeBody).toEqual({ datasetUid: "dataset-a", region: "EU", displayName: "Clio Manage" });

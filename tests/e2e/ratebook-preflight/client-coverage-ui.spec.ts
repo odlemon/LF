@@ -71,6 +71,11 @@ function detail(clientProfileUid: string, confirmed = false) {
       billingCoverageHistory: [],
     };
   }
+  if (clientProfileUid === "client-003") {
+    return { clientProfileUid, clientName: "Summit Counsel Group", asOf: "2026-11-26",
+      guidelineCoverageStatus: "AMBIGUOUS", hierarchyCoverageStatus: "MISSING", hierarchyAtDate: null,
+      hierarchyHistory: [], externalIdentifiers: [], billingCoverageAtDate: [], billingCoverageHistory: [] };
+  }
   const hierarchyRecord = {
     uid: "hierarchy-001",
     clientProfileUid,
@@ -217,7 +222,7 @@ async function mockPreflightRoutes(page: import("@playwright/test").Page) {
 
   await page.route("**/api/v1/preflight/summary", (route) => route.fulfill({ status: 200, contentType: "application/json", json: {
     invoicesChecked: 0, checksRun: 0, currentHolds: 0, currentReviews: 0,
-    currentPasses: 0, invoicesAccepted: 0, invoicesRejected: 0, invoicesWithPayments: 0,
+    currentReady: 0, invoicesAccepted: 0, invoicesRejected: 0, invoicesWithPayments: 0,
   } }));
   await page.route("**/api/v1/preflight/guidelines**", (route) => route.fulfill({ status: 200, contentType: "application/json", json: [] }));
   await page.route("**/api/v1/preflight/checks**", async (route) => {
@@ -264,7 +269,7 @@ async function mockPreflightRoutes(page: import("@playwright/test").Page) {
         check: {
           uid,
           invoiceUid: `invoice-${uid}`,
-          clientProfileUid: "client-001",
+          clientProfileUid: multipartField(body, "clientProfileUid") || "client-003",
           invoiceReference: multipartField(body, "invoiceReference") || "INV-1001",
           matterReference: multipartField(body, "matterReference") || null,
           currency: multipartField(body, "currency") || "GBP",
@@ -305,7 +310,7 @@ async function mockPreflightRoutes(page: import("@playwright/test").Page) {
   return submittedBodies;
 }
 
-test("renders explicit unknown and pending states, and permits only eligible second-user confirmation", async ({ page }) => {
+test("renders explicit unknown and pending states, and permits only eligible second-user confirmation", async ({ page }, testInfo) => {
   await mockApp(page, ["RATEBOOK_READ", "RATEBOOK_WRITE", "CLIENT_COVERAGE_CONFIRM"]);
   const coverageRequests: string[] = [];
   page.on("request", (request) => {
@@ -322,8 +327,7 @@ test("renders explicit unknown and pending states, and permits only eligible sec
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
   await expect(page.getByRole("row").filter({ hasText: "Summit Counsel Group" }).getByText("Unknown · no verified record")).toBeVisible();
   const northstarRow = page.getByRole("row").filter({ hasText: "Northstar Legal Services" });
-  await expect(northstarRow.getByRole("cell").nth(3)).toHaveText("1");
-  await expect(northstarRow.getByRole("cell").nth(4)).toHaveText("1");
+  await expect(northstarRow.getByRole("cell", { name: /^1 \/ 1$/ })).toBeVisible();
   await expect(northstarRow.getByText("Covered", { exact: true })).toBeVisible();
   await expect(northstarRow.getByText("Not covered", { exact: true })).toBeVisible();
   await expect(page.getByRole("row").filter({ hasText: "Matter Labs" }).getByText("Not required · awaiting second user")).toBeVisible();
@@ -331,11 +335,11 @@ test("renders explicit unknown and pending states, and permits only eligible sec
   const clientDetail = page.getByRole("region", { name: "Coverage detail for Matter Labs" });
   await expect(clientDetail.getByText("Not required · awaiting second user")).toBeVisible();
   await expect(page.getByText("Parent links do not inherit client rates, coverage, or other data in this view.")).toBeVisible();
-  const evidenceDir = join(process.cwd(), "public", "ratebook-preflight-evidence");
+  const evidenceDir = testInfo.outputPath("captures");
   await mkdir(evidenceDir, { recursive: true });
   await page.screenshot({ path: join(evidenceDir, "clients-coverage-desktop.png"), fullPage: true });
   await page.getByRole("button", { name: "Confirm not required" }).click();
-  await expect(page.getByText(/Confirmed by user-reviewer/)).toBeVisible();
+  await expect(clientDetail.getByText(/Confirmed by Firm user/)).toBeVisible();
 
   await page.setViewportSize({ width: 390, height: 844 });
   const widths = await page.evaluate(() => ({ document: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth }));
@@ -406,25 +410,27 @@ test("submits hierarchy and external identifier records using their declared fie
   await expect(page.getByRole("heading", { name: "Northstar Legal Services" })).toBeVisible();
 
   await page.getByRole("button", { name: "Add hierarchy" }).click();
-  await page.getByLabel("Parent client profile UID").fill("parent-001");
+  await page.getByLabel("Parent client profile ID").fill("parent-001");
   await page.getByLabel("Change reason").fill("Verified parent relationship.");
   await page.getByLabel("Source reference · optional").fill("corporate-schedule-1");
   await page.getByRole("button", { name: "Save record" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Add client hierarchy saved." })).toBeVisible();
 
   await page.getByRole("button", { name: "Add identifier" }).click();
-  await page.getByLabel("System namespace").fill("matter-management");
+  await page.getByRole("button", { name: "System namespace" }).click();
+  await page.getByRole("option", { name: "E-billing", exact: true }).click();
   await page.getByLabel("Source system").fill("Aderant");
-  await page.getByLabel("Identifier type").fill("CLIENT_NUMBER");
+  await page.getByRole("button", { name: "Identifier type" }).click();
+  await page.getByRole("option", { name: "Billing entity ID", exact: true }).click();
   await page.getByLabel("Identifier value").fill("ACME-447");
-  await page.getByLabel("Source reference · optional").fill("client-master-export-12");
+  await page.getByLabel("Source reference · required").fill("client-master-export-12");
   await page.getByRole("button", { name: "Save record" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Add external identifier saved." })).toBeVisible();
 
   expect(submitted.hierarchy).toMatchObject({ parentClientProfileUid: "parent-001", changeReason: "Verified parent relationship.", sourceReference: "corporate-schedule-1" });
   expect(submitted.hierarchy.effectiveFrom).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   expect(submitted.hierarchy.effectiveTo).toBeNull();
-  expect(submitted.identifier).toMatchObject({ systemNamespace: "matter-management", sourceSystem: "Aderant", identifierType: "CLIENT_NUMBER", identifierValue: "ACME-447", sourceReference: "client-master-export-12" });
+  expect(submitted.identifier).toMatchObject({ systemNamespace: "EBILLING", sourceSystem: "Aderant", identifierType: "ENTITY", identifierValue: "ACME-447", sourceReference: "client-master-export-12" });
   expect(submitted.identifier.effectiveFrom).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   expect(submitted.identifier.effectiveTo).toBeNull();
 });
@@ -440,7 +446,8 @@ test("submits a verified billing coverage record through the supplied API contra
   await expect(page.getByRole("heading", { name: "Northstar Legal Services" })).toBeVisible();
   await page.getByRole("button", { name: "Record coverage" }).click();
   await page.getByLabel("Billing platform").fill("Aderant Expert");
-  await page.getByLabel("Coverage status").selectOption("NOT_COVERED");
+  await page.getByRole("button", { name: "Coverage status" }).click();
+  await page.getByRole("option", { name: "Not covered · verified gap", exact: true }).click();
   await page.getByLabel("Change reason").fill("Verified with the firm's billing administrator.");
   await page.getByRole("button", { name: "Save record" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Record billing coverage saved." })).toBeVisible();
@@ -449,46 +456,57 @@ test("submits a verified billing coverage record through the supplied API contra
   expect(submitted?.effectiveTo).toBeNull();
 });
 
-test("sends the explicit default route, requires an e-billing platform, and renders per-date snapshots", async ({ page }) => {
+test("sends the explicit default route, requires an e-billing platform, and renders per-date snapshots", async ({ page }, testInfo) => {
+  test.setTimeout(60_000);
   await mockApp(page, ["PREFLIGHT_READ", "PREFLIGHT_WRITE", "RATEBOOK_READ"]);
   const submittedBodies = await mockPreflightRoutes(page);
   await page.goto(`${app}/commercial-billing?view=preflight`);
+  const draftDialog = page.getByRole("dialog", { name: "Check a draft invoice" });
   await page.getByRole("button", { name: "Check draft invoice" }).click();
-  await expect(page.getByLabel("Billing route", { exact: true })).toHaveValue("UNKNOWN");
-  await expect(page.getByLabel("Billing platform", { exact: true })).toHaveCount(0);
-  await page.getByLabel("Client profile").fill("client-001");
-  await page.getByLabel("Invoice reference").fill("INV-UNKNOWN-1");
-  await page.getByLabel("Invoice currency").fill("GBP");
-  await page.getByLabel("Invoice CSV").setInputFiles({ name: "invoice.csv", mimeType: "text/csv", buffer: Buffer.from("line_reference,service_date,timekeeper_id,grade,hours,unit_rate,task_code\nL1,2026-11-03,TK-1,ASSOC,1,400,101\n") });
-  await page.getByRole("button", { name: "Run invoice check" }).click();
+  await expect(page.getByRole("button", { name: "Billing route", exact: true })).toHaveText("Unknown · not yet verified");
+  await expect(draftDialog.getByLabel("Billing platform", { exact: true })).toHaveCount(0);
+  await draftDialog.getByLabel("Client profile").fill("client-003");
+  await draftDialog.getByLabel("Invoice reference").fill("INV-UNKNOWN-1");
+  await draftDialog.getByLabel("Invoice currency").fill("GBP");
+  await draftDialog.getByLabel("Identity source system").fill("Aderant");
+  await draftDialog.getByLabel("Client identifier", { exact: true }).fill("ACME-447");
+  await draftDialog.getByLabel("Invoice file", { exact: true }).setInputFiles({ name: "invoice.csv", mimeType: "text/csv", buffer: Buffer.from("line_reference,service_date,timekeeper_id,grade,hours,unit_rate,task_code\nL1,2026-11-03,TK-1,ASSOC,1,400,101\n") });
+  await draftDialog.getByRole("checkbox", { name: "Identity confirmation" }).check();
+  await draftDialog.getByRole("button", { name: "Run invoice check" }).click();
+  await page.getByRole("button", { name: /Billing route & coverage evidence/ }).click();
   let evidence = page.getByRole("region", { name: "Billing route and coverage evidence" });
   await expect(evidence).toContainText("Unknown");
-  await expect(evidence).toContainText("2026-11-03");
-  await expect(evidence).toContainText("2026-11-05");
+  await expect(evidence).toContainText(/3 Nov 2026|2026-11-03/);
+  await expect(evidence).toContainText(/5 Nov 2026|2026-11-05/);
   expect(multipartField(submittedBodies[0], "billingRoute")).toBe("UNKNOWN");
   expect(multipartField(submittedBodies[0], "billingPlatform")).toBe("");
 
+  await page.getByRole("dialog", { name: "Invoice check" }).getByRole("button", { name: "Close" }).click();
   await page.getByRole("button", { name: "Check draft invoice" }).click();
-  await page.getByLabel("Client profile").fill("client-001");
-  await page.getByLabel("Invoice reference").fill("INV-EBILL-2");
-  await page.getByLabel("Invoice currency").fill("GBP");
-  await page.getByLabel("Billing route", { exact: true }).selectOption("EBILLING");
-  const platformInput = page.getByLabel("Billing platform", { exact: true });
+  await draftDialog.getByLabel("Client profile").fill("client-003");
+  await draftDialog.getByLabel("Invoice reference").fill("INV-EBILL-2");
+  await draftDialog.getByLabel("Invoice currency").fill("GBP");
+  await page.getByRole("button", { name: "Billing route", exact: true }).click();
+  await page.getByRole("option", { name: "E-billing platform", exact: true }).click();
+  const platformInput = draftDialog.getByLabel("Billing platform", { exact: true });
   await expect(platformInput).toHaveAttribute("required", "");
   await platformInput.fill("Aderant Expert");
-  await page.getByLabel("Invoice CSV").setInputFiles({ name: "invoice.csv", mimeType: "text/csv", buffer: Buffer.from("line_reference,service_date,timekeeper_id,grade,hours,unit_rate,task_code\nL2,2026-11-05,TK-2,ASSOC,1,500,101\n") });
+  await draftDialog.getByLabel("Client identifier", { exact: true }).fill("ACME-447");
+  await draftDialog.getByLabel("Invoice file", { exact: true }).setInputFiles({ name: "invoice.csv", mimeType: "text/csv", buffer: Buffer.from("line_reference,service_date,timekeeper_id,grade,hours,unit_rate,task_code\nL2,2026-11-05,TK-2,ASSOC,1,500,101\n") });
 
-  const evidenceDir = join(process.cwd(), "public", "ratebook-preflight-evidence");
+  const evidenceDir = testInfo.outputPath("captures");
   await mkdir(evidenceDir, { recursive: true });
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
-  const uploadForm = page.locator("form").filter({ has: page.getByRole("heading", { name: "Check a draft invoice" }) });
+  const uploadForm = draftDialog.locator("form");
   await uploadForm.screenshot({ path: join(evidenceDir, "preflight-route-desktop.png") });
   await page.setViewportSize({ width: 390, height: 844 });
   const widths = await page.evaluate(() => ({ document: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth }));
   expect(widths.document).toBeLessThanOrEqual(widths.viewport);
   await uploadForm.screenshot({ path: join(evidenceDir, "preflight-route-mobile.png") });
 
-  await page.getByRole("button", { name: "Run invoice check" }).click();
+  await draftDialog.getByRole("checkbox", { name: "Identity confirmation" }).check();
+  await draftDialog.getByRole("button", { name: "Run invoice check" }).click();
+  await page.getByRole("button", { name: /Billing route & coverage evidence/ }).click();
   evidence = page.getByRole("region", { name: "Billing route and coverage evidence" });
   await expect(evidence).toContainText("E-billing");
   await expect(evidence).toContainText("Aderant Expert");

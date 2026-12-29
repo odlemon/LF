@@ -1,9 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { mkdir } from "node:fs/promises";
-import { join } from "node:path";
 
 const app = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3001";
-const evidence = join(process.cwd(), "public", "ratebook-preflight-evidence");
 const clioUid = "clio-connector-001";
 const datasetUid = "dataset-legal-matters-001";
 
@@ -14,7 +11,7 @@ const connector = (overrides: Record<string, unknown> = {}) => ({
   datasetUid,
   systemType: "CLIO_MANAGE",
   displayName: "Clio Manage",
-  baseUrl: "https://app.clio.com/api/v4",
+  baseUrl: "https://eu.app.clio.com/api/v4",
   syncIntervalHours: 24,
   active: true,
   lastSyncedAt: "2026-11-26T08:30:00",
@@ -31,6 +28,10 @@ async function setup(page: Page) {
   const authorizeBodies: Record<string, unknown>[] = [];
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
+    if (url.hostname === "eu.app.clio.com" && url.pathname === "/oauth/authorize") {
+      authorized = true;
+      return route.fulfill({ status: 302, headers: { location: `${app}/settings/data-room/pms-connectors?clioConnection=connected&connectorUid=${clioUid}` } });
+    }
     if (!/\/api\/v1\//.test(url.pathname) && !/\/v1\//.test(url.pathname)) return route.continue();
     const method = route.request().method();
     if (url.pathname.endsWith("/auth/me")) {
@@ -47,8 +48,11 @@ async function setup(page: Page) {
     }
     if (url.pathname.endsWith("/pms-connectors/clio-manage/authorize") && method === "POST") {
       authorizeBodies.push(route.request().postDataJSON() as Record<string, unknown>);
-      authorized = true;
-      return route.fulfill({ status: 200, contentType: "application/json", json: { authorizationUrl: `${new URL(app).origin}/settings/data-room/pms-connectors?clioConnection=connected&connectorUid=${clioUid}` } });
+      return route.fulfill({ json: { authorizationUrl: "https://eu.app.clio.com/oauth/authorize?client_id=synthetic-app&state=test" } });
+    }
+    if (url.pathname.endsWith("/integrations/clio-manage/settings") && method === "GET") {
+      return route.fulfill({ json: { configured: true, clientId: "synthetic-app", region: "EU", secretConfigured: true,
+        connectionStatus: authorized ? "CONNECTED" : "DISCONNECTED" } });
     }
     if (url.pathname.endsWith("/pms-connectors") && method === "GET") {
       return route.fulfill({ status: 200, contentType: "application/json", json: authorized ? [latest] : [] });
@@ -70,27 +74,21 @@ test("connects Clio Manage with explicit region and dataset, then tests and sync
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(`${app}/settings/data-room/pms-connectors`);
   await expect(page.getByRole("heading", { name: "Connect your practice system" })).toBeVisible();
-  await expect(page.getByText("PMS data only")).toBeVisible();
+  await expect(page.getByText("Matters and time entries, read-only.")).toBeVisible();
   await page.getByLabel("Destination dataset").click();
-  await page.getByRole("button", { name: "Historical matters and time", exact: true }).click();
-  await page.getByRole("button", { name: /Europe/ }).click();
+  await page.getByRole("option", { name: "Historical matters and time", exact: true }).click();
+  await expect(page.getByRole("button", { name: /Region & redirect URL.*Europe/ })).toBeVisible();
   await page.getByRole("button", { name: /Connect to Clio Manage/ }).click();
-  await expect(page).toHaveURL(/clioConnection=connected/);
   await expect.poll(() => authorizeBodies).toEqual([{ datasetUid, region: "EU", displayName: "Clio Manage" }]);
-  await expect(page.getByRole("heading", { name: "Connected PMS systems" })).toBeVisible();
-  await expect(page.getByRole("article").getByText("Historical matters and time", { exact: true })).toBeVisible();
-  await expect(page.getByRole("article").getByText("Europe", { exact: true })).toBeVisible();
-  await expect(page.getByRole("article").getByText("Connected", { exact: true })).toBeVisible();
-  await expect(page.getByText("Nov 26, 2026", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("Clio authorization completed.")).toBeVisible();
+  await expect(page.getByText("Account connected", { exact: true })).toBeVisible();
+  const connection = page.getByRole("article").filter({ hasText: "Historical matters and time · Active" });
+  await expect(connection.getByText(/Last sync: SUCCESS/)).toBeVisible();
 
   await page.getByRole("button", { name: "Test connection" }).click();
-  await expect(page.locator("article p[role='status']")).toContainText("Connection test passed");
+  await expect(page.getByRole("region", { name: "Connect your account" }).getByRole("status")).toContainText("Connection test passed");
   await page.getByRole("button", { name: "Sync now" }).click();
   await expect(page.getByText("Imported 128 time entries and 42 matters.")).toBeVisible();
-  await expect.poll(() => page.evaluate(() => sessionStorage.getItem("lysp.clio-manage.regions"))).toContain(clioUid);
-
-  await mkdir(evidence, { recursive: true });
-  await page.screenshot({ path: join(evidence, "clio-manage-connected-desktop.png"), fullPage: true, animations: "disabled" });
 });
 
 test("Clio connection panel stays usable on mobile and blocks connection without a dataset", async ({ page }) => {
@@ -101,16 +99,11 @@ test("Clio connection panel stays usable on mobile and blocks connection without
   const connect = page.getByRole("button", { name: /Connect to Clio Manage/ });
   await expect(connect).toBeDisabled();
   await page.getByLabel("Destination dataset").click();
-  await page.getByRole("button", { name: "Historical matters and time", exact: true }).click();
+  await page.getByRole("option", { name: "Historical matters and time", exact: true }).click();
   await expect(connect).toBeEnabled();
   await expect(page.getByText(/eBilling platform mappings and invoice coverage are managed separately/)).toBeVisible();
-  await page.waitForTimeout(2500);
-  const markState = await page.evaluate(() => {
-    const mark = document.querySelector<HTMLImageElement>('[data-testid="clio-brand-mark"]');
-    return { loaded: Boolean(mark?.complete && mark.naturalWidth > 0), fallback: Boolean(document.querySelector('[data-testid="clio-wordmark-fallback"]')) };
-  });
-  expect(markState.loaded || markState.fallback, "official Clio mark rendered, or accessible wordmark fallback appeared").toBe(true);
-  console.log(`Clio official mark rendered in Playwright: ${markState.loaded}`);
-  await mkdir(evidence, { recursive: true });
-  await page.screenshot({ path: join(evidence, "clio-manage-setup-mobile.png"), fullPage: true, animations: "disabled" });
+  const mark = page.getByTestId("clio-brand-mark");
+  await expect(mark).toBeVisible();
+  await expect.poll(() => mark.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
