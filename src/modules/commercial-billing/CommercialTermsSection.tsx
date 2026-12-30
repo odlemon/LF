@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import type { FormEvent } from "react";
+import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
 import { Input, Textarea } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
@@ -11,7 +12,7 @@ import {
   updateClientCommercialTerm,
 } from "@/lib/api/modules/client-coverage.api";
 import {
-  ActionError, Button, EmptyNote, Field, QueryFeedback, checkboxClassName, fieldText, focusRingClassName,
+  ActionError, Button, EmptyNote, Field, QueryFeedback, checkboxClassName, fieldText,
   gridClassName, helpClassName, humanLabel, labelClassName, useBillingAction, useBillingQuery,
 } from "./billing-ui";
 import type {
@@ -22,6 +23,7 @@ import type {
 } from "./client-coverage.types";
 import { PersonName } from "./PersonName";
 import { formatDate, formatDateTime } from "@/lib/utils/format";
+import { routedPricingRequestLink } from "./clientRateRequestLink";
 
 /**
  * REQ-052: commercial terms shown by source and audience. Published guideline terms cite their clause and quote
@@ -50,6 +52,7 @@ export function CommercialTermsSection({ clientProfileUid, asOf, canWrite, headi
   }
 
   const data = terms.data;
+  const pricingRequestUrl = routedPricingRequestLink(data?.ratesRouted === true, data?.pricingRequestUrl, clientProfileUid);
   return <section aria-label="Commercial terms" className="min-w-0 space-y-4">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0">
@@ -61,8 +64,13 @@ export function CommercialTermsSection({ clientProfileUid, asOf, canWrite, headi
     {notice && <p role="status" className="text-sm text-ink/65">{notice}</p>}
     <QueryFeedback {...terms} />
     {data && <>
-      <GuidelineTerms terms={data} />
-      <ManualTerms terms={data} canWrite={canWrite} onEdit={(term) => { setNotice(undefined); setEditing(term); }} />
+      {data.ratesRouted ? <div role="note" className="rounded-2xl border border-border bg-field/40 p-4 text-sm text-ink/80">
+        <p>Commercial terms for this routed client are handled by {data.pricingTeamName || "Pricing"}.</p>
+        {pricingRequestUrl && <Link href={pricingRequestUrl} className="mt-2 inline-flex rounded-sm font-semibold text-ink underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">Open a prefilled pricing request</Link>}
+      </div> : <>
+        <GuidelineTerms terms={data} />
+        <ManualTerms terms={data} canWrite={canWrite} onEdit={(term) => { setNotice(undefined); setEditing(term); }} />
+      </>}
     </>}
     <Modal
       isOpen={editing !== null && canWrite}

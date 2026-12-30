@@ -367,6 +367,9 @@ export interface CommercialTerms {
   guidelineStatus: CommercialTermsGuidelineStatus;
   guidelineTerms: GuidelineCommercialTerm[];
   manualTerms: ManualCommercialTerm[];
+  ratesRouted?: boolean;
+  pricingRequestUrl?: string | null;
+  pricingTeamName?: string | null;
 }
 
 export interface SaveManualCommercialTerm {
