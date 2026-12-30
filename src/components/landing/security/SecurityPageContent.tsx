@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { HiArrowRight, HiCheck, HiChevronDown, HiLockClosed, HiShieldCheck } from "react-icons/hi";
 import { SECURITY_CERTIFICATIONS, SHOW_CERTIFICATIONS } from "@/components/landing/security/certifications";
 import { SecurityBadge } from "@/components/landing/security/SecurityBadge";
@@ -161,6 +162,12 @@ export function SecurityPageContent() {
             description="Rates, OCGs, realization, and negotiation history are among the most sensitive assets in a firm. Lysp is built so that information stays yours - separate per firm, auditable, and never used to train models."
           >
             <div className="mt-8 flex flex-wrap gap-3">
+              <Link
+                href="/security/buyer-brief"
+                className="inline-flex items-center justify-center rounded-full border border-black/15 bg-white px-6 py-3 text-[14px] font-semibold hover:bg-black/[0.03]"
+              >
+                Firm buyer brief
+              </Link>
               <button
                 type="button"
                 onClick={() => openBookDemo("security-pack")}
