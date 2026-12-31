@@ -78,7 +78,7 @@ export interface InvoiceIdentityPreview {
   dates: IdentityDateCandidate[];
   /** R14: detected from the file content. */
   format?: InvoiceFormat;
-  /** R14: LEDES reconciliation, known before the check runs; null for CSV. */
+  /** Intake evidence, including the optional date stated by a CSV file. */
   intake?: InvoiceIntake | null;
 }
 
@@ -379,7 +379,7 @@ export interface InvoiceCheckDetail {
   approvalRejected?: boolean;
   /** Finding codes satisfied by an approved request; they no longer block and are not coverage gaps. */
   satisfiedByApproval?: FindingCode[];
-  /** R14: LEDES intake and reconciliation evidence; null for CSV uploads. */
+  /** Intake evidence; older CSV uploads may have no stored intake. */
   intake?: InvoiceIntake | null;
   clioSource?: ClioSourceSnapshot | null;
 }
@@ -483,16 +483,16 @@ export interface InvoiceIntake {
   feeLineCount: number;
   expenseLineCount: number;
   adjustmentLineCount: number;
-  feeTotal: number;
-  expenseTotal: number;
-  adjustmentTotal: number;
-  lineAdjustmentTotal: number;
-  lineItemTotal: number;
+  feeTotal: number | null;
+  expenseTotal: number | null;
+  adjustmentTotal: number | null;
+  lineAdjustmentTotal: number | null;
+  lineItemTotal: number | null;
   lineTaxTotal: number | null;
   statedNetTotal: number | null;
   statedTaxTotal: number | null;
-  statedInvoiceTotal: number;
-  reconciliation: "RECONCILED" | "MISMATCH";
+  statedInvoiceTotal: number | null;
+  reconciliation: "RECONCILED" | "MISMATCH" | null;
   issues: ReconciliationIssue[];
   notRateChecked: CarriedLine[];
 }

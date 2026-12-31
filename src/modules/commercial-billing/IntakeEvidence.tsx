@@ -22,7 +22,7 @@ const LINE_TYPE_LABELS: Record<IntakeLineType, string> = {
 export function IntakeBadge({ source, intake }: { source?: string | null; intake?: InvoiceIntake | null }) {
   const format = intake?.format ?? source ?? "CSV";
   const label = INVOICE_FORMAT_LABELS[format] ?? format;
-  if (!intake) return <Badge className="h-6 whitespace-nowrap">{label}</Badge>;
+  if (!intake || intake.format === "CSV") return <Badge className="h-6 whitespace-nowrap">{label}</Badge>;
   const reconciled = intake.reconciliation === "RECONCILED";
   return (
     <span className="flex flex-wrap items-center gap-2">
@@ -34,6 +34,18 @@ export function IntakeBadge({ source, intake }: { source?: string | null; intake
 
 /** R14 intake evidence: what the uploaded file stated about itself and whether its rows add up. */
 export function IntakeEvidence({ source, intake, currency }: { source?: string | null; intake?: InvoiceIntake | null; currency: string }) {
+  if (intake?.format === "CSV") {
+    return (
+      <div className="space-y-3">
+        <p className={helpClassName}>Imported from CSV. The file states no invoice totals to reconcile; every row was rate-checked.</p>
+        <dl className={gridClassName}>
+          <Detail label="Format · parser">CSV · <span className="font-mono">{intake.parserVersion}</span></Detail>
+          <Detail label="Invoice date">{intake.invoiceDate ?? "Not stated"}</Detail>
+          <Detail label="Lines">{intake.totalLineCount}</Detail>
+        </dl>
+      </div>
+    );
+  }
   if (!intake) {
     return (
       <p className={helpClassName}>
