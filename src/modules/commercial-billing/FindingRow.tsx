@@ -144,7 +144,8 @@ export function FindingRow({ finding, currency, clientProfileUid, canReadRateboo
 
   const facts = [
     finding.actualRate != null && finding.expectedRate != null && <span key="rate">Actual rate {rateMoney(finding.actualRate, currency)} · Expected rate {rateMoney(finding.expectedRate, currency)}</span>,
-    finding.exposureAmount > 0 && <span key="exposure" className="tabular-nums">Risk {money(finding.exposureAmount, finding.riskCurrency || currency)}</span>,
+    finding.exposureAmount != null && finding.exposureAmount > 0 && <span key="exposure" className="tabular-nums">Risk {money(finding.exposureAmount, finding.riskCurrency || currency)}</span>,
+    finding.code === "BILLING_INCREMENT_VIOLATION" && finding.exposureAmount == null && <span key="unquantified">Amount not quantified: the source does not say how to round partial increments.</span>,
   ].filter(Boolean);
 
   return (

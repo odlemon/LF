@@ -43,6 +43,18 @@ test("findings someone can act on line by line are never folded", () => {
   assert.ok(groupFindings(findings).every((group) => group.kind === "single"));
 });
 
+test("unquantified amounts never count as positive exposure during grouping", () => {
+  const first = finding({
+    code: "BILLING_INCREMENT_VIOLATION", ruleUid: null, exposureAmount: null,
+    message: "0.35 hours is not a multiple of the agreed 0.25-hour increment.",
+  });
+  const second = finding({ ...first, lineNumber: 3, lineReference: "2" });
+  const groups = groupFindings([first, second]);
+  assert.equal(groups.length, 1);
+  assert.equal(groups[0].kind, "repeated");
+  assert.equal(groups[0].kind === "repeated" && groups[0].findings.length, 2);
+});
+
 test("a note on one line only stays a single finding", () => {
   const groups = groupFindings([finding({})]);
   assert.equal(groups.length, 1);

@@ -261,7 +261,7 @@ export interface Finding {
   citationStatus: CitationStatus | null;
   expectedRate: number | null;
   actualRate: number | null;
-  exposureAmount: number;
+  exposureAmount: number | null;
   /** Stable key for this finding (code + rule + line); joins to `findingExceptions` and `exceptionEvents`. */
   findingKey?: string;
   /** True when the finding's code is on the backend allow-list for partner exceptions. */

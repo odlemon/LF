@@ -41,7 +41,7 @@ export function groupFindings(findings: Finding[]): FindingGroup[] {
 
 function foldable(finding: Finding) {
   return finding.lineNumber > 0
-    && !(finding.exposureAmount > 0)
+    && !(finding.exposureAmount != null && finding.exposureAmount > 0)
     && !finding.ruleUid
     && !finding.exceptionEligible
     && !finding.sourceDocumentReference

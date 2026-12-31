@@ -279,6 +279,8 @@ function CheckDetails({ uid, canWrite, canReview, currentUserUid, reviewers, cli
   const effectiveFindingCount = detail.data.findings.length;
   const clientName = clients.find((client) => client.uid === check.clientProfileUid)?.name;
   const exposureIssues = Object.entries(check.exposure.byIssue);
+  const hasUnquantifiedIncrement = detail.data.findings.some((finding) =>
+    finding.code === "BILLING_INCREMENT_VIOLATION" && finding.exposureAmount == null);
   const findingGroups = groupFindings(detail.data.findings);
   const outcomes = detail.data.outcomes;
   const acceptedExposure = detail.data.acceptedExposure ?? 0;
@@ -380,6 +382,7 @@ function CheckDetails({ uid, canWrite, canReview, currentUserUid, reviewers, cli
         <div className="space-y-4">
           <div className="rounded-2xl border border-border bg-field/40 px-4 py-3 text-sm">
             <h4 className="font-bold text-ink">Potential exposure · {money(check.exposure.total, check.exposure.currency)}</h4>
+            {hasUnquantifiedIncrement && <p className="mt-1 text-xs text-ink/70">This total excludes a billing-increment finding because the source does not specify whether partial increments round up or down.</p>}
             {exposureIssues.length > 0 && <ul className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1 text-xs text-ink/70">
               {exposureIssues.map(([issue, amount]) => <li key={issue} className="tabular-nums">{humanLabel(issue)} · {money(amount, check.exposure.currency)}</li>)}
             </ul>}
