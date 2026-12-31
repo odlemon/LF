@@ -83,6 +83,18 @@ test("Pricing user with RATEBOOK_FULL_VIEW sees H1 reviewed phase totals and no 
   await expectMetric(p3, "Phase cap", "11,000.00");
   await expect(p3).toContainText("11,000.00 remains in the phase cap");
 
+  const expenseAllowance = phaseSection.getByRole("article", { name: "Matter expense allowance" });
+  await expect(expenseAllowance).toBeVisible();
+  await expect(expenseAllowance).toContainText("2026-10-01 to 2027-03-31");
+  await expect(expenseAllowance).toContainText("Within cap");
+  await expectMetric(expenseAllowance, "Prior-expense ledger as of", "2026-12-21");
+  await expectMetric(expenseAllowance, "Earlier supported expenses", "0.00");
+  await expectMetric(expenseAllowance, "This bill billed expenses", "49.99");
+  await expectMetric(expenseAllowance, "This bill supported expenses", "49.99");
+  await expectMetric(expenseAllowance, "Projected expenses used", "49.99");
+  await expectMetric(expenseAllowance, "Expense allowance", "3,500.00");
+  await expect(expenseAllowance).toContainText("3,450.01 remains in the expense allowance");
+
   const intake = page.getByRole("region", { name: "Imported file and reconciliation evidence" });
   await intake.getByRole("button", { name: "Imported file & reconciliation", exact: true }).click();
   await expect(intake).toContainText("5 fee · 1 expense · 0 adjustment");

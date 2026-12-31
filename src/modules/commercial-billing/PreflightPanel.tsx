@@ -342,6 +342,7 @@ function CheckDetails({ uid, canWrite, canReview, currentUserUid, reviewers, cli
                       </div>
                       <p className="mt-2 text-sm text-ink/70">{phaseBudget.data.expenseAllowance.periodStart} to {phaseBudget.data.expenseAllowance.periodEnd}</p>
                       <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                        <Detail label="Prior-expense ledger as of">{phaseBudget.data.expenseAllowance.ledgerAsOf}</Detail>
                         <Detail label="Earlier supported expenses">{money(phaseBudget.data.expenseAllowance.priorExpenses, phaseBudget.data.expenseAllowance.currency)}</Detail>
                         <Detail label="This bill billed expenses">{money(phaseBudget.data.expenseAllowance.currentExpenses, phaseBudget.data.expenseAllowance.currency)}</Detail>
                         <Detail label="This bill supported expenses">{phaseBudget.data.expenseAllowance.supportedCurrentExpenses == null ? "Not established" : money(phaseBudget.data.expenseAllowance.supportedCurrentExpenses, phaseBudget.data.expenseAllowance.currency)}</Detail>

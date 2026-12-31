@@ -275,6 +275,8 @@ export interface Finding {
   agreementReference?: AgreementCitation | null;
   guidelineClause?: GuidelineClauseCitation | null;
   supportingCitation?: { documentUid: string; documentKind: string; documentReference: string; page: number; quote: string } | null;
+  /** Invoice rows that jointly support one grouped rule finding, including its primary line. */
+  supportingLines?: { lineNumber: number; lineReference: string | null }[];
   /** What the citation points at: a quoted PDF passage, a structured client-pack term, or an agreement rate line. */
   citationKind?: CitationKind | null;
   /** True only when a PDF quote was found in the PDF text; not meaningful for the other kinds. */
@@ -404,6 +406,7 @@ export interface PhaseBudgetSummary {
     currency: string;
     periodStart: string;
     periodEnd: string;
+    ledgerAsOf: string;
     priorExpenses: number;
     currentExpenses: number;
     supportedCurrentExpenses: number | null;
