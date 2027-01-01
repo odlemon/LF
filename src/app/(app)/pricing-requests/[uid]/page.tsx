@@ -1,6 +1,7 @@
 "use client";
 
 import { usePermission } from "@/hooks/usePermission";
+import Link from "next/link";
 import { PERMISSIONS } from "@/lib/utils/permissions";
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -249,6 +250,7 @@ function PricingRequestWorkspaceLoaded({
 
   // The levels endpoint requires FEE_EARNER_READ; roles without it skip the call instead of logging a 403.
   const canReadLevels = usePermission(PERMISSIONS.FEE_EARNER_READ);
+  const canReadClient = usePermission(PERMISSIONS.CLIENT_READ);
   useEffect(() => {
     if (canReadLevels) {
       getFeeEarnerLevels()
@@ -364,7 +366,10 @@ function PricingRequestWorkspaceLoaded({
               {request.matterTitle}
             </h1>
             <p className="text-xs text-ink/60 truncate mt-0.5">
-              {clientName}{request.matterReference ? ` · Matter ${request.matterReference}` : ""}
+              {canReadClient && request.clientProfileUid
+                ? <Link href={`/clients/${encodeURIComponent(request.clientProfileUid)}`} className="underline underline-offset-2">{clientName}</Link>
+                : clientName}
+              {request.matterReference ? ` · Matter ${request.matterReference}` : ""}
             </p>
           </div>
         </div>

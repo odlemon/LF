@@ -13,6 +13,7 @@ import { PERMISSIONS } from "@/lib/utils/permissions";
 import { figureLabelText, groupScopeLine, serverMessageOr } from "@/modules/dashboard/firstPassText";
 import type { PreflightReport } from "@/modules/commercial-billing/reports/preflight-reports.types";
 import type { VolumeDiscountDashboard, VolumeDiscountProgram } from "@/modules/volume-discount/types";
+import { TIER_SPEND_DEFINITION, TIER_SPEND_LABEL } from "@/modules/volume-discount/tier-copy";
 
 type Part<T> = { state: "idle" | "loading" | "error" | "none"; data?: T };
 
@@ -309,9 +310,10 @@ export function ClientFirstPassPanel({ firmWide }: { firmWide: { value: string; 
                       programme.data.dash.insufficientInvoices || programme.data.dash.cumulativeSpend == null ? (
                         <span>{serverMessageOr(programme.data.dash.insufficientInvoicesMessage ?? programme.data.dash.manualSpendNote, tooFew(programme.data.dash.minimumInvoices ?? 3, programme.data.dash.decidedInvoiceCount ?? 0))}</span>
                       ) : (
-                        <span className="tabular-nums">Billed spend {money(programme.data.dash.cumulativeSpend, programme.data.dash.currency)}, tier {programme.data.dash.currentTierName ?? "none so far"}{programme.data.dash.currentDiscountPct != null ? ` (${programme.data.dash.currentDiscountPct}%)` : ""} · {programme.data.dash.decidedInvoiceCount ?? 0} invoices</span>
+                        <span className="tabular-nums">{TIER_SPEND_LABEL} {money(programme.data.dash.cumulativeSpend, programme.data.dash.currency)}, tier {programme.data.dash.currentTierName ?? "none so far"}{programme.data.dash.currentDiscountPct != null ? ` (${programme.data.dash.currentDiscountPct}%)` : ""} · {programme.data.dash.decidedInvoiceCount ?? 0} invoices</span>
                       )
                     ) : null}
+                    {programme.data && <p className="mt-1 text-xs text-ink/60">{TIER_SPEND_DEFINITION}</p>}
                     {programme.data?.dash.scope?.includesSubsidiaries && (
                       <span className="block text-[11px] text-ink/60">
                         Group programme: counts the group&apos;s clients, not only this one ({programme.data.dash.scope.clients.map((c) => `${c.name} ${c.decidedInvoices}`).join(", ")} decided invoices).

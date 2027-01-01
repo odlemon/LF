@@ -122,6 +122,22 @@ export async function getClientCoverage(clientProfileUid: string, asOf: string, 
   return adaptClientCoverageDetail(dto);
 }
 
+export interface ClientDirectoryContext {
+  clientProfileUid: string;
+  canonicalClientProfileUid: string;
+  pmsClientNumber: string | null;
+  parentClientProfileUid: string | null;
+  parentClientName: string | null;
+}
+
+export async function getClientDirectoryContext(clientUids: string[], signal?: AbortSignal) {
+  const params = new URLSearchParams();
+  clientUids.forEach(uid => params.append("clientUid", uid));
+  return (await apiClient.get<ClientDirectoryContext[]>("/api/v1/ratebook/client-coverage/directory-context", {
+    params, signal,
+  })).data;
+}
+
 export async function addClientHierarchy(clientProfileUid: string, input: CreateClientHierarchy) {
   const dto = (await apiClient.post<ClientCoverageDetailDto>(`${clientCoveragePath(clientProfileUid)}/hierarchy`, input)).data;
   return adaptClientCoverageDetail(dto);

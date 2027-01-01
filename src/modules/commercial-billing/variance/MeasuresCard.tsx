@@ -11,6 +11,7 @@ import {
 } from "../billing-ui";
 import type { Confidence, CurrencyMeasures, ExclusionReason, MeasuresQuery, VolumeTierProgress } from "./rate-variance.types";
 import { amount, percent } from "./variance-ui";
+import { TIER_SPEND_DEFINITION, TIER_SPEND_LABEL } from "@/modules/volume-discount/tier-copy";
 
 const EXCLUSION_LABELS: Record<ExclusionReason, string> = {
   UNVERIFIED: "Ledger not reconciled",
@@ -63,7 +64,7 @@ export function MeasuresCard({ clientProfileUid, refreshKey }: { clientProfileUi
                 {query.data.currencies.map((measures) => <CurrencyBlock key={measures.currency} measures={measures} />)}
               </div>
             )}
-      {query.data && <VolumeTiers tiers={query.data.volumeTiers} note={query.data.volumeTierNote} />}
+      {query.data && <VolumeTiers tiers={query.data.volumeTiers} />}
     </section>
   );
 }
@@ -118,18 +119,23 @@ function ConfidenceBlock({ confidence }: { confidence: Confidence }) {
   );
 }
 
-function VolumeTiers({ tiers, note }: { tiers: VolumeTierProgress[]; note: string }) {
+function VolumeTiers({ tiers }: { tiers: VolumeTierProgress[] }) {
   return (
     <div className="min-w-0 space-y-3 border-t border-border pt-5">
       <h4 className="text-sm font-bold text-ink">Volume discount tier</h4>
+      <p className={helpClassName}>{TIER_SPEND_DEFINITION}</p>
       {tiers.length === 0 ? <p className={helpClassName}>No active volume discount programme for this client today.</p> : tiers.map((tier) => {
+        if (tier.withheldNote) {
+          return <p key={tier.programUid} className={helpClassName}>{tier.currency} · {tier.withheldNote}</p>;
+        }
         const progress = Math.max(0, Math.min(100, tier.progressToNextPercent ?? 0));
         return (
           <div key={tier.programUid} className="min-w-0 space-y-2">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
               <span className="font-semibold text-ink">{tier.currentTierName ?? "No tier reached"}{tier.nextTierName ? ` → ${tier.nextTierName}` : ""}</span>
-              <span className="tabular-nums text-ink/70">{Number(tier.cumulativeSpend) === 0 ? "No billed spend recorded" : amount(tier.cumulativeSpend, tier.currency)}{tier.nextThreshold != null ? ` of ${amount(tier.nextThreshold, tier.currency)}` : ""}</span>
+              <span className="tabular-nums text-ink/70">{TIER_SPEND_LABEL} {amount(tier.cumulativeSpend, tier.currency)}{tier.nextThreshold != null ? ` of ${amount(tier.nextThreshold, tier.currency)}` : ""}</span>
             </div>
+            {tier.periodStart && tier.periodEnd && <p className={helpClassName}>{tier.currency} · {tier.periodStart} to {tier.periodEnd}</p>}
             <div role="img" aria-label={`${progress}% of the way to the next tier`} className="h-1.5 w-full overflow-hidden rounded-full bg-hover">
               <div className="h-full rounded-full bg-ink" style={{ width: `${progress}%` }} />
             </div>
@@ -137,7 +143,6 @@ function VolumeTiers({ tiers, note }: { tiers: VolumeTierProgress[]; note: strin
           </div>
         );
       })}
-      <p className={helpClassName}>{note}</p>
     </div>
   );
 }

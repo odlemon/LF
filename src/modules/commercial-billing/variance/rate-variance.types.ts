@@ -181,6 +181,7 @@ export interface VolumeTierProgress {
   nextThreshold: number | null;
   remainingToNext: number | null;
   progressToNextPercent: number | null;
+  withheldNote?: string | null;
 }
 
 export interface MeasuresResponse {

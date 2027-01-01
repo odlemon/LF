@@ -23,6 +23,7 @@ import toast from "react-hot-toast";
 import { HiOutlinePlus, HiOutlineCheckCircle, HiOutlineShieldCheck, HiOutlineClock } from "react-icons/hi";
 import { Skeleton, SkeletonCard, SkeletonKpiTile, SkeletonTable, LoadError } from "@/components/ui/Skeleton";
 import { formatDate as sharedFormatDate } from "@/lib/utils/format";
+import { TIER_SPEND_DEFINITION, TIER_SPEND_LABEL } from "@/modules/volume-discount/tier-copy";
 
 const ROWS_PAGE_SIZE = 10;
 
@@ -300,14 +301,14 @@ export default function VolumeDiscountDetailPage() {
       )}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="min-w-0 rounded-[2rem] border border-border/70 bg-surface p-4">
-          <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">Billed spend (net of reductions)</p>
+          <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">{TIER_SPEND_LABEL}</p>
           <p className="mt-2 text-xl font-semibold tracking-tight text-ink tabular-nums sm:text-2xl">
             {insufficient
               ? "Not shown until " + minimumInvoices + " invoices"
               : dashboard.cumulativeSpend == null
                 ? "—"
                 : dashboard.billedSpendRecords === 0
-                  ? "No billed spend recorded"
+                  ? "No tier spend recorded"
                   : formatMoney(dashboard.cumulativeSpend, program.currency)}
           </p>
           {insufficient && (
@@ -319,6 +320,7 @@ export default function VolumeDiscountDetailPage() {
           {!insufficient && dashboard.cashReceived != null && (
             <p className="text-xs text-ink/60 mt-1">Cash received: {formatMoney(dashboard.cashReceived, program.currency)} (not counted towards tiers)</p>
           )}
+          <p className="mt-2 text-xs text-ink/60">{TIER_SPEND_DEFINITION}</p>
         </div>
         <div className="min-w-0 rounded-[2rem] border border-border/70 bg-surface p-4">
           <p className="text-[10px] font-bold uppercase leading-tight tracking-[0.11em] text-ink/60">Current Tier</p>

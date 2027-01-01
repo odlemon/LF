@@ -4,6 +4,9 @@ import { PermissionGate } from "@/components/shared/PermissionGate";
 import React, { useEffect, useState } from "react";
 import { createClient, listClientPage } from "@/lib/api/modules/firm.api";
 import { apiErrorMessage } from "@/lib/apiError";
+import { getClientDirectoryContext, type ClientDirectoryContext } from "@/lib/api/modules/client-coverage.api";
+import { usePermission } from "@/hooks/usePermission";
+import { PERMISSIONS } from "@/lib/utils/permissions";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -27,6 +30,8 @@ export default function ClientsPage() {
   const [refresh, setRefresh] = useState(0);
   const [result, setResult] = useState<Awaited<ReturnType<typeof listClientPage>> | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const canReadCoverage = usePermission(PERMISSIONS.RATEBOOK_READ);
+  const [directoryContext, setDirectoryContext] = useState<Record<string, ClientDirectoryContext>>({});
   const activeFilters = Boolean(filters.q || filters.type || filters.tier || filters.country || filters.hasCoverageGaps);
 
   useEffect(() => {
@@ -50,6 +55,19 @@ export default function ClientsPage() {
     }, 250);
     return () => { clearTimeout(timer); controller.abort(); };
   }, [filters, page, refresh]);
+
+  useEffect(() => {
+    if (!canReadCoverage || !result?.clients.length) return;
+    const controller = new AbortController();
+    getClientDirectoryContext(result.clients.map(client => client.uid), controller.signal)
+      .then(rows => {
+        if (!controller.signal.aborted) setDirectoryContext(Object.fromEntries(rows.map(row => [row.clientProfileUid, row])));
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setDirectoryContext({});
+      });
+    return () => controller.abort();
+  }, [canReadCoverage, result]);
 
   function applyFilters(next: Partial<typeof DEFAULT_FILTERS>) {
     setResult(null);
@@ -162,15 +180,28 @@ export default function ClientsPage() {
             <tbody className="divide-y divide-border/60">
               {!result && !error ? (
                 <TableSkeleton columnWidths={["w-32", "w-16", "w-20", "w-28", "w-16", "w-20"]} />
-              ) : result?.clients.map((client) => (
+              ) : result?.clients.map((client) => {
+                const context = canReadCoverage ? directoryContext[client.uid] : undefined;
+                const clientHref = `/clients/${encodeURIComponent(context?.canonicalClientProfileUid ?? client.uid)}`;
+                return (
                 <tr key={client.uid} className="hover:bg-field/50 text-ink transition-colors">
                   <td className="px-6 py-4 font-bold">
                     <Link
-                      href={`/clients/${client.uid}`}
+                      href={clientHref}
                       className="inline-flex items-center py-1.5 -my-1.5 rounded hover:text-primary hover:underline"
                     >
                       {client.name}
                     </Link>
+                    {context?.pmsClientNumber && (
+                      <p className="mt-1 text-xs font-normal text-ink/65">PMS client number {context.pmsClientNumber}</p>
+                    )}
+                    {context?.parentClientProfileUid && (
+                      <p className="mt-1 text-xs font-normal text-ink/65">Parent{" "}
+                        <Link href={`/clients/${encodeURIComponent(context.parentClientProfileUid)}`} className="underline underline-offset-2">
+                          {context.parentClientName || "Open client"}
+                        </Link>
+                      </p>
+                    )}
                   </td>
                   <td className="px-6 py-4 text-xs font-semibold text-ink/65 uppercase tracking-wide">
                     {client.type.replace("_", " ")}
@@ -187,7 +218,7 @@ export default function ClientsPage() {
                   <td className="px-6 py-4 text-xs font-bold text-ink/65">{client.country}</td>
                   <td className="px-6 py-4 text-right">
                     <Link
-                      href={`/clients/${client.uid}`}
+                      href={clientHref}
                       className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline py-1.5 -my-1.5"
                     >
                       View Profile
@@ -195,7 +226,8 @@ export default function ClientsPage() {
                     </Link>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
           </div>
