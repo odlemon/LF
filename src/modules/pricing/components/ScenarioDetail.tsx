@@ -24,9 +24,9 @@ import { PERMISSIONS } from "@/lib/utils/permissions";
 
 const GENERATION_POLICY_REASONS: Readonly<Record<string, string>> = {
   FIRM_AI_OFF: "The firm had switched off AI.",
-  POLICY_UNKNOWN: "No client AI policy was on record.",
+  POLICY_UNKNOWN: "The applicable client AI policy was unknown.",
   POLICY_NOT_PERMITTED: "The applicable client policy did not permit AI.",
-  PROVIDER_NOT_LOCAL: "The applicable policy required a self-hosted provider.",
+  PROVIDER_NOT_LOCAL: "The policy required self-hosted AI, and the active provider was not self-hosted.",
   CLIENT_RESTRICTED: "The firm's restricted list blocked AI for this client.",
   HIERARCHY_UNRESOLVED: "Lysp could not resolve which group policy applied.",
 };

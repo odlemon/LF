@@ -52,12 +52,20 @@ export default function ClientsPage() {
   }, [filters, page, refresh]);
 
   function applyFilters(next: Partial<typeof DEFAULT_FILTERS>) {
+    setResult(null);
     setFilters(previous => ({ ...previous, ...next }));
     setPage(0);
   }
 
+  function changePage(nextPage: number) {
+    if (nextPage === page) return;
+    setResult(null);
+    setPage(nextPage);
+  }
+
   const handleSave = async (data: CreateClientProfileCommand) => {
     await createClient(data);
+    setResult(null);
     setRefresh(previous => previous + 1);
     toast.success("Client registered successfully.");
     setIsModalOpen(false);
@@ -109,7 +117,7 @@ export default function ClientsPage() {
           </select>
         </label>
         <label className="text-sm font-semibold">Country
-          <input className={filterClass} value={filters.country} onChange={event => applyFilters({ country: event.target.value })} />
+          <input className={filterClass} placeholder="Exact country name" value={filters.country} onChange={event => applyFilters({ country: event.target.value })} />
         </label>
         <label className="text-sm font-semibold">Sort clients
           <select className={filterClass} value={filters.sort} onChange={event => applyFilters({ sort: event.target.value })}>
@@ -193,7 +201,7 @@ export default function ClientsPage() {
           </div>
           {result && result.totalPages > 1 && (
             <div className="px-6 pb-2 shrink-0">
-              <Pagination currentPage={page} totalPages={result.totalPages} onPageChange={setPage} />
+              <Pagination currentPage={page} totalPages={result.totalPages} onPageChange={changePage} />
             </div>
           )}
         </div>
