@@ -4,7 +4,7 @@ import { localToday } from "@/lib/utils/format";
 import React, { useEffect, useMemo, useState } from "react";
 import { StatCard } from "@/components/ui/StatCard";
 import Link from "next/link";
-import { HiArrowRight, HiOutlineBookOpen, HiOutlineClipboardCheck, HiOutlineGlobe } from "react-icons/hi";
+import { HiArrowRight, HiOutlineBookOpen, HiOutlineClipboardCheck } from "react-icons/hi";
 import { Input } from "@/components/ui/Input";
 import { listClientCoverage } from "@/lib/api/modules/client-coverage.api";
 import { getCheckCatalogue } from "@/lib/api/modules/check-catalogue.api";
@@ -254,7 +254,7 @@ export function BillChecksSection() {
       </div>
 
       <Panel title="Every bill is checked for" icon={<HiOutlineClipboardCheck />}
-        note="The firm-wide catalogue. A client's published guideline and its e-billing platform add their own rules on top."
+        note="The firm-wide catalogue. A client's published guideline adds its own rules on top."
         aside={<Input type="search" aria-label="Search checks" placeholder="Search checks" value={query} onChange={(e) => setQuery(e.target.value)} className="sm:w-60" />}>
         {groups.length === 0 ? (
           <p className="rounded-xl bg-field/70 px-4 py-3 text-xs text-ink/55">No check matches “{query}”.</p>
@@ -284,84 +284,7 @@ export function BillChecksSection() {
       </Panel>
 
       <RelatedLink href="/commercial-billing?view=preflight" icon={<HiOutlineClipboardCheck />}
-        title="Check a bill" text="Upload a draft bill in Preflight to run every check above, plus the client's guideline and platform rules." />
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ E-billing platforms */
-
-/** A platform rule's source reads "Vendor help, 'Page title' (https://...)": keep the words, link the address. */
-function sourceParts(source: string) {
-  const match = source.match(/\((https?:\/\/[^)\s]+)\)/);
-  return { text: source.replace(/\s*\(https?:\/\/[^)\s]+\)/, "").trim(), url: match ? match[1] : null };
-}
-
-export function PlatformsSection() {
-  const [catalogue, setCatalogue] = useState<CheckCatalogue | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [open, setOpen] = useState<string | null>(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    getCheckCatalogue(controller.signal)
-      .then(setCatalogue)
-      .catch((e) => !controller.signal.aborted && setError(message(e, "Platform rules could not be loaded.")));
-    return () => controller.abort();
-  }, []);
-
-  if (error) return <Problem text={error} />;
-  if (!catalogue) return <Skeleton rows={1} />;
-
-  const packs = catalogue.platformPacks;
-  const rules = packs.reduce((n, p) => n + p.rules.length, 0);
-
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Platforms" value={packs.length} />
-        <Stat label="Platform rules" value={rules} />
-        <Stat label="Hold the bill" value={packs.reduce((n, p) => n + p.rules.filter((r) => r.verdict === "HOLD").length, 0)} />
-        <Stat label="Unconfirmed rules" value={packs.reduce((n, p) => n + p.rules.filter((r) => r.confirmation === "UNCONFIRMED").length, 0)} />
-      </div>
-      {packs.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-border px-5 py-8 text-center text-sm text-ink/55">No platform rules are set up.</p>
-      ) : (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {packs.map((pack) => {
-            const expanded = open === pack.id;
-            const shown = expanded ? pack.rules : pack.rules.slice(0, 4);
-            return (
-              <Panel key={pack.id} title={pack.name} icon={<HiOutlineGlobe />}
-                note={`Version ${pack.version}${pack.aliases.length ? ` · also known as ${pack.aliases.join(", ")}` : ""}`}
-                aside={<Pill>{pack.rules.length} rules</Pill>}>
-                <ul className="flex flex-col divide-y divide-border/70 rounded-xl border border-border px-4">
-                  {shown.map((rule) => (
-                    <li key={rule.ruleId} className="flex items-start justify-between gap-3 py-2.5">
-                      <div className="min-w-0">
-                        <p className="text-sm text-ink">{rule.description}</p>
-                        <p className="text-[11px] text-ink/50">
-                          {sourceParts(rule.source).text}
-                          {sourceParts(rule.source).url && <> · <a href={sourceParts(rule.source).url!} target="_blank" rel="noreferrer" className="font-semibold text-ink/70 underline underline-offset-2 hover:text-ink">Source</a></>}
-                          {rule.confirmation === "UNCONFIRMED" ? " · not yet confirmed with the platform" : ""}
-                        </p>
-                      </div>
-                      <Pill strong={rule.verdict === "HOLD"}>{rule.verdict === "HOLD" ? "Holds" : "Review"}</Pill>
-                    </li>
-                  ))}
-                </ul>
-                {pack.rules.length > 4 && (
-                  <button type="button" onClick={() => setOpen(expanded ? null : pack.id)} aria-expanded={expanded}
-                    className="w-fit text-xs font-bold text-ink underline-offset-4 hover:underline">
-                    {expanded ? "Show fewer" : `Show all ${pack.rules.length} rules`}
-                  </button>
-                )}
-                {pack.notes && <p className="text-xs leading-5 text-ink/50">{pack.notes}</p>}
-              </Panel>
-            );
-          })}
-        </div>
-      )}
+        title="Check a bill" text="Upload a draft bill in Preflight to run every check above, plus the client's guideline." />
     </div>
   );
 }

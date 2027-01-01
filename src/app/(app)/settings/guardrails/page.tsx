@@ -7,7 +7,6 @@ import {
   HiOutlineBookOpen,
   HiOutlineClipboardCheck,
   HiOutlineCurrencyPound,
-  HiOutlineGlobe,
   HiOutlinePencil,
   HiOutlineScale,
   HiOutlineShieldCheck,
@@ -25,7 +24,6 @@ import {
   ClientGuidelinesSection,
   PercentField,
   Pill,
-  PlatformsSection,
   RelatedLink,
   eyebrow,
   label,
@@ -308,7 +306,7 @@ function PricingSection() {
 
 /* ------------------------------------------------------------------ Page */
 
-type Category = "pricing" | "guidelines" | "checks" | "platforms";
+type Category = "pricing" | "guidelines" | "checks";
 
 function GuardrailsContent() {
   const params = useSearchParams();
@@ -322,7 +320,6 @@ function GuardrailsContent() {
     ...(canPricing ? [{ id: "pricing" as const, label: "Pricing", icon: HiOutlineScale }] : []),
     ...(canGuidelines ? [{ id: "guidelines" as const, label: "Client guidelines (OCG)", icon: HiOutlineBookOpen }] : []),
     ...(canChecks ? [{ id: "checks" as const, label: "Bill checks", icon: HiOutlineClipboardCheck }] : []),
-    ...(canChecks ? [{ id: "platforms" as const, label: "E-billing platforms", icon: HiOutlineGlobe }] : []),
   ];
   const requested = params.get("tab") as Category | null;
   const active: Category | undefined = tabs.find((t) => t.id === requested)?.id ?? tabs[0]?.id;
@@ -334,7 +331,7 @@ function GuardrailsContent() {
       <header>
         <p className={eyebrow}>Settings</p>
         <h1 className="mt-1 text-3xl font-bold tracking-tight text-ink">Guardrails</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-ink/60">Every limit the firm holds its work to, in one place: its own pricing limits, each client&apos;s billing guidelines, the checks every bill runs, and the e-billing platforms&apos; rules.</p>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-ink/60">Every limit the firm holds its work to, in one place: its own pricing limits, each client&apos;s billing guidelines, the checks every bill runs.</p>
       </header>
       {tabs.length === 0 || !active ? (
         <Alert variant="warning" message="You do not have access to any guardrails." />
@@ -344,7 +341,6 @@ function GuardrailsContent() {
           {active === "pricing" && <PricingSection />}
           {active === "guidelines" && <ClientGuidelinesSection />}
           {active === "checks" && <BillChecksSection />}
-          {active === "platforms" && <PlatformsSection />}
         </>
       )}
     </div>

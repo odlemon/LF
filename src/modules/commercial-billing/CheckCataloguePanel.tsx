@@ -8,7 +8,7 @@ import { Button, EmptyNote, PanelHeader, QueryFeedback, StatusBadge, Uid, focusR
 import {
   CATEGORY_LABELS, OWNER_ROLE_LABELS, RULE_BASIS_LABELS, SOURCE_TYPE_LABELS,
 } from "./check-catalogue.types";
-import type { CatalogueCategory, CheckCatalogue, CheckDefinition, CheckResultCell, CheckResultSheet, PlatformPack } from "./check-catalogue.types";
+import type { CatalogueCategory, CheckCatalogue, CheckDefinition, CheckResultCell, CheckResultSheet } from "./check-catalogue.types";
 
 /** R15: the read-only Preflight check catalogue, reachable from the Preflight area. */
 export function CheckCataloguePanel() {
@@ -84,17 +84,10 @@ function CatalogueBody() {
         <section key={key} aria-label={CATEGORY_LABELS[key]} className="space-y-3">
           <h3 className="text-sm font-bold text-ink">{CATEGORY_LABELS[key]} <span className="font-normal tabular-nums text-ink/50">· {checks.length}</span></h3>
           <ul className="space-y-2">
-            {checks.map((check) => <CheckRow key={check.code} check={check} packs={data.platformPacks} proof={sheet?.results[check.code]} />)}
+            {checks.map((check) => <CheckRow key={check.code} check={check} proof={sheet?.results[check.code]} />)}
           </ul>
         </section>
       ))}
-
-      <section aria-label="Platform packs" className="space-y-3 border-t border-border pt-5">
-        <h3 className="text-sm font-bold text-ink">Platform packs</h3>
-        <p className="text-xs text-ink/60">Rules marked Unconfirmed could not be checked against published vendor guidance; they only ever give REVIEW.</p>
-        {data.platformPacks.length === 0 && <EmptyNote>No platform packs are published.</EmptyNote>}
-        {data.platformPacks.map((pack) => <PlatformPackCard key={pack.id} pack={pack} />)}
-      </section>
 
       <section aria-label="Client pack terms" className="space-y-2 border-t border-border pt-5">
         <h3 className="text-sm font-bold text-ink">Client pack terms</h3>
@@ -107,8 +100,7 @@ function CatalogueBody() {
   );
 }
 
-function CheckRow({ check, packs, proof }: { check: CheckDefinition; packs: PlatformPack[]; proof?: CheckResultSheet["results"][string] }) {
-  const platformRules = packs.flatMap((pack) => pack.rules.filter((rule) => rule.code === check.code).map((rule) => ({ pack, rule })));
+function CheckRow({ check, proof }: { check: CheckDefinition; proof?: CheckResultSheet["results"][string] }) {
   return (
     <li className="min-w-0 space-y-2 rounded-2xl border border-border bg-surface p-4 text-sm">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
@@ -135,11 +127,6 @@ function CheckRow({ check, packs, proof }: { check: CheckDefinition; packs: Plat
         <span className="font-semibold text-ink">Proven on seeded bills </span>
         {check.appliesTo.map((type) => `${SOURCE_TYPE_LABELS[type]}: ${proofLabel(proof[type])}`).join(" · ")}
       </p>}
-      {platformRules.length > 0 && <ul className="space-y-1 border-t border-border pt-2 text-xs text-ink/70">
-        {platformRules.map(({ pack, rule }) => <li key={`${pack.id}-${rule.ruleId}`} className="wrap-anywhere">
-          {pack.name} v{pack.version} · {rule.ruleId} · {humanLabel(rule.verdict)}{rule.confirmation === "UNCONFIRMED" ? " · Unconfirmed" : ""}
-        </li>)}
-      </ul>}
     </li>
   );
 }
@@ -180,33 +167,6 @@ function ResultSheetBanner({ sheet }: { sheet: CheckResultSheet }) {
       </div>
       {show && <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-xl border border-border bg-surface p-3 text-xs text-ink/80">{sheet.markdown}</pre>}
     </section>
-  );
-}
-
-function PlatformPackCard({ pack }: { pack: PlatformPack }) {
-  return (
-    <div className="min-w-0 space-y-3 rounded-2xl border border-border bg-field/40 p-4 text-sm">
-      <div className="flex flex-wrap items-center gap-2">
-        <p className="font-bold text-ink">{pack.name}</p>
-        <Badge>Version {pack.version}</Badge>
-        <span className="text-xs text-ink/60">{pack.accepts.map((type) => SOURCE_TYPE_LABELS[type]).join(", ")}</span>
-      </div>
-      <ul className="space-y-2">
-        {pack.rules.map((rule) => (
-          <li key={rule.ruleId} className="min-w-0 space-y-1 border-t border-border pt-2">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-semibold tabular-nums text-ink">{rule.ruleId}</span>
-              <StatusBadge status={rule.verdict} />
-              <Badge variant={rule.confirmation === "CONFIRMED" ? "success" : "warning"}>{rule.confirmation === "CONFIRMED" ? "Confirmed" : "Unconfirmed"}</Badge>
-              <Uid>{rule.code}</Uid>
-            </div>
-            <p className="text-ink/80">{rule.description}</p>
-            <p className="text-xs text-ink/60 wrap-anywhere">Basis: {rule.source}</p>
-          </li>
-        ))}
-      </ul>
-      {pack.notes && <p className="text-xs text-ink/60">{pack.notes}</p>}
-    </div>
   );
 }
 

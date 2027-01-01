@@ -7,7 +7,6 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Select } from "@/components/ui/Select";
 import { humanLabel } from "@/modules/commercial-billing/billing-ui";
 import { rejectionRowPresentation } from "@/modules/commercial-billing/rejectionRowPresentation";
-import { PlatformPackReview } from "@/modules/commercial-billing/PlatformPackReview";
 import { listClientCoverage } from "@/lib/api/modules/client-coverage.api";
 import {
   completeRenewal,
@@ -688,7 +687,6 @@ function RejectionLogs({ client }: { client: string }) {
           ))}
         </ul>
       )}
-      {imports && <PlatformPackReview imports={imports} />}
       <p className="border-t border-border/70 pt-3 text-xs leading-5 text-ink/50">Re-checking runs today&apos;s rates, guidelines and notices against the stored lines of each bill named in the log that Lysp has checked, as a new revision. LEDES and Word bills need their file uploaded again.</p>
     </Card>
   );

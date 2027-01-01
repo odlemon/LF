@@ -270,7 +270,7 @@ const COVERAGE_GAP_LABELS: Record<string, string> = {
   EBILLING_NOT_REQUIRED_PENDING: "E-billing exception awaiting a second confirmation",
   EBILLING_IDENTIFIER_MISSING: "No e-billing client identifier mapped",
   EBILLING_IDENTIFIER_AMBIGUOUS: "Several e-billing client identifiers mapped",
-  EBILLING_PLATFORM_PACK_MISSING: "No platform rule pack published",
+  EBILLING_PLATFORM_PACK_MISSING: "Legacy vendor pack warning",
   PO_REQUIRED_NOT_SUPPLIED: "Client requires a PO; not verified on the invoice",
   PREBILL_APPROVAL_REQUIRED: "Client requires pre-bill approval",
   APPROVAL_REQUIREMENTS_UNKNOWN: "Client approval requirements not recorded",

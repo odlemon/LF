@@ -1,4 +1,4 @@
-/** R15: the versioned Preflight check catalogue, platform packs and client packs (GET /api/v1/preflight/check-catalogue). */
+/** R15: the versioned Preflight check catalogue and client packs (GET /api/v1/preflight/check-catalogue). */
 
 export type CatalogueCategory =
   | "RATES_TIMEKEEPERS" | "MATTER_PO" | "ENTITY_TAX" | "CURRENCY_VAT" | "FIELD_LENGTHS" | "TIMEKEEPING" | "STAFFING"
@@ -7,7 +7,7 @@ export type CatalogueCategory =
 export type CatalogueVerdict = "READY" | "HOLD" | "REVIEW";
 export type OwnerRole = "BILLING" | "PARTNER" | "RATES_TEAM" | "CLIENT_RELATIONS";
 export type CatalogueSourceType = "CSV" | "LEDES_1998B" | "LEDES_1998BI" | "DOCX";
-export type RuleBasis = "CATALOGUE" | "CLIENT_PACK" | "PLATFORM_PACK";
+export type RuleBasis = "CATALOGUE" | "CLIENT_PACK";
 
 export interface CheckDefinition {
   code: string;
@@ -29,25 +29,6 @@ export interface CheckDefinition {
   narrativeRetention: string;
 }
 
-export interface PlatformRule {
-  ruleId: string;
-  code: string;
-  description: string;
-  source: string;
-  confirmation: "CONFIRMED" | "UNCONFIRMED";
-  verdict: "HOLD" | "REVIEW";
-}
-
-export interface PlatformPack {
-  id: string;
-  name: string;
-  version: number;
-  aliases: string[];
-  accepts: CatalogueSourceType[];
-  rules: PlatformRule[];
-  notes: string;
-}
-
 export type ClientPackTermType =
   | "BILLING_INCREMENT_HOURS" | "MAX_DAILY_HOURS" | "DAILY_HOURS_HARD_LIMIT" | "DAILY_HOURS_APPROVED_EXCEPTION"
   | "MAX_TIMEKEEPERS" | "GRADES_NOT_ALLOWED" | "EXPENSE_CAP"
@@ -61,7 +42,6 @@ export type ClientPackTermType =
 export interface CheckCatalogue {
   version: number;
   checks: CheckDefinition[];
-  platformPacks: PlatformPack[];
   clientPackTerms: ClientPackTermType[];
 }
 
@@ -136,7 +116,6 @@ export const SOURCE_TYPE_LABELS: Record<CatalogueSourceType, string> = {
 export const RULE_BASIS_LABELS: Record<RuleBasis, string> = {
   CATALOGUE: "Catalogue",
   CLIENT_PACK: "Client pack",
-  PLATFORM_PACK: "Platform pack",
 };
 
 export type DraftStatus = "PENDING" | "PUBLISHED" | "STALE";
