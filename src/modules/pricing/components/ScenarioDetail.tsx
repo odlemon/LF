@@ -19,22 +19,31 @@ import {
 import type { PricingScenario, UpdateScenarioCommand } from "../types";
 import { PRICING_MODEL_LABELS } from "../types";
 import { isAwaitingDecision } from "../types";
-import { AiPolicyNotice } from "@/modules/ai-config/components/AiPolicyNotice";
 import { usePermission } from "@/hooks/usePermission";
 import { PERMISSIONS } from "@/lib/utils/permissions";
-import type { AiPolicyDeniedError } from "@/lib/api/modules/client-ai-policy.api";
 
-/** R10: AI_POLICY_FALLBACK scenarios carry the refusal as "REASON: message" in generationNote. */
-function policyDenialFromNote(note: string | null | undefined): AiPolicyDeniedError {
-  const match = /^(POLICY_UNKNOWN|POLICY_NOT_PERMITTED|PROVIDER_NOT_LOCAL|CLIENT_RESTRICTED):\s*([\s\S]*)$/.exec(note ?? "");
-  return {
-    code: "AI_POLICY_DENIED",
-    reason: (match?.[1] as AiPolicyDeniedError["reason"]) ?? "POLICY_NOT_PERMITTED",
-    message: match?.[2] ?? note ?? "",
-    policy: null,
-    fallback: "DETERMINISTIC",
-    clientProfileUid: null,
-  };
+const GENERATION_POLICY_REASONS: Readonly<Record<string, string>> = {
+  FIRM_AI_OFF: "The firm had switched off AI.",
+  POLICY_UNKNOWN: "No client AI policy was on record.",
+  POLICY_NOT_PERMITTED: "The applicable client policy did not permit AI.",
+  PROVIDER_NOT_LOCAL: "The applicable policy required a self-hosted provider.",
+  CLIENT_RESTRICTED: "The firm's restricted list blocked AI for this client.",
+  HIERARCHY_UNRESOLVED: "Lysp could not resolve which group policy applied.",
+};
+
+function ScenarioGenerationPolicyNotice({ note, createdAt }: { note?: string | null; createdAt?: string }) {
+  const reason = /^(?:AI policy )?([A-Z_]+)(?=:| blocked provider use;)/.exec(note?.trim() ?? "")?.[1];
+  const date = /^\d{4}-\d{2}-\d{2}/.exec(createdAt ?? "")?.[0];
+  const explanation = reason && GENERATION_POLICY_REASONS[reason];
+  return (
+    <div role="status" className="rounded-xl border border-border bg-field px-4 py-3">
+      <p className="text-sm font-medium text-ink/80">AI policy at generation{date ? ` · ${date}` : ""}</p>
+      <p className="mt-1 text-xs leading-relaxed text-ink/60">
+        {explanation || "The saved scenario does not identify which policy condition blocked AI."}
+        {" Lysp priced these options from the scope and rate card. You can adjust each figure directly."}
+      </p>
+    </div>
+  );
 }
 
 /** Hourly rates keep their pence (a 650.50 cap must not read 651); whole rates show no decimals. */
@@ -218,11 +227,7 @@ export function ScenarioDetail({
           </div>
 
           {scenario.generationMode === "AI_POLICY_FALLBACK" && (
-            <AiPolicyNotice
-              
-              denial={policyDenialFromNote(scenario.generationNote)}
-              manualPath="These options were priced by rules from your scope and rate card; adjust any figure directly."
-            />
+            <ScenarioGenerationPolicyNotice note={scenario.generationNote} createdAt={scenario.createdAt} />
           )}
 
           {scenario.generationMode && scenario.generationMode !== "AGENT" && scenario.generationMode !== "AI_POLICY_FALLBACK" && (
