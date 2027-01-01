@@ -185,27 +185,35 @@ export async function saveApprovalMatrix(
 export interface ListClientsParams {
   type?: string;
   tier?: string;
+  q?: string;
+  country?: string;
+  hasCoverageGaps?: boolean;
   page?: number;
   size?: number;
-  sort?: string;
+  sort?: string | string[];
 }
 
-export async function listClients(
-  params: ListClientsParams = {}
-): Promise<ClientProfile[]> {
+export async function listClientPage(params: ListClientsParams = {}, signal?: AbortSignal) {
   const {
     page = 0,
     size = 100,
     sort = "name,asc",
     type,
     tier,
+    q,
+    country,
+    hasCoverageGaps,
   } = params;
 
-  const query: Record<string, string | number> = { page, size, sort };
-  if (type) query.type = type;
-  if (tier) query.tier = tier;
+  const query = new URLSearchParams({ page: String(page), size: String(size) });
+  for (const order of Array.isArray(sort) ? sort : [sort]) query.append("sort", order);
+  if (type) query.set("type", type);
+  if (tier) query.set("tier", tier);
+  if (q) query.set("q", q);
+  if (country) query.set("country", country);
+  if (hasCoverageGaps) query.set("hasCoverageGaps", "true");
 
-  const res = await apiClient.get(ENDPOINTS.FIRM.CLIENTS, { params: query });
+  const res = await apiClient.get(ENDPOINTS.FIRM.CLIENTS, { params: query, signal });
   const data = res.data;
   const items: unknown[] = Array.isArray(data)
     ? data
@@ -213,9 +221,16 @@ export async function listClients(
     ? data.content
     : [];
 
-  return items.map((item) =>
-    normalizeClient(item as Record<string, unknown>)
-  );
+  return {
+    clients: items.map(item => normalizeClient(item as Record<string, unknown>)),
+    totalPages: typeof data?.totalPages === "number" ? data.totalPages : Number(items.length > 0),
+    totalElements: typeof data?.totalElements === "number" ? data.totalElements : items.length,
+  };
+}
+
+export async function listClients(params: ListClientsParams = {}): Promise<ClientProfile[]> {
+  const { clients } = await listClientPage(params);
+  return clients;
 }
 
 /** @deprecated Prefer listClients with pagination params */

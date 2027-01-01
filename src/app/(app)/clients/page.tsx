@@ -1,8 +1,9 @@
 "use client";
 
 import { PermissionGate } from "@/components/shared/PermissionGate";
-import React, { useMemo, useState } from "react";
-import { useClients } from "@/modules/firm/hooks/useFirm";
+import React, { useEffect, useState } from "react";
+import { createClient, listClientPage } from "@/lib/api/modules/firm.api";
+import { apiErrorMessage } from "@/lib/apiError";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -16,21 +17,48 @@ import toast from "react-hot-toast";
 import { HiPlus, HiSearch, HiExternalLink } from "react-icons/hi";
 
 const PAGE_SIZE = 10;
+const DEFAULT_FILTERS = { q: "", type: "", tier: "", country: "", hasCoverageGaps: false, sort: "name,asc" };
+const filterClass = "block w-full rounded-lg border border-border bg-surface px-3 py-2 font-normal text-ink";
 
 export default function ClientsPage() {
-  const [searchQuery, setSearchQuery] = useState("");
-  const { clients, isLoading, error, createClient } = useClients({ query: searchQuery });
+  const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [page, setPage] = useState(0);
+  const [refresh, setRefresh] = useState(0);
+  const [result, setResult] = useState<Awaited<ReturnType<typeof listClientPage>> | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const activeFilters = Boolean(filters.q || filters.type || filters.tier || filters.country || filters.hasCoverageGaps);
 
-  const totalPages = Math.max(1, Math.ceil(clients.length / PAGE_SIZE));
-  const pageClients = useMemo(
-    () => clients.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE),
-    [clients, page]
-  );
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setError(null);
+      setResult(null);
+      try {
+        const next = await listClientPage({
+          ...filters, q: filters.q.trim(), country: filters.country.trim(), page, size: PAGE_SIZE,
+        }, controller.signal);
+        if (controller.signal.aborted) return;
+        if (page > 0 && page >= next.totalPages) {
+          setPage(Math.max(0, next.totalPages - 1));
+          return;
+        }
+        setResult(next);
+      } catch (failure) {
+        if (!controller.signal.aborted) setError(apiErrorMessage(failure, "Failed to load clients"));
+      }
+    }, 250);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [filters, page, refresh]);
+
+  function applyFilters(next: Partial<typeof DEFAULT_FILTERS>) {
+    setFilters(previous => ({ ...previous, ...next }));
+    setPage(0);
+  }
 
   const handleSave = async (data: CreateClientProfileCommand) => {
     await createClient(data);
+    setRefresh(previous => previous + 1);
     toast.success("Client registered successfully.");
     setIsModalOpen(false);
   };
@@ -58,22 +86,54 @@ export default function ClientsPage() {
         <HiSearch className="absolute left-4 top-3 text-ink/60 w-5 h-5" />
         <input
           type="text"
-          value={searchQuery}
-          onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }}
+          value={filters.q}
+          onChange={(e) => applyFilters({ q: e.target.value })}
           aria-label="Search clients"
           placeholder="Search clients by name, contact or email..."
           className="w-full pl-11 pr-5 py-2.5 bg-surface border border-border rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all text-ink shadow-sm"
         />
       </div>
 
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <label className="text-sm font-semibold">Client type
+          <select className={filterClass} value={filters.type} onChange={event => applyFilters({ type: event.target.value })}>
+            <option value="">All types</option><option value="CORPORATE">Corporate</option>
+            <option value="INDIVIDUAL">Individual</option><option value="GOVERNMENT">Government</option>
+            <option value="FINANCIAL_INSTITUTION">Financial institution</option>
+          </select>
+        </label>
+        <label className="text-sm font-semibold">Client tier
+          <select className={filterClass} value={filters.tier} onChange={event => applyFilters({ tier: event.target.value })}>
+            <option value="">All tiers</option><option value="STANDARD">Standard</option>
+            <option value="PREFERRED">Preferred</option><option value="STRATEGIC">Strategic</option>
+          </select>
+        </label>
+        <label className="text-sm font-semibold">Country
+          <input className={filterClass} value={filters.country} onChange={event => applyFilters({ country: event.target.value })} />
+        </label>
+        <label className="text-sm font-semibold">Sort clients
+          <select className={filterClass} value={filters.sort} onChange={event => applyFilters({ sort: event.target.value })}>
+            <option value="name,asc">Name A–Z</option><option value="name,desc">Name Z–A</option>
+          </select>
+        </label>
+      </div>
+      <div className="flex flex-wrap items-center gap-4">
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={filters.hasCoverageGaps} onChange={event => applyFilters({ hasCoverageGaps: event.target.checked })} />
+          Has coverage gaps
+        </label>
+        <Button variant="secondary" onClick={() => applyFilters(DEFAULT_FILTERS)}>Reset filters</Button>
+        {result && <span role="status" className="text-sm text-ink/65">{result.totalElements} {result.totalElements === 1 ? "client" : "clients"}</span>}
+      </div>
+
       {error && <Alert variant="error" message={error} />}
 
-      {!isLoading && clients.length === 0 ? (
+      {result?.clients.length === 0 ? (
         <EmptyState
-          title={searchQuery ? "No clients match your search" : "No clients registered yet"}
+          title={activeFilters ? "No clients match your filters" : "No clients registered yet"}
           description={
-            searchQuery
-              ? "Try a different name, contact, or email."
+            activeFilters
+              ? "Change or reset the filters to see more clients."
               : "Click “Add Client” to register one."
           }
         />
@@ -92,9 +152,9 @@ export default function ClientsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border/60">
-              {isLoading && clients.length === 0 ? (
+              {!result && !error ? (
                 <TableSkeleton columnWidths={["w-32", "w-16", "w-20", "w-28", "w-16", "w-20"]} />
-              ) : pageClients.map((client) => (
+              ) : result?.clients.map((client) => (
                 <tr key={client.uid} className="hover:bg-field/50 text-ink transition-colors">
                   <td className="px-6 py-4 font-bold">
                     <Link
@@ -131,9 +191,9 @@ export default function ClientsPage() {
             </tbody>
           </table>
           </div>
-          {!isLoading && pageClients.length > 0 && (
+          {result && result.totalPages > 1 && (
             <div className="px-6 pb-2 shrink-0">
-              <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
+              <Pagination currentPage={page} totalPages={result.totalPages} onPageChange={setPage} />
             </div>
           )}
         </div>
