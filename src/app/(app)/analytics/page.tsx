@@ -42,8 +42,8 @@ export default function AnalyticsFirmHealthPage() {
           <div>
             <h1 className="text-2xl font-bold text-ink tracking-tight">Analytics</h1>
             <p className="text-sm text-ink/60 mt-1">
-              Pricing-time projections across the firm: revenue won, margin, win rate and cycle time. Billed
-              amounts and realisation are measured in Ratebook.
+              See fees won, projected margin, win rate and cycle time for the selected period. The billing
+              outcomes section shows invoiced amounts and realisation from the outcome ledger.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -99,9 +99,9 @@ function FirmHealthPanels({ period }: { period: PeriodParams }) {
           {/* KPI row with YoY deltas */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <KpiCard
-              label="Revenue won"
+              label="Fees won"
               value={formatMoney(summary.revenueBilled, true)}
-              caption="Won work at quoted gross fees, not billed"
+              caption="Accepted preferred scenarios at quoted gross fees"
               delta={prior ? formatDelta(prior.revenueDeltaPct, "pct") : undefined}
               deltaValue={prior?.revenueDeltaPct}
             />
@@ -215,7 +215,7 @@ function FirmHealthPanels({ period }: { period: PeriodParams }) {
                   Client concentration
                 </p>
                 <h3 className="mt-1 text-base font-semibold text-ink tracking-tight">
-                  Top clients by revenue won
+                  Top clients by fees won
                 </h3>
               </div>
 
