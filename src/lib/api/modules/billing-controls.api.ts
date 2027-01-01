@@ -198,6 +198,8 @@ export const lookupRates = async (clientProfileUid: string, signal?: AbortSignal
 export interface RoutingSetting {
   routeStrategic: boolean;
   routeG30: boolean;
+  strategicLabel: string;
+  groupLabel: string;
   teamName: string;
   /** Generated from the setting, so it always matches the rule. */
   sentence: string;
@@ -208,7 +210,7 @@ export interface RoutingSetting {
 export const getRoutingSetting = async (signal?: AbortSignal) =>
   (await apiClient.get<RoutingSetting>(`${RB}/routing-setting`, { signal })).data;
 
-export const saveRoutingSetting = async (body: { routeStrategic: boolean; routeG30: boolean; teamName: string }) =>
+export const saveRoutingSetting = async (body: Pick<RoutingSetting, "routeStrategic" | "routeG30" | "teamName" | "strategicLabel" | "groupLabel">) =>
   (await apiClient.put<RoutingSetting>(`${RB}/routing-setting`, body)).data;
 
 export interface ClientRateAccess {

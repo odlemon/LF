@@ -157,6 +157,8 @@ function RoutingSettingCard({ routing, onSaved }: { routing: RoutingSetting | nu
   const [strategic, setStrategic] = useState(true);
   const [g30, setG30] = useState(true);
   const [team, setTeam] = useState("Pricing");
+  const [strategicLabel, setStrategicLabel] = useState("");
+  const [groupLabel, setGroupLabel] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -167,13 +169,15 @@ function RoutingSettingCard({ routing, onSaved }: { routing: RoutingSetting | nu
     setStrategic(routing.routeStrategic);
     setG30(routing.routeG30);
     setTeam(routing.teamName);
+    setStrategicLabel(routing.strategicLabel ?? "");
+    setGroupLabel(routing.groupLabel ?? "");
   }
   const save = async () => {
     setBusy(true);
     setError(null);
     setSaved(false);
     try {
-      onSaved(await saveRoutingSetting({ routeStrategic: strategic, routeG30: g30, teamName: team }));
+      onSaved(await saveRoutingSetting({ routeStrategic: strategic, routeG30: g30, teamName: team, strategicLabel, groupLabel }));
       setSaved(true);
     } catch (e) {
       setError(message(e, "The routing setting could not be saved."));
@@ -188,9 +192,17 @@ function RoutingSettingCard({ routing, onSaved }: { routing: RoutingSetting | nu
         <>
           <p className="rounded-xl bg-field/70 px-4 py-3 text-sm font-semibold text-ink">{routing.sentence}</p>
           <div className="flex flex-wrap gap-3">
-            <CheckboxCard label="Strategic clients" description="Sent to a pricing request" checked={strategic} onChange={setStrategic} />
-            <CheckboxCard label="G30 clients" description="Sent to a pricing request" checked={g30} onChange={setG30} />
+            <CheckboxCard label={strategicLabel.trim() || "First routing group"} description="Sent to a pricing request" checked={strategic} onChange={setStrategic} />
+            <CheckboxCard label={groupLabel.trim() || "Second routing group"} description="Sent to a pricing request" checked={g30} onChange={setG30} />
           </div>
+          <label className={fieldLabel}>
+            First routing group name
+            <input className={field} value={strategicLabel} maxLength={80} onChange={(e) => setStrategicLabel(e.target.value)} />
+          </label>
+          <label className={fieldLabel}>
+            Second routing group name
+            <input className={field} value={groupLabel} maxLength={80} onChange={(e) => setGroupLabel(e.target.value)} />
+          </label>
           <label className={fieldLabel}>
             Team that handles them
             <input aria-label="Team that handles routed clients" className={field} value={team} maxLength={80} onChange={(e) => setTeam(e.target.value)} />
@@ -229,8 +241,8 @@ function RateLookup({ client, routing }: { client: string; routing: RoutingSetti
         <>
           <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
             <span className="rounded-full border border-border px-2.5 py-1 text-ink/70">{words(result.view)} view</span>
-            {result.strategic && <span className="rounded-full bg-ink px-2.5 py-1 text-on-primary">Strategic</span>}
-            {result.g30 && <span className="rounded-full bg-ink px-2.5 py-1 text-on-primary">G30</span>}
+            {result.strategic && <span className="rounded-full bg-ink px-2.5 py-1 text-on-primary">{routing?.strategicLabel || "First routing group"}</span>}
+            {result.g30 && <span className="rounded-full bg-ink px-2.5 py-1 text-on-primary">{routing?.groupLabel || "Second routing group"}</span>}
           </div>
           {result.message && <Problem text={result.message} />}
           {result.routedToPricing && result.pricingRequest && (

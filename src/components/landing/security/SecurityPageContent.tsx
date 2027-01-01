@@ -121,7 +121,7 @@ const DISCLOSURES = [
   },
   {
     q: "How do access controls work for sensitive pricing?",
-    a: "Roles decide who can see rates, agreements and negotiations. Some roles see a summary or card view instead of rates, and a client flagged as strategic or G30 can be routed so that its rates are handled by a named team through a pricing request. You control what is ingested and how long uploaded bill content is retained.",
+    a: "Roles decide who can see rates, agreements and negotiations. Some roles see a summary or card view. Your firm can name its routing groups and choose which team handles pricing requests for clients in those groups. You control what is ingested and how long uploaded bill content is retained.",
   },
   {
     q: "Can anyone train models on our data?",
